@@ -58,7 +58,7 @@ const PLAY = (id) => {
         for (let k = 0; k < 120 && !F.landed; k++) { N.stepFrame(1 / 60); tt += 1 / 60; if (first && Math.abs(tt - 0.42) < 0.009) pic(1); }
         hipY = +hips().y.toFixed(3); yawLand = A.yaw;
         if (first) pic(2);
-        p.landAt = +tt.toFixed(3); p.hipY = hipY; p.yawTurn = +(((yawLand - side * Math.PI / 2) / (2 * Math.PI)) % 1 + 1) % 1; p.dx = +(A.x - p.x0).toFixed(3);
+        p.landAt = +tt.toFixed(3); p.hipY = hipY; p.yawEnd = +yawLand.toFixed(3); p.yawTurn = +(((yawLand - side * Math.PI / 2) / (2 * Math.PI)) % 1 + 1) % 1; p.dx = +(A.x - p.x0).toFixed(3);
         for (let k = 0; k < 60 && F.grades.length < out.presses.length + 1; k++) N.stepFrame(1 / 60);
         // a Perfect holds the child's line for a beat (fallSeenBeat), then shows its own words
         for (let k = 0; k < 120 && F.hush > 0; k++) N.stepFrame(1 / 60);
@@ -93,7 +93,7 @@ const PLAY = (id) => {
     report(word(r.hint) && ps.length && /\d of \d/.test(P0.count) && P0.count === r.text.count.replace('{f}', 1).replace('{t}', 3) && r.goal.indexOf(r.text.goal) >= 0, `${id}: the goal, the count and the keyboard hint are the act's own`, { goal: r.goal, count: P0.count, hint: r.hint });
     report(ps.length === 3 && ps.every((p) => p.clip === w.clip), `${id}: every press starts the act's own move (${w.clip})`, ps.map((p) => p.clip));
     report(ps.length === 3 && ps.every((p) => Math.abs(p.landAt - 0.74) < 0.03 && p.hipY < 0.45), `${id}: he lands at the crash time after the press (0.74 s) with his hips near the floor`, ps.map((p) => [p.landAt, p.hipY]));
-    report(ps.length === 3 && ps.every((p) => Math.min(Math.abs(p.yawTurn - w.turn), 1 - Math.abs(p.yawTurn - w.turn)) < 0.05), `${id}: he turns ${w.turn} of a turn in the move`, ps.map((p) => +p.yawTurn.toFixed(3)));
+    report(ps.length === 3 && ps.every((p) => [w.turn, 1 - w.turn].some((x) => Math.min(Math.abs(p.yawTurn - x), 1 - Math.abs(p.yawTurn - x)) < 0.05) && (w.turn !== 0.25 || Math.abs(Math.sin(p.yawEnd)) < 0.1 && Math.cos(p.yawEnd) > 0.9)), `${id}: he turns ${w.turn} of a turn in the move${w.turn === 0.25 ? ', ending facing the house' : ''}`, ps.map((p) => +p.yawTurn.toFixed(3)));
     report(ps.length === 3 && ps.every((p) => (p.grade === 'perfect' && p.cap === r.text.perfect) || (p.grade === 'good' && p.cap === r.text.good)), `${id}: every lit press grades perfect or good, in the act's words`, ps.map((p) => [p.grade, p.cap]));
     report(r.done && r.info && r.info.game === 'fall' && r.info.beats === 3, `${id}: three, then the act ends with the fall's result`, r.info);
     report(!errs.length, `${id}: no page errors`, errs.slice(0, 3));

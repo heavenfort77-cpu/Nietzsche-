@@ -1555,7 +1555,8 @@ const N1 = Object.freeze({
   // session 50 batch 2 (owner 28 Nov 21:32 item 5: "the timing game for fall is perfect. other act use the same timing game but the act must be different:
   // replace the fall, word and action for respective act"). Switch: each act keeps the fall's timing game (pools, drum, windows, landing on the crash at
   // fallLand) with its own move (a clip in GPCLIP that lands at fallLand), its own button and words; false = every act plays the fall's trip and words.
-  // Per act: clip; spin = turns he makes during the stagger (0.5: an about-turn); step = how far he travels on the floor, times tripStep (minus = back
+  // Per act: clip; spin = turns he makes during the stagger, toward the house first (0.5: an about-turn; 0.25: from side-on to facing the house); step = how far he travels on the floor, times tripStep (minus = back
+
   // the way he faced); text = the lines that replace fallText's (lead's wording, edit freely)
   actMoveOn: true,
   actMoves: {
@@ -4008,7 +4009,8 @@ function fallStep(A, dt) {
   if (F.on) {
     F.t += dt;
     F.yawB = turnToward(F.yawB, F.dir * Math.PI / 2, 14, dt);
-    A.yaw = F.yawB + 2 * Math.PI * F.spin * ease(Math.min(1, F.t / N1.fallStagger));
+    // the turn goes toward the house first (from side-on, against his direction), so a quarter turn ends facing the house
+    A.yaw = F.yawB - F.dir * 2 * Math.PI * F.spin * ease(Math.min(1, F.t / N1.fallStagger));
     const fd = F.dir * (F.spin === 0.5 ? -1 : 1) * F.step;
     if (F.t >= N1.fallStagger) A.x = F.x0 + fd * N1.tripStep * Math.min(1, (F.t - N1.fallStagger) / (N1.fallLand - N1.fallStagger));
     if (!F.landed && F.t >= N1.fallLand) { F.landed = true; tone(90, 45, 0.2, 'sine', 0.5, 0); }
