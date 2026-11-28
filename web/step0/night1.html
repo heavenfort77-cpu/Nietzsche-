@@ -5261,7 +5261,8 @@ function mwDouble(M, f, dt, dx, dz, d) {
   // the slot about to be written is the oldest kept
   const tx = 2 * mwMidX(M) - H[2 * f.histI] - f.x, tz = H[2 * f.histI + 1] - f.z, td = Math.hypot(tx, tz);
   if (td > 0.01) { const st = Math.min(td, chaseV(c.speed) * dt); f.x += tx / td * st; f.z += tz / td * st; }
-  f.yaw = Math.atan2(dx, dz);
+  // a cut-out faces the house (the fixed camera), never turned edge-on to it
+  f.yaw = 0;
   if (M.space === 'theatre') theatreU.uBeat.value += dt / N1.theatreFlats.beat;
   if (f.copyT > 0) {
     f.copyT -= dt;
