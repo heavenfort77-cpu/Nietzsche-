@@ -37,7 +37,8 @@ async function toCorridor(pg) {
 // walk him across the whiteface's line, 0.05 m a frame; or jump him past it at once (jump = true)
 const cross = (jump) => new Promise((res) => {
   const N = window.__night, S = N.S, line = S.data.performers.find((p) => p.name === 'whiteface').at[1] - N.N1.wfStopAhead;
-  S.x = -0.3; S.y = line - 0.4;
+  // night 1: the rope blocks the corridor until his fall over it (a player falls over it before he reaches the whiteface)
+  N.NS.verbs.fall = true; S.x = -0.3; S.y = line - 0.4;
   if (jump) { requestAnimationFrame(() => { S.y = line + 1.0; setTimeout(() => res({ scene: N.NS.scene, card: !!document.getElementById('card_wf') }), 1500); }); return; }
   let k = 0;
   const f = () => { if (N.NS.scene !== 'walk' || k > 30) return res({ scene: N.NS.scene, card: !!document.getElementById('card_wf'), running: S.running, text: (document.getElementById('card_wf') || {}).innerText || '' }); S.y += 0.05; k++; requestAnimationFrame(f); };
@@ -70,7 +71,7 @@ const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); const f = (v) => 
       if (w.card) { await pg.click('#wfNext'); th = await pg.evaluate(() => document.getElementById('card_wf').innerText); }
       report(/kill my "self"\?/.test(th) && /clown for others\?/.test(th), `item 2: night ${n}, his thought follows`, th);
       if (th) await pg.click('#wfGo');
-      const back = await pg.evaluate(() => ({ scene: window.__night.NS.scene, running: window.__night.S.running, card: !!document.querySelector('.card') }));
+      const back = await pg.evaluate(() => ({ scene: window.__night.NS.scene, running: window.__night.S.running, card: !!window.__night.NS.card }));
       report(back.scene === 'walk' && back.running && !back.card, `item 2: night ${n}, Keep walking returns to the walk`, back);
       // item 8: into the mirror
       await pg.evaluate(() => window.__night.fogIn());
