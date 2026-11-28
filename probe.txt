@@ -1,0 +1,12 @@
+entry 1: LABEL=1 NIGHTS=2 step0/probe_s49_b1.cjs sha c288111
+PASS night 2: loads as night 2 of 7 | {"nights":7,"night":2}
+PASS night 2: is not the last night (label, the Performer) | {"label":"Night 2","last":false,"perf":false}
+PASS night 2: the Light starts no wider than its cap after 7 put-outs | {"r":1.75,"cap":1.75}
+PASS night 2: the strongman talks about the mask | "Strongman: I used to believe the act is what made me. I kept pushing till it hurt me."
+PASS night 2 1280x720: the strongman's mask line shows whole, wrapped, inside the picture | {"text":"Strongman: I used to believe the act is what made me. I kept pushing till it hurt me.","want":"Strongman: I used to believe the act is what made me. I kept pushing till it hurt me.","shown":true,"wrap":true,"rows":3,"inside":true,"box":[665,173,278,61],"pic":[1280,720]}
+PASS night 2 390x844: the strongman's mask line shows whole, wrapped, inside the picture | {"text":"Strongman: I used to believe the act is what made me. I kept pushing till it hurt me.","want":"Strongman: I used to believe the act is what made me. I kept pushing till it hurt me.","shown":true,"wrap":true,"rows":3,"inside":true,"box":[111,10,268,61],"pic":[390,219]}
+PASS night 7 390x844: the strongman's mask line shows whole, wrapped, inside the picture | {"text":"Strongman: Tonight I take my mask off. Do you still know what your own face looks like?","want":"Strongman: Tonight I take my mask off. Do you still know what your own face looks like?","shown":true,"wrap":true,"rows":3,"inside":true,"box":[111,10,268,61],"pic":[390,219]}
+PASS night 7 1280x720: the strongman's mask line shows whole, wrapped, inside the picture | {"text":"Strongman: Tonight I take my mask off. Do you still know what your own face looks like?","want":"Strongman: Tonight I take my mask off. Do you still know what your own face looks like?","shown":true,"wrap":true,"rows":3,"inside":true,"box":[665,173,278,61],"pic":[1280,720]}
+PASS no page errors | []
+RESULT s49 b1 9 of 9 pass
+exit 0, 86 s
