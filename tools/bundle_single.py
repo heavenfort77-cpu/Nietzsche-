@@ -91,7 +91,7 @@ BOOT = r"""<script>
     var mods = {}; for (var m in raw.mods) mods[m] = URL.createObjectURL(blob('text/javascript', raw.mods[m]));
     P = window.__PACK = { url: url, text: text, mods: mods, base: location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, ''), cueSearch: '' };
     document.getElementById('pack').remove();
-  } else window.__cueSearch = P.cueSearch;
+  } else { window.__cueSearch = P.cueSearch; window.__PACK = window.__PACK || P; }
   var key = function (u) {
     u = String(u); if (/^(blob|data):/.test(u)) return null;
     if (u.indexOf(P.base) === 0) u = u.slice(P.base.length);
@@ -120,6 +120,9 @@ page = page.replace('<script src="./laugh.js"></script>', '<script>\n' + laugh +
 page = IMAPS.sub('', page)
 # the cue page gets the boot too (it reads the parent's pack)
 files['cue_model.html'][1] = base64.b64encode(re.sub(r'(<head[^>]*>)', lambda m: m.group(1) + '\n' + BOOT, cue, count=1).encode('utf-8')).decode('ascii')
+# F54 (session 48): the game page itself, with the boot, for the night frames of the host (a single file opened from a phone's storage or a disk
+# cannot be loaded again; night1.html then runs each night in a frame made from this text)
+files['night1.html'] = ['text/html', base64.b64encode(re.sub(r'(<head[^>]*>)', lambda m: m.group(1) + '\n' + BOOT, page, count=1).encode('utf-8')).decode('ascii')]
 pack = json.dumps({'files': files, 'mods': mods}, separators=(',', ':'))
 head = '<script type="application/json" id="pack">' + pack + '</script>\n' + BOOT
 page, n = re.subn(r'(<head[^>]*>)', lambda m: m.group(1) + '\n' + head, page, count=1)

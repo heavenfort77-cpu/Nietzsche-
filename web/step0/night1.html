@@ -607,6 +607,48 @@ import { clone as skelClone } from 'three/addons/utils/SkeletonUtils.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
+// ===== HOST (F54, session 48) =====
+// The single file (tools/bundle_single.py) opened from a phone's storage (content://) or a disk (file://) cannot be loaded again by the browser:
+// the next night's reload showed "Your file couldn't be accessed" (owner 28 Nov 22:20). There the page becomes a host and each night runs in
+// a frame of its own (the game page text from the pack); a night change replaces the frame (its GL context, sounds and timers go with it, as a
+// reload) and the host keeps the run. Over http (itch.io, the artifact) nothing changes; ?frame=1 forces the host for the checks (probe_s48_b1.cjs).
+const HOSTED = (() => { try { return window.parent !== window && !!window.parent.__nightHost; } catch (e) { return false; } })();
+if (!HOSTED && window.__PACK && window.__PACK.text && window.__PACK.text['night1.html'] && (!/^https?:$/.test(location.protocol) || /[?&]frame=1(&|$)/.test(location.search))) {
+  hostStart();
+  // this copy of the game never starts: the module waits here for good
+  await new Promise(() => {});
+}
+function hostStart() {
+  const text = window.__PACK.text['night1.html'];
+  document.body.textContent = '';
+  const st = document.createElement('style');
+  st.textContent = 'html, body { margin: 0; height: 100%; background: #000; overflow: hidden; } #nightFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }';
+  document.head.appendChild(st);
+  // the run carried from night to night (the hash format of runNext); a hash already on the address is the run to start from
+  let run = (location.hash || '').slice(1), fr = null;
+  if (!/(^|&)n=/.test(run)) run = '';
+  const open = () => {
+    if (fr) fr.remove();
+    fr = document.createElement('iframe');
+    fr.id = 'nightFrame';
+    fr.setAttribute('allow', 'autoplay; fullscreen'); fr.setAttribute('allowfullscreen', '');
+    fr.srcdoc = text;
+    document.body.appendChild(fr);
+    try { fr.focus(); } catch (e) { /* no focus */ }
+  };
+  // full screen from the host's page (the frame's own request would leave the address bar's page around it)
+  const fsToggle = () => {
+    try {
+      if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+      document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* no orientation lock */ } }).catch(() => {});
+    } catch (e) { /* full screen refused */ }
+  };
+  window.__nightHost = { run: () => run, go: (h) => { run = h; open(); }, fsToggle, fsOn: () => !!document.fullscreenEnabled, fsIs: () => !!document.fullscreenElement };
+  // the current night's button label follows (the host holds the only listener, so a removed night leaves none behind)
+  document.addEventListener('fullscreenchange', () => { try { if (fr && fr.contentWindow && fr.contentWindow.__nightFs) fr.contentWindow.__nightFs(); } catch (e) { /* night loading */ } });
+  open();
+}
+
 // ===== MAP =====
 // Fixed-camera walk sample (owner requirement 7). Blender shots: web/step0/walk/build_walk.py writes plates/ and shots.json.
 // MAP: CONFIG, STATE, characters (load, toon look), plates, INPUT (keys, touch stick), movement and zones, RENDER, LOOP, BOOT.
@@ -790,6 +832,8 @@ const CONFIG = Object.freeze({
 // a plain #name, so a key=value hash may be dropped on the reload; same tab only, cleared by "Start again"
 const RUN_KEY = 'clownMirrorRun';
 function runHash() {
+  // F54: a night in the host's frame takes the run from the host
+  if (HOSTED) return window.parent.__nightHost.run();
   const h = (location.hash || '').slice(1);
   if (/(^|&)n=/.test(h)) return h;
   try { return sessionStorage.getItem(RUN_KEY) || ''; } catch (e) { return ''; }
@@ -2357,11 +2401,19 @@ function runNext() {
   const sp = RUN.sp.concat((NS.routeStyles || []).filter((s) => RUN.sp.indexOf(s) < 0));
   const h = `n=${N1.night + 1}&m=${NS.mask}&s=${NS.shards}&b=${NS.bought.join('.')}&t=${NS.tried.join('.')}&lo=${NS.lightOuts}&sp=${sp.join('.')}`;
   try { sessionStorage.setItem(RUN_KEY, h); } catch (e) { /* no storage: the hash alone carries the run */ }
+  // F54: in the host's frame the host opens the next night; the file is never loaded again
+  if (HOSTED) { window.parent.__nightHost.go(h); return; }
   try { location.hash = h; } catch (e) { /* hash refused: the stored run carries it */ }
+  location.reload();
+}
+// the last night again, with what the run carried into it (the address hash, or the host's run, is unchanged)
+function runRetry() {
+  if (HOSTED) { window.parent.__nightHost.go(window.parent.__nightHost.run()); return; }
   location.reload();
 }
 function runRestart() {
   try { sessionStorage.removeItem(RUN_KEY); } catch (e) { /* no storage */ }
+  if (HOSTED) { window.parent.__nightHost.go(''); return; }
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { try { location.hash = ''; } catch (e2) { /* keep */ } }
   location.reload();
 }
@@ -3970,15 +4022,18 @@ el.verb.addEventListener('click', doVerb);
 el.actSkip.addEventListener('click', () => { if (actSkip() !== false) el.actSkip.classList.add('hidden'); });
 // full screen (owner 22 Nov 20:30 "can be full screen?"): the button (no key: F is the controls chart's switch-view key); shown only where the browser allows it (not iPhone Safari)
 function toggleFs() {
+  // F54: in the host's frame the host's page goes full screen
+  if (HOSTED) { window.parent.__nightHost.fsToggle(); return; }
   try {
     if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
     document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* no orientation lock */ } }).catch(() => {});
   } catch (e) { /* full screen refused */ }
 }
-if (document.fullscreenEnabled) el.fs.classList.remove('hidden');
+if (HOSTED ? window.parent.__nightHost.fsOn() : document.fullscreenEnabled) el.fs.classList.remove('hidden');
 el.fs.addEventListener('click', toggleFs);
 el.resume.addEventListener('click', resumeGame);
-document.addEventListener('fullscreenchange', () => { el.fs.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+function fsLabel() { el.fs.textContent = (HOSTED ? window.parent.__nightHost.fsIs() : document.fullscreenElement) ? 'Exit full screen' : 'Full screen'; }
+if (HOSTED) { window.__nightFs = fsLabel; fsLabel(); } else document.addEventListener('fullscreenchange', fsLabel);
 // the notes are made once from tonight's board, NS.acts (projected onto the board when shown); from night 2 they are paper notes over the baked cards
 for (const a of NS.acts) {
   const b = document.createElement('button');
@@ -6119,12 +6174,12 @@ function endCard() {
   if (nx) nx.addEventListener('click', runNext);
   // the last night lost (or the Performer not met): the same night again, with what the run carried into it (the address hash is unchanged)
   const rt = d.querySelector('#retryNight');
-  if (rt) rt.addEventListener('click', () => location.reload());
+  if (rt) rt.addEventListener('click', runRetry);
   d.querySelector('#again1').addEventListener('click', runRestart);
 }
 
 // test hook for night-1 checks (read-mostly; session 25: killFoe for smoke_nights.cjs, which puts each space's figures down directly; stepFrame for gpu_night1.mjs)
-window.__night = { addFoe, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, mwEnterLeg, mwLeaveLeg, hitFoe, boxRoom, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
+window.__night = { addFoe, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, boxRoom, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
 // test hook for smoke_walk.cjs (read-only use outside the checks)
 window.__walkTest = { CONFIG, renderer, scene, camera, chars, performers, input, renderFrame, cutTo, free, roomScene, roomCam, room, begin, turnRoom, get plateMat() { return plateMat; } };
 boot().catch((e) => { S.error = String(e && e.message || e); el.state.textContent = 'Failed to load: ' + S.error; if (n1) el.loadState.textContent = 'Failed to load: ' + S.error; console.error(e); });

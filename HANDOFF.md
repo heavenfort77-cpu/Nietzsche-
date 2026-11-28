@@ -1,7 +1,7 @@
 # Handoff (live state)
 
-Session start: 3cd3a65 (2026-11-27)
-Session: 47
+Session start: 6ddefc5 (2026-11-28)
+Session: 48
 
 Owner requirements: `OWNER-REQUIREMENTS.md` (handoff, density with frame rate, natural movement). Rules, design and history: Project doc `claude/START-HERE.md`; where they differ, `OWNER-REQUIREMENTS.md` section 6 (checks only every 5th session) and section 7 (zoom in / zoom out framings and the 2.5D methods: cube room, fixed-camera rooms, Mirror World turning camera) win (owner, 22 Nov: START-HERE.md cannot be edited from his side). This file is only the live state. Update it in every "Batch " commit (CI gate `tools/check_handoff.sh`).
 
@@ -18,6 +18,7 @@ New session after 3 batch commits, after any context summary, or when the owner 
 
 ## Now
 
+- Session 48, batch 1 (fault rule, F54; owner 28 Nov 22:20: after night 1 "Your file couldn't be accessed", ERR_FILE_NOT_FOUND on content://...#n=2...): the single file opened from a phone's storage or a disk runs as a host, each night in its own frame (`HOSTED`, `hostStart` in `web/step0/night1.html`; the game page text packed by `tools/bundle_single.py`); runNext, `runRetry` (new) and runRestart never load the file again there. Over http nothing changes. Backup /tmp/night1_before_s48b1.html. Probe `web/step0/probe_s48_b1.cjs`: control run 68 (8770197) `RESULT s48 b1 4 of 7 pass`. Proof: FAULTS.md F54.
 - Session 47, batch 3 (owner 28 Nov 21:32 items 2, 8, 9, 10; 21:39 "the words have no contrast, hard to read" with a screenshot of the Dazai card): every night the whiteface stops him on the way out (`N1.wfStop`, fires when he walks across 1.2 m short of the whiteface along the corridor; a jump over 0.5 m in one frame is a test placing him and does not stop), tonight's line (`N1.wfNights`, cruder each night, lead's wording of the owner's meaning), then his thought (`N1.wfMind`, the owner's words); night 1 Mirror World pages (`N1.mwPageList`: the Mirror World, Laughs, Mask, who chases you, what to do); the card after the Mirror World says what the wipe means (`N1.winWhy`, `N1.loseWhy`); text over the picture on a solid dark backing (quote cards, goal, hint, thought, tips, labels). Item 10 read as: all the words of these items in short plain lines. Hooks added: `fogIn`, `smallWinCard`. Probe `web/step0/probe_s47_b3.cjs`: run 65 `RESULT s47 b3 13 of 13 pass`, MUT=old 5 of 13 (every item step FAILs).
 - Session 47, batch 2 (owner 28 Nov items 1, 3, 4, 7): logo on night 1 only (`N1.logoFirstOnly`); night 1 board the fall only, as a paper note over the baked cards (`N1.boardOnlyFall1`); tryouts one night later (owner 28 Nov 21:4x, asked: sweep night 2, scale night 3, drill night 4, past the free build; `N1.tryouts`); a shard count is one symbol, x and the number (`N1.shardSym`, `N1.shardCount`: HUD, tip, kept line, shop); the child's button says "Press FALL". Probe `web/step0/probe_s47_b2.cjs`: run 59 7 of 7, MUT=old 2 of 7. Checks that followed the intended changes: `probe_s45_acts.cjs` (night 1 the fall, 2 the sweep, 3 the scale), `probe_s43_driveoff.cjs` (tip with the symbol).
 - Session 47 final round, game code 41e7555: run 66 b2 7/7, acts 19/19, escape 21/21, faults 42/42, mwtouch 9/9 (page and bundle); run 67 driveoff 10/10. Not ours: `probe_s43_theme.cjs` `FAIL last night: the Performer down, the two ending buttons` also on main bec4765 (control run 61); not investigated. `probe_s44_faults.cjs` phone shop `#prompt` over `#endNight` failed once (run 60) and passed in runs 61, 62, 66: flaky, cause unknown.
