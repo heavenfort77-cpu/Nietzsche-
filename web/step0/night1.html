@@ -1147,7 +1147,8 @@ const N1 = Object.freeze({
   // distance at which the posed bodies first touch nowhere (0.8 whisper, 1.0 stare, 0.8 shame, 0.8 sergeant, 1.1 weigher, 0.8 performer) plus 0.05 m for his walk swing.
   // The Light is a lamp overhead and is not in it; a figure that clings (the Shame on his back) is the game's own contact and is left alone
   mwApartOn: true,
-  mwApart: { whisper: 0.85, stare: 1.05, shame: 0.85, sergeant: 0.85, weigher: 1.15, performer: 0.85 },
+  // session 50 batch 1: the Neighbour and the Double (box and shape; first values, the touch probe probe_s47_mwtouch.cjs measures them)
+  mwApart: { whisper: 0.85, stare: 1.05, shame: 0.85, sergeant: 0.85, weigher: 1.15, performer: 0.85, neighbour: 0.85, double: 0.85 },
   whisper: { h: 2.6, hp: 4, shards: 4, at: [-4, 2], speed: 1.2, keep: 2.5, tell: 0.4, strikeR: 1.0, strike: 8, near: 1.6, nearDrain: 1 },
   stare: { h: 1.1, hp: 4, shards: 4, at: [4, 1], turn: 35, cone: 22, tell: 0.4, judge: 4, every: 1.0 },
   // F53 (session 47): the Shame's grab distance is 0.87 (was 0.8) so it still grabs from outside mwApart.shame (0.85); the clown is stood off it, never inside it
@@ -1163,6 +1164,18 @@ const N1 = Object.freeze({
   // their box-and-shape figures: ramp names (N1.ramps) for body, dark parts and the trim
   sergeantLook: { body: 'M_MID', dark: 'M_DARK', trim: 'CRIMSON', hat: 'BLACK', plume: 'PAINT' },
   weigherLook: { body: 'SILVER', dark: 'M_DARK', dial: 'PAINT', needle: 'CRIMSON' },
+  // ----- session 50 batch 1 (owner 29 Nov 06:48: "brand-new room styles (the GDD's house front and toy theatre)"; GDD monster table rows tit-for-tat and
+  // mirror routine, pitch B rows; their old answers "ignore it" and "stop moving" were not acting, these are the lead's answers under the acting rule) -----
+  // the Neighbour (tit-for-tat): walks at him (speed m/s); in reach m it raises its hammer for tell s with a ring on the floor, then swings: within swingR m
+  // costs strike Laughs (a dodge is safe); rest s after. Each gag that lands on it in his house breaks a piece of the house; once up again it answers at
+  // answer x its speed until its next swing
+  neighbour: { h: 1.85, hp: 4, shards: 4, at: [2.4, -1.0], speed: 1.15, reach: 1.25, tell: 0.6, swingR: 1.2, strike: 8, rest: 0.9, answer: 1.6 },
+  // the Double (mirror routine): it stands mirrored across the middle of the space and walks where he stood delay s ago (at most speed m/s, his
+  // position kept every slot s); every gag he throws it throws back a beat late: a ring on the floor where he stood at once (the tell, delay s), then
+  // within copyR m of it costs strike Laughs (a dodge is safe). Knocked over, it copies nothing
+  double: { h: 1.75, hp: 4, shards: 4, at: [0, -2.0], speed: 1.6, delay: 0.6, slot: 0.05, copyR: 0.9, strike: 6 },
+  neighbourLook: { legs: 'M_DARK', body: 'WOOL', collar: 'PAINT', head: 'SKIN', glasses: 'BLACK', handle: 'OCHRE', iron: 'SILVER' },
+  doubleLook: { card: 'CANVAS', suit: 'M_PALE', face: 'PAINT', nose: 'RED', hat: 'BLACK', stand: 'OCHRE' },
   // ----- session 24 batch 3 (build plan 24.3; GDD "Final night and the ending", owner 22 Nov 23:54): the last night's Performer, his pale double (the v2 Performer model) -----
   // switch: false = the last night ends like the others
   performerFight: true,
@@ -1210,9 +1223,11 @@ const N1 = Object.freeze({
   // owner 23 Nov 09:23 (route mixer, session 23 batch 1): the Mirror World is a route of spaces in 2.5D styles mixed each night, always ending in the arena; each space holds a group of different types, never one alone and never one type. Switch: false = corridor then ring as before (mwOneAtATime decides the ring)
   mwMixer: true,
   // the style each insecurity brings to the route (the arena is the Light's and always last)
-  mwStyleOf: { whisper: 'corridor', stare: 'photo', shame: 'void', sergeant: 'parade', weigher: 'tilt' },
+  mwStyleOf: { whisper: 'corridor', stare: 'photo', shame: 'void', sergeant: 'parade', weigher: 'tilt', neighbour: 'house', double: 'theatre' },
   // styles built and switched on; a style that is off is never drawn (photo: batch 2, void: batch 3)
-  mwStyles: { corridor: true, photo: true, void: true, parade: true, tilt: true },
+  mwStyles: { corridor: true, photo: true, void: true, parade: true, tilt: true, house: true, theatre: true },
+  // session 50 batch 1: the first night a style can be on the route, earned or filled (pitch B: the house front and the toy theatre from night 3); a style not named here from night 1
+  mwFrom: { house: 3, theatre: 3 },
   // spaces on the route per night (index 0 = night 1), the entry corridor and the arena included
   // owner 29 Nov 05:50 item 3 ("number of room increase and all to end at the ring/arena"): one more each night, 3 on night 1 to 9 on night 7 (was 3, 4, 5)
   mwSpaces: [3, 4, 5, 6, 7, 8, 9],
@@ -1272,12 +1287,33 @@ const N1 = Object.freeze({
   tilt: { at: [0, -200], half: [3.8, 3.8], start: [0, 2.6], cam: [0, 12.5, 4.2], lookH: 0, fov: 46, foes: { weigher: [0, -2.0], whisper: [-2.6, -1.4], stare: [2.6, -1.6], shame: [2.2, 1.4], sergeant: [-2.4, 1.0] }, doorX: 2.6, doorW: 0.5, tiltDeg: 6, tiltMax: 9 },
   tiltCol: { floor: '#9DB5BB', wall: '#44666E', dial: '#C9D5D7', needle: '#962E3A', door: '#1C353B', doorOpen: '#F4FAFB' },
   tiltTip: 'A room on a scale. It leans toward whoever holds the most.', tiltOpenTip: 'The scale settles. The pale door is open.',
+  // ----- session 50 batch 1: the Neighbour's house front (pitch B: side-view house front, Big Business: winning wrecks his own home) -----
+  // a box room seen side-on like the parade ground: centre, half size, starts, the fixed camera, the door is the house's front door (x, half width)
+  house: { at: [0, -250], half: [5.0, 1.5], start: [-3.8, 0.6], cam: [0, 2.6, 12.5], lookH: 1.6, fov: 40, foes: { neighbour: [2.4, -0.2], whisper: [-0.8, -0.9], stare: [0.6, -1.0], shame: [3.8, 0.6], sergeant: [-2.0, -0.6], weigher: [-1.6, -0.8], double: [3.8, 0.6] }, doorX: 1.3, doorW: 0.5 },
+  // the pieces a gag on the Neighbour breaks, in this order (house x, height y, width, height m; colour key): panes, shutters, fence boards, the flower box, the chimney pot.
+  // A broken piece falls to the path and lies there for the rest of the night
+  housePieces: [[-3.0, 3.7, 0.9, 1.0, 'pane'], [3.0, 3.7, 0.9, 1.0, 'pane'], [-3.2, 0.45, 0.18, 0.9, 'fence'], [-1.0, 3.7, 0.9, 1.0, 'pane'], [3.6, 3.7, 0.3, 1.0, 'shutter'],
+    [4.0, 0.45, 0.18, 0.9, 'fence'], [-2.8, 1.6, 1.0, 1.0, 'pane'], [-3.6, 3.7, 0.3, 1.0, 'shutter'], [3.6, 0.45, 0.18, 0.9, 'fence'], [1.0, 3.7, 0.9, 1.0, 'pane'],
+    [-3.6, 0.45, 0.18, 0.9, 'fence'], [-3.0, 3.1, 1.0, 0.2, 'box'], [2.8, 1.6, 1.0, 1.0, 'pane'], [4.4, 0.45, 0.18, 0.9, 'fence'], [-4.0, 0.45, 0.18, 0.9, 'fence'], [2.6, 6.3, 0.4, 0.5, 'roof']],
+  // a broken piece's fall to the path, s
+  houseFallSecs: 0.45,
+  houseCol: { path: '#3B5056', wall: '#4E6A70', trim: '#1C353B', roof: '#2E4A50', pane: '#9DB5BB', shutter: '#234249', fence: '#C9D5D7', box: '#5E8088', door: '#16282C', doorOpen: '#F4FAFB' },
+  houseTip: 'His own house. The Neighbour pays back every blow.', houseOpenTip: 'The house is quiet. Its door is open.',
+  // the first gag that breaks a piece (lead's wording)
+  houseBreakTip: 'Every gag on him breaks a piece of your house.',
+  // ----- session 50 batch 1: the Double's toy theatre (pitch B: a proscenium, flats slide in from the wings and turn to their back; life as a set somebody else built) -----
+  // a box room seen from the stalls: centre, half size, starts (the Double's is his own start mirrored), the fixed camera, the painted door on the backcloth
+  theatre: { at: [0, -300], half: [3.8, 2.0], start: [-2.4, 1.2], cam: [0, 2.5, 8.8], lookH: 1.3, fov: 46, foes: { double: [2.4, 1.2], whisper: [-0.8, -1.4], stare: [1.4, -1.5], shame: [-3.0, -0.6], sergeant: [0.8, -1.2], weigher: [-1.6, -1.2], neighbour: [3.0, -1.0] }, doorX: 2.9, doorW: 0.5 },
+  // the flats: per side this many, size (w, h) m, set back from the stage's edge m; on each beat s every other flat slides in by slide m or back out and turns to its back
+  theatreFlats: { n: 3, w: 1.0, h: 3.0, gap: 1.3, beat: 0.6, slide: 0.8 },
+  theatreCol: { floor: '#4C3A2A', board: '#3A2C1E', back: '#24393E', moon: '#C9D5D7', frame: '#6A1D29', gold: '#9A7A30', flat: '#5E8088', flatBack: '#8F8269', foot: '#F0D27A', door: '#1C353B', doorOpen: '#F4FAFB' },
+  theatreTip: 'A toy theatre. Someone else built this set.', theatreOpenTip: 'The curtain call. The painted door is open.',
   // the next space's name in the corridor's opening tip
-  mwSpaceName: { ring: 'the ring', photo: 'the photographs', void: 'the white', parade: 'the parade ground', tilt: 'the scale room' },
+  mwSpaceName: { ring: 'the ring', photo: 'the photographs', void: 'the white', parade: 'the parade ground', tilt: 'the scale room', house: 'the house', theatre: 'the toy theatre' },
   // owner 23 Nov 06:22 item 4 ("all insecurities have hints"): switch, the insecurity he faces shows its hint as one fixed line from its entry until it is down; false = the first sighting tip for tipSecs, as before
   mwHints: true,
   // the hint of each insecurity (the owner edits the wording; "dodge" is the Mirror pratfall, see CONFIG.binds.fall.label)
-  mwHint: { light: 'Three gags on its lamp.', stare: 'Hit it from the side.', shame: 'Drop to shake it off.', whisper: 'Step past it. Stay on your feet.', sergeant: 'Hit it between the drum beats.', weigher: 'Spend Laughs and it gets lighter.', performer: 'Drop when it shows its move, then hit it.' },
+  mwHint: { light: 'Three gags on its lamp.', stare: 'Hit it from the side.', shame: 'Drop to shake it off.', whisper: 'Step past it. Stay on your feet.', sergeant: 'Hit it between the drum beats.', weigher: 'Spend Laughs and it gets lighter.', performer: 'Drop when it shows its move, then hit it.', neighbour: 'Every gag on it breaks your house.', double: 'It copies your gags a beat late. Gag, then step.' },
   // owner 23 Nov 06:22 item 3 ("should let player know he is fighting insecurities"; a count of figures: no): the line shown on entering the Mirror World ('' = none)
   mwNameText: 'These are his insecurities. Face each one.',
   // how long that line stays, s (the action is not paused)
@@ -1300,8 +1336,11 @@ const N1 = Object.freeze({
   escName: 'Get out.', escTip: 'Get out: the pale door.', escRingDoor: [0, -6.9], escDoorSize: [1.4, 2.6], escDoorReach: 0.9,
   // X4: the guard stands this far from the way out, toward him, m
   escGuard: 1.6,
+  // session 50 batch 1: figures never set as the guard (the Double's place is always his own, mirrored)
+  escNoGuard: ['double'],
   // each figure's hint as it is slipped past (lead's wording; the owner edits it)
-  escHint: { light: 'Three gags on its lamp darken it.', stare: 'Pass it by its side.', shame: 'Drop to shake it off.', whisper: 'Step past it. Stay on your feet.', sergeant: 'Pass between the drum beats.', weigher: 'Spend Laughs and it slows.', performer: 'There is no door out of him.' },
+  escHint: { light: 'Three gags on its lamp darken it.', stare: 'Pass it by its side.', shame: 'Drop to shake it off.', whisper: 'Step past it. Stay on your feet.', sergeant: 'Pass between the drum beats.', weigher: 'Spend Laughs and it slows.', performer: 'There is no door out of him.', neighbour: 'Pass it. A gag on it breaks your house.', double: 'It copies your gags a beat late. Gag, then step.' },
+
   // E2 (13 of 13), X1a (12 of 13), X2 (13 of 13). Switch: on the last night the arena's door leads back into the ring, the Performer in it. Each return
   // he starts at the ring's front, the Performer escNear[return] m nearer to him, the door just behind it (escBehind m), the Mirror warping escWarp more.
   // The ending starts when he stops and stands while it gnaws (escStand s still): the Performer walks up (escWalk m/s) and its touch (escTouch m) starts
@@ -2804,6 +2843,8 @@ async function n1Load() {
   cast.light.traverse((o) => { if (o.isBone && o.name === 'head') NS.lampHead = o; });
   // session 24 batch 2: box-and-shape figures until the art pass
   cast.sergeant = buildSergeant(); cast.weigher = buildWeigher();
+  // session 50 batch 1: the Neighbour and the Double, box and shape too
+  cast.neighbour = buildNeighbour(); cast.double = buildDouble();
   for (const cd of N1.crew) {
     const root = cast[cd.id];
     const m = { cd, root, x: cd.at[0], y: cd.at[1], restYaw: deg(cd.yaw), lab: makeLabel(), text: '', lx: -1, ly: -1, done: false, saidT: 0, labelH: root.userData.h + 0.3 };
@@ -2854,14 +2895,14 @@ function n1Warm() {
   mwScene.add(c.root);
   for (const k of MW_KINDS) mwScene.add(cast[k]);
   // session 24: the stripe and the weigh ring compile here too; batch 3: the Performer in the Mirror World, and the ending's scene with him in it
-  mwScene.add(pool.stripe, pool.weighRing);
+  mwScene.add(pool.stripe, pool.weighRing, pool.swing, pool.copyRing);
   const pr = chars.performer ? chars.performer.root : null, prAt = pr && pr.parent;
   if (pr) mwScene.add(pr);
   endScene.add(c.root, cast.light, pool.glint); endObj.crowd.count = 0; warmDraw(endScene, mwCam); mwScene.add(c.root, cast.light); endScene.remove(pool.glint);
   // session 23: the photograph room's lens and cone and the void's outlines, line and door fill are drawn here too
   mwScene.add(pool.lens, pool.wedge);
   warmDraw(mwScene, mwCam);
-  NS.voidLine.count = 0; mwScene.remove(pool.lens, pool.wedge, pool.stripe, pool.weighRing);
+  NS.voidLine.count = 0; mwScene.remove(pool.lens, pool.wedge, pool.stripe, pool.weighRing, pool.swing, pool.copyRing);
   for (const k of MW_KINDS) mwScene.remove(cast[k]);
   if (pr) { if (prAt) prAt.add(pr); else mwScene.remove(pr); }
   // the act's ring, props, hat, broom and popcorn are drawn here
@@ -4747,9 +4788,9 @@ el.fallBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); audio();
 
 // ----- Mirror World: the ring relit cold, fixed-spot turning camera, the insecurities -----
 const foes = [];
-const pool = { shards: [], pie: null, ring: null, splash: null, beam: null, spot: null, stripe: null, weighRing: null };
+const pool = { shards: [], pie: null, ring: null, splash: null, beam: null, spot: null, stripe: null, weighRing: null, swing: null, copyRing: null };
 // every Mirror World figure (warm-up adds each once)
-const MW_KINDS = ['light', 'whisper', 'stare', 'shame', 'sergeant', 'weigher'];
+const MW_KINDS = ['light', 'whisper', 'stare', 'shame', 'sergeant', 'weigher', 'neighbour', 'double'];
 function buildMW() {
   const bg = new THREE.Color('#11272B');
   mwScene.background = bg;
@@ -4806,7 +4847,7 @@ function buildMW() {
   pool.stripe.geometry.rotateX(-Math.PI / 2);
   pool.weighRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 32), new THREE.MeshBasicMaterial({ color: '#F4FAFB', transparent: true, opacity: 0.55, depthWrite: false }));
   pool.weighRing.geometry.rotateX(-Math.PI / 2);
-  buildParade(); buildTilt(); buildEnd(); buildEscDoor();
+  buildParade(); buildTilt(); buildHouse(); buildTheatre(); buildTellRings(); buildEnd(); buildEscDoor();
   mwCam.position.fromArray(N1.mwCamPos);
   buildUnworld();
 }
@@ -4866,7 +4907,7 @@ function buildVoid() {
       gl_Position = projectionMatrix * mvPosition;`); };
   NS.castHulls = [];
   // session 32: the v2 Whisper, Stare and Shame keep their own skinned hulls, like the clown
-  for (const k of ['sergeant', 'weigher']) {
+  for (const k of ['sergeant', 'weigher', 'neighbour', 'double']) {
     const meshes = [];
     cast[k].traverse((o) => { if (o.isMesh) meshes.push(o); });
     for (const o of meshes) { const h = new THREE.Mesh(o.geometry, hullMat); h.position.copy(o.position); h.quaternion.copy(o.quaternion); h.scale.copy(o.scale); h.visible = false; o.parent.add(h); NS.castHulls.push(h); }
@@ -4947,9 +4988,142 @@ function buildTilt() {
   g.updateMatrixWorld(true); g.traverse((o) => { o.matrixAutoUpdate = false; });
   NS.tiltNeedle.matrixAutoUpdate = false; NS.tiltAng = 0;
 }
+// ----- session 50 batch 1: the Neighbour and the Double (box and shape, ramp materials) and their spaces -----
+// the Neighbour's swing ring and the Double's copy ring (their tells), pooled
+function buildTellRings() {
+  const ring = (r) => { const m = new THREE.Mesh(new THREE.RingGeometry(r - 0.1, r, 32), new THREE.MeshBasicMaterial({ color: '#F4FAFB', transparent: true, opacity: 0.55, depthWrite: false })); m.geometry.rotateX(-Math.PI / 2); return m; };
+  pool.swing = ring(N1.neighbour.swingR); pool.copyRing = ring(N1.double.copyR);
+}
+
+function buildNeighbour() {
+  const L = N1.neighbourLook, g = new THREE.Group(), B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  figPart(g, B(0.17, 0.86, 0.18), L.legs, -0.12, 0.43, 0); figPart(g, B(0.17, 0.86, 0.18), L.legs, 0.12, 0.43, 0);
+  figPart(g, B(0.54, 0.7, 0.34), L.body, 0, 1.21, 0); figPart(g, B(0.3, 0.08, 0.36), L.collar, 0, 1.57, 0);
+  figPart(g, B(0.13, 0.6, 0.14), L.body, -0.35, 1.2, 0);
+  figPart(g, new THREE.SphereGeometry(0.15, 12, 8), L.head, 0, 1.73, 0); figPart(g, B(0.26, 0.05, 0.04), L.glasses, 0, 1.75, 0.14);
+  // its right arm holds the hammer; it turns at the shoulder to raise it (the tell) and bring it down
+  const arm = new THREE.Group(); arm.position.set(0.35, 1.5, 0); arm.name = 'arm'; g.add(arm);
+  figPart(arm, B(0.13, 0.6, 0.14), L.body, 0, -0.3, 0);
+  figPart(arm, B(0.04, 0.04, 0.42), L.handle, 0, -0.6, 0.2); figPart(arm, B(0.1, 0.18, 0.1), L.iron, 0, -0.6, 0.42);
+  g.userData.h = N1.neighbour.h;
+  return g;
+}
+// the Double: a flat card cut in his outline on a wooden stand; its back is bare card
+function buildDouble() {
+  const L = N1.doubleLook, g = new THREE.Group(), B = (w, h, d) => new THREE.BoxGeometry(w, h, d), T = 0.04;
+  figPart(g, B(0.5, 0.06, 0.3), L.stand, 0, 0.03, -0.08); figPart(g, B(0.05, 0.7, 0.05), L.stand, 0, 0.35, -0.1);
+  figPart(g, B(0.66, 1.92, T * 0.5), L.card, 0, 0.99, -0.03);
+  figPart(g, B(0.5, 0.8, T), L.suit, 0, 0.48, 0); figPart(g, B(0.6, 0.66, T), L.suit, 0, 1.18, 0);
+  figPart(g, B(0.14, 0.56, T), L.suit, -0.38, 1.16, 0); figPart(g, B(0.14, 0.56, T), L.suit, 0.38, 1.16, 0);
+  figPart(g, new THREE.CylinderGeometry(0.17, 0.17, T, 16).rotateX(Math.PI / 2), L.face, 0, 1.66, 0);
+  figPart(g, new THREE.SphereGeometry(0.045, 8, 6), L.nose, 0, 1.64, 0.03);
+  figPart(g, new THREE.ConeGeometry(0.13, 0.3, 4).scale(1, 1, 0.15), L.hat, 0, 1.96, 0);
+  g.userData.h = N1.double.h;
+  return g;
+}
+// the house front, side-on: the path, the wall with its windows, eave, roof and chimney, and the front door (the way out) with its step and lamp,
+// which move with it on the mirrored layout; the pieces a gag on the Neighbour breaks are their own meshes (frozen, written only while one falls)
+function buildHouse() {
+  const P = N1.house, C = N1.houseCol, W = P.half[0], D = P.half[1], g = new THREE.Group(), mats = {};
+  const mat = (c) => mats[c] || (mats[c] = new THREE.MeshBasicMaterial({ color: c }));
+  const box = (w, h, d, c, x, y, z, par) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); (par || g).add(m); return m; };
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * W + 6, 2 * D + 14), mat(C.path)); floor.rotation.x = -Math.PI / 2; floor.position.z = 4; g.add(floor);
+  const wz = -D - 0.1;
+  box(2 * W + 4, 5.6, 0.2, C.wall, 0, 2.8, wz); box(2 * W + 4.4, 0.16, 0.34, C.trim, 0, 5.62, wz + 0.06);
+  const roof = box(2 * W + 4.6, 0.25, 2.4, C.roof, 0, 6.15, wz - 0.9); roof.rotation.x = -0.45;
+  box(0.6, 1.3, 0.6, C.trim, 2.6, 6.6, wz - 0.9);
+  NS.housePieces = [];
+  for (const [x, y, w, h, key] of N1.housePieces) {
+    const fence = key === 'fence', z = fence ? -D + 0.15 : wz + 0.16;
+    if (key === 'pane') box(w + 0.14, h + 0.14, 0.04, C.trim, x, y, wz + 0.12);
+    const m = box(w, h, 0.05, C[key], x, y, z);
+    NS.housePieces.push({ m, x, y, z, out: (fence ? 0.15 : 0.35) + h / 2, t: -1 });
+  }
+  NS.houseDoor = box(2 * P.doorW, 2.1, 0.08, C.door, P.doorX, 1.05, wz + 0.14);
+  box(2 * P.doorW + 0.4, 0.12, 0.5, C.trim, 0, -0.99, 0.2, NS.houseDoor); box(2 * P.doorW + 0.24, 0.12, 0.1, C.trim, 0, 1.11, 0, NS.houseDoor);
+  box(0.12, 0.2, 0.1, C.pane, P.doorW + 0.3, 0.7, 0.05, NS.houseDoor);
+  g.position.set(P.at[0], 0, P.at[1]); mwScene.add(g);
+  g.updateMatrixWorld(true); g.traverse((o) => { o.matrixAutoUpdate = false; });
+  NS.houseBroken = 0; NS.houseFalling = 0;
+}
+// the house stands again (each night)
+function houseReset() {
+  for (const p of NS.housePieces) { p.t = -1; p.m.position.set(p.x, p.y, p.z); p.m.rotation.set(0, 0, 0); p.m.updateMatrix(); }
+  NS.houseBroken = 0; NS.houseFalling = 0;
+}
+// the next piece breaks and falls to the path
+function houseBreak() {
+  const p = NS.housePieces[NS.houseBroken];
+  if (!p) return;
+  NS.houseBroken++; NS.houseFalling++; p.t = 0;
+  if (NS.houseBroken === 1) tip(N1.houseBreakTip);
+  tone(2400, 900, 0.12, 'square', 0.05); tone(300, 120, 0.2, 'sawtooth', 0.06);
+}
+function houseFall(dt) {
+  const T = N1.houseFallSecs;
+  for (let i = 0; i < NS.housePieces.length; i++) {
+    const p = NS.housePieces[i];
+    if (p.t < 0 || p.t >= T) continue;
+    p.t = Math.min(T, p.t + dt); const k = p.t / T;
+    p.m.position.set(p.x, p.y + (0.03 - p.y) * k * k, p.z + p.out * k); p.m.rotation.x = -Math.PI / 2 * k; p.m.updateMatrix();
+    if (p.t >= T) { NS.houseFalling--; tone(160, 60, 0.15, 'triangle', 0.07); tone(1800, 1200, 0.04, 'square', 0.03); }
+  }
+}
+// the toy theatre: the stage and its boards, a backcloth with a moon and the painted door, the proscenium (columns, pelmet, gold trim, apron),
+// footlights (one instanced draw) and the flats in both wings (one instanced draw) that slide and turn on the Double's beat in the vertex shader
+const theatreU = { uBeat: { value: 0 }, uBack: { value: new THREE.Color() } };
+function buildTheatre() {
+  const P = N1.theatre, C = N1.theatreCol, F = N1.theatreFlats, W = P.half[0], D = P.half[1], g = new THREE.Group(), mats = {};
+  const mat = (c) => mats[c] || (mats[c] = new THREE.MeshBasicMaterial({ color: c }));
+  const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); g.add(m); return m; };
+  box(2 * W + 1.2, 0.3, 2 * D + 0.9, C.floor, 0, -0.15, 0.15);
+  for (let i = -3; i <= 3; i++) box(2 * W + 1.1, 0.006, 0.03, C.board, 0, 0.003, i * 0.55);
+  box(2 * W + 2.4, 5.2, 0.1, C.back, 0, 2.5, -D - 0.3);
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), mat(C.moon)); moon.position.set(-2.0, 3.7, -D - 0.24); g.add(moon);
+  box(2.6, 0.8, 0.06, C.flat, -2.4, 0.4, -D - 0.24); box(3.2, 1.1, 0.06, C.flat, 1.6, 0.55, -D - 0.25);
+  NS.theatreDoor = box(2 * P.doorW, 2.1, 0.06, C.door, P.doorX, 1.05, -D - 0.2);
+  const fz = D + 0.5;
+  box(0.6, 4.6, 0.4, C.frame, -W - 1.0, 2.3, fz); box(0.6, 4.6, 0.4, C.frame, W + 1.0, 2.3, fz);
+  box(2 * W + 2.6, 0.9, 0.4, C.frame, 0, 4.15, fz); box(2 * W + 2.4, 0.08, 0.44, C.gold, 0, 3.68, fz);
+  box(0.08, 3.6, 0.44, C.gold, -W - 0.68, 1.8, fz); box(0.08, 3.6, 0.44, C.gold, W + 0.68, 1.8, fz);
+  box(2 * W + 2.6, 0.5, 0.4, C.frame, 0, -0.25, fz);
+  g.position.set(P.at[0], 0, P.at[1]); mwScene.add(g);
+  g.updateMatrixWorld(true); g.traverse((o) => { o.matrixAutoUpdate = false; });
+  const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1);
+  const foot = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 8, 6), mat(C.foot), 9);
+  for (let i = 0; i < 9; i++) { p.set(P.at[0] - W + (i + 0.5) * 2 * W / 9, 0.06, P.at[1] + D + 0.22); foot.setMatrixAt(i, m4.compose(p, q, s)); }
+  foot.computeBoundingSphere(); foot.matrixAutoUpdate = false; mwScene.add(foot);
+  // the flats: the front face painted, the back bare card (a turned flat shows its back: its x scale goes negative, so the back face is drawn)
+  theatreU.uBack.value.set(C.flatBack);
+  const fm = new THREE.MeshBasicMaterial({ color: C.flat, side: THREE.DoubleSide });
+  fm.onBeforeCompile = (sh) => {
+    sh.uniforms.uBeat = theatreU.uBeat; sh.uniforms.uBack = theatreU.uBack;
+    sh.vertexShader = 'uniform float uBeat;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+      float side = sign(instanceMatrix[3].x - ${P.at[0].toFixed(2)});
+      float beat = floor(uBeat), e = smoothstep(0.0, 0.5, fract(uBeat));
+      float inNow = mod(beat + float(gl_InstanceID), 2.0), inWas = 1.0 - inNow;
+      transformed.x *= cos(3.14159265 * (beat + e));
+      transformed.x -= side * ${F.slide.toFixed(2)} * mix(inWas, inNow, e);
+      #endif`);
+    sh.fragmentShader = 'uniform vec3 uBack;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      if (!gl_FrontFacing) diffuseColor.rgb = uBack;`);
+  };
+  fm.customProgramCacheKey = () => 'theatreFlat';
+  const flats = new THREE.InstancedMesh(new THREE.PlaneGeometry(F.w, F.h), fm, 2 * F.n);
+  for (let i = 0; i < 2 * F.n; i++) {
+    const sd = i < F.n ? -1 : 1, j = i % F.n;
+    p.set(P.at[0] + sd * (W + 0.3), F.h / 2, P.at[1] + D - 0.6 - j * F.gap); flats.setMatrixAt(i, m4.compose(p, q, s));
+  }
+  // culled as one: bounds are the whole stage with the wings
+  flats.boundingSphere = new THREE.Sphere(new THREE.Vector3(P.at[0], F.h / 2, P.at[1]), W + 2 + F.w);
+  flats.matrixAutoUpdate = false; mwScene.add(flats);
+}
 // the box rooms (fixed shot, walls, a door in the back wall that opens when the group is down): their config, door and words
-function boxRoom(st) { return st === 'photo' ? N1.photo : st === 'parade' ? N1.parade : st === 'tilt' ? N1.tilt : null; }
-function roomDoor(st) { return st === 'photo' ? NS.photoDoor : st === 'parade' ? NS.paradeDoor : NS.tiltDoor; }
+function boxRoom(st) { return st === 'photo' ? N1.photo : st === 'parade' ? N1.parade : st === 'tilt' ? N1.tilt : st === 'house' ? N1.house : st === 'theatre' ? N1.theatre : null; }
+function roomDoor(st) { return st === 'photo' ? NS.photoDoor : st === 'parade' ? NS.paradeDoor : st === 'house' ? NS.houseDoor : st === 'theatre' ? NS.theatreDoor : NS.tiltDoor; }
+// session 50 batch 1: the middle of the space he is in, across which the Double mirrors him (x)
+function mwMidX(M) { const P = boxRoom(M.space); return P ? P.at[0] : M.space === 'void' ? N1.voidRoom.at[0] : 0; }
 // the needle and the room's lean read his Laughs (needle matrix written only when it moves)
 function tiltRead(M, dt) {
   const P = N1.tilt, w = Math.min(N1.weigher.heavy, M.laughs / N1.weigher.ref), a = -2.4 + 4.8 * Math.min(1, w / N1.weigher.heavy);
@@ -4999,7 +5173,40 @@ function mwWeigher(M, f, dt, dx, dz, d) {
   if (d < c.reach) { f.ph = 1; f.phT = 0; mwScene.add(pool.weighRing); tone(300, 900, c.tell, 'triangle', 0.05); return; }
   const st = chaseV(c.speed * (c.lean + w)) * dt; f.x += dx / d * st; f.z += dz / d * st;
 }
+// session 50 batch 1: the Neighbour walks at him; in reach it raises its hammer (tell, the ring on the floor) and brings it down; after a gag it answers faster
+function mwNeighbour(M, f, dt, dx, dz, d) {
+  const c = f.cfg;
+  f.yaw = turnToward(f.yaw, Math.atan2(dx, dz), 6, dt);
+  if (f.ph === 2) { f.phT -= dt; f.arm.rotation.x = -0.4; if (f.phT <= 0) { f.ph = 0; f.arm.rotation.x = 0; } return; }
+  if (f.ph === 1) {
+    f.phT += dt; f.arm.rotation.x = -2.7 * Math.min(1, f.phT / c.tell);
+    if (f.phT < c.tell) return;
+    if (d < c.swingR) mwHurt(c.strike);
+    f.ph = 2; f.phT = c.rest; f.answer = false; f.pop = 0.22; mwScene.remove(pool.swing);
+    tone(200, 70, 0.16, 'square', 0.08); tone(2000, 1300, 0.05, 'square', 0.04);
+    return;
+  }
+  if (d < c.reach) { f.ph = 1; f.phT = 0; pool.swing.position.set(f.x, 0.03, f.z); mwScene.add(pool.swing); tone(330, 990, c.tell, 'sawtooth', 0.04); tone(1800, 2600, c.tell, 'triangle', 0.03); return; }
+  const st = chaseV(c.speed * (f.answer ? c.answer : 1)) * dt; f.x += dx / d * st; f.z += dz / d * st;
+}
+// the Double walks to where he stood delay s ago, mirrored across the space's middle; its copy of his last gag lands where he stood; in the theatre the flats move on its beat
+function mwDouble(M, f, dt, dx, dz, d) {
+  const c = f.cfg, H = f.hist, n = H.length / 2;
+  if (f.histFill) { for (let i = 0; i < n; i++) { H[2 * i] = M.x; H[2 * i + 1] = M.z; } f.histFill = false; f.histI = 0; f.slotT = 0; }
+  f.slotT += dt;
+  while (f.slotT >= c.slot) { f.slotT -= c.slot; H[2 * f.histI] = M.x; H[2 * f.histI + 1] = M.z; f.histI = (f.histI + 1) % n; }
+  // the slot about to be written is the oldest kept
+  const tx = 2 * mwMidX(M) - H[2 * f.histI] - f.x, tz = H[2 * f.histI + 1] - f.z, td = Math.hypot(tx, tz);
+  if (td > 0.01) { const st = Math.min(td, chaseV(c.speed) * dt); f.x += tx / td * st; f.z += tz / td * st; }
+  f.yaw = Math.atan2(dx, dz);
+  if (M.space === 'theatre') theatreU.uBeat.value += dt / N1.theatreFlats.beat;
+  if (f.copyT > 0) {
+    f.copyT -= dt;
+    if (f.copyT <= 0) { f.copyT = 0; if (Math.hypot(M.x - f.cpX, M.z - f.cpZ) < c.copyR) mwHurt(c.strike); mwScene.remove(pool.copyRing); f.pop = 0.18; tone(900, 300, 0.07, 'square', 0.08); }
+  }
+}
 // ----- session 24 batch 3: the last night (GDD "Final night and the ending") -----
+
 function lastNightFight() { return N1.performerFight && NS.night === N1.nights; }
 // what the Performer holds: the fall (his own first act) and one attack per act or ability he bought, in the order he bought them
 function perfList() { return ['fall'].concat(NS.bought.filter((id) => N1.perfAttacks[id] && id !== 'fall')); }
@@ -5359,7 +5566,10 @@ function lightStartR() { return Math.min(N1.lightCap, N1.light.spotR * (1 + N1.l
 function addFoe(kind) {
   const cfg = N1[kind], root = cast[kind];
   const f = { kind, cfg, root, x: cfg.at[0], z: cfg.at[1], yaw: 0, hp: cfg.hp || 1, alive: true, pop: 0, tell: -1, tx: 0, tz: 0, gazeT: 0, judgeT: 0, cling: false, stun: 0, reach: 0, sink: 0, off: 0, gone: false, spotX: 0, spotZ: 0, seen: false, r: kind === 'light' ? lightStartR() : 0, hits: 0, stunT: 0, dark: false, clickT: 0, leaves: 0, tellT: 0, inPrev: false, leftT: -1, moveT: -1, inT: 0, chaseT: 0, loseT: 0, loses: 0, ph: 0, phT: 0,
-    beatT: 0, beatN: 0, strikeOn: false, strikeAt: 0, sx: 0, sz: 1, lift: 0, needle: kind === 'weigher' ? root.getObjectByName('needle') : null, hold: '', holdT: 0 };
+    beatT: 0, beatN: 0, strikeOn: false, strikeAt: 0, sx: 0, sz: 1, lift: 0, needle: kind === 'weigher' ? root.getObjectByName('needle') : null, hold: '', holdT: 0,
+    // session 50 batch 1: the Neighbour's hammer arm and its answer; the Double's record of where he stood (one slot per cfg.slot s over cfg.delay s) and its copy
+    arm: kind === 'neighbour' ? root.getObjectByName('arm') : null, answer: false,
+    hist: kind === 'double' ? new Float32Array(2 * Math.max(1, Math.round(cfg.delay / cfg.slot))) : null, histI: 0, histFill: true, slotT: 0, copyT: 0, cpX: 0, cpZ: 0 };
   if (root.userData.acts) { castClip(root, 'idle'); castFace(root, 0); }
   root.position.set(f.x, 0, f.z); root.rotation.set(0, 0, 0); root.scale.setScalar(1); root.visible = true;
   if (kind === 'light') { f.spotX = 0; f.spotZ = -3; mwScene.remove(pool.glint); mwScene.add(pool.beam, pool.spot, pool.rim); pool.beam.material.opacity = 0.14; pool.spot.material.opacity = 0.32; pool.rim.material.opacity = N1.lightRimOp; }
@@ -5372,7 +5582,9 @@ function enterMW() {
   S.room = false; S.mirror = null; S.mode = 'mw'; S.ended = false;
   setScene('mw');
   for (const f of foes) mwScene.remove(f.root);
-  mwScene.remove(pool.rim, pool.glint, pool.lens, pool.wedge, pool.stripe, pool.weighRing);
+  mwScene.remove(pool.rim, pool.glint, pool.lens, pool.wedge, pool.stripe, pool.weighRing, pool.swing, pool.copyRing);
+  // session 50 batch 1: the house stands again each night
+  houseReset();
   foes.length = 0;
   mwCam.up.set(0, 1, 0);
   el.flash.classList.remove('on');
@@ -5414,11 +5626,13 @@ function mwBuildRoute() {
   const hostOf = (st) => { for (const k of earned) if (N1.mwStyleOf[k] === st) return k; return ''; };
   let mids = [];
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
-  for (const k of earned) { const st = N1.mwStyleOf[k]; if (st && st !== 'corridor' && N1.mwStyles[st] && mids.indexOf(st) < 0) mids.push(st); }
+  // session 50 batch 1: a style is on the route only from its first night (N1.mwFrom)
+  const onTonight = (st) => N1.mwStyles[st] && night >= ((N1.mwFrom || {})[st] || 1);
+  for (const k of earned) { const st = N1.mwStyleOf[k]; if (st && st !== 'corridor' && onTonight(st) && mids.indexOf(st) < 0) mids.push(st); }
   // F50: from night 2, every switched-on room joins: earned and not seen yet, then not earned and not seen yet, then earned seen, then the rest (each group in a mixed order)
   const fill = N1.mwFillNights && night >= 2, seen = RUN.sp || [];
   if (fill) {
-    const all = Object.keys(N1.mwStyles).filter((st) => N1.mwStyles[st] && st !== 'corridor' && st !== 'ring' && Object.keys(N1.mwStyleOf).some((k) => N1.mwStyleOf[k] === st));
+    const all = Object.keys(N1.mwStyles).filter((st) => onTonight(st) && st !== 'corridor' && st !== 'ring' && Object.keys(N1.mwStyleOf).some((k) => N1.mwStyleOf[k] === st));
     const isNew = (st) => seen.indexOf(st) < 0, earn = (st) => mids.indexOf(st) >= 0;
     mids = [].concat(shuffle(all.filter((st) => earn(st) && isNew(st))), shuffle(all.filter((st) => !earn(st) && isNew(st))),
       shuffle(all.filter((st) => earn(st) && !isNew(st))), shuffle(all.filter((st) => !earn(st) && !isNew(st))));
@@ -5539,7 +5753,8 @@ function mwLeaveLeg() {
     if (f.dark) continue;
     mwScene.remove(f.root); f.root.position.y = 0; foes.splice(i, 1);
   }
-  mwScene.remove(pool.ring, pool.lens, pool.wedge, pool.stripe, pool.weighRing);
+  mwScene.remove(pool.ring, pool.lens, pool.wedge, pool.stripe, pool.weighRing, pool.swing, pool.copyRing);
+  for (const f of foes) { f.copyT = 0; f.answer = false; f.histFill = true; if (f.arm) f.arm.rotation.x = 0; }
   for (const sh of pool.shards) if (sh.on) { sh.on = false; mwScene.remove(sh.m); NS.mw.shards++; }
   NS.mw.roll = 0;
 }
@@ -5590,6 +5805,8 @@ function mwRoster() {
   // session 24 (GDD monster table): the soldier drill brings the Sergeant, the talking scale the Weigher
   if (NS.act === 'drill') r.push('sergeant');
   if (NS.act === 'scale') r.push('weigher');
+  // session 50 batch 1 (GDD monster table): tit-for-tat brings the Neighbour
+  if (NS.act === 'trade') r.push('neighbour');
   return r;
 }
 function mwFeed(f) { const falls = NS.hurt ? NS.hurt.falls : 0; if (f.kind === 'whisper') { f.hp += falls * N1.whisperFeed.hp; f.speedMul = 1 + falls * N1.whisperFeed.speed; } }
@@ -5702,6 +5919,14 @@ function gag(kind, mouse) {
     M.pieOn = true; M.pieX = M.x; M.pieZ = M.z; M.pieDX = dx / l; M.pieDZ = dz / l; M.pieD = 0;
     mwScene.add(pool.pie);
   }
+  // session 50 batch 1: the Double throws it back a beat late at where he stood (its ring shows at once)
+  for (let i = 0; i < foes.length; i++) {
+    const f = foes[i];
+    if (f.kind !== 'double' || !f.alive || f.escT > 0 || f.copyT > 0) continue;
+    f.copyT = f.cfg.delay; f.cpX = M.x; f.cpZ = M.z; pool.copyRing.position.set(M.x, 0.03, M.z); mwScene.add(pool.copyRing);
+    tone(520, 1040, f.cfg.delay, 'triangle', 0.04); tone(2400, 2600, 0.05, 'square', 0.03);
+  }
+
 }
 // what a gag just cost shows beside the Laughs count; the first spend explains it once
 function mwSpent(M, n) { M.spent = n; M.spentT = N1.spendShow; if (!M.costTold) { M.costTold = true; tip(TIPS.cost); } }
@@ -5716,6 +5941,8 @@ function hitFoe(f, dmg, fromX, fromZ) {
   if (f.kind === 'performer') { if (f.show) return; if (f.answers && f.ansT < 0) { f.ansT = 0; mwScene.add(pool.ring); tone(N1.perfAttacks.trade.hz[0], N1.perfAttacks.trade.hz[1], N1.perfAttacks.trade.tell, 'sawtooth', 0.05); } }
   // session 24: on the drum beat the Sergeant parries; between beats the gag lands
   if (f.kind === 'sergeant' && Math.min(f.beatT, f.cfg.beat - f.beatT) < f.cfg.onBeat) { tip(TIPS.sergeantParry); f.pop = 0.1; tone(1500, 1400, 0.05, 'square', 0.05); return; }
+  // session 50 batch 1: tit-for-tat: a gag that lands on the Neighbour breaks a piece of his house (in the house), and once up it answers
+  if (f.kind === 'neighbour') { f.answer = true; if (NS.mw.space === 'house') houseBreak(); }
   if (N1.mwEscape) { escKnock(f, fromX, fromZ); return; }
   f.hp -= dmg; f.pop = 0.18; f.hold = 'hit'; f.holdT = N1.foeHitClip;
   if (f.hp <= 0) killFoe(f);
@@ -5736,6 +5963,8 @@ function killFoe(f) {
   if (f.kind === 'stare') mwScene.remove(pool.lens, pool.wedge);
   if (f.kind === 'sergeant') { f.strikeOn = false; mwScene.remove(pool.stripe); }
   if (f.kind === 'weigher') { f.lift = 0; mwScene.remove(pool.weighRing); }
+  if (f.kind === 'neighbour') { f.ph = 0; mwScene.remove(pool.swing); }
+  if (f.kind === 'double') { f.copyT = 0; mwScene.remove(pool.copyRing); }
   if (!N1.mwDriveOff) dropShards(f.kind === 'light' ? f.spotX : f.x, f.kind === 'light' ? f.spotZ : f.z, f.cfg.shards);
   tone(1600, 600, 0.35, 'triangle', 0.07);
 }
@@ -5770,6 +5999,8 @@ const TIPS = {
   sergeant: 'The Sergeant marches to the drum and parries on the beat. Hit it between the beats.',
   sergeantParry: 'On the beat it parries. Hit between the drums.',
   weigher: 'The Weigher grows heavier the more Laughs you hold. Spend them and it gets lighter.',
+  neighbour: 'The Neighbour pays back every blow. Every gag on it breaks your house.',
+  double: 'The Double copies your gags a beat late. Gag, then step.',
 };
 // ----- escape (panel design/PANEL-mirror-escape-25nov.md: E1, E2, X1a, X2, X3, X4, X5) -----
 // the arena's pale door across the ring, built once; shown only when the Mirror World is an escape and he is in the ring
@@ -5793,7 +6024,7 @@ function escEnter(M) {
   // the escape line goes before the space's own tip (queued by mwEnterLeg)
   if (M.tips.indexOf(N1.escTip) < 0 && M.tip !== N1.escTip) M.tips.unshift(N1.escTip);
   let g = null;
-  for (const k of M.group || []) { if (k === 'light') continue; g = foes.find((f) => f.kind === k && f.alive); if (g) break; }
+  for (const k of M.group || []) { if (k === 'light' || N1.escNoGuard.indexOf(k) >= 0) continue; g = foes.find((f) => f.kind === k && f.alive); if (g) break; }
   if (!g) return;
   const ax = M.x - dx, az = M.z - dz, l = Math.hypot(ax, az) || 1;
   g.x = dx + ax / l * N1.escGuard; g.z = dz + az / l * N1.escGuard;
@@ -5808,6 +6039,8 @@ function escKnock(f, fromX, fromZ) {
   if (f.kind === 'stare') mwScene.remove(pool.lens, pool.wedge);
   if (f.kind === 'sergeant') mwScene.remove(pool.stripe);
   if (f.kind === 'weigher') mwScene.remove(pool.weighRing);
+  if (f.kind === 'neighbour') { f.ph = 0; f.phT = 0; f.arm.rotation.x = 0; mwScene.remove(pool.swing); }
+  if (f.kind === 'double') { f.copyT = 0; mwScene.remove(pool.copyRing); }
   f.pop = 0.18; f.hold = 'hit'; f.holdT = N1.foeHitClip;
   tone(700, 160, 0.25, 'triangle', 0.08); tone(2200, 1400, 0.08, 'square', 0.04);
 }
@@ -5876,6 +6109,7 @@ function updateMW(dt) {
   else if (M.space === 'ring') { alive = mwFoes(M, dt); mwEntry(M, dt, alive); mwShards(M, dt, alive + M.queue.length, true); }
   else if (M.space === 'corridor') { mwCorridor(M, dt); if (foes.length) { alive = mwFoes(M, dt); mwShards(M, dt, 1, false); } }
   else { alive = mwFoes(M, dt); mwShards(M, dt, alive, false); if (!N1.mwEscape) mwRoomOpen(M, alive); if (M.space === 'void') voidLineDraw(M); }
+  if (NS.houseFalling) houseFall(dt);
   mwGnaw(M, dt, alive);
   mwToll(M, dt);
   mwCamera(M, dt);
@@ -6137,6 +6371,8 @@ function mwFoes(M, dt) {
     else if (f.kind === 'shame') mwShame(M, f, dt, dx, dz, d);
     else if (f.kind === 'sergeant') mwSergeant(M, f, dt, dx, dz, d);
     else if (f.kind === 'weigher') mwWeigher(M, f, dt, dx, dz, d);
+    else if (f.kind === 'neighbour') mwNeighbour(M, f, dt, dx, dz, d);
+    else if (f.kind === 'double') mwDouble(M, f, dt, dx, dz, d);
     else if (f.kind === 'performer') mwPerformer(M, f, dt, dx, dz, d);
     if (f.pop > 0) f.pop -= dt;
     f.root.scale.setScalar(1 + Math.max(0, f.pop) * 0.9);
@@ -6395,7 +6631,7 @@ function endCard() {
 }
 
 // test hook for night-1 checks (read-mostly; session 25: killFoe for smoke_nights.cjs, which puts each space's figures down directly; stepFrame for gpu_night1.mjs)
-window.__night = { fallPay, chaseV, mwParSecs, addFoe, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, boxRoom, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
+window.__night = { fallPay, chaseV, mwParSecs, addFoe, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
 // test hook for smoke_walk.cjs (read-only use outside the checks)
 window.__walkTest = { CONFIG, renderer, scene, camera, chars, performers, input, renderFrame, cutTo, free, roomScene, roomCam, room, begin, turnRoom, get plateMat() { return plateMat; } };
 boot().catch((e) => { S.error = String(e && e.message || e); el.state.textContent = 'Failed to load: ' + S.error; if (n1) el.loadState.textContent = 'Failed to load: ' + S.error; console.error(e); });

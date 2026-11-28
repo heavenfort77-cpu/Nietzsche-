@@ -85,7 +85,7 @@ const SEEN = { 1: [], 2: ['photo'], 3: ['photo', 'void', 'parade'], 4: ['photo',
           const st = M.space, P = N.boxRoom(st), V = N1.voidRoom, s = M.route[leg].v === 1 ? -1 : 1, out = { st, v: M.route[leg].v || 0, vs: M.vs };
           if (P) {
             out.start = +(M.x - P.at[0]).toFixed(3); out.wantStart = s * P.start[0];
-            const door = st === 'photo' ? NS.photoDoor : st === 'parade' ? NS.paradeDoor : NS.tiltDoor;
+            const door = N.roomDoor(st);
             door.updateMatrixWorld(true); door.getWorldPosition(v3); out.door = +(v3.x - P.at[0]).toFixed(3); out.wantDoor = s * P.doorX;
             const guard = (M.group || []).find((k) => k !== 'light');
             out.figs = N.foes.filter((f) => f.alive && f.kind !== guard && P.foes[f.kind]).map((f) => [f.kind, +(f.x - P.at[0]).toFixed(3), s * P.foes[f.kind][0]]);

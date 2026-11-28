@@ -96,7 +96,7 @@ const TOUCH = async (kinds) => {
   // the Performer is loaded only on the last night (the run hash of probe_s44_escape.cjs)
   // session 49 (seven nights): the last night is night 7
   const LAST = '#n=7&m=6&s=60&b=&t=sweep.scale.drill&lo=1';
-  for (const [hash, kinds] of [['', ['whisper', 'stare', 'shame', 'sergeant', 'weigher']], [LAST, ['performer']]]) {
+  for (const [hash, kinds] of [['', ['whisper', 'stare', 'shame', 'sergeant', 'weigher', 'neighbour', 'double']], [LAST, ['performer']]]) {
     const pg = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
     pg.on('pageerror', (e) => errs.push(String(e)));
     await pg.goto(`http://127.0.0.1:${srv.address().port}/${PAGE}${hash}`); if (hash) await pg.reload();
