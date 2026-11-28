@@ -1,0 +1,10 @@
+entry 2: step0/probe_s47_b2.cjs sha a2a9f04
+PASS item 1: the logo goes at once on night 2, after about 2.8 s on night 1 | {"night1Ms":4609,"night2Ms":177}
+PASS item 3: night 1 board has the fall only | ["fall"]
+PASS item 3: night 1 shows one paper note covering the baked cards | ["note paper"]
+PASS item 3: night 2 board still has the fall and tonight's tryout | ["fall","sweep"]
+PASS item 4: seven shards show as one symbol and x7 | {"icons":1,"text":"×7"}
+PASS item 7: the child's button says Press FALL | "Press FALL"
+PASS no page errors | []
+RESULT s47 b2 7 of 7 pass
+exit 0, 14 s
