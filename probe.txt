@@ -1,0 +1,16 @@
+entry 0: step0/probe_s48_b2.cjs sha 4d362df
+FAIL mirror: no line tells him to sit (he does not sit there) | {"sitLines":["\"Turn to the mirror wall and sit.\""],"label":"Sit at the mirror","anim":"none","running":0,"bg":"rgb(42, 47, 56)"}
+FAIL mirror: "Face the mirror" pulses | {"sitLines":["\"Turn to the mirror wall and sit.\""],"label":"Sit at the mirror","anim":"none","running":0,"bg":"rgb(42, 47, 56)"}
+FAIL whiteface: before the rope nothing stops him | {"scene":"wf","stopped":1,"y":9.4,"card":true,"running":false}
+FAIL whiteface: night 1, past the rope he is stopped, no page over the picture | {"scene":"wf","stopped":1,"y":11.6,"card":true,"running":false}
+PASS whiteface: night 1, he is held while it speaks | {"y0":[-0.3,11.600000000000001],"y1":[-0.3,11.600000000000001]}
+FAIL whiteface: night 1, it walks into his way without touching him | {"ahead":null,"side":null,"minD":9,"need":0.77,"want":"Hey. Stop.","card":true}
+FAIL whiteface: night 1, tonight's line in a bubble over it, inside the picture | {"shown":false}
+FAIL night 1: run | "TimeoutError: page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#wfBub #wfNext')\n"
+PASS whiteface: a test jump past the line does not stop him | {"scene":"walk","stopped":0,"y":13.3}
+FAIL whiteface: night 2, past the rope he is stopped, no page over the picture | {"scene":"walk","stopped":0,"y":13.5,"card":false,"running":true}
+FAIL night 2: run | "Error: not stopped"
+FAIL whiteface: night 2's line differs from night 1's | [""]
+PASS no page errors | []
+RESULT s48 b2 3 of 13 pass
+exit 1, 121 s
