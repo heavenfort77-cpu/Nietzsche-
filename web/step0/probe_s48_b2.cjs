@@ -67,12 +67,13 @@ async function open(b, hash) {
           const sitLines = (JSON.stringify(N.N1).match(/"[^"]*mirror[^"]*"/gi) || []).filter((s) => /\bsit\b/i.test(s));
           const label = W.CONFIG.binds.sit.label;
           const was = [bar.className, sit.className]; bar.classList.remove('hidden'); sit.classList.remove('hidden');
-          const cs = getComputedStyle(sit), out = { sitLines, label, anim: cs.animationName, running: sit.getAnimations().length, bg: cs.backgroundColor };
+          const cs = getComputedStyle(sit), ring = getComputedStyle(sit, '::after'), box0 = sit.getBoundingClientRect();
+          const out = { sitLines, label, anim: ring.animationName, running: sit.getAnimations({ subtree: true }).length, still: cs.animationName === 'none', bg: cs.backgroundColor };
           bar.className = was[0]; sit.className = was[1];
           return out;
         });
         report(m.sitLines.length === 0 && !/\bsit\b/i.test(m.label), 'mirror: no line tells him to sit (he does not sit there)', m);
-        report(m.anim === 'sitPulse' && m.running > 0, 'mirror: "Face the mirror" pulses', m);
+        report(m.anim === 'sitPulse' && m.running > 0 && m.still, 'mirror: "Face the mirror" pulses (a ring round it; the button stays still to tap)', m);
       }
       await toCorridor(pg);
       const cable = await pg.evaluate(() => window.__night.N1.cableY);
