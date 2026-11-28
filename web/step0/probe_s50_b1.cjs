@@ -6,7 +6,7 @@
 //   0.4 s and costs its strike when he stays, nothing when he steps away; once knocked over it answers.
 // The theatre: the Double stands where he stood a beat (delay) ago, mirrored across the stage's middle; it copies a gag a beat late at the spot he
 //   stood (costs when he stays, nothing when he steps away), copies nothing while knocked over, and is never the guard; the flats move on its beat.
-// Prints a play-size picture of each room as base64 between BEGIN FILE and END FILE.
+// Prints a play-size picture of each room (the canvas, 1280x720) as base64 between BEGIN FILE and END FILE.
 // MUT=from serves N1.mwFrom from night 1 (the night 1-2 steps must FAIL); MUT=notit without the house break (the break steps must FAIL);
 // MUT=nocopy without the Double's copy (the copy steps must FAIL). Ends with RESULT s50 b1 n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs');
@@ -36,6 +36,8 @@ async function open(b, hash) {
   await pg.waitForSelector('#logo.hidden', { state: 'attached', timeout: 30000 });
   return { ctx, pg, errs };
 }
+// the game's own picture: one frame drawn, then the canvas read in the same task (the title curtain covers the page in this probe)
+const GRAB = () => { const N = window.__night; N.stepFrame(1 / 60); return document.getElementById('gl').toDataURL('image/jpeg', 0.85).split(',')[1]; };
 const routes = (c) => {
   const N = window.__night, NS = N.NS, out = [];
   NS.act = c.act; NS.actInfo = { scene: 'results', perfects: c.p, goods: 2, misses: c.m, actLaughs: 40, mask: 1 };
@@ -118,7 +120,7 @@ const into = (leg) => {
     report(sw.stay.drop >= 7.5 && sw.stay.tellSecs >= 0.4, 'the house: staying in the swing costs its strike, after a tell of at least 0.4 s', sw.stay);
     report(sw.step.drop < 0.5, 'the house: stepping away during the tell costs nothing', sw.step);
     await pg.evaluate(() => { const N = window.__night, M = N.NS.mw, f = N.foes.find((q) => q.kind === 'neighbour'), P = N.boxRoom('house'); f.ph = 0; f.x = P.at[0] + 0.8; f.z = P.at[1] - 0.4; M.x = P.at[0] - 1.6; M.z = P.at[1] + 0.6; M.tips.length = 0; N.stepFrame(1 / 60); });
-    const shotH = await pg.screenshot({ type: 'jpeg', quality: 80 });
+    const shotH = await pg.evaluate(GRAB);
 
     // ----- the theatre -----
     const t0 = await pg.evaluate(into, 2);
@@ -157,9 +159,9 @@ const into = (leg) => {
     report(cp.step.queued >= 0.4 && cp.step.drop < 0.5, 'the theatre: stepping away from the copy costs nothing', cp.step);
     report(cp.knocked.escT > 0 && cp.knocked.copyT === 0, 'the theatre: knocked over, it copies nothing', cp.knocked);
     await pg.evaluate(() => { const N = window.__night, M = N.NS.mw, P = N.boxRoom('theatre'), f = N.foes.find((q) => q.kind === 'double'); f.escT = 0; f.root.rotation.x = 0; f.copyT = 0; M.tips.length = 0; for (let i = 0; i < 80; i++) { M.x = P.at[0] - 1.6; M.z = P.at[1] + 0.8; N.stepFrame(1 / 60); } });
-    const shotT = await pg.screenshot({ type: 'jpeg', quality: 80 });
+    const shotT = await pg.evaluate(GRAB);
     report(!errs.length, 'night 3: no page errors', errs.slice(0, 3));
-    for (const [name, buf] of [['s50-house-front.jpg', shotH], ['s50-toy-theatre.jpg', shotT]]) { console.log(`BEGIN FILE ${name} ${buf.length}`); console.log(buf.toString('base64').replace(/(.{1000})/g, '$1\n')); console.log('END FILE'); }
+    for (const [name, b64] of [['s50-house-front.jpg', shotH], ['s50-toy-theatre.jpg', shotT]]) { console.log(`BEGIN FILE ${name} ${b64.length}`); console.log(b64.replace(/(.{1000})/g, '$1\n')); console.log('END FILE'); }
     await ctx.close();
   }
   console.log(`RESULT s50 b1 ${pass} of ${all} pass`);

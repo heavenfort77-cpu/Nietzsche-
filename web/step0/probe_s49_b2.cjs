@@ -87,7 +87,7 @@ const SEEN = { 1: [], 2: ['photo'], 3: ['photo', 'void', 'parade'], 4: ['photo',
             out.start = +(M.x - P.at[0]).toFixed(3); out.wantStart = s * P.start[0];
             const door = N.roomDoor(st);
             door.updateMatrixWorld(true); door.getWorldPosition(v3); out.door = +(v3.x - P.at[0]).toFixed(3); out.wantDoor = s * P.doorX;
-            const guard = (M.group || []).find((k) => k !== 'light');
+            const guard = (M.group || []).find((k) => k !== 'light' && (N1.escNoGuard || []).indexOf(k) < 0);
             out.figs = N.foes.filter((f) => f.alive && f.kind !== guard && P.foes[f.kind]).map((f) => [f.kind, +(f.x - P.at[0]).toFixed(3), s * P.foes[f.kind][0]]);
             M.x = P.at[0] + s * P.doorX; M.z = P.at[1] - P.half[1] + 0.32;
           } else {
