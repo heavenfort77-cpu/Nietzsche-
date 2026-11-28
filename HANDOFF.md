@@ -306,6 +306,13 @@ New session after 3 batch commits, after any context summary, or when the owner 
 
 ## Next step
 
+Session 49 (session 48 closed at 3 batches, all on main efe55c3; itch zip `clown_s48_efe55c3_itch.zip` sent 28 Nov):
+- Owner first: plays the zip on his phone, opened from storage as before: night 1 -> Go on to night 2 must load (F54); the whiteface past the rope (bubble, its walk into his way); his thought bubble; the pulsing Face the mirror; the wings wall colour. Numbers to tune: `N1.wfPastRope` 0.9, `wfBlock` 1.05, `wfWalk` 1.6; wall colour `P['flat']` in `build_walk.py` (plates need a runner render: `tools/probe_ci.sh "step0/walk/render_ci.cjs" <branch>`).
+- Then the owner's 28 Nov 21:32 items 5 (each act its own move, words and button on the fall's timing game) and 6 (Mirror World shakes and sways from night 2), one batch each.
+- Night-1 smoke land is 37 of 68 on main before session 48 (run 74, 6ddefc5) and after each batch (runs 73, 75): broken by a change before this session (lead's guess, unproven: session 47 batch 3's whiteface card; first failing step "act board on the room wall, no board card", then the crew verb steps). Cause not found; for the checks session (50) by the fault rule, with a control run on 3cd3a65.
+- Seen in the owner's 22:20 screenshot, not changed: on the room view the goal line covers part of "Into the Mirror: 30 Laughs" at the top right.
+- Not on a real phone yet: the hosted night frame (F54), the bubbles' size on a phone portrait screen.
+
 Session 48: the owner's 28 Nov 21:32 items still open, one batch each:
 - Item 5: "the timing game for fall is perfect. other act use the same timing game but the act must be different: replace the fall, word and action for respective act." Each act (sweep, scale, drill, trade) keeps the fall's timing game but gets its own move, words and button label in place of the fall (today they all play the fall: `N1.actFallNote`, the live fall act).
 - Item 6: "the first mirror world is ok for first night but the subsequent night the mirror world must shake and sway to signify breakdown." From night 2 the Mirror World camera shakes and sways, more each night (CONFIG values, a switch; fairness: tells must stay readable).
