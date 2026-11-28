@@ -56,7 +56,7 @@ const report = (ok, name, info) => { all++; if (ok) pass++; console.log(`${ok ? 
     report(st.gone.every((x) => !x.inScene), 'C1: driven off figures have left the space', st.gone);
     await pg.evaluate(() => { const N = window.__night, M = N.NS.mw, P = N.boxRoom(M.space); M.x = P.at[0] + P.doorX; M.z = P.at[1] - P.half[1] + 0.31; });
     const inRing = await pg.waitForFunction(() => window.__night.NS.mw.space === 'ring', null, { timeout: 60000 }).then(() => true, () => false);
-    const pay = await pg.evaluate(() => { const N = window.__night, M = N.NS.mw; return { glass: M.shards, want: N.N1.mwSpacePay, tip: M.tip + ' / ' + M.tips.join(' / '), tipWant: (N.N1.mwSpacePayTip || '').replace('{n}', N.N1.mwSpacePay) }; });
+    const pay = await pg.evaluate(() => { const N = window.__night, M = N.NS.mw; return { glass: M.shards, want: N.N1.mwSpacePay, tip: M.tip + ' / ' + M.tips.join(' / '), tipWant: (N.N1.mwSpacePayTip || '').replace('{sym}', N.N1.shardSym || '').replace('{n}', N.N1.mwSpacePay) }; });
     report(inRing && pay.want > 0 && pay.glass === pay.want && pay.tip.indexOf(pay.tipWant) >= 0, 'C1: getting out of the room pays its glass, with the tip', pay);
     if (inRing) {
       await pg.waitForFunction(() => window.__night.foes.some((f) => f.alive), null, { timeout: 120000 }).catch(() => {});
