@@ -1,0 +1,12 @@
+entry 1: MUT=old step0/probe_s47_b3.cjs sha a2a9f04
+FAIL item 2: night 1, walking past, the whiteface stops him with tonight's line | {"scene":"walk","card":false,"running":true,"text":""}
+FAIL item 2: night 1, his thought follows | ""
+FAIL item 2: night 1, Keep walking returns to the walk | {"scene":"walk","running":true,"card":true}
+FAIL item 8: night 1, the Mirror World pages in order, then Go starts it | {"titles":[],"after":{"scene":"mw","running":true}}
+FAIL item 9: the card after the mirror says what the wipe means (win) and that no paint comes off (loss) | {"win":"Wipe away one line of paint","lose":"Stand up"}
+FAIL night 2: run | "TimeoutError: page.waitForFunction: Timeout 120000ms exceeded."
+FAIL item 2: night 2's whiteface line differs from night 1's | [""]
+FAIL contrast: card text and overlay lines on a backing at least 85% opaque, 7:1 or more | {"bad":[{"el":"quote","color":"rgb(234, 223, 207)","bg":"rgba(0, 0, 0, 0)","ratio":16,"alpha":0},{"el":"SMALL","color":"rgb(228, 216, 196)","bg":"rgba(0, 0, 0, 0)","ratio":14.9,"alpha":0},{"el":"P","color":"rgb(234, 223, 207)","bg":"rgba(0, 0, 0, 0)","ratio":16,"alpha":0},{"el":"#hint","color":"rgb(243, 234, 217)","bg":"rgba(0, 0, 0, 0)","ratio":17.6,"alpha":0},{"el":"#goal","color":"rgb(240, 210, 122)","bg":"rgba(0, 0, 0, 0)","ratio":14.2,"alpha":0},{"el":"#thought","color":"rgb(240, 210, 122)","bg":"rgba(0, 0, 0, 0)","ratio":14.2,"alpha":0},{"el":"#mwTip","color":"rgb(201, 213, 215)","bg":"rgba(0, 0, 0, 0)","ratio":14,"alpha":0},{"el":"#verbCap","color":"rgb(255, 243, 207)","bg":"rgba(0, 0, 0, 0)","ratio":19,"alpha":0}],"n":8}
+PASS no page errors | []
+RESULT s47 b3 1 of 9 pass
+exit 0, 294 s
