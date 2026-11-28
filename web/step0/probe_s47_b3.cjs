@@ -41,7 +41,8 @@ const cross = (jump) => new Promise((res) => {
   N.NS.verbs.fall = true; S.x = -0.3; S.y = line - 0.4;
   if (jump) { requestAnimationFrame(() => { S.y = line + 1.0; setTimeout(() => res({ scene: N.NS.scene, card: !!document.getElementById('card_wf') }), 1500); }); return; }
   let k = 0;
-  const f = () => { if (N.NS.scene !== 'walk' || k > 30) return res({ scene: N.NS.scene, card: !!document.getElementById('card_wf'), running: S.running, text: (document.getElementById('card_wf') || {}).innerText || '' }); S.y += 0.05; k++; requestAnimationFrame(f); };
+  const tr = [];
+  const f = () => { if (k % 6 === 0) tr.push([+S.y.toFixed(2), N.NS.wfPrevY === undefined ? null : +N.NS.wfPrevY.toFixed(2), S.mode, !!S.room, N.NS.wfStopped || 0, S.back, S.ended]); if (N.NS.scene !== 'walk' || k > 30) return res({ scene: N.NS.scene, card: !!document.getElementById('card_wf'), running: S.running, text: (document.getElementById('card_wf') || {}).innerText || '', line: +line.toFixed(2), tr: (document.getElementById('card_wf') ? [] : tr) }); S.y += 0.05; k++; requestAnimationFrame(f); };
   requestAnimationFrame(f);
 });
 async function open(b, hash) {
