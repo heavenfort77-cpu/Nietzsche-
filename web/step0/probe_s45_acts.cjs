@@ -1,6 +1,6 @@
 // Session 45 batch 3 probe (owner 25 Nov 20:04: "first night thought, second night thought and third night thought are all diff." and
 // "all act use the same timing game as fall."). Runs on CI (tools/probe_ci.sh), phone 390x844, software GL, test-side placement in the light.
-// Nights 1-3, each with that night's tryout act (night 1 the sweep, night 2 the scale, night 3 the drill): the act's note gives its own line for the
+// Nights 1-3, each with that night's tryout act (owner 28 Nov: night 1 the fall, night 2 the sweep, night 3 the scale): the act's note gives its own line for the
 // fall's timing game (in the note's text, behind its "More" fold as for the fall) and no "Try it"; after Do it and the walk he is in the live fall act (walk into the light, Fall on the crash); a press on the lit
 // gold button lands perfect or good; the act's three falls end it and its result is the fall's (three grades). Before the walk ends, his thought after the
 // child is that night's own line, and the three nights' lines all differ. MUT=off serves the page as before (acts on the cue page, night 3 the night-1 line).
@@ -36,7 +36,8 @@ async function toCorridor(pg, act) {
   await pg.waitForFunction(() => window.__night.NS.scene === 'walk' && window.__night.S.running, null, { timeout: 120000 });
 }
 
-const ACTS = [{ n: 1, re: /^(Light sweep|The sweep)$/, id: 'sweep' }, { n: 2, re: /^(The talking scale|The scale)$/, id: 'scale' }, { n: 3, re: /^(Soldier drill|The drill)$/, id: 'drill' }];
+// owner 28 Nov: night 1's board has the fall only; the tryouts moved one night later (sweep night 2, scale night 3, drill night 4, past the free build)
+const ACTS = [{ n: 1, re: /^(The fall)$/, id: 'fall' }, { n: 2, re: /^(Light sweep|The sweep)$/, id: 'sweep' }, { n: 3, re: /^(The talking scale|The scale)$/, id: 'scale' }];
 // one fall in the light: on the first lit frame the page presses the gold button; resolves with the grade when its result shows
 const oneFall = () => new Promise((res) => {
   const N = window.__night, A = N.NS.A, F = A.F, btn = document.getElementById('fallBtn'), n0 = F.grades.length;
@@ -66,7 +67,7 @@ const oneFall = () => new Promise((res) => {
       await pg.evaluate(() => { window.__noteLog = []; new MutationObserver(() => { const d = document.querySelector('.parchment'); if (d && document.getElementById('perform')) window.__noteLog.push({ h: (d.querySelector('h2') || {}).textContent, shown: d.innerText, text: d.textContent, tryBtn: !!document.getElementById('tryAct') }); }).observe(document.body, { childList: true, subtree: true }); });
       await toCorridor(pg, a.re);
       const note = await pg.evaluate(() => window.__noteLog[window.__noteLog.length - 1] || null);
-      const want = await pg.evaluate((id) => window.__night.N1.actFallNote && window.__night.N1.actFallNote[id], a.id);
+      const want = await pg.evaluate((id) => { const N1 = window.__night.N1; return (N1.actFallNote && N1.actFallNote[id]) || (id === 'fall' ? N1.fallText.note : undefined); }, a.id);
       report(!!note && !!want && note.text.indexOf(want) >= 0 && !note.tryBtn, `night ${a.n}, ${a.id}: the note gives the act's line for the fall's timing game, no "Try it"`, { note, want });
       // his thought after the child, before the walk ends
       await pg.evaluate(() => { const N = window.__night; N.NS.belong = 1; for (const m of N.crew) if (m.cd.id === 'child') m.saidT = 0; });

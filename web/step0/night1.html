@@ -1259,7 +1259,8 @@ const N1 = Object.freeze({
     { id: 'trade', title: 'Tit-for-tat', short: 'Tit-for-tat', goal: 'Break his hat each time he breaks yours.', line: 'The neighbour breaks your hat, you break his. Each turn comes back faster.', game: 'trade' },
   ],
   // tonight's tryout, by night (GDD step 5: the acts he owns plus one unowned tryout each night); an owned one passes to the next in this list
-  tryouts: ['sweep', 'scale', 'drill'],
+  // owner 28 Nov 21:4x (with item 3, night 1 the fall only): every tryout one night later, sweep night 2, scale night 3, drill night 4 (index 0 = night 1: none)
+  tryouts: ['', 'sweep', 'scale', 'drill'],
   // the note's ownership line from night 2 on: his own act, tonight's tryout
   ownText: 'Yours.', tryText: 'Tried out tonight, free. Buy it at the mirror and it is yours.',
   // from night 2 the board is laid out in slots of paper notes (Blender x span m, gap between notes m, note height m) that cover the baked night-1 cards
