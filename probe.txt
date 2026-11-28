@@ -1,0 +1,45 @@
+entry 5: step0/probe_s44_faults.cjs sha a2a9f04
+PASS desk night 3 board wall: no text over other text | {"overlaps":[],"where":{"goal":[519,30,761,50],"goalShown":true,"notes":[["The fall",[349,73,640,307]],["The scale",[645,73,928,307]]]}}
+PASS desk night 2 board wall: no text over other text | {"overlaps":[],"where":{"goal":[519,30,761,50],"goalShown":true,"notes":[["The fall",[349,73,640,307]],["The sweep",[645,73,928,307]]]}}
+PASS desk night 1 board wall: no text over other text | {"overlaps":[],"where":{"goal":[519,30,761,50],"goalShown":true,"notes":[["The fall",[350,73,930,307]]]}}
+PASS desk mirror paint: nothing of the glass drawn over him | {"kind":"paint","press":false,"him":3991,"webgl":0,"page":0,"rect":[512,315,765,490]}
+PASS desk mirror paint: no text over other text | []
+PASS desk mirror entry: nothing of the glass drawn over him | {"kind":"entry","press":false,"him":14003,"webgl":0,"page":0,"rect":[498,220,789,720]}
+PASS desk mirror entry: no text over other text | []
+PASS desk mirror after: nothing of the glass drawn over him | {"kind":"after","press":false,"him":7998,"webgl":0,"page":0,"rect":[498,220,789,720]}
+PASS desk mirror after: no text over other text | []
+PASS desk mirror shop: nothing of the glass drawn over him | {"kind":"shop","press":false,"him":8370,"webgl":0,"page":0,"rect":[498,220,789,720]}
+PASS desk mirror shop: no text over other text | []
+PASS desk mirror press: nothing of the glass drawn over him | {"kind":"entry","press":true,"him":31118,"webgl":0,"page":0,"rect":[283,-399,767,1461]}
+PASS desk mirror press: no text over other text | []
+PASS desk no page errors | []
+PASS phone night 3 board wall: no text over other text | {"overlaps":[],"where":{"goal":[74,288,316,307],"goalShown":true,"notes":[["The fall",[106,335,195,406]],["The scale",[197,335,283,406]]]}}
+PASS phone night 2 board wall: no text over other text | {"overlaps":[],"where":{"goal":[74,288,316,307],"goalShown":true,"notes":[["The fall",[106,335,195,406]],["The sweep",[197,335,283,406]]]}}
+PASS phone night 1 board wall: no text over other text | {"overlaps":[],"where":{"goal":[74,288,316,307],"goalShown":true,"notes":[["The fall",[107,335,284,406]]]}}
+PASS phone mirror paint: nothing of the glass drawn over him | {"kind":"paint","press":false,"him":313,"webgl":0,"page":0,"rect":[156,95,234,149]}
+PASS phone mirror paint: no text over other text | []
+PASS phone mirror entry: nothing of the glass drawn over him | {"kind":"entry","press":false,"him":1204,"webgl":0,"page":0,"rect":[151,67,241,219]}
+PASS phone mirror entry: no text over other text | []
+PASS phone mirror after: nothing of the glass drawn over him | {"kind":"after","press":false,"him":645,"webgl":0,"page":0,"rect":[151,67,241,219]}
+PASS phone mirror after: no text over other text | []
+PASS phone mirror shop: nothing of the glass drawn over him | {"kind":"shop","press":false,"him":701,"webgl":0,"page":0,"rect":[151,67,241,219]}
+PASS phone mirror shop: no text over other text | []
+PASS phone mirror press: nothing of the glass drawn over him | {"kind":"entry","press":true,"him":2346,"webgl":0,"page":0,"rect":[86,-121,234,446]}
+PASS phone mirror press: no text over other text | []
+PASS phone no page errors | []
+PASS land night 3 board wall: no text over other text | {"overlaps":[],"where":{"goal":[301,173,543,192],"goalShown":true,"notes":[["The fall",[265,40,422,167]],["The scale",[425,40,578,167]]]}}
+PASS land night 2 board wall: no text over other text | {"overlaps":[],"where":{"goal":[301,173,543,192],"goalShown":true,"notes":[["The fall",[265,40,422,167]],["The sweep",[425,40,578,167]]]}}
+PASS land night 1 board wall: no text over other text | {"overlaps":[],"where":{"goal":[301,173,543,192],"goalShown":true,"notes":[["The fall",[265,40,579,167]]]}}
+PASS land mirror paint: nothing of the glass drawn over him | {"kind":"paint","press":false,"him":1101,"webgl":0,"page":0,"rect":[277,170,415,265]}
+PASS land mirror paint: no text over other text | []
+PASS land mirror entry: nothing of the glass drawn over him | {"kind":"entry","press":false,"him":3993,"webgl":0,"page":0,"rect":[269,119,427,389]}
+PASS land mirror entry: no text over other text | []
+PASS land mirror after: nothing of the glass drawn over him | {"kind":"after","press":false,"him":2303,"webgl":0,"page":0,"rect":[269,119,427,389]}
+PASS land mirror after: no text over other text | []
+PASS land mirror shop: nothing of the glass drawn over him | {"kind":"shop","press":false,"him":2292,"webgl":0,"page":0,"rect":[269,119,427,389]}
+PASS land mirror shop: no text over other text | []
+PASS land mirror press: nothing of the glass drawn over him | {"kind":"entry","press":true,"him":6886,"webgl":0,"page":0,"rect":[153,-215,415,791]}
+PASS land mirror press: no text over other text | []
+PASS land no page errors | []
+RESULT s44 faults 42 of 42 pass
+exit 0, 161 s
