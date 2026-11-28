@@ -33,6 +33,9 @@ async function toCorridor(pg) {
   await click(/^(The fall)$/);
   await click(/^(Perform it|Do it)$/);
   await pg.waitForFunction(() => window.__night.NS.scene === 'walk' && window.__night.S.running, null, { timeout: 120000 });
+  // the room fades into the corridor first (it places him at the corridor's start)
+  await pg.waitForFunction(() => !window.__night.S.room && window.__night.S.y > 1, null, { timeout: 120000 });
+  await pg.waitForTimeout(1000);
 }
 // walk him across the whiteface's line, 0.05 m a frame; or jump him past it at once (jump = true)
 const cross = (jump) => new Promise((res) => {
