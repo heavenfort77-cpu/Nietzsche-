@@ -1028,12 +1028,12 @@ const N1 = Object.freeze({
     ['Laughs = your life', ['The crowd gave you Laughs.', 'Every trick you do costs Laughs.', 'Every hit you take costs Laughs.', 'No Laughs left? You wake up at the mirror.']],
     ['Mask = paint on your real face', ['A good act puts more paint on.', 'The paint does not come off by itself.', 'More paint = a harder Mirror World.', 'The clown is covering up the real you.']],
     ['Who is chasing you', ['The Whisper: what people say about you.', 'The Stare: eyes that never stop looking.', 'The Shame: your mistakes, hanging on to you.', 'The Light: you are always being watched.']],
-    ['What to do', ['Keep moving. If you stand still, they bite.', 'Use your tricks to knock them down.', 'Find the door and get out.']],
+    ['What to do', ['Keep moving. If you stand still, they bite.', 'Use your tricks to knock them down.', 'Find the door and get out.', 'Be quick: every second in here costs Laughs.']],
   ],
   mwPageNext: 'Next', mwPageGo: 'Go',
   // item 9: what wiping the paint means, on the card at the mirror after the Mirror World (win, then loss)
-  winWhy: ['You got out!', 'Now wipe off one line of paint.', 'Less paint = more of the real you.', 'And an easier Mirror World next time.'],
-  loseWhy: ['They got you this time.', 'No paint comes off.', 'You keep half your glass.'],
+  winWhy: ['You got out!', 'Now wipe off one line of paint.', 'Less paint = more of the real you.', 'And an easier Mirror World next time.', 'A new act from the mirror earns more Laughs.'],
+  loseWhy: ['They got you this time.', 'No paint comes off.', 'You keep half your glass.', 'A new act from the mirror earns more Laughs.'],
   // session 42 (F48, stranger step 21): his thought waits until the gold button's caption has gone, so the two lines never share the screen's bottom; false = as before
   thoughtAfterCap: true,
   // the floor contact for every fall pose (switch), and how long the posture lean takes to fade when a fall starts, s
@@ -1108,6 +1108,17 @@ const N1 = Object.freeze({
   // clown speed as a share of the measured walk speed (clip sped up the same, no foot slide)
   // owner 22 Nov 15:58 (panel B): faster than the Light, 0.764 x 2.3 = 1.76 m/s against its follow 1.2 m/s (was 1.6, 1.22 m/s: no escape)
   mwTempo: 2.3,
+  // ----- session 49 (owner 29 Nov 05:50 items 5 and 6): faster chasers; the Laughs he brings barely get him out -----
+  // item 5 ("the speed of enemies chasing seem too slow"): base speeds raised (whisper 0.8 -> 1.2, shame 0.9 -> 1.3, weigher 0.9 -> 1.15, the Light's follow
+  // 1.2 -> 1.45, the Performer 1.1 -> 1.35 m/s, the Sergeant's stride 0.32 -> 0.42 m a beat); each night they are this much faster (index 0 = night 1; at most
+  // about 1.4x at the peak, fairness rule), never faster than mwChaseCap of his own Mirror speed (S.speed x mwTempo, 1.76 m/s on the measured walk): he can always get away
+  mwChaseNights: [1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3], mwChaseCap: 0.9,
+  // item 6 ("the amount of laugh earn should barely get the player out of Mirror world"): switch, the Mirror drinks his Laughs as he goes. Over a par run of
+  // tonight's route (the straight walk from each space's start to its door at his speed, times mwParSlack) it drinks this share of the Laughs he brought
+  // (index 0 = night 1); what is left is all he has for gags and hits. A straight run with no stops pays share / slack. It stops once the Performer is met
+  mwToll: true, mwTollShare: [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8], mwParSlack: 1.5,
+  // its line on entry (lead's wording)
+  mwTollTip: 'The Mirror drinks your Laughs. Every second costs.',
   // gags: Laughs cost, reach or speed, damage, cooldown s
   slap: { cost: 2, reach: 1.6, dot: 0.3, dmg: 1, cd: 0.45 },
   pie: { cost: 3, speed: 9, range: 8, hitR: 0.7, dmg: 2, cd: 0.5 },
@@ -1115,7 +1126,7 @@ const N1 = Object.freeze({
   // still = no input for this long, s
   stillAfter: 0.25,
   // the insecurities (constructs): height m, hit points, shards dropped, start (x, z)
-  light: { h: 2.9, at: [0, -7.6], spotR: 1.25, follow: 1.2, drain: 6, gags: 3, stun: 0.6, shards: 3 },
+  light: { h: 2.9, at: [0, -7.6], spotR: 1.25, follow: 1.45, drain: 6, gags: 3, stun: 0.6, shards: 3 },
   // session 32: the v2 Light's lens this far ahead of its head bone (the lamp's tilt pivot), m; the beam and the dark lamp's glint start there
   lampLensFwd: 0.25,
   // session 32: a gag that lands plays the figure's hit clip for this long (s; the v2 hit clips are 0.6 s)
@@ -1137,18 +1148,18 @@ const N1 = Object.freeze({
   // The Light is a lamp overhead and is not in it; a figure that clings (the Shame on his back) is the game's own contact and is left alone
   mwApartOn: true,
   mwApart: { whisper: 0.85, stare: 1.05, shame: 0.85, sergeant: 0.85, weigher: 1.15, performer: 0.85 },
-  whisper: { h: 2.6, hp: 4, shards: 4, at: [-4, 2], speed: 0.8, keep: 2.5, tell: 0.4, strikeR: 1.0, strike: 8, near: 1.6, nearDrain: 1 },
+  whisper: { h: 2.6, hp: 4, shards: 4, at: [-4, 2], speed: 1.2, keep: 2.5, tell: 0.4, strikeR: 1.0, strike: 8, near: 1.6, nearDrain: 1 },
   stare: { h: 1.1, hp: 4, shards: 4, at: [4, 1], turn: 35, cone: 22, tell: 0.4, judge: 4, every: 1.0 },
   // F53 (session 47): the Shame's grab distance is 0.87 (was 0.8) so it still grabs from outside mwApart.shame (0.85); the clown is stood off it, never inside it
-  shame: { h: 1.85, hp: 3, shards: 3, at: [0, 4], speed: 0.9, grab: 0.87, tell: 0.4, slow: 0.5, drain: 3, push: 2, stun: 1.0 },
+  shame: { h: 1.85, hp: 3, shards: 3, at: [0, 4], speed: 1.3, grab: 0.87, tell: 0.4, slow: 0.5, drain: 3, push: 2, stun: 1.0 },
   // ----- session 24 batch 2 (build plan 24.2; GDD monster table, pitch B rows): the Sergeant (soldier drill) and the Weigher (talking scale), box and shape -----
   // the Sergeant marches to a drum: one stride toward him on each beat (beat s, stride m); every `every` beats it shouts and marks a line on the floor for tell beats
   // (tell 2 x 0.6 = 1.2 s), then thrusts along it (len, width m): caught on the line costs strike Laughs. Gags landed within onBeat s of a drum beat are parried; between beats they land
-  sergeant: { h: 2.1, hp: 4, shards: 4, at: [3.2, -1.5], beat: 0.6, stride: 0.32, every: 4, tell: 2, len: 3.2, width: 0.8, strike: 8, onBeat: 0.12, keep: 1.4 },
+  sergeant: { h: 2.1, hp: 4, shards: 4, at: [3.2, -1.5], beat: 0.6, stride: 0.42, every: 4, tell: 2, len: 3.2, width: 0.8, strike: 8, onBeat: 0.12, keep: 1.4 },
   // the Weigher slides toward him faster the more Laughs he holds (speed m/s x (lean + Laughs / ref), at most heavy); in reach m it rises for tell s, then if he is still within crushR m
   // it drops: crush + crushHeavy x (Laughs / ref) Laughs; rest s before the next weigh-in
   // F53 (session 47): reach 1.17 (was 1.1) so it still rises from outside mwApart.weigher (1.15), where the clown is now stood off it
-  weigher: { h: 1.4, hp: 5, shards: 4, at: [-3.2, -1.5], speed: 0.9, lean: 0.25, ref: 60, heavy: 1.6, reach: 1.17, tell: 0.6, crushR: 1.2, crush: 4, crushHeavy: 8, rest: 1.0 },
+  weigher: { h: 1.4, hp: 5, shards: 4, at: [-3.2, -1.5], speed: 1.15, lean: 0.25, ref: 60, heavy: 1.6, reach: 1.17, tell: 0.6, crushR: 1.2, crush: 4, crushHeavy: 8, rest: 1.0 },
   // their box-and-shape figures: ramp names (N1.ramps) for body, dark parts and the trim
   sergeantLook: { body: 'M_MID', dark: 'M_DARK', trim: 'CRIMSON', hat: 'BLACK', plume: 'PAINT' },
   weigherLook: { body: 'SILVER', dark: 'M_DARK', dial: 'PAINT', needle: 'CRIMSON' },
@@ -1157,7 +1168,7 @@ const N1 = Object.freeze({
   performerFight: true,
   // after the arena's group is down on the last night it enters here (x, z); HP = hp x (1 + Mask x hpPerMask), never below hp, at most hpCap x hp (lead's starting values)
   // it keeps keep m from him at speed m/s; gap s between attacks, recover s after one (when it is open to gags); its opening run shows each attack it holds for showSecs s
-  performer: { h: 1.8, hp: 12, hpPerMask: 0.04, hpCap: 1.4, shards: 0, at: [0, -4.5], keep: 2.6, speed: 1.1, gap: 1.1, recover: 0.7, showSecs: 0.9 },
+  performer: { h: 1.8, hp: 12, hpPerMask: 0.04, hpCap: 1.4, shards: 0, at: [0, -4.5], keep: 2.6, speed: 1.35, gap: 1.1, recover: 0.7, showSecs: 0.9 },
   // its attacks, one for the fall it always has and one per act or ability he bought (GDD: every act bought is one more attack); tell s (at least 0.6, each with its own sound).
   // line: a line on the floor from it toward him (len, width m), then it moves along it (move m in moveSecs s; 0 = a thrust); spot: a ring where he stood (r m), then it lands.
   // answer: after each gag he lands it answers within r m in front of it. hit = Laughs. Lead's defaults for the open GDD row "the Performer's attack for each buyable act"
@@ -1306,10 +1317,10 @@ const N1 = Object.freeze({
   // others (abilities) are always sold. Prices for scale, drill and trade are the lead's starting values (session 24), to tune in play
   // session 42 (F48, stranger steps 57-58): notes say only what is true whether or not he played the act (the shop sells an act once it was on the board, NS.tried)
   shop: [
-    { id: 'sweep', title: 'Light sweep', note: 'On the board tonight. Buy it and it is yours.', later: 'It was on the board. Buy it and it is yours.', price: 6, move: 'slap', act: true },
-    { id: 'scale', title: 'The talking scale', note: 'On the board tonight. Buy it and it is yours.', later: 'It was on the board. Buy it and it is yours.', price: 6, move: 'slap', act: true },
-    { id: 'drill', title: 'Soldier drill', note: 'On the board tonight. Buy it and it is yours.', later: 'It was on the board. Buy it and it is yours.', price: 7, move: 'lunge', act: true },
-    { id: 'trade', title: 'Tit-for-tat', note: 'Never on the board yet. Buy it and it is yours.', later: 'Never on the board yet. Buy it and it is yours.', price: 8, move: 'slap', act: true, from: 2 },
+    { id: 'sweep', title: 'Light sweep', note: 'On the board tonight. Buy it and it is yours. It earns more Laughs than the fall.', later: 'It was on the board. Buy it and it is yours. It earns more Laughs than the fall.', price: 6, move: 'slap', act: true },
+    { id: 'scale', title: 'The talking scale', note: 'On the board tonight. Buy it and it is yours. It earns more Laughs than the fall.', later: 'It was on the board. Buy it and it is yours. It earns more Laughs than the fall.', price: 6, move: 'slap', act: true },
+    { id: 'drill', title: 'Soldier drill', note: 'On the board tonight. Buy it and it is yours. It earns more Laughs than the fall.', later: 'It was on the board. Buy it and it is yours. It earns more Laughs than the fall.', price: 7, move: 'lunge', act: true },
+    { id: 'trade', title: 'Tit-for-tat', note: 'Never on the board yet. Buy it and it is yours. It earns more Laughs than the fall.', later: 'Never on the board yet. Buy it and it is yours. It earns more Laughs than the fall.', price: 8, move: 'slap', act: true, from: 2 },
     { id: 'dash', title: 'Dash (Mirror)', note: 'A dash you buy is a dash the Performer gets.', price: 5, move: 'lunge' },
   ],
   // ----- theme panel fix 2 (owner agreed 22 Nov): the crowd pays most for what hurts him -----
@@ -1533,6 +1544,10 @@ const N1 = Object.freeze({
   fallFirst: [1.6, 0.2], fallNext: [2.0, 3.6],
   // Laughs per Perfect and Good, and paint layers (Mask) per Perfect (GDD Meters; the cue page pays 10 for a Perfect too)
   fallLaughs: { perfect: 10, good: 5 }, fallPaint: 1,
+  // session 49, item 4 ("when out of Mirror, does it state that new act can earn more laugh?"; it did not, and every act paid the fall's Laughs): each act's
+  // Laughs per Perfect and Good are fallLaughs times this, rounded (the fall 1; lead's numbers). The shop's notes and the card after the Mirror say so
+  actPayMul: { fall: 1, sweep: 1.2, scale: 1.35, drill: 1.5, trade: 1.65 },
+  actPayLine: 'It earns more Laughs than the fall.',
   // the band leader (left) and the whiteface (right, nights with the early call) beside the play area, inside a phone portrait picture (half width about 5.6 m) (x, z m); the stick's length m and its angle down and up, radians
   fallLeader: [-4.5, 1.2], fallWhite: [4.5, 1.2], fallStickLen: 0.7, fallStickDown: -0.35, fallStickUp: 1.65,
   // owner 25 Nov 09:12 (kid-reader record, item 1): a fall pressed in the light before the drum starts is graded 'wait' with its own words, not 'dark'; false = dark as before
@@ -3826,15 +3841,17 @@ function fallPress(ts) {
   F.inPool = fallInPool(A);
   gpStart(chars.clown, 'trip'); A.face = 'startle';
 }
+// session 49 (item 4): tonight's act pays fallLaughs times its actPayMul
+function fallPay(kind) { return Math.round(N1.fallLaughs[kind] * (N1.actPayMul[NS.act] || 1)); }
 function fallGrade(A, kind) {
   const F = A.F, T = N1.fallText;
   F.grades.push(kind); F.stage = 'result'; F.st = 0;
   if (kind === 'perfect') {
-    F.perfects++; F.laughs += N1.fallLaughs.perfect; F.mask += N1.fallPaint;
+    F.perfects++; F.laughs += fallPay('perfect'); F.mask += N1.fallPaint;
     if (N1.fallSeenBeat) { F.hush = N1.fallHushSecs; F.hushN++; A.excite = 0; if (NS.music) { F.duck0 = NS.music.duck; NS.music.duck = 0; musicApply(0.05); } }
     else { A.excite = N1.excitePerfect; actLaugh('crowd'); actFx(A, 'perfect'); }
   }
-  else if (kind === 'good') { F.goods++; F.laughs += N1.fallLaughs.good; A.excite = N1.exciteGood; actLaugh('small'); actFx(A, 'good'); }
+  else if (kind === 'good') { F.goods++; F.laughs += fallPay('good'); A.excite = N1.exciteGood; actLaugh('small'); actFx(A, 'good'); }
   else { F.misses++; A.excite = 0.05; A.face = 'wince'; }
   F.cap = F.hush > 0 ? T.hush : T[kind === 'late' ? (F.on || F.landed ? 'lateFell' : 'lateStood') : kind];
 }
@@ -4962,7 +4979,7 @@ function mwSergeant(M, f, dt, dx, dz, d) {
     tone(520, 380, 0.14, 'sawtooth', 0.06); tone(2600, 2100, 0.06, 'square', 0.03);
     return;
   }
-  if (!f.strikeOn && d > c.keep) { const st = Math.min(c.stride, d - c.keep); f.x += dx / d * st; f.z += dz / d * st; }
+  if (!f.strikeOn && d > c.keep) { const st = Math.min(chaseV(c.stride / c.beat) * c.beat, d - c.keep); f.x += dx / d * st; f.z += dz / d * st; }
 }
 // the Weigher: slides toward him, faster the more Laughs he holds; in reach it rises (tell) and drops on him; its needle reads his Laughs
 function mwWeigher(M, f, dt, dx, dz, d) {
@@ -4980,7 +4997,7 @@ function mwWeigher(M, f, dt, dx, dz, d) {
     return;
   }
   if (d < c.reach) { f.ph = 1; f.phT = 0; mwScene.add(pool.weighRing); tone(300, 900, c.tell, 'triangle', 0.05); return; }
-  const st = c.speed * (c.lean + w) * dt; f.x += dx / d * st; f.z += dz / d * st;
+  const st = chaseV(c.speed * (c.lean + w)) * dt; f.x += dx / d * st; f.z += dz / d * st;
 }
 // ----- session 24 batch 3: the last night (GDD "Final night and the ending") -----
 function lastNightFight() { return N1.performerFight && NS.night === N1.nights; }
@@ -5049,7 +5066,7 @@ function mwPerformer(M, f, dt, dx, dz, d) {
     // keep its distance, facing him; the next attack after the gap
     f.yaw = Math.atan2(dx, dz);
     const want = d > P.keep + 0.3 ? 1 : d < P.keep - 0.6 ? -0.6 : 0, moving = want !== 0;
-    if (want) { const st = P.speed * want * dt; f.x += dx / d * st; f.z += dz / d * st; }
+    if (want) { const st = chaseV(P.speed) * want * dt; f.x += dx / d * st; f.z += dz / d * st; }
     const rr = Math.hypot(f.x, f.z); if (rr > N1.mwRadius) { f.x *= N1.mwRadius / rr; f.z *= N1.mwRadius / rr; }
     if (moving !== f.moving) { f.moving = moving; if (moving) { c.walk.reset().play(); c.idle.crossFadeTo(c.walk, 0.2, false); } else { c.idle.reset().play(); c.walk.crossFadeTo(c.idle, 0.2, false); } }
     if (f.phT >= P.gap && f.list.length) { if (f.moving) { f.moving = false; c.idle.reset().play(); c.walk.crossFadeTo(c.idle, 0.1, false); } perfTell(M, f, f.list[f.k++ % f.list.length]); }
@@ -5376,7 +5393,11 @@ function enterMW() {
   for (const s of pool.shards) { s.on = false; mwScene.remove(s.m); }
   // panel G and the route mixer: the route's first space (the mirror corridor when mwRoute is on); a cut at each exit to the next, the arena last
   NS.mw.route = mwBuildRoute();
+  // session 49 (items 5 and 6): the chasers' cap and the Mirror's toll for tonight's route
+  NS.mw.chaseCap = N1.mwChaseCap * S.speed * N1.mwTempo; NS.mw.tollPaid = 0; NS.mw.tollIn = NS.laughs;
+  NS.mw.par = mwParSecs(NS.mw); NS.mw.tollRate = N1.mwToll ? NS.laughs * N1.mwTollShare[Math.min(NS.night, N1.mwTollShare.length) - 1] / NS.mw.par : 0;
   mwEnterLeg(NS.mw);
+  if (NS.mw.tollRate) tip(N1.mwTollTip);
   el.mwHud.classList.remove('hidden'); el.pads.classList.toggle('hidden', !NS.touch); el.hint.classList.toggle('padded', NS.touch);
   el.shotName.textContent = '';
   el.hint.textContent = NS.touch ? 'Drag: move. Each trick costs Laughs. Stand still and they bite.' : `${moveLabel()}: move. ${keyLabel('slap', true)}: slap -${N1.slap.cost}. ${keyLabel('pie', true)}: pie -${N1.pie.cost}. ${keyLabel('fall')}: ${CONFIG.binds.fall.label.toLowerCase()} -${N1.fall.cost}. Laughs are all you have. Stand still and they bite.`;
@@ -5856,6 +5877,7 @@ function updateMW(dt) {
   else if (M.space === 'corridor') { mwCorridor(M, dt); if (foes.length) { alive = mwFoes(M, dt); mwShards(M, dt, 1, false); } }
   else { alive = mwFoes(M, dt); mwShards(M, dt, alive, false); if (!N1.mwEscape) mwRoomOpen(M, alive); if (M.space === 'void') voidLineDraw(M); }
   mwGnaw(M, dt, alive);
+  mwToll(M, dt);
   mwCamera(M, dt);
   mwHud(M, dt);
 }
@@ -5958,11 +5980,11 @@ function mwLight(M, f, dt) {
     // F24: it has lost him: it drifts back toward the middle, then flares and looks again
     f.loseT -= dt;
     const cd = Math.hypot(f.spotX, f.spotZ);
-    if (cd > 0.05) { const st = Math.min(cd, f.cfg.follow * 0.5 * dt); f.spotX -= f.spotX / cd * st; f.spotZ -= f.spotZ / cd * st; }
+    if (cd > 0.05) { const st = Math.min(cd, chaseV(f.cfg.follow) * 0.5 * dt); f.spotX -= f.spotX / cd * st; f.spotZ -= f.spotZ / cd * st; }
     if (f.loseT <= 0) { f.chaseT = 0; f.tellT = N1.lightTell; }
   } else if (out) {
     // F24: the spot holds while he is in it (the beam stays on him) and chases only once he is out, at follow speed (he is faster)
-    const st = Math.min(sd, f.cfg.follow * dt); f.spotX += sx / sd * st; f.spotZ += sz / sd * st; if (f.moveT < 0) f.moveT = M.t;
+    const st = Math.min(sd, chaseV(f.cfg.follow) * dt); f.spotX += sx / sd * st; f.spotZ += sz / sd * st; if (f.moveT < 0) f.moveT = M.t;
     f.chaseT += dt; if (f.chaseT >= N1.lightChase) { f.loseT = N1.lightLose; f.loses++; }
   } else f.chaseT = 0;
   const inSpot = Math.hypot(M.x - f.spotX, M.z - f.spotZ) < f.r;
@@ -6010,10 +6032,30 @@ function gnawSound(lvl) {
   }
   NS.gnawG.gain.setTargetAtTime(lvl ? N1.gnaw.vol * lvl / N1.breathVol : 0, a.currentTime, 0.08);
 }
+// session 49 (item 5): a chaser's speed tonight, m/s: its base times tonight's step, never more than mwChaseCap of his Mirror speed
+function chaseV(v) { const n = N1.mwChaseNights; return Math.min(v * n[Math.min(NS.night, n.length) - 1], NS.mw.chaseCap); }
+// session 49 (item 6): the par time of tonight's route, s: the straight walk from each space's start to its door (each layout's side), at his speed, times mwParSlack
+function mwParSecs(M) {
+  const v = S.speed * N1.mwTempo, V = N1.voidRoom;
+  let d = 0;
+  for (const leg of M.route) {
+    const s = leg.v === 1 ? -1 : 1, P = boxRoom(leg.style), vd = s === -1 ? V.doorAlt : V.door;
+    if (leg.style === 'corridor') d += Math.abs(N1.mwCorStart[1] - N1.mwCorDoor);
+    else if (P) d += Math.hypot(s * (P.doorX - P.start[0]), -P.half[1] - P.start[1]);
+    else if (leg.style === 'void') d += Math.hypot(s * (vd[0] - V.start[0]), vd[1] - V.start[1]);
+    else d += Math.hypot(N1.escRingDoor[0], N1.escRingDoor[1] - 4.2);
+  }
+  return d / v * N1.mwParSlack;
+}
+// the toll: Laughs drained per s of play (not in a cut, not once the Performer is met), the share of what he brought over the par run
+function mwToll(M, dt) {
+  if (!M.tollRate || M.over || M.cutting || M.perfMet) return;
+  M.tollPaid += M.tollRate * dt; mwDrain(M.tollRate * dt);
+}
 function mwWhisper(M, f, dt, dx, dz, d) {
   f.yaw = Math.atan2(dx, dz);
   if (f.tell <= 0) {
-    const st = f.cfg.speed * (f.speedMul || 1) * dt * (d > f.cfg.keep ? 1 : -0.4);
+    const st = chaseV(f.cfg.speed * (f.speedMul || 1)) * dt * (d > f.cfg.keep ? 1 : -0.4);
     f.x += dx / d * st; f.z += dz / d * st;
     if (d < f.cfg.near) mwDrain(f.cfg.nearDrain * dt);
     return;
@@ -6058,7 +6100,8 @@ function mwShame(M, f, dt, dx, dz, d) {
   if (f.stun > 0) { f.stun -= dt; return; }
   if (f.cling) { f.x = M.x - Math.sin(M.yaw) * 0.45; f.z = M.z - Math.cos(M.yaw) * 0.45; mwDrain(f.cfg.drain * dt); return; }
   if (d < f.cfg.grab) { f.reach += dt; f.pop = 0.06; if (f.reach >= f.cfg.tell) f.cling = true; return; }
-  f.reach = 0; f.x += dx / d * f.cfg.speed * dt; f.z += dz / d * f.cfg.speed * dt;
+  const sv = chaseV(f.cfg.speed) * dt;
+  f.reach = 0; f.x += dx / d * sv; f.z += dz / d * sv;
 }
 // session 32: the v2 figures' clip and face from the game state (sergeant, weigher, Performer have no acts); A4: the dark lamp keeps its idle, turning
 // to follow him, with the dark face (its out clip drops the lamp to the floor, which the A4 rule does not want)
@@ -6352,7 +6395,7 @@ function endCard() {
 }
 
 // test hook for night-1 checks (read-mostly; session 25: killFoe for smoke_nights.cjs, which puts each space's figures down directly; stepFrame for gpu_night1.mjs)
-window.__night = { addFoe, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, boxRoom, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
+window.__night = { fallPay, chaseV, mwParSecs, addFoe, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, boxRoom, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
 // test hook for smoke_walk.cjs (read-only use outside the checks)
 window.__walkTest = { CONFIG, renderer, scene, camera, chars, performers, input, renderFrame, cutTo, free, roomScene, roomCam, room, begin, turnRoom, get plateMat() { return plateMat; } };
 boot().catch((e) => { S.error = String(e && e.message || e); el.state.textContent = 'Failed to load: ' + S.error; if (n1) el.loadState.textContent = 'Failed to load: ' + S.error; console.error(e); });
