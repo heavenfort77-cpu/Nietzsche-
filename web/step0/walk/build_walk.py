@@ -36,6 +36,8 @@ CONFIG = dict(
 P = dict(
     floor='#3D332D', wall='#2A221E', canvas='#B3A68C', curtain='#962E3A', curtainDk='#6A1D29',
     gold='#CFAA4E', ring='#C9604A', sawdust='#B68C45', wood='#7E3F28', woodDk='#58291A',
+    # owner 28 Nov 22:20 ("only the curtains to be red, the wall by the strong man to be a different colour"): painted flats of the wings' north wall, grey-green
+    flat='#5E6B63',
     paint='#E2E3E3', silver='#C3C7CF', black='#24212A', ochre='#D7B06A', rug='#933C30', hat='#5A4C43',
     crowdA='#6A4A5C', crowdB='#4E5A6E', crowdC='#7A5A3A', skin='#C9A088',
 )
@@ -187,12 +189,16 @@ def build_wings():
     wall_x('wing_wall_s_b', 1.3, 6.7, 8.0, 3.4, canvas)
     wall_y('wing_wall_w', 8.0, 14.0, -2.7, 3.4, canvas)
     wall_y('wing_wall_e', 8.0, 14.0, 6.7, 3.4, canvas)
-    # north wall: curtain left and right of the gap (x -2.0 to -0.6) and a lintel over it
+    # north wall: red curtain only left and right of the gap to the ring (x -2.0 to -0.6) and a lintel over it; the rest, behind the strongman,
+    # painted flats with wooden battens (owner 28 Nov 22:20: only the curtains red)
     wall_x('wing_wall_n_a', -2.7, -2.0, 14.0, 3.4, curtain, 0.2)
-    wall_x('wing_wall_n_b', -0.6, 6.7, 14.0, 3.4, curtain, 0.2)
+    wall_x('wing_wall_n_b', -0.6, 0.6, 14.0, 3.4, curtain, 0.2)
+    wall_x('wing_wall_n_c', 0.6, 6.7, 14.0, 3.4, mat('flat', P['flat'], 0.9))
     box('wing_lintel', (-1.3, 14.0, 2.9), (1.4, 0.2, 1.0), curtainDk)
-    for i in range(10):
-        box(f'wing_fold{i}', (-0.2 + i * 0.68, 13.88, 1.6), (0.16, 0.1, 3.2), curtainDk)
+    for i, x in enumerate((-2.35, -0.2, 0.42)):
+        box(f'wing_fold{i}', (x, 13.88, 1.6), (0.16, 0.1, 3.2), curtainDk)
+    for i in range(6):
+        box(f'wing_batten{i}', (1.3 + i * 1.0, 13.9, 1.6), (0.1, 0.08, 3.4), woodDk)
     box('wing_ceiling', (2.0, 11.0, 3.45), (9.4, 6.0, 0.1), mat('wall', P['wall']))
     # costume rack near the camera (the clown walks behind it), with hanging costumes
     # owner 25 Nov 19:05 ("Put the rack back"): restored as before session 44; the white piece he meant in F49 was the juggling clubs (removed below)
@@ -287,11 +293,11 @@ def build_lights():
     area('cor_key', (0, 4.0, 2.8), 1.6, 120, '#FFD9A0', (0, 4.0, 0))
     area('cor_key2', (0, 7.0, 2.8), 1.2, 80, '#FFD9A0', (0, 7.0, 0))
     area('cor_spill', (0, 0.4, 1.6), 1.2, 30, '#BFC8E0', (0, 4, 0.6))
-    # wings: warm key from the mirror bulbs side, fill from the corridor mouth, red bounce off the curtain
+    # wings: warm key from the mirror bulbs side, fill from the corridor mouth, bounce off the north wall (no longer red: owner 28 Nov 22:20)
     area('wing_key', (-1.0, 11.5, 3.2), 3.0, 380, '#FFD8A0', (1.0, 11.0, 0))
     area('wing_fill', (4.0, 9.0, 3.0), 2.5, 140, '#D8C8B8', (2.0, 12.0, 0))
     point('wing_bulbs', (-2.3, 12.6, 1.9), 60, '#FFD49A', 0.2)
-    area('wing_bounce', (2.0, 13.6, 1.5), 4.0, 60, '#E88A72', (2.0, 10.0, 1.0))
+    area('wing_bounce', (2.0, 13.6, 1.5), 4.0, 60, '#C9BCA6', (2.0, 10.0, 1.0))
     # ring: strong top spot on the ring, warm wash over the audience, dim passage
     area('ring_spot', (-1.3, 25.5, 9.0), 4.0, 4000, '#FFF0D0', (-1.3, 25.5, 0))
     area('crowd_wash', (-1.3, 22.0, 7.0), 10.0, 1500, '#FFC890', (-1.3, 29.0, 1.0))
