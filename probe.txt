@@ -1,0 +1,109 @@
+entry 0: ONLY=land step0/smoke_night1.cjs sha c0ce31e
+land OK   loads | scene logo
+    lowest point per pose prat -0.010, prat/moodOut -0.010, prat/moodBack -0.010, trip -0.022, trip/moodOut -0.022, trip/moodBack -0.022, dive -0.012, dive/moodOut -0.012, dive/moodBack -0.012, kneel -0.020, kneel/moodOut -0.020, kneel/moodBack -0.020
+land OK   falls: same pose every time, nothing under the floor (F27, 22c-3) | scene title
+    bindings: missing 0 | clashes 0 | key literals outside the table 0
+land OK   controls: one bindings table, every action bound, no clash in a scene (chart) | scene title
+land OK   logo then title | scene title
+land OK   start: at the mirror | scene paint
+    vanity: reflection in the glass true | heads apart 11% of the height | clear of his head 2 px
+land OK   opening at the dressing table, his reflection facing him (22b-6) | scene paint
+land OK   first input finishes the paint | scene paint
+    bravado {"chest":0,"sit":0,"sitEnd":0,"face":"smile","peak":1,"t":2.0999000000000083,"skipped":false}
+land OK   false bravado after the Dazai line, the vanity copies him exactly, no tap skip (22c-2) | scene boardwall
+land FAIL act board on the room wall, no board card (F) board notes {"over":false,"r":[{"l":265,"r":579,"t":39.5,"b":166.5,"h":127,"w":314,"inside":true}]}
+land OK   go out: corridor | scene boardwall
+    corridor crew pixels {"stagehand":0,"rigger":0,"props_girl":0,"strongman":0,"child":0} | hidden rigger
+    wings crew pixels {"stagehand":0,"rigger":0,"props_girl":0,"strongman":0,"child":0} | hidden stagehand,child
+    entrance crew pixels {"stagehand":0,"rigger":0,"props_girl":0,"strongman":0,"child":0} | hidden stagehand,rigger,props_girl,strongman
+land FAIL walk: crew on no pixel of a shot are not drawn, every crew member seen is drawn (owner 24 Nov) corridor: stagehand draws on no pixel but is drawn; corridor: props_girl draws on no pixel but is drawn; corridor: strongman draws on no pixel but is drawn; corridor: child draws on no pixel but is drawn; wings: rigger draws on no pixel but is drawn; wings: props_girl draws on no pixel but is drawn; wings: strongman draws on no pixel but is drawn; entrance: child draws on no pixel but is drawn
+    LOD levels: far 3 near 5 | crew pass triangles {"corridor":36044,"wings":36044,"entrance":36044}
+land FAIL walk: crew past the LOD distance draw the far body, nearer crew the near body (owner 24 Nov) wings props_girl at 6.0 m: level 1, want 0; wings strongman at 7.6 m: level 1, want 0; entrance child at 7.1 m: level 1, want 0
+land FAIL take the pie no verb button for take
+    music: before cold | paused 0 playing | after cold
+    pause: rows 2 of 2 | held W let go true | moved while paused 0 m
+land OK   Esc pauses with the controls list, Esc resumes (chart) | scene boardwall
+land FAIL cable: blocks before the pratfall (D) page.waitForFunction: Timeout 10000ms exceeded.
+    why: 
+land FAIL cable: Space pratfall over it, seen side-on in the wings (D) verb ""
+land FAIL honk the horn no verb button for honk
+land FAIL corridor: one physical joke per verb (item 5) jokes {"echo":false,"rigger":false,"sniff":false}
+land FAIL trip button does not say "on purpose" (H2) verb reads ""
+land FAIL trip for the child no verb button for trip
+land FAIL his thought after the child: in the picture, and the walk does not end until it is read (owner 24 Nov) page.waitForFunction: Timeout 120000ms exceeded.
+    why: 
+    walk falls off the camera line (deg) 
+land FAIL trip for the child is seen across the camera (22c-3) trip axis []
+    walk out 1.20 m/s, 16.0 m in 13.4 s (computed); most bubbles at once 0
+land OK   walk out: brisk, one bubble at a time (C) | scene boardwall
+land FAIL ring edge: the act starts with no board card (F) page.waitForFunction: Timeout 120000ms exceeded.
+    why: 
+land FAIL act: walk-on into the spot (scene reached) page.waitForFunction: Timeout 8000ms exceeded.
+    why: 
+    clown 62.0 px
+land OK   act: clown 60-64 px at the spot | scene boardwall
+    draw calls 8
+land OK   act: draw calls under 150 | scene boardwall
+land FAIL act: loop stopped behind the cue page page.waitForFunction: Timeout 60000ms exceeded.
+    why: 
+land FAIL act screen: one line, no developer notes (item 4) Cannot read properties of undefined (reading 'evaluate')
+land FAIL a fall in the act gets the big laugh, not the cough (item 1) Cannot read properties of undefined (reading 'waitForFunction')
+land FAIL cue: he leans backwards, not sideways (item 8) Cannot read properties of undefined (reading 'waitForFunction')
+land OK   act: one routine segment per cue chain | scene act
+    falls 2 pratfall poses 2
+land OK   act: falls are clown poses, not a plank (22b-4) | scene act
+    act falls off the camera line (deg) 90 52
+land OK   act: falls seen across the camera (22c-3) | scene act
+    crowd peaks 0.77 1.00 0.39
+land OK   act: the crowd rocks hardest at the miss, then a Perfect, then a Good | scene act
+    act fx {"segs":3,"roll":3,"crash":2,"flash":1,"burst":3,"shake":2}
+land OK   act: intensity: drum roll per gag, crash and shake on falls, flash and popcorn on peaks (22b-5) | scene act
+land OK   act: the beat after (sad face, house silent) | scene act
+land OK   act: caption and the bow with the dented hat | scene act
+land OK   act: only the Skip button skips, after the first full play (owner 22 Nov 20:27) | scene act
+land FAIL crowd pays most for what hurts him (fix 2) laughs 65, want 105
+    hurt pay: fall at once 0 | 7 Perfect then 2 falls 55 | clean 0
+land OK   falls pay by the climb before them (H1) | scene act
+land OK   walk back: slump set by the act's Laughs, dented hat on | scene back
+    walk back shots wings | computed walk 16.4 s at tempo 0.78
+land OK   walk back: wings, then the room, no corridor shot (E) | scene back
+    freed resources 91 | after: geometries 132 textures 39 programs 33
+land OK   walk back: walk and act sets freed (geometry, material, texture dispose) (owner 24 Nov) | scene back
+land OK   turn to the mirror wall, sit button | scene back
+    mirror: at the mark depth/side error 0 0 | press shot true | palms apart 0.058 m (at most 0.06) | both faces in frame true | faces turned to the camera 46 19 deg | image seen through the glass true
+land OK   mirror entry: a pale form of him, hands meet on the glass, reflection late, cracks (22b-7) | scene back
+land OK   fog into the Mirror World | scene mwpage
+land FAIL Mirror World: the mirror corridor, then one cut to the ring (G) start {"space":"corridor","foes":0,"calls":1,"him":false,"door":false}
+land FAIL corridor: twice as wide, a construct breaks a mirror (bag of marbles) (22b-2) page.waitForFunction: Timeout 10000ms exceeded.
+    why: 
+land FAIL Mirror World: the cut at the door, constructs in the ring (G) page.waitForFunction: Timeout 120000ms exceeded.
+    why: 
+land OK   Mirror World: unworldly backdrop scaled by Mask (G) | scene mwpage
+land FAIL the Whisper is fed by each fall (H1) no Whisper after a fall
+   laughs 65.0 pies 0
+land OK   gags: slap, pie, pratfall | scene mwpage
+land FAIL gags show what they cost: buttons, the Laughs count, one tip (owner 23 Nov) page.waitForFunction: Timeout 120000ms exceeded.
+    why: 
+land FAIL Light: running from it at 100% stick escapes it (real play) page.evaluate: TypeError: Cannot read properties of undefined (reading 'spotX')
+land FAIL Light: running from it at 60% stick escapes it (real play) page.evaluate: TypeError: Cannot read properties of undefined (reading 'spotX')
+land FAIL Light: he outruns it, each escape grows it after a 0.4 s flare (B) page.evaluate: TypeError: Cannot read properties of undefined (reading 'cfg')
+land FAIL standing still: they gnaw (edge at once, drain after the warning, any action clears it) (P4) page.evaluate: TypeError: Cannot read properties of undefined (reading 'spotX')
+land FAIL Light: holding still in its beam no longer puts it out (owner 22 Nov 23:41) page.evaluate: TypeError: Cannot read properties of undefined (reading 'spotX')
+land FAIL Light: three gags on its lamp put it out for the night; the dark lamp stays and follows him (P5, A4) page.evaluate: TypeError: Cannot read properties of undefined (reading 'x')
+land OK   hints say act, not stand still (owner 22 Nov 23:41) | scene mwpage
+land OK   lost in the Mirror (land screen: loss branch), out | scene out
+   out: "In vain was all our labour."Nietzsche, Thus Spake Zarathust
+land OK   Nietzsche line leaving the mirror, then shards kept | scene small
+land OK   small win, loss: he stands up by himself | scene shop
+    reflection box 10648 px2, covered 0.0%
+land FAIL shop at the mirror: the reflection performs each buy back at him (fix 5) page.click: Timeout 30000ms exceeded.
+    why: Call log: |   - waiting for locator('.opt:not([disabled])') | 
+    continue-only cards 3 of at most 4
+land OK   end card: every purchase listed with no "The shame of living:" heading, nothing renders behind it | scene end
+    end: geometries 132 textures 39 programs 33 | freed list 91 | used again 0
+land OK   freed sets stay freed: no geometry, texture or program uploaded again by the end (owner 24 Nov) | scene end
+    music trail cold waltz weight | playing weight | gains {"cold":0,"waltz":0,"weight":0.33}
+land OK   music: backstage, ring and after each get their track, one sounds at a time (owner 22 Nov) | scene end
+land no page errors
+RESULT night1 smoke 37 of 68 pass
+exit 1, 708 s
