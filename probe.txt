@@ -1,0 +1,8 @@
+entry 1: step0/probe_s47_b3.cjs sha 5fd1f6f
+PASS item 8: night 1, the Mirror World pages in order, then Go starts it | {"titles":["The Mirror World","Laughs = your life","Mask = paint on your real face","Who is chasing you","What to do"],"after":{"scene":"mw","running":true}}
+PASS item 9: the card after the mirror says what the wipe means (win) and that no paint comes off (loss) | {"win":"You got out!\n\nNow wipe off one line of paint.\n\nLess paint = more of the real you.\n\nAnd an easier Mirror World next time.\n\nWipe away one line of paint","lose":"They got you this time.\n\nNo paint comes off.\n\nYou keep half your glass.\n\nStand up"}
+PASS item 8: night 2 shows no pages | {"titles":[],"after":{"scene":"mw","running":true}}
+PASS contrast: card text and overlay lines on a backing at least 85% opaque, 7:1 or more | {"bad":[],"n":8}
+PASS no page errors | []
+RESULT s47 b3 5 of 5 pass
+exit 0, 62 s
