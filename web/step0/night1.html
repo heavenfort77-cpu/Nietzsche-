@@ -104,6 +104,19 @@
   #prompt { position: fixed; left: 0; right: 0; bottom: 64px; text-align: center; font-weight: 600; text-shadow: 0 1px 3px #000; pointer-events: none; z-index: 5; }
   #verb { position: fixed; right: 16px; bottom: 96px; min-width: 120px; min-height: 64px; border-radius: 32px; border: 0; background: #cfaa4e; color: #1e1714; font: 600 15px system-ui, sans-serif; padding: 0 18px; z-index: 6; }
   #sit { display: inline-block; }
+  /* session 48 (owner 28 Nov 22:20: "Face the mirror" to flash so the player knows to press it): gold, and it swells and glows until pressed */
+  #roomBar #sit { background: #cfaa4e; color: #1e1714; animation: sitPulse 1.1s ease-in-out infinite; }
+  @keyframes sitPulse { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.1); filter: brightness(1.35); } }
+  @media (prefers-reduced-motion: reduce) { #roomBar #sit { animation: sitPulse 2.4s step-end infinite; } }
+  /* session 48 (owner 28 Nov 22:20: his thought "should be in speech bubble not an entire page"): the whiteface's lines and then his thought,
+     in a bubble over the one speaking, the picture still running behind it */
+  #wfBub { position: absolute; left: 0; top: 0; z-index: 3; transform: translate(calc(var(--x, 0) * 1px - 50%), calc(var(--y, 0) * 1px - 100% - 16px)); width: max-content; max-width: min(82%, 340px); box-sizing: border-box; background: #f3ead9; color: #1e1714; padding: 9px 14px 10px; border-radius: 14px; font-size: 15px; line-height: 1.4; text-align: left; box-shadow: 0 2px 10px #000a; }
+  #wfBub::after { content: ''; position: absolute; left: 50%; bottom: -11px; margin-left: -10px; border: 11px solid transparent; border-top-color: #f3ead9; border-bottom: 0; }
+  #wfBub .who { font-weight: 700; font-size: 13px; color: #8a1f2b; margin-bottom: 2px; }
+  #wfBub p { margin: 2px 0; }
+  #wfBub button { display: block; margin: 8px 0 0 auto; font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border-radius: 6px; border: 0; background: #cfaa4e; color: #1e1714; }
+  #wfBub.think { font-style: italic; border-radius: 26px; }
+  #wfBub.think::after { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #f3ead9; bottom: -16px; margin-left: -6px; box-shadow: 7px 11px 0 -3px #f3ead9; }
   /* panel F and 22 Nov b item 1: one note per act on the board (the card's own size, at least 44 px); a tap opens it as a parchment */
   #boardActs { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
   #boardActs .note { position: absolute; left: calc(var(--x, 0) * 1px); top: calc(var(--y, 0) * 1px); width: calc(max(44, var(--w, 44)) * 1px); height: calc(max(44, var(--h, 44)) * 1px); transform: translate(-50%, -50%); pointer-events: auto; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: center; padding: 3px; border: 2px solid transparent; border-radius: 3px; background: none; color: #3a2a1a; font: 600 11px/1.1 Georgia, serif; text-align: center; cursor: pointer; }
@@ -177,6 +190,7 @@
   <div class="hud" id="shotName">Loading</div>
   <div class="label hidden" id="label0"></div>
   <div class="label hidden" id="label1"></div>
+  <div id="wfBub" class="hidden"></div>
   <canvas id="cracks"></canvas>
   <div id="photoEdge"></div>
   <div id="mwHud" class="hidden"></div>
@@ -712,7 +726,7 @@ const CONFIG = Object.freeze({
     pause: { keys: ['Escape'], mouse: [], label: 'Pause and controls' },
     turnL: { keys: ['KeyA', 'ArrowLeft'], mouse: [], label: 'Turn to the next wall (left)' },
     turnR: { keys: ['KeyD', 'ArrowRight'], mouse: [], label: 'Turn to the next wall (right)' },
-    sit: { keys: ['Enter'], mouse: [], label: 'Sit at the mirror' },
+    sit: { keys: ['Enter'], mouse: [], label: 'Face the mirror' },
     act1: { keys: ['Digit1'], mouse: [], label: 'First act on the board' },
     act2: { keys: ['Digit2'], mouse: [], label: 'Second act on the board' },
     // session 24: from night 2 the board holds his acts plus the tryout
@@ -909,7 +923,7 @@ const N1 = Object.freeze({
     corridor: 'Walk up the hall to the ring. Go round the people.', wings: 'The ring is past the red curtains, at the back.',
     entrance: 'Walk into the light.', back: 'Walk back to the dressing room.',
     // session 38: the walk back by shot (the first-timer walked to the wings' lit vanity, taking it for the dressing room)
-    backentrance: 'Walk back down the screen, into the wings.', backwings: 'The hall back is at the bottom left.', backcorridor: 'Walk down the hall to the dressing room.', room: 'Turn to the mirror wall and sit.',
+    backentrance: 'Walk back down the screen, into the wings.', backwings: 'The hall back is at the bottom left.', backcorridor: 'Walk down the hall to the dressing room.', room: 'Turn to the mirror wall. Then press Face the mirror.',
   },
   // the paint prompt names what the paint is (cold players: "finish the paint" meant nothing)
   paintPrompt: { touch: 'His face is half painted. Tap to paint the smile on.', keys: 'His face is half painted. Press any key to paint the smile on.' },
@@ -962,7 +976,14 @@ const N1 = Object.freeze({
   // ----- owner 28 Nov 21:32 items 2, 8, 9, 10 (words a young reader with ADHD can follow: short lines, one idea each, plain words) -----
   // item 2: every night the whiteface stops him on the way out (switch); it fires when he comes this far (m) short of the whiteface's place along the corridor,
   // so he cannot walk round it
-  wfStop: true, wfStopAhead: 1.2,
+  // owner 28 Nov 22:20 ("stops him every night in the corridor once he's past the rope. He can't walk around it"): it fires when he walks across
+  // this far (m) past the rope's line (N1.cableY) after his fall over it; the line spans the whole wings, so there is no way round it
+  wfStop: true, wfPastRope: 0.9,
+  // session 48: then the whiteface walks into his way and he is held: it stops this far (m) in front of him, its x kept in this span (the way to the
+  // ring); walk speed m/s; it stops walking after this long, s; turn rate rad/s; its stand-off from the clown, crew and set is CONFIG.performerR
+  wfBlock: 1.05, wfBlockX: [-1.9, 0.3], wfWalk: 1.6, wfWalkMax: 3.5, wfTurn: 6,
+  // the speech bubble's point over the floor (m): over the whiteface (its measured height plus this), over the clown (his height plus this)
+  wfBubUp: 0.15, wfThinkUp: 0.3,
   // a move longer than this in one frame (m) is a test placing him, not a walk: the stop does not fire (walk speed is about 0.07 m a frame at most)
   wfJump: 0.5,
   // what the whiteface says, by night (index 0 = night 1; later nights use the last), cruder each night; the owner's meaning, lead's wording (edit freely)
@@ -1504,7 +1525,7 @@ const el = {
   canvas: document.getElementById('gl'), frame: document.getElementById('frame'), shotName: document.getElementById('shotName'),
   panel: document.getElementById('panel'), panelText: document.getElementById('panelText'), state: document.getElementById('state'),
   go: document.getElementById('go'), stick: document.getElementById('stick'), knob: document.getElementById('knob'),
-  labels: [document.getElementById('label0'), document.getElementById('label1')],
+  labels: [document.getElementById('label0'), document.getElementById('label1')], wfBub: document.getElementById('wfBub'),
   back: document.getElementById('back'), fade: document.getElementById('fade'), roomBar: document.getElementById('roomBar'), thought: document.getElementById('thought'),
   roomL: document.getElementById('roomL'), roomR: document.getElementById('roomR'), again: document.getElementById('again'),
   goal: document.getElementById('goal'), verbCap: document.getElementById('verbCap'),
@@ -1944,7 +1965,7 @@ function enterRoom() {
   for (const p of performers) p.shown = false;
   el.roomBar.classList.remove('hidden');
   el.hint.textContent = NS.touch ? 'Look around: the arrow buttons.' : `Look around: ${keyLabel('turnL')} and ${keyLabel('turnR')}, or the buttons. ${keyLabel('pause')}: pause and controls.`;
-  if (n1) { if (!N1.goalLines) el.hint.textContent += ' Turn to the Mirror wall and sit.'; crewQuiet(); setGoal('room'); }
+  if (n1) { if (!N1.goalLines) el.hint.textContent += ' Turn to the Mirror wall. Then press Face the mirror.'; crewQuiet(); setGoal('room'); }
   // the act pays out: Laughs count up from 0 and the paint thickens by the Mask it added
   const r = S.actPay || CONFIG.actResults[S.result];
   S.laughs = r.laughs; S.mask = r.mask; S.bought = {}; S.carry = [];
@@ -2116,7 +2137,8 @@ function pickShot() {
 function updateClown(dt) {
   const c = chars.clown;
   if (n1Anim(c, dt)) return;
-  const mag = moveInput(dt);
+  // session 48: held where he stands while the whiteface speaks to him
+  const mag = NS.wfHold ? 0 : moveInput(dt);
   if (mag > 0) { S.still = 0; S.lastMag = mag; } else S.still += dt;
   // he keeps walking (on the last direction) until the input has been gone for stopDelay
   const moving = !S.ended && (mag > 0 || (S.moving && S.still < CONFIG.stopDelay));
@@ -2161,11 +2183,14 @@ function updatePerformers(dt) {
   for (let i = 0; i < performers.length; i++) {
     const p = performers[i], c = p.c;
     // he walks across the line (a jump of over wfJump m in one frame is a test placing him, which never stops); a player cannot skip it at walk speed
-    if (N1.wfStop && c === chars.whiteface && !NS.wfStopped && !S.back && NS.scene === 'walk') {
-      const line = p.y - N1.wfStopAhead, prev = NS.wfPrevY;
+    // session 48: only once he is past the rope (after his fall over it), across a line the width of the wings
+    if (N1.wfStop && c === chars.whiteface && !NS.wfStopped && !S.back && NS.scene === 'walk' && NS.verbs.fall && !NS.anim) {
+      const line = N1.cableY + N1.wfPastRope, prev = NS.wfPrevY;
       NS.wfPrevY = S.y;
-      if (prev !== undefined && prev <= line && S.y > line && S.y - prev < N1.wfJump) { wfStop(); return; }
+      if (prev !== undefined && prev <= line && S.y > line && S.y - prev < N1.wfJump) wfStop(p);
     }
+    // its name tag stays off while the bubble names it
+    if (NS.wf && NS.wf.p === p) { wfMove(p, dt); placeLabel(i, p, false); continue; }
     const d = Math.hypot(S.x - p.x, S.y - p.y);
     const near = d < CONFIG.meetDist;
     const want = near ? Math.atan2(S.x - p.x, -(S.y - p.y)) : p.restYaw;
@@ -3945,7 +3970,7 @@ function updateCrew(dt) {
     const want = near ? Math.atan2(S.x - m.x, -(S.y - m.y)) : m.restYaw + (S.back ? Math.PI : 0);
     m.root.rotation.y = turnToward(m.root.rotation.y, want, CONFIG.performerTurn, dt);
     if (m.saidT > 0) m.saidT -= dt;
-    const text = N1.oneBubble ? (m.saidT > 0 ? m.doneText : (near && m === next ? m.lineText : '')) : m.saidT > 0 ? m.doneText : (near ? (m.done ? m.afterText : m.lineText) : '');
+    const text = NS.wfHold ? '' : N1.oneBubble ? (m.saidT > 0 ? m.doneText : (near && m === next ? m.lineText : '')) : m.saidT > 0 ? m.doneText : (near ? (m.done ? m.afterText : m.lineText) : '');
     crewLabel(m, text);
     if (m.cd.id === 'rigger' && NS.riggerT >= 0) {
       NS.riggerT += dt;
@@ -3953,7 +3978,7 @@ function updateCrew(dt) {
       m.root.rotation.x = N1.tripPitch * ease(p);
       if (k >= 1) { NS.riggerT = -1; m.root.rotation.x = 0; NS.jokes.rigger = true; }
     }
-    if (!S.back && !S.ended && m.cd.verb && !m.done && !NS.anim && m.root.visible) {
+    if (!S.back && !S.ended && !NS.wfHold && m.cd.verb && !m.done && !NS.anim && m.root.visible) {
       const a = m.cd.anchor || m.cd.at, dv = m.cd.across ? (S.y < N1.cableY && S.x > N1.cableX[0] && S.x < N1.cableX[1] ? (N1.cableY - S.y) * N1.verbDist / N1.cableReach : 1e9) : Math.hypot(S.x - a[0], S.y - a[1]);
       if (dv < N1.verbDist && dv < bestD) { best = m; bestD = dv; }
     }
@@ -3966,22 +3991,93 @@ function updateCrew(dt) {
   verbCapUpdate(dt);
   setVerb(best);
 }
-// owner 28 Nov item 2: every night the whiteface stops him on his way out; tonight's line (cruder each night), then his own thought; the walk waits behind the cards
-function wfStop() {
-  NS.wfStopped = 1;
+// owner 28 Nov item 2 and 22:20: every night, once he is past the rope, the whiteface walks into his way and holds him there; tonight's line (cruder
+// each night) in a speech bubble over it, then his own thought in a bubble over him; the picture keeps running (no page over it)
+const WF_TURNS = [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.2, -2.2];
+function wfStop(p) {
+  const c = p.c;
+  NS.wfStopped = 1; NS.wfHold = 1; S.still = 1e3;
   releaseHeld(); crewQuiet();
-  setScene('wf'); S.running = false;
+  setScene('wf');
+  if (NS.wfH === undefined) NS.wfH = new THREE.Box3().setFromObject(c.root).max.y;
+  const tx = Math.min(N1.wfBlockX[1], Math.max(N1.wfBlockX[0], S.x)), ty = Math.min(S.data.shots.wings.zone[3] - 0.6, S.y + N1.wfBlock);
+  NS.wf = { p, phase: 'walk', t: 0, gx: tx, gy: ty, hx: p.x, hy: p.y, bub: 0, who: '', bx: -1, by: -1, bw: 0, bh: 0 };
+  c.walk.reset().play(); c.idle.crossFadeTo(c.walk, CONFIG.blend, false);
+  c.walk.timeScale = N1.wfWalk / S.walkMeasure.speed;
+}
+// can the whiteface stand here: on the walk floor, off the set, a body's width from the clown and the crew
+function wfFree(x, y) {
+  const R = CONFIG.performerR, walk = S.data.walk, obs = S.data.obstacles;
+  let ok = false;
+  for (let i = 0; i < walk.length && !ok; i++) ok = inRect(walk[i], x, y, 0);
+  if (!ok) return false;
+  for (let i = 0; i < obs.length; i++) if (inRect(obs[i], x, y, -R)) return false;
+  if (Math.hypot(x - S.x, y - S.y) < CONFIG.clownR + R + 0.05) return false;
+  for (let i = 0; i < crew.length; i++) if (crew[i].root.visible && Math.hypot(x - crew[i].x, y - crew[i].y) < R + crewRadius(crew[i])) return false;
+  return true;
+}
+function wfMove(p, dt) {
+  const W = NS.wf, c = p.c;
+  W.t += dt;
+  if (W.phase === 'walk' || W.phase === 'home') {
+    const dx = W.gx - p.x, dy = W.gy - p.y, d = Math.hypot(dx, dy);
+    let moved = false;
+    if (d > 0.04 && W.t < N1.wfWalkMax) {
+      const step = Math.min(d, N1.wfWalk * dt);
+      for (let i = 0; i < WF_TURNS.length; i++) {
+        const cs = Math.cos(WF_TURNS[i]), sn = Math.sin(WF_TURNS[i]), mx = (dx * cs - dy * sn) / d, my = (dx * sn + dy * cs) / d;
+        if (!wfFree(p.x + mx * step, p.y + my * step)) continue;
+        p.x += mx * step; p.y += my * step; moved = true;
+        c.root.rotation.y = turnToward(c.root.rotation.y, Math.atan2(mx, -my), N1.wfTurn, dt);
+        break;
+      }
+    }
+    c.root.position.set(p.x, 0, -p.y); c.blob.position.set(p.x, 0.02, -p.y);
+    if (!moved && (d <= 0.04 || W.t >= N1.wfWalkMax || W.t > 0.5)) wfArrive(p);
+  } else c.root.rotation.y = turnToward(c.root.rotation.y, Math.atan2(S.x - p.x, -(S.y - p.y)), N1.wfTurn, dt);
+  c.mixer.update(dt);
+  if (W.bub) wfBubPlace();
+}
+// the whiteface stops: in his way it speaks; at home it is done
+function wfArrive(p) {
+  const W = NS.wf, c = p.c;
+  c.idle.reset().play(); c.walk.crossFadeTo(c.idle, CONFIG.blend, false);
+  if (W.phase === 'home') { c.root.rotation.y = p.restYaw; NS.wf = null; return; }
+  W.phase = 'say';
   const L = N1.wfNights[Math.min(NS.night, N1.wfNights.length) - 1];
-  const d = show('wf', `<div class="wfSay"><h2>${N1.wfName}</h2>${L.map((l) => `<p>${l}</p>`).join('')}</div><button id="wfNext">${N1.wfNext}</button>`);
-  d.querySelector('#wfNext').addEventListener('click', wfThought);
+  wfBubShow('wf', `<div class="who">${N1.wfName}</div>${L.map((l) => `<p>${l}</p>`).join('')}<button id="wfNext">${N1.wfNext}</button>`);
+  el.wfBub.querySelector('#wfNext').addEventListener('click', wfThought);
+}
+// the bubble's words; its size is read once here (never per frame) to keep it inside the picture
+function wfBubShow(who, html) {
+  const W = NS.wf;
+  el.wfBub.innerHTML = html; el.wfBub.className = who === 'clown' ? 'think' : '';
+  W.bub = 1; W.who = who; W.bw = el.wfBub.offsetWidth; W.bh = el.wfBub.offsetHeight; W.bx = -1;
+  wfBubPlace();
+}
+// over the one speaking, inside the picture; written only when it moves a whole pixel
+function wfBubPlace() {
+  const W = NS.wf, me = W.who === 'clown';
+  tmp.set(me ? S.x : W.p.x, (me ? NS.clownH + N1.wfThinkUp : NS.wfH + N1.wfBubUp), me ? -S.y : -W.p.y).project(camera);
+  const half = W.bw / 2 + 8;
+  const x = Math.round(Math.min(S.w - half, Math.max(half, (tmp.x + 1) / 2 * S.w))), y = Math.round(Math.max(W.bh + 24, (1 - tmp.y) / 2 * S.h));
+  if (x !== W.bx || y !== W.by) { W.bx = x; W.by = y; el.wfBub.style.setProperty('--x', x); el.wfBub.style.setProperty('--y', y); }
 }
 function wfThought() {
-  if (NS.scene !== 'wf') return;
+  if (NS.scene !== 'wf' || !NS.wf) return;
   setScene('wf2');
-  const d = show('wf', `<div class="quote">${N1.wfMind.map((l) => `<div>${l}</div>`).join('')}</div><button id="wfGo">${N1.wfGo}</button>`);
-  d.querySelector('#wfGo').addEventListener('click', wfEnd);
+  wfBubShow('clown', `${N1.wfMind.map((l) => `<p>${l}</p>`).join('')}<button id="wfGo">${N1.wfGo}</button>`);
+  el.wfBub.querySelector('#wfGo').addEventListener('click', wfEnd);
 }
-function wfEnd() { if (NS.scene !== 'wf2') return; hideCard(); setScene('walk'); S.running = true; startLoop(); }
+// he walks on; the whiteface goes back to its place behind him
+function wfEnd() {
+  if (NS.scene !== 'wf2' || !NS.wf) return;
+  const W = NS.wf, c = W.p.c;
+  el.wfBub.classList.add('hidden'); el.wfBub.textContent = ''; W.bub = 0;
+  NS.wfHold = 0; setScene('walk');
+  W.phase = 'home'; W.t = 0; W.gx = W.hx; W.gy = W.hy;
+  c.walk.reset().play(); c.idle.crossFadeTo(c.walk, CONFIG.blend, false);
+}
 // owner 28 Nov item 8: night 1, the pages on what Laughs and Mask do and who chases him, as he lands in the Mirror World (the play waits behind them)
 function mwPagesShow(i) {
   if (i === 0) { NS.mwPaged = 1; releaseHeld(); S.running = false; setScene('mwpage'); }
@@ -4517,7 +4613,7 @@ function n1Key(e) {
   if (NS.scene === 'title') { if (bound('confirm', e.code)) el.start.click(); return true; }
   if (NS.scene === 'paint') { if (NS.paintT < 0) { NS.paintT = 0; setPrompt(''); setGoal('painting'); } else if (NS.painted && bound('confirm', e.code)) goOut(); return true; }
   if (NS.scene === 'bravado') return true;
-  if (NS.scene === 'wf' || NS.scene === 'wf2' || NS.scene === 'mwpage') { if (bound('confirm', e.code) && !e.repeat && NS.card) { const b = NS.card.querySelector('button'); if (b) b.click(); } return true; }
+  if (NS.scene === 'wf' || NS.scene === 'wf2' || NS.scene === 'mwpage') { const host = NS.card || (NS.wf && NS.wf.bub ? el.wfBub : null); if (bound('confirm', e.code) && !e.repeat && host) { const b = host.querySelector('button'); if (b) b.click(); } return true; }
   if (NS.scene === 'walk') { if (bound('interact', e.code)) { doVerb(); return true; } return false; }
   if (NS.scene === 'small') { if (bound('confirm', e.code)) smallPress(); return true; }
   if (NS.scene === 'ending' && NS.end && NS.end.step === 'again') { if (bound('lastFall', e.code)) endFallPress(); return true; }

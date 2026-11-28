@@ -1,5 +1,5 @@
 // Session 47 batch 3 probe (owner 28 Nov 21:32 items 2, 8, 9, 10, and 21:39 "the words have no contrast"). Runs on CI (tools/probe_ci.sh), software GL, logic only.
-// 2: walking across the line before the whiteface (0.05 m a frame) stops him: the whiteface card with tonight's line (night 2's differs from night 1's),
+// 2 (moved to probe_s48_b2.cjs in session 48): walking across the line before the whiteface (0.05 m a frame) stops him: the whiteface card with tonight's line (night 2's differs from night 1's),
 //    Next shows his thought, Keep walking returns to the walk with the loop running. A test placing him past it in one jump does not stop.
 // 8: night 1, going into the mirror shows the pages (titles in order) and Go starts the Mirror World; night 2 shows none.
 // 9: the card after the Mirror World says what the wipe means (win) and that no paint comes off (loss).
@@ -66,17 +66,7 @@ const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); const f = (v) => 
     const { ctx, pg, errs: e } = await open(b, hash);
     try {
       await toCorridor(pg);
-      if (n === 2) { const j = await pg.evaluate(cross, true); report(j.scene === 'walk' && !j.card, 'item 2: a test jump past the line does not stop him', j); await pg.evaluate(() => { window.__night.NS.wfPrevY = undefined; }); }
-      const w = await pg.evaluate(cross, false);
-      const want = await pg.evaluate((n) => { const L = window.__night.N1.wfNights || []; return (L[Math.min(n, L.length) - 1] || [''])[0]; }, n);
-      lines.push(w.text.split('\n').filter(Boolean).slice(1).join(' '));
-      report(w.scene === 'wf' && w.card && !w.running && !!want && w.text.indexOf(want) >= 0, `item 2: night ${n}, walking past, the whiteface stops him with tonight's line`, w);
-      let th = '';
-      if (w.card) { await pg.click('#wfNext'); th = await pg.evaluate(() => document.getElementById('card_wf').innerText); }
-      report(/kill my "self"\?/.test(th) && /clown for others\?/.test(th), `item 2: night ${n}, his thought follows`, th);
-      if (th) await pg.click('#wfGo');
-      const back = await pg.evaluate(() => ({ scene: window.__night.NS.scene, running: window.__night.S.running, card: !!window.__night.NS.card }));
-      report(back.scene === 'walk' && back.running && !back.card, `item 2: night ${n}, Keep walking returns to the walk`, back);
+      // item 2 (the whiteface card) moved to probe_s48_b2.cjs: owner 28 Nov 22:20 made it a speech bubble past the rope (session 48 batch 2)
       // item 8: into the mirror
       await pg.evaluate(() => window.__night.fogIn());
       await pg.waitForFunction(() => window.__night.NS.scene === 'mw' || window.__night.NS.scene === 'mwpage', null, { timeout: 60000 }).catch(() => {});
@@ -94,7 +84,6 @@ const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); const f = (v) => 
     } catch (x) { report(false, `night ${n}: run`, String(x).slice(0, 200)); }
     errs.push(...e); await ctx.close();
   }
-  report(lines.length === 2 && lines[0] !== lines[1], 'item 2: night 2\'s whiteface line differs from night 1\'s', lines);
   // contrast, from the page's own styles
   const { ctx, pg, errs: e } = await open(b, '');
   const c = await pg.evaluate(() => {
