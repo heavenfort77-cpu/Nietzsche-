@@ -96,7 +96,7 @@ const OLD = { whisper: 0.8, shame: 0.9, light: 1.2 };
       report(['sweep', 'scale', 'drill', 'trade'].every((a) => p[a][0] > p.fall[0] && p[a][1] > p.fall[1]), 'every act he can buy pays more per Perfect and Good than the fall', p);
       const notes = await pg.evaluate(() => window.__night.N1.shop.filter((s) => s.act).map((s) => [s.id, s.note, s.later || '']));
       report(notes.every((x) => /more Laughs than the fall/.test(x[1]) && /more Laughs than the fall/.test(x[2])), "the shop's act notes say the act earns more Laughs", notes);
-      const card = await pg.evaluate(() => { const N = window.__night, out = {}; for (const r of ['win', 'lose']) { N.NS.result = r; try { N.smallWinCard(); out[r] = [...document.querySelectorAll('.card')].filter((c) => c.offsetParent).map((c) => c.innerText).join(' | '); } catch (x) { out[r] = 'ERR ' + String(x).slice(0, 120); } } return out; });
+      const card = await pg.evaluate(() => { const N = window.__night, out = {}; for (const r of ['win', 'lose']) { N.NS.result = r; try { N.smallWinCard(); out[r] = N.NS.card ? N.NS.card.innerText : 'no card'; } catch (x) { out[r] = 'ERR ' + String(x).slice(0, 120); } } return out; });
       report(/new act from the mirror earns more Laughs/.test(card.win) && /new act from the mirror earns more Laughs/.test(card.lose), 'out of the Mirror (got out or not), the card says a new act earns more Laughs', card);
     } catch (x) { report(false, 'acts: run', String(x).slice(0, 300)); }
     errs.push(...e); await ctx.close();
