@@ -1203,7 +1203,15 @@ const N1 = Object.freeze({
   // styles built and switched on; a style that is off is never drawn (photo: batch 2, void: batch 3)
   mwStyles: { corridor: true, photo: true, void: true, parade: true, tilt: true },
   // spaces on the route per night (index 0 = night 1), the entry corridor and the arena included
-  mwSpaces: [3, 4, 5],
+  // owner 29 Nov 05:50 item 3 ("number of room increase and all to end at the ring/arena"): one more each night, 3 on night 1 to 9 on night 7 (was 3, 4, 5)
+  mwSpaces: [3, 4, 5, 6, 7, 8, 9],
+  // session 49 (item 3, "create more room variants"): switch, a night whose route needs more rooms than there are styles takes a room again, never twice
+  // in a row; false = no room twice (the route stops short)
+  mwRepeat: true,
+  // switch, each room has two layouts: 0 as built, 1 mirrored left to right (his start, the figures' starts and the door on the other side; the void's
+  // door drawn at voidRoom.doorAlt). A room's first time on tonight's route takes layout 1 if he saw it on an earlier night, so a repeat always looks
+  // different from the last time; false = layout 0 always
+  mwVariants: true,
   // F50 (owner 25 Nov 19:07: "night [2] and night 3 the mirror world is supposed to be longer or use different platforms"): from night 2 the route is
   // filled to mwSpaces with rooms tonight's act did not earn, each led by its own insecurity; rooms not seen on an earlier night (run hash sp) come first,
   // earned or not. false = only the rooms tonight's act earned, as before (night 2 and 3 could be as short as night 1)
@@ -1231,7 +1239,9 @@ const N1 = Object.freeze({
   photoTip: 'A photograph. When the lens opens, get out of its sight.', photoOpenTip: 'The photo is taken. The pale door is open.',
   // ----- Shame's pencil void (session 23 batch 3; pitch B: the last episode of Evangelion, the ground is there only because he draws it) -----
   // centre (x, z) in the Mirror World, radius he can walk m, camera spot (offset from the centre; it turns to keep him, as in the ring), his start and each figure's start (offsets), the drawn door (offset) and its half width m
-  voidRoom: { at: [0, -100], r: 5.6, cam: [0, 5.2, 11.5], start: [0, 3.4], foes: { shame: [2.4, -1.6], whisper: [-3.0, -0.4], stare: [-2.4, -2.6], sergeant: [3.0, -2.6], weigher: [-1.2, -3.0] }, door: [0, -5.2], doorW: 0.55 },
+  voidRoom: { at: [0, -100], r: 5.6, cam: [0, 5.2, 11.5], start: [0, 3.4], foes: { shame: [2.4, -1.6], whisper: [-3.0, -0.4], stare: [-2.4, -2.6], sergeant: [3.0, -2.6], weigher: [-1.2, -3.0] }, door: [0, -5.2], doorW: 0.55,
+    // session 49: layout 1's door, drawn off to the side (offset from the centre, inside the walkable disc); its x is mirrored with everything else
+    doorAlt: [3.4, -4.0] },
   // paper (background, fog, the fill of everyone in it), pencil (outlines, the line, the shards), the figures' outline width m
   voidPaper: '#F3F0E8', voidPencil: '#2A2622', voidOutline: 0.014,
   // the line he draws: a stroke every step m walked, stroke width m, strokes kept (the oldest is erased first); while Shame reaches for him the line trembles within trembleR m of him by tremble m (its tell)
@@ -4830,6 +4840,8 @@ function buildVoid() {
   NS.voidDoorFill.position.set(0, 1.1, -0.02); g.add(NS.voidDoorFill);
   g.position.set(dx, 0, dz); mwScene.add(g);
   g.updateMatrixWorld(true); g.traverse((o) => { o.matrixAutoUpdate = false; });
+  // session 49: moved per layout (mwEnterLeg)
+  NS.voidDoorG = g;
   // pencil outlines round the static cast figures (the clown keeps his own skinned hull)
   const hullMat = new THREE.MeshBasicMaterial({ color: N1.voidPencil, side: THREE.BackSide });
   hullMat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
@@ -5392,9 +5404,14 @@ function mwBuildRoute() {
   }
   if (NS.routeOrder) mids = NS.routeOrder.filter((st) => mids.indexOf(st) >= 0);
   else if (!fill) shuffle(mids);
-  mids = mids.slice(0, Math.max(0, max - 1 - (cor ? 1 : 0)));
+  const need = Math.max(0, max - 1 - (cor ? 1 : 0));
+  // session 49 (item 3): more rooms than styles: the styles again in a mixed order, never the same room twice in a row (the uniques are on the route first)
+  if (N1.mwRepeat && mids.length && !NS.routeOrder) { const uniq = mids.slice(); while (mids.length < need) { const nx = shuffle(uniq.slice()).find((st) => st !== mids[mids.length - 1]); if (!nx) break; mids.push(nx); } }
+  mids = mids.slice(0, need);
   // the rooms on tonight's route, kept for the next night's run hash (runNext)
   NS.routeStyles = mids.slice();
+  // each room's layout (mwVariants): its count so far tonight, one more if he saw it on an earlier night, taken in turn
+  const vOf = {}, layout = (st) => { const k = (vOf[st] = (vOf[st] === undefined ? (seen.indexOf(st) >= 0 ? 1 : 0) : vOf[st] + 1)); return N1.mwVariants ? k % 2 : 0; };
   // a room tonight's act did not earn is led by its own insecurity (F50)
   const ownOf = (st) => { for (const k in N1.mwStyleOf) if (N1.mwStyleOf[k] === st) return k; return ''; };
   const ahead = mids.map((st) => hostOf(st) || ownOf(st));
@@ -5411,7 +5428,7 @@ function mwBuildRoute() {
     return g;
   };
   if (cor) route.push({ style: 'corridor', group: pick(hostOf('corridor'), N1.mwGroup) });
-  for (const st of mids) { ahead.shift(); route.push({ style: st, group: pick(hostOf(st) || ownOf(st), N1.mwGroup) }); }
+  for (const st of mids) { ahead.shift(); route.push({ style: st, v: layout(st), group: pick(hostOf(st) || ownOf(st), N1.mwGroup) }); }
   route.push({ style: 'ring', group: ['light'].concat(pick('', N1.mwGroup - 1)) });
   return route;
 }
@@ -5428,16 +5445,20 @@ function mwEnterLeg(M) {
     return;
   }
   M.winT = 0; M.open = false;
+  // session 49: the room's layout (mwVariants): 1 mirrors it left to right
+  M.vs = leg.v === 1 ? -1 : 1;
   if (boxRoom(leg.style)) {
     // the box rooms (photograph room; session 24: parade ground, scale room): one fixed shot, walls, the back wall's door
-    const P = boxRoom(leg.style);
-    M.x = P.at[0] + P.start[0]; M.z = P.at[1] + P.start[1]; M.yaw = Math.PI; M.lookX = P.at[0]; M.lookZ = P.at[1];
+    const P = boxRoom(leg.style), door = roomDoor(leg.style);
+    if (door.position.x !== M.vs * P.doorX) { door.position.x = M.vs * P.doorX; door.updateMatrix(); }
+    M.x = P.at[0] + M.vs * P.start[0]; M.z = P.at[1] + P.start[1]; M.yaw = Math.PI; M.lookX = P.at[0]; M.lookZ = P.at[1];
     mwCam.position.set(P.at[0] + P.cam[0], P.cam[1], P.at[1] + P.cam[2]);
     roomDoor(leg.style).material.color.set(N1[leg.style + 'Col'].door);
     tip(N1[leg.style + 'Tip']);
   } else if (leg.style === 'void') {
-    const V = N1.voidRoom;
-    M.x = V.at[0] + V.start[0]; M.z = V.at[1] + V.start[1]; M.yaw = Math.PI; M.lookX = M.x; M.lookZ = M.z;
+    const V = N1.voidRoom, d = voidDoor(M);
+    NS.voidDoorG.position.set(V.at[0] + d[0], 0, V.at[1] + d[1]); NS.voidDoorG.updateMatrix();
+    M.x = V.at[0] + M.vs * V.start[0]; M.z = V.at[1] + V.start[1]; M.yaw = Math.PI; M.lookX = M.x; M.lookZ = M.z;
     mwCam.position.set(V.at[0] + V.cam[0], V.cam[1], V.at[1] + V.cam[2]);
     NS.voidDoorFill.visible = false;
     voidLineReset(M);
@@ -5449,6 +5470,8 @@ function mwEnterLeg(M) {
   if (leg.group) mwGroupIn(M, leg.group); else mwRingFoes();
   if (N1.mwEscape) escEnter(M);
 }
+// session 49: the void's door offset for tonight's layout (layout 1: doorAlt, mirrored)
+function voidDoor(M) { const V = N1.voidRoom, s = M.vs === -1 ? -1 : 1, d = s === -1 ? V.doorAlt : V.door; return [s * d[0], d[1]]; }
 // each space's grade: the photograph room is sepia on the clown and the figures, with the print's border on screen; the rest keep the Mirror's cold grade
 function mwGrade(style) {
   const p = style === 'photo', v = style === 'void';
@@ -5481,7 +5504,7 @@ function mwGroupIn(M, group) {
 // its own start, unless that is within mwSpawnClear of him (Shame's start is his entry spot): then the far side of the ring
 function mwStartAt(M, f) {
   const P = boxRoom(M.space) || (M.space === 'void' ? N1.voidRoom : null), r = P && P.foes[f.kind];
-  if (r) { f.x = P.at[0] + r[0]; f.z = P.at[1] + r[1]; return; }
+  if (r) { f.x = P.at[0] + (M.vs || 1) * r[0]; f.z = P.at[1] + r[1]; return; }
   // session 24: a figure with no start in this room stands at the room's far middle, never in ring coordinates
   if (P) { f.x = P.at[0]; f.z = P.at[1] - (P.half ? P.half[1] * 0.6 : P.r * 0.6); return; }
   f.x = f.cfg.at[0]; f.z = f.cfg.at[1];
@@ -5743,8 +5766,8 @@ function escEnter(M) {
   if (M.space === 'corridor') return;
   let dx = 0, dz = 0;
   const P = boxRoom(M.space);
-  if (P) { M.open = true; roomDoor(M.space).material.color.set(N1[M.space + 'Col'].doorOpen); dx = P.at[0] + P.doorX; dz = P.at[1] - P.half[1]; }
-  else if (M.space === 'void') { M.open = true; NS.voidDoorFill.visible = true; const V = N1.voidRoom; dx = V.at[0] + V.door[0]; dz = V.at[1] + V.door[1]; }
+  if (P) { M.open = true; roomDoor(M.space).material.color.set(N1[M.space + 'Col'].doorOpen); dx = P.at[0] + M.vs * P.doorX; dz = P.at[1] - P.half[1]; }
+  else if (M.space === 'void') { M.open = true; NS.voidDoorFill.visible = true; const V = N1.voidRoom, d = voidDoor(M); dx = V.at[0] + d[0]; dz = V.at[1] + d[1]; }
   else { M.returns = 0; M.escUp = false; escDoorAt(N1.escRingDoor[0], N1.escRingDoor[1]); dx = NS.escDoorX; dz = NS.escDoorZ; }
   // the escape line goes before the space's own tip (queued by mwEnterLeg)
   if (M.tips.indexOf(N1.escTip) < 0 && M.tip !== N1.escTip) M.tips.unshift(N1.escTip);
@@ -5881,12 +5904,13 @@ function mwClown(M, dt) {
     // the room's walls; the back wall's door leads on once it is open
     const P = boxRoom(M.space), back = P.at[1] - P.half[1];
     M.x = THREE.MathUtils.clamp(M.x, P.at[0] - P.half[0] + 0.3, P.at[0] + P.half[0] - 0.3); M.z = THREE.MathUtils.clamp(M.z, back + 0.3, P.at[1] + P.half[1]);
-    if (M.open && !M.cutting && Math.abs(M.x - P.at[0] - P.doorX) < P.doorW && M.z <= back + 0.35) mwCut();
+    if (M.open && !M.cutting && Math.abs(M.x - P.at[0] - M.vs * P.doorX) < P.doorW && M.z <= back + 0.35) mwCut();
   } else if (M.space === 'void') {
     // no walls on paper, only how far he can walk; the drawn door leads on once it is open
     const V = N1.voidRoom, ox = M.x - V.at[0], oz = M.z - V.at[1], rr = Math.hypot(ox, oz);
     if (rr > V.r) { M.x = V.at[0] + ox * V.r / rr; M.z = V.at[1] + oz * V.r / rr; }
-    if (M.open && !M.cutting && Math.abs(M.x - V.at[0] - V.door[0]) < V.doorW && M.z <= V.at[1] + V.door[1] + 0.5) mwCut();
+    const d = voidDoor(M);
+    if (M.open && !M.cutting && Math.abs(M.x - V.at[0] - d[0]) < V.doorW && M.z <= V.at[1] + d[1] + 0.5) mwCut();
   } else { const rr = Math.hypot(M.x, M.z); if (rr > N1.mwRadius) { M.x *= N1.mwRadius / rr; M.z *= N1.mwRadius / rr; } }
   M.still = moving || M.fall || M.slapT > 0 ? 0 : M.still + dt;
   M.isStill = M.still > N1.stillAfter; M.isMoving = moving;
