@@ -1,6 +1,6 @@
 // Session 50 batch 2 probe (owner 28 Nov 21:32 item 5: "the timing game for fall is perfect. other act use the same timing game but the act must be
-// different: replace the fall, word and action for respective act"). Runs on CI (tools/probe_ci.sh), software GL, desktop 1280x720, game time only
-// (stepFrame at 1/60 s, the roll on its own clock: the probe page has no running audio).
+// different: replace the fall, word and action for respective act"). Runs on CI (tools/probe_ci.sh), software GL, desktop, game time only
+// (stepFrame at 1/60 s; the page's audio is taken away so the roll runs on game time). 640x360 keeps software GL fast; he is 62 CSS px tall at any size.
 // Each act (the fall as the control, the sweep, the scale, the drill, tit-for-tat) is started in the ring on night 5 (every act exists), he is put in
 // each light and presses on the first lit frame, three times:
 //   the gold button and the goal, count and keyboard hint carry the act's own word (the fall keeps Fall), and the lit button its own "now";
@@ -27,6 +27,8 @@ const WANT = { fall: { clip: 'trip', btn: 'Fall', turn: 0 }, sweep: { clip: 'sli
 const PLAY = (id) => {
   const N = window.__night, NS = N.NS, N1 = N.N1, S = N.S, c = N.chars.clown, btn = document.getElementById('fallBtn');
   S.running = false; if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
+  // no audio: the roll then runs on game time (stepFrame), never on the audio clock, which keeps real time while this loop steps the game
+  window.AudioContext = undefined; window.webkitAudioContext = undefined; if (NS.audio) { try { NS.audio.close(); } catch (e) { /* closed */ } NS.audio = null; }
   NS.touch = false; N.startAct(id);
   const out = { id, presses: [], btnIdle: '', goal: '', hint: '', pics: [] };
   const gl = document.getElementById('gl'), sheet = document.createElement('canvas'), W = 220, H = 220;
@@ -78,7 +80,7 @@ const PLAY = (id) => {
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const sheets = [];
   for (const id of ['fall', 'sweep', 'scale', 'drill', 'trade']) {
-    const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } });
+    const ctx = await b.newContext({ viewport: { width: 640, height: 360 } });
     const pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
     await pg.goto(`http://127.0.0.1:${srv.address().port}/${PAGE}#n=5&m=1&s=0`); await pg.reload();
