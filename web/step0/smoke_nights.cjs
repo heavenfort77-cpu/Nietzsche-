@@ -270,8 +270,9 @@ async function suite(b, mut, only) {
     if (n.night !== 3 || n.mask !== 6 || n.b !== 'sweep.scale' || n.lo !== 1) throw new Error('next night ' + JSON.stringify(n));
     await pg.close();
   });
-  await check('night 3 is the last: the drill is tonight\'s tryout, no next night, start again clears the run', async () => {
-    const pg = await open('n=3&m=6&s=4&b=sweep.scale&t=sweep.scale&lo=1');
+  // session 49 (owner 29 Nov: seven nights): the last night is night 7 (was night 3)
+  await check('night 7 is the last: the drill is tonight\'s tryout, no next night, start again clears the run', async () => {
+    const pg = await open('n=7&m=6&s=4&b=sweep.scale&t=sweep.scale&lo=1');
     const r = await pg.evaluate(() => { const N = window.__night; return { board: N.boardActs().map((a) => a.id + (a.tryout ? '*' : '')).join(','), last: N.NS.night === N.N1.nights }; });
     if (!r.last || r.board !== 'fall,sweep,scale,drill*') throw new Error(JSON.stringify(r));
     await pg.evaluate(() => { const N = window.__night, NS = N.NS; NS.result = 'lose'; NS.act = 'drill'; NS.actInfo = { perfects: 1, goods: 1, misses: 1 }; N.endCard(); });
@@ -293,7 +294,7 @@ async function suite(b, mut, only) {
     return pg;
   };
   await check('Performer: HP by Mask, its opening run cannot be hurt, each bought act is an attack with a tell of at least 0.6 s that costs Laughs', async () => {
-    const pg = await perfFight('n=3&m=8&s=0&b=sweep.scale.dash&t=sweep.scale&lo=0');
+    const pg = await perfFight('n=7&m=8&s=0&b=sweep.scale.dash&t=sweep.scale&lo=0');
     const a = await pg.evaluate(() => { const N = window.__night, f = N.foes.find((x) => x.kind === 'performer'); const h = f.hp; N.hitFoe(f, 3, f.x + 1, f.z); return { hp: f.hp, before: h, list: f.list.join(','), show: f.show }; });
     console.log('    Performer HP', a.before, '| attacks', a.list);
     if (a.before !== 16 || a.hp !== a.before || !a.show || a.list !== 'fall,sweep,scale,dash') throw new Error(JSON.stringify(a));
@@ -309,7 +310,7 @@ async function suite(b, mut, only) {
     await pg.close();
   });
   await check('Performer: with nothing bought at Mask 0 it has HP 12 and only the fall', async () => {
-    const pg = await perfFight('n=3&m=0&s=0&b=&t=&lo=0');
+    const pg = await perfFight('n=7&m=0&s=0&b=&t=&lo=0');
     const a = await pg.evaluate(() => { const f = window.__night.foes.find((x) => x.kind === 'performer'); return { hp: f.hp, list: f.list.join(',') }; });
     if (a.hp !== 12 || a.list !== 'fall') throw new Error(JSON.stringify(a));
     await pg.close();
@@ -325,7 +326,7 @@ async function suite(b, mut, only) {
     return { q, crowd: await pg.evaluate(() => ({ n: window.__night.endObj.crowd.count, want: window.__night.N1.endAudience, paint: window.__night.chars.clown.face.material.uniforms.uPaintAmt.value })) };
   };
   await check('ending: quit: the line, his warm light with the paint off, the audience one by one, two buttons; he bows, says "I quit", walks out; only the restart button', async () => {
-    const pg = await perfFight('n=3&m=2&s=0&b=&t=&lo=0');
+    const pg = await perfFight('n=7&m=2&s=0&b=&t=&lo=0');
     const c = await toChoice(pg);
     await pg.screenshot({ path: `${OUT}/ending_choice.png` });
     // session 43: changed on purpose in session 37 (owner "yes" to C1 of PANEL-theme-nihilism-24nov, N1.endPaintStays): the paint stays on in the warm light, only "I quit" takes it off
@@ -340,7 +341,7 @@ async function suite(b, mut, only) {
   });
   // session 43 (owner 25 Nov 13:01, theme panel C10): changed on purpose: he falls only when the player acts (here Space, once he is up again); its line goes at the first fall
   await check('ending: one last act: three falls on the player\'s presses, no words left, then the restart button', async () => {
-    const pg = await perfFight('n=3&m=2&s=0&b=&t=&lo=0');
+    const pg = await perfFight('n=7&m=2&s=0&b=&t=&lo=0');
     await toChoice(pg);
     await press(pg, '#endAgain');
     for (let i = 0; i < 3; i++) {

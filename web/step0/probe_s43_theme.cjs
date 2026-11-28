@@ -88,7 +88,7 @@ const fallOnce = (pg, perfect) => pg.evaluate((pw) => new Promise((res) => {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
     const pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push('desk ' + String(e)));
-    await pg.goto(base + '#n=3&m=2&s=0&b=&t=&lo=0');
+    await pg.goto(base + '#n=7&m=2&s=0&b=&t=&lo=0');
     await pg.waitForFunction(() => window.__night && window.__night.S.ready, null, { timeout: 180000 });
     await pg.waitForSelector('#logo.hidden', { state: 'attached', timeout: 30000 });
     await pg.evaluate(() => { const N = window.__night, NS = N.NS; NS.act = 'sweep'; NS.actInfo = { scene: 'results', perfects: 1, goods: 3, misses: 0, actLaughs: 40, mask: 2 }; NS.hurt = { falls: 0, total: 0, rows: [], best: '', bestN: 0 }; NS.routeOrder = []; N.enterMW(); const M = NS.mw; M.laughs = 90; const leg = M.route.findIndex((l) => l.style === 'ring'); M.bag.length = 0; M.brk = null; for (const f of N.foes) f.alive = false; N.mwLeaveLeg(); M.leg = leg; N.mwEnterLeg(M); });

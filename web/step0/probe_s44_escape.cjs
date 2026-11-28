@@ -109,7 +109,7 @@ async function toCorridor(pg) {
     await ctx.close();
   }
   // ---- last night: two returns, then he stands (X1a), Laughs run out while he stands: the ending, never a loss
-  const LAST = '#n=3&m=6&s=60&b=&t=sweep.scale.drill&lo=1';
+  const LAST = '#n=7&m=6&s=60&b=&t=sweep.scale.drill&lo=1';
   {
     const { ctx, pg, errs, gameWait } = await open(b, LAST);
     const r = await pg.evaluate(into, 'ring');

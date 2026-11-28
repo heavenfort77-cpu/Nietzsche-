@@ -16,6 +16,7 @@
   #hint { position: fixed; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 14px; color: #f3ead9; pointer-events: none; }
   /* F26: beside the Mirror pads (they take the bottom right), the hint keeps clear of them */
   #hint.padded { right: 100px; padding-left: 12px; text-align: left; }
+  .label.wrap { white-space: normal; width: max-content; max-width: min(64vw, 260px); text-align: center; line-height: 1.3; }
   .label { position: absolute; left: 0; top: 0; transform: translate(calc(var(--x, 0) * 1px - 50%), calc(var(--y, 0) * 1px - 100%)); background: #1e1714f0; padding: 3px 9px; border-radius: 4px; font-size: 14px; color: #f3ead9; white-space: nowrap; pointer-events: none; }
   .hidden { display: none !important; }
   #stick { position: fixed; left: 0; top: 0; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 2px solid #eadfcf55; transform: translate(calc(var(--sx, 0) * 1px), calc(var(--sy, 0) * 1px)); pointer-events: none; }
@@ -869,8 +870,9 @@ const RUN = runLoad();
 
 // ===== CONFIG, night 1 (owner, 22 Nov: night-1 prototype in GDD order) =====
 const N1 = Object.freeze({
-  // nights in this build (GDD: at least 3 for the jam build, up to 7); the last one is the final night (lead's default, session 24: night 3)
-  nights: 3,
+  // nights in this build (GDD: at least 3 for the jam build, up to 7); the last one is the final night
+  // owner 29 Nov 05:50 item 1 ("complete till the 7th night"): 7 (was 3, lead's default of session 24)
+  nights: 7,
   // tonight, from the run (1 when the page has no hash)
   get night() { return Math.min(RUN.n, this.nights); },
   // night-1 cast GLBs: the approved v2 figures (session 32), compressed (meshopt, KTX2), rigged, face atlas of 4 cells; setup.sh copies art/cast2/v2/web
@@ -906,13 +908,22 @@ const N1 = Object.freeze({
   // band edges (deep, shadow, base, light) and the light toward the viewer, view space (build.py light -0.45, -0.72, 0.53 seen from its camera)
   bands: [0, 0.30, 0.55, 0.82], lightDir: [-0.45, 0.53, 0.72],
   // corridor crew (GDD night loop step 2, panel round 1 D): Blender floor (x, y) metres, rest yaw degrees, the night-1 line (warm), verb.
-  // lines: a night's own line (GDD: warm on nights 1-2, polite after; session 24 lead's wording for night 3)
+  // lines: a night's own line (GDD: warm on nights 1-2, polite after; session 24 lead's wording for night 3); a night with no line of its own uses
+  // the nearest night before it that has one (session 49: night 3's polite lines hold on nights 4-7), else line
   crew: [
     { id: 'stagehand', title: 'Stagehand', at: [0.62, 4.9], yaw: -90, line: 'Evening. Full house tonight.', lines: { 3: 'Good evening.' } },
     { id: 'rigger', title: 'Rigger', at: [2.5, 10.9], yaw: -90, line: 'Rope going down. Fall over it, they love that.', lines: { 3: 'Rope is down. You know what to do.' }, verb: 'fall', verbText: 'Fall over the rope', across: true, done: 'Neat.' },
     // props girl yaw -13 (was -120, back to the wings camera): side-on to the wings camera, facing the clown's way in with the pie held out (owner 23 Nov 21:01 "turn her side way")
     { id: 'props_girl', title: 'Props', at: [1.5, 9.3], yaw: -13, line: "Your pie. Don't eat it this time.", lines: { 3: 'Your pie.' }, verb: 'take', verbText: 'Take the pie', done: 'Break a leg.' },
-    { id: 'strongman', title: 'Strongman', at: [1.3, 12.7], yaw: -150, line: 'For luck! Give it a honk.', lines: { 3: 'Honk. For luck.' }, verb: 'honk', verbText: 'Honk the horn', done: 'HA! Now go get them.' },
+    // owner 29 Nov 05:50 item 2: from night 2 to the last night the strongman talks about the mask, a different line each night in the tone of the owner's
+    // "I used to believe the act is what makes me, that I kept pushing till it injured me" (night 2 is close to his words; nights 3-7 the lead's wording, edit freely)
+    { id: 'strongman', title: 'Strongman', at: [1.3, 12.7], yaw: -150, line: 'For luck! Give it a honk.', verb: 'honk', verbText: 'Honk the horn', done: 'HA! Now go get them.', lines: {
+      2: 'I used to believe the act is what made me. I kept pushing till it hurt me.',
+      3: 'I used to think the muscles were me. Under the mask, I lost a bit of me each night.',
+      4: 'This grin is my mask, kid. I have worn it so long, I forget my own face.',
+      5: 'I thought if I lifted enough, they would love the man. They only ever loved the act.',
+      6: 'My back gave out before the mask did. I still walk out smiling. That is what the mask does.',
+      7: 'Tonight I take my mask off. Do you still know what your own face looks like?' } },
     { id: 'child', title: '', at: [-2.25, 17.0], yaw: 90, line: '', verb: 'trip', verbText: 'Press FALL', done: '...on purpose.' },
   ],
   // session 38 (cold players, design/STRANGER-night1-s37-coldplay.md items 1, 2, 4, 6): switch, one goal line at the top of the picture naming the next thing to do
@@ -947,6 +958,8 @@ const N1 = Object.freeze({
   walkTurnLook: 0.3,
   // a one-axis slide counts only when it moves him at least this share of the step
   walkSlideMin: 0.2,
+  // session 49: a crew line longer than this many characters wraps in its label and is kept inside the picture
+  labelWrapAt: 44,
   // crew collision radius, metres; verb reach from the member (or its anchor), metres; how long the child's words stay, s
   crewR: 0.35, verbDist: 1.5, saidSecs: 3,
   // F52 (session 46): collision radius per crew member, metres (beats crewR): the clown's and the member's posed bodies touch nowhere at
@@ -972,7 +985,12 @@ const N1 = Object.freeze({
   // owner 25 Nov 18:49: his thought on night 2 (owner's words; only "i" made "I", a comma for the full stop, "the" before clown, "blur" made "blurs").
   // Index 0 = night 1; null = the line above. Owner 25 Nov 20:04: "first night thought, second night thought and third night thought are all diff":
   // night 3's line is the lead's wording (the last night, before the Performer, his own double; the owner edits it)
-  belongNights: [null, 'Night after night, as I fall, the line between me and the clown blurs till I am no longer sure who is "me".', 'Tonight I fell before the drum. The clown moves on its own now, and I only watch it from inside.'],
+  // session 49 (seven nights): nights 4-7 the lead's wording, one different thought each night (owner 25 Nov 20:04), edit freely
+  belongNights: [null, 'Night after night, as I fall, the line between me and the clown blurs till I am no longer sure who is "me".', 'Tonight I fell before the drum. The clown moves on its own now, and I only watch it from inside.',
+    'They laugh hardest when it really hurts. So now I fall to make it hurt.',
+    'I smile even when no one is there. The paint has learned my face.',
+    'I cannot remember the last fall that was an accident. Every fall is the act now.',
+    'The last night. If I take the paint off, will anyone know me? Will I?'],
   // how long the thought stays on screen, s
   belongSecs: 7,
   // ----- owner 28 Nov 21:32 items 2, 8, 9, 10 (words a young reader with ADHD can follow: short lines, one idea each, plain words) -----
@@ -994,6 +1012,11 @@ const N1 = Object.freeze({
     ['Hey. Stop.', 'You are a clown. A clown has one job.', 'Make them laugh. That is all you are for.'],
     ['You again?', 'Nobody out there cares about you.', 'They paid to laugh AT you. So fall on your stupid face.'],
     ['Look at you. A sad joke in paint.', 'There is no "you" under there. Only the clown.', 'Go and be laughed at. It is the only thing you are good for.'],
+    // session 49 (seven nights): nights 4-7, the lead's wording, cruder each night
+    ['Still here?', 'Every night you fall, and every night they forget you.', 'Fall harder. Maybe this time they will remember.'],
+    ['You smell of old paint.', 'Take the paint off and there is nothing. Not even a face.', 'Out you go, nobody. Make them laugh.'],
+    ['Look how it hangs off you now.', 'You are not a man in a mask. You are a mask with no man in it.', 'Crawl out there. It is all you are.'],
+    ['Last night, little clown.', 'Even if you stop, you will never be anything but this.', 'Go on. Be laughed at one more time.'],
   ],
   // his own thought after it, every night (owner's words: only capitals, "a" and "others" added)
   wfMind: ['Putting on a mask to be a clown for others?', 'To kill my "self"?'],
@@ -1059,8 +1082,21 @@ const N1 = Object.freeze({
   nietzsche: ['In vain was all our labour.', 'Nietzsche, Thus Spake Zarathustra II, "The Soothsayer" (Common)'],
   // session 24: the lines for nights 2 and 3 (index 0 = night 1, null = the line above). Dazai: why he clowns (GDD night 1 row, moved to night 2 on 22 Nov; the final row on the last night).
   // Nietzsche: how fruitless it is (owner 22 Nov); night 2 from the same chapter, Common; the last night uses the GDD's candidate (open decision), Ludovici's 1911 translation, public domain
-  dazaiNights: [null, ['I have lived a life full of shame.', '恥の多い生涯を送って来ました。', 'Dazai, No Longer Human (our translation)'], ['He was a good child, like a god.', '神様みたいないい子でした', 'Dazai, No Longer Human, the madam\'s last words (our translation)']],
-  nietzscheNights: [null, ['All is empty, all is alike, all hath been!', 'Nietzsche, Thus Spake Zarathustra II, "The Soothsayer" (Common)'], ['I refuse to be a saint; I would rather be a clown.', 'Nietzsche, Ecce Homo, "Why I am a Fatality" 1 (Ludovici)']],
+  // session 49 (seven nights): nights 3-6 from the GDD quote table rows 3-6 (Dazai: our translation of the public-domain Japanese); the last night's pair moves
+  // from night 3 to night 7. Nietzsche row 4 ("Become what thou art") is replaced by the Convalescent's wheel, because the owner's 22 Nov rule is that the line
+  // says how fruitless it is (lead's choice, edit freely)
+  dazaiNights: [null, ['I have lived a life full of shame.', '恥の多い生涯を送って来ました。', 'Dazai, No Longer Human (our translation)'],
+    ['On purpose. On purpose.', 'ワザ。ワザ。', 'Dazai, No Longer Human, Takeichi at the bar (our translation)'],
+    ['Isn\'t "society" just you?', '世間というのは、君じゃないか', 'Dazai, No Longer Human (our translation)'],
+    ['Now I have neither happiness nor unhappiness.', 'いまは自分には、幸福も不幸もありません。', 'Dazai, No Longer Human (our translation)'],
+    ['Everything simply passes.', 'ただ、一さいは過ぎて行きます。', 'Dazai, No Longer Human (our translation)'],
+    ['He was a good child, like a god.', '神様みたいないい子でした', 'Dazai, No Longer Human, the madam\'s last words (our translation)']],
+  nietzscheNights: [null, ['All is empty, all is alike, all hath been!', 'Nietzsche, Thus Spake Zarathustra II, "The Soothsayer" (Common)'],
+    ['Thou hast made danger thy calling.', 'Nietzsche, Thus Spake Zarathustra, Prologue 6 (Common)'],
+    ['Everything goeth, everything returneth; eternally rolleth the wheel of existence.', 'Nietzsche, Thus Spake Zarathustra III, "The Convalescent" (Common)'],
+    ['Verily, ye could wear no better masks than your own faces!', 'Nietzsche, Thus Spake Zarathustra II, "The Land of Culture" (Common)'],
+    ['Not by wrath, but by laughter, do we slay.', 'Nietzsche, Thus Spake Zarathustra I, "Reading and Writing" (Common)'],
+    ['I refuse to be a saint; I would rather be a clown.', 'Nietzsche, Ecce Homo, "Why I am a Fatality" 1 (Ludovici)']],
   // where the Nietzsche line shows: 'out' = leaving the Mirror World (theme panel 22 Nov: 9 of 12), 'in' = at the big mirror before he goes in, 'both'
   nietzscheAt: 'out',
   // line shown at the mirror before he goes in when nietzscheAt is 'both' (panel: kept in reserve); same chapter, Common
@@ -1364,7 +1400,8 @@ const N1 = Object.freeze({
   ],
   // tonight's tryout, by night (GDD step 5: the acts he owns plus one unowned tryout each night); an owned one passes to the next in this list
   // owner 28 Nov 21:4x (with item 3, night 1 the fall only): every tryout one night later, sweep night 2, scale night 3, drill night 4 (index 0 = night 1: none)
-  tryouts: ['', 'sweep', 'scale', 'drill'],
+  // session 49 (seven nights): tit-for-tat is night 5's tryout; from night 6 the first act he does not own yet
+  tryouts: ['', 'sweep', 'scale', 'drill', 'trade'],
   // the note's ownership line from night 2 on: his own act, tonight's tryout
   ownText: 'Yours.', tryText: 'Tried out tonight, free. Buy it at the mirror and it is yours.',
   // from night 2 the board is laid out in slots of paper notes (Blender x span m, gap between notes m, note height m) that cover the baked night-1 cards
@@ -1460,6 +1497,11 @@ const N1 = Object.freeze({
     { pool: 1.2, roll: 1.6, perfect: 0.12, good: 0.25, drift: 0, fake: false },
     { pool: 1.0, roll: 1.4, perfect: 0.10, good: 0.22, drift: 0.25, fake: false },
     { pool: 0.9, roll: 1.2, perfect: 0.09, good: 0.19, drift: 0.3, fake: true },
+    // session 49 (seven nights): small steps after night 3 (fairness rule: the stick's rise, fallStick 0.5 s, stays the time tell; at most about 1.4x harder at the peak)
+    { pool: 0.9, roll: 1.2, perfect: 0.09, good: 0.18, drift: 0.35, fake: true },
+    { pool: 0.85, roll: 1.1, perfect: 0.085, good: 0.18, drift: 0.4, fake: true },
+    { pool: 0.85, roll: 1.1, perfect: 0.08, good: 0.17, drift: 0.45, fake: true },
+    { pool: 0.8, roll: 1.0, perfect: 0.08, good: 0.17, drift: 0.5, fake: true },
   ],
   // seconds from the press to his belly on the floor (the trip clip's landing key, GPCLIP.trip 0.74) and of its stagger before the dive (0.42)
   fallLand: 0.74, fallStagger: 0.42,
@@ -2715,6 +2757,8 @@ function castAnim(dt) {
   if (!cur) return;
   for (let i = 0; i < castAnimList.length; i++) { const u = castAnimList[i]; if (u.root.parent === cur && u.root.visible) u.mixer.update(dt); }
 }
+// session 49: a crew member's line for tonight: its own night's, else the nearest night before it with one ('' = none)
+function nightLine(lines, night) { if (!lines) return ''; for (let n = night; n >= 1; n--) if (lines[n]) return lines[n]; return ''; }
 function makeLabel() {
   const d = document.createElement('div');
   d.className = 'label hidden';
@@ -2740,7 +2784,7 @@ async function n1Load() {
     const m = { cd, root, x: cd.at[0], y: cd.at[1], restYaw: deg(cd.yaw), lab: makeLabel(), text: '', lx: -1, ly: -1, done: false, saidT: 0, labelH: root.userData.h + 0.3 };
     // label strings made once (no per-frame string building)
     const who = cd.title ? cd.title + ': ' : '';
-    const said = (cd.lines && cd.lines[N1.night]) || cd.line;
+    const said = nightLine(cd.lines, N1.night) || cd.line;
     m.lineText = cd.title && said ? who + said : '';
     m.doneText = cd.done ? who + cd.done : '';
     m.afterText = cd.title && cd.done ? who + cd.done : m.lineText;
@@ -3934,10 +3978,16 @@ function hatHome() { if (!NS.hatDent) return; NS.hatDent = false; actObj.dent.vi
 
 // ----- crew and verbs -----
 function crewLabel(m, text) {
-  if (text !== m.text) { m.text = text; m.lab.textContent = text; m.lab.classList.toggle('hidden', !text); m.lx = -1; }
+  if (text !== m.text) {
+    m.text = text; m.lab.textContent = text; m.lab.classList.toggle('hidden', !text); m.lx = -1;
+    // session 49: a long line (the strongman's mask lines) wraps, and its width, read once here on the change, keeps it inside the picture
+    const wrap = text.length > N1.labelWrapAt; m.lab.classList.toggle('wrap', wrap); m.lw = wrap ? m.lab.offsetWidth : 0;
+  }
   if (!text) return;
   tmp.set(m.x, m.labelH, -m.y).project(camera);
-  const x = Math.round((tmp.x + 1) / 2 * S.w), y = Math.round((1 - tmp.y) / 2 * S.h);
+  let x = Math.round((tmp.x + 1) / 2 * S.w);
+  const y = Math.round((1 - tmp.y) / 2 * S.h);
+  if (m.lw) x = Math.round(THREE.MathUtils.clamp(x, m.lw / 2 + 4, Math.max(m.lw / 2 + 4, S.w - m.lw / 2 - 4)));
   if (x !== m.lx || y !== m.ly) { m.lx = x; m.ly = y; m.lab.style.setProperty('--x', x); m.lab.style.setProperty('--y', y); }
 }
 // panel C: the crew member whose verb comes next on his way (not done, not behind him); null = nobody's turn
@@ -5275,7 +5325,8 @@ function buildUnworld() {
   for (const o of [sky, glass, cfloor, panels, endWall, door]) { o.updateMatrix(); o.matrixAutoUpdate = false; }
 }
 // A4: the Light's beam starts wider for each night it was put out
-function lightStartR() { return N1.light.spotR * (1 + N1.lightWiden * NS.lightOuts); }
+// session 49 (seven nights): never wider than the Light's cap at the start (with 3 nights it was put out at most twice, 1.63 m; by night 7 it could start at 2.4 m)
+function lightStartR() { return Math.min(N1.lightCap, N1.light.spotR * (1 + N1.lightWiden * NS.lightOuts)); }
 function addFoe(kind) {
   const cfg = N1[kind], root = cast[kind];
   const f = { kind, cfg, root, x: cfg.at[0], z: cfg.at[1], yaw: 0, hp: cfg.hp || 1, alive: true, pop: 0, tell: -1, tx: 0, tz: 0, gazeT: 0, judgeT: 0, cling: false, stun: 0, reach: 0, sink: 0, off: 0, gone: false, spotX: 0, spotZ: 0, seen: false, r: kind === 'light' ? lightStartR() : 0, hits: 0, stunT: 0, dark: false, clickT: 0, leaves: 0, tellT: 0, inPrev: false, leftT: -1, moveT: -1, inT: 0, chaseT: 0, loseT: 0, loses: 0, ph: 0, phT: 0,
