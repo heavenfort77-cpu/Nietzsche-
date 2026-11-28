@@ -94,7 +94,8 @@ const TOUCH = async (kinds) => {
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const errs = [];
   // the Performer is loaded only on the last night (the run hash of probe_s44_escape.cjs)
-  const LAST = '#n=3&m=6&s=60&b=&t=sweep.scale.drill&lo=1';
+  // session 49 (seven nights): the last night is night 7
+  const LAST = '#n=7&m=6&s=60&b=&t=sweep.scale.drill&lo=1';
   for (const [hash, kinds] of [['', ['whisper', 'stare', 'shame', 'sergeant', 'weigher']], [LAST, ['performer']]]) {
     const pg = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
     pg.on('pageerror', (e) => errs.push(String(e)));
