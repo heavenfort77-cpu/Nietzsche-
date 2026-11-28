@@ -1119,6 +1119,17 @@ const N1 = Object.freeze({
   mwToll: true, mwTollShare: [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8], mwParSlack: 1.5,
   // its line on entry (lead's wording)
   mwTollTip: 'The Mirror drinks your Laughs. Every second costs.',
+  // ----- session 50 batch 3 (owner 28 Nov 21:32 item 6: "the first mirror world is ok for first night but the subsequent night the mirror world must shake
+  // and sway to signify breakdown") -----
+  // switch: from night 2 the Mirror World's one camera sways (a slow roll and a slow turn) and shakes in short tremors, more each night (index 0 = night 1,
+  // which stays still); false = a still camera every night, as before. The camera only turns (it never moves), so the fixed shots keep their framing
+  mwBreak: true,
+  // sway: roll and turn at their peak, degrees; one sway takes this long, s (a second wave at 2.3x keeps it uneven)
+  mwSwayDeg: [0, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5], mwSwayYaw: [0, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05], mwSwaySecs: 6.5,
+  // tremors: one every s, lasting s, shaking up to degrees; fairness: a tremor never starts while a figure shows its tell (it waits until none does)
+  mwTremorEvery: [0, 7, 6, 5, 4.5, 4, 3.5], mwTremorSecs: 0.5, mwTremorDeg: [0, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+  // with the system's reduced-motion setting on, sway and tremors are this share (read once at load)
+  mwBreakCalm: 0.3,
   // gags: Laughs cost, reach or speed, damage, cooldown s
   slap: { cost: 2, reach: 1.6, dot: 0.3, dmg: 1, cd: 0.45 },
   pie: { cost: 3, speed: 9, range: 8, hitR: 0.7, dmg: 2, cd: 0.5 },
@@ -2708,6 +2719,8 @@ const ACT_TEXT = {};
 for (const id in N1.actMoves) ACT_TEXT[id] = Object.assign({}, N1.fallText, N1.actMoves[id].text);
 function actMove() { return N1.actMoveOn ? N1.actMoves[NS.act] || null : null; }
 function fallTxt(id) { return (N1.actMoveOn && ACT_TEXT[id === undefined ? NS.act : id]) || N1.fallText; }
+// session 50 batch 3: a player who asked the system for less motion gets the Mirror's sway and tremors at mwBreakCalm (read once at load, never per frame)
+NS.calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 // poses that reach the floor get the floor contact (the kneel too: its knees went 0.16 m under, found by the same probe)
 const FLOOR_KINDS = { prat: 1, trip: 1, dive: 1, kneel: 1 };
 function gpMood(c, mood) {
@@ -5665,7 +5678,8 @@ function enterMW() {
   // H1: the Whisper comes for the fall act, and for any fall in the act; each fall makes it stronger
   const falls = NS.hurt ? NS.hurt.falls : 0;
   NS.mw = { gnawLvl: 0, gnawed: 0, gnawTold: false, spent: 0, spentT: 0, hudSp: 0, costTold: false, x: 0, z: 4.2, yaw: Math.PI, laughs: NS.laughs, shown: '', t: 0, still: 0, moving: false, fall: null, slapT: -1, cd: 0, pieOn: false, pieX: 0, pieZ: 0, pieDX: 0, pieDZ: 0, pieD: 0,
-    splashT: -1, hurtT: 0, shards: 0, over: '', roll: 0, winT: 0, tip: '', tipT: 0, tips: [], fovNow: 40, lookX: 0, lookZ: 4, hudL: -1, hudP: -1, hudS: -1,
+    splashT: -1, hurtT: 0, shards: 0, over: '', roll: 0, swayR: 0, swayY: 0, jit: 0, tremOn: 0, tremT: 2, trems: 0, winT: 0,
+ tip: '', tipT: 0, tips: [], fovNow: 40, lookX: 0, lookZ: 4, hudL: -1, hudP: -1, hudS: -1,
     space: 'ring', cuts: 0, cutting: false, queue: [], enterT: 0, face: null, fixed: '', tipDom: '', route: null, leg: 0, group: null, met: [], beaten: [] };
   el.mwTip.textContent = '';
   for (const s of pool.shards) { s.on = false; mwScene.remove(s.m); }
@@ -6484,10 +6498,39 @@ function mwCamera(M, dt) {
   mwCam.lookAt(mwTmp.look);
   // session 24: the scale room leans toward him by the Laughs he holds (a roll of the one camera)
   if (M.space === 'tilt') { tiltRead(M, dt); mwCam.rotateZ(deg(M.roll)); }
+  if (N1.mwBreak && NS.night >= 2) mwBreakCam(M, dt);
   mwCam.updateMatrixWorld();
   shared.uKeyDir.value.fromArray(CONFIG.keyDir).normalize().transformDirection(mwCam.matrixWorldInverse);
   shared.uFillDir.value.fromArray(CONFIG.fillDir).normalize().transformDirection(mwCam.matrixWorldInverse);
   shared.uRimDir.value.fromArray(CONFIG.rimDir).normalize().transformDirection(mwCam.matrixWorldInverse);
+}
+// session 50 batch 3 (item 6): the Mirror breaks down from night 2: the camera sways and shakes in tremors, more each night (turns only, after the aim)
+function mwBreakCam(M, dt) {
+  const i = Math.min(NS.night, N1.mwSwayDeg.length) - 1, t = M.t, w = 2 * Math.PI / N1.mwSwaySecs, s = NS.calm ? N1.mwBreakCalm : 1;
+  M.swayR = N1.mwSwayDeg[i] * s * (0.7 * Math.sin(t * w) + 0.3 * Math.sin(t * w * 2.3 + 1.1));
+  M.swayY = N1.mwSwayYaw[i] * s * Math.sin(t * w * 0.7 + 0.4);
+  let jr = 0, jp = 0, jy = 0;
+  if (M.tremOn > 0) {
+    M.tremOn = Math.max(0, M.tremOn - dt);
+    const a = N1.mwTremorDeg[i] * s * Math.sin(Math.PI * M.tremOn / N1.mwTremorSecs);
+    jr = a * Math.sin(t * 61); jp = a * 0.6 * Math.sin(t * 47 + 2); jy = a * 0.5 * Math.sin(t * 53 + 4);
+  } else {
+    M.tremT -= dt;
+    if (M.tremT <= 0 && !M.over && !M.cutting && !mwTellOn()) {
+      M.tremOn = N1.mwTremorSecs; M.tremT = N1.mwTremorEvery[i]; M.trems++;
+      tone(55, 38, N1.mwTremorSecs, 'sine', 0.1); tone(2300, 1700, 0.3, 'square', 0.02);
+    }
+  }
+  M.jit = Math.abs(jr) + Math.abs(jp) + Math.abs(jy);
+  mwCam.rotateY(deg(M.swayY + jy)); mwCam.rotateX(deg(jp)); mwCam.rotateZ(deg(M.swayR + jr));
+}
+// any figure up and showing its tell (the warning before a hit); a tremor waits for none
+function mwTellOn() {
+  for (let i = 0; i < foes.length; i++) {
+    const f = foes[i];
+    if (f.alive && (f.tell > 0 || f.tellT > 0 || f.ph === 1 || f.strikeOn || f.copyT > 0 || f.reach > 0 || f.ansT >= 0)) return true;
+  }
+  return false;
 }
 // HUD and tips: DOM written on change only
 function mwHud(M, dt) {
@@ -6697,7 +6740,7 @@ function endCard() {
 }
 
 // test hook for night-1 checks (read-mostly; session 25: killFoe for smoke_nights.cjs, which puts each space's figures down directly; stepFrame for gpu_night1.mjs)
-window.__night = { fallPay, chaseV, mwParSecs, addFoe, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
+window.__night = { fallPay, chaseV, mwParSecs, addFoe, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, mwTmp, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
 // test hook for smoke_walk.cjs (read-only use outside the checks)
 window.__walkTest = { CONFIG, renderer, scene, camera, chars, performers, input, renderFrame, cutTo, free, roomScene, roomCam, room, begin, turnRoom, get plateMat() { return plateMat; } };
 boot().catch((e) => { S.error = String(e && e.message || e); el.state.textContent = 'Failed to load: ' + S.error; if (n1) el.loadState.textContent = 'Failed to load: ' + S.error; console.error(e); });
