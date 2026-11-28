@@ -158,6 +158,8 @@
   .shards.price { display: flex; gap: 4px; margin-top: 6px; }
   .shard.price { background: linear-gradient(135deg, #9db5bb, #44666e); opacity: .9; }
   .shard.gone { opacity: .2; }
+  .shardx { font: 600 15px sans-serif; color: #cfe0e3; margin-left: 4px; }
+  #shards { align-items: center; }
   .sum { text-align: left; font-size: 14px; line-height: 1.6; }
 </style>
 </head>
@@ -843,7 +845,7 @@ const N1 = Object.freeze({
     // props girl yaw -13 (was -120, back to the wings camera): side-on to the wings camera, facing the clown's way in with the pie held out (owner 23 Nov 21:01 "turn her side way")
     { id: 'props_girl', title: 'Props', at: [1.5, 9.3], yaw: -13, line: "Your pie. Don't eat it this time.", lines: { 3: 'Your pie.' }, verb: 'take', verbText: 'Take the pie', done: 'Break a leg.' },
     { id: 'strongman', title: 'Strongman', at: [1.3, 12.7], yaw: -150, line: 'For luck! Give it a honk.', lines: { 3: 'Honk. For luck.' }, verb: 'honk', verbText: 'Honk the horn', done: 'HA! Now go get them.' },
-    { id: 'child', title: '', at: [-2.25, 17.0], yaw: 90, line: '', verb: 'trip', verbText: 'Trip', done: '...on purpose.' },
+    { id: 'child', title: '', at: [-2.25, 17.0], yaw: 90, line: '', verb: 'trip', verbText: 'Press FALL', done: '...on purpose.' },
   ],
   // session 38 (cold players, design/STRANGER-night1-s37-coldplay.md items 1, 2, 4, 6): switch, one goal line at the top of the picture naming the next thing to do
   goalLines: true,
@@ -1125,7 +1127,7 @@ const N1 = Object.freeze({
   // a driven-off figure walks away this long, s, at this speed, m/s, then leaves the space
   mwOffSecs: 1.2, mwOffSpeed: 2.2,
   // glass per space he lasts (lead's number: night 1 has 3 spaces, 12 glass; a figure used to drop 3-4) and its tip ({n} = the glass)
-  mwSpacePay: 4, mwSpacePayTip: 'He got through. +{n} glass.',
+  mwSpacePay: 4, mwSpacePayTip: 'He got through. {sym}\u00d7{n}',
   // owner 25 Nov 13:52-13:55 ("would it be better for him to play escape?", "do b then do a actual build"), panel design/PANEL-mirror-escape-25nov.md:
   // E1 (13 of 13), X3 (13), X4 (11), X5 (13). Switch: the Mirror World is an escape. Each space's way out is open from the start; the figures cannot be
   // beaten or driven off; a gag knocks one over and holds it escHold s (it gets up and comes again); one of each space's group stands between him and
@@ -1239,6 +1241,12 @@ const N1 = Object.freeze({
   // ----- panel F (owner agreed 22 Nov 15:58): the act board is the room's +Y wall; no board card at the ring edge -----
   // switch; the cards' height and wall depth (Blender z and y, m) where the two act buttons sit (card x is in each button's data-card)
   boardWall: true, boardCardZ: 1.85, boardCardY: 4.77,
+  // owner 28 Nov (item 3): night 1 has the fall on the board and nothing else (switch; the paper note then covers the baked cards from night 1)
+  boardOnlyFall1: true,
+  // owner 28 Nov (item 1): the logo shows on night 1 only (switch)
+  logoFirstOnly: true,
+  // owner 28 Nov (item 4): the symbol that stands for a shard of glass in text, followed by x and the number (switch for the one-icon-and-count rows)
+  shardSym: '\u25c6', shardCount: true,
   // the acts on the board (22 Nov b item 1: a note each, a tap opens it as a parchment; more acts add notes): card centre x on the board (Blender), its size m
   // game: the act's timing game in cue_model.html (owner 23 Nov 09:23: one per act; fall the mask ring, sweep press-hold-release)
   // goal: the one line the note shows (session 38, cold players item 3: the note was a wall of text); the rest is behind More
@@ -2276,7 +2284,7 @@ try { NS.actSeen = localStorage.getItem('n1ActSeen') === '1'; } catch (e) { NS.a
 function boardActs() {
   const night = N1.night, own = (id) => id === 'fall' || NS.bought.indexOf(id) >= 0, known = (id) => N1.acts.some((a) => a.id === id);
   const order = N1.tryouts.slice(night - 1).concat(N1.acts.map((a) => a.id));
-  NS.tryId = order.find((id) => known(id) && !own(id)) || '';
+  NS.tryId = N1.boardOnlyFall1 && night === 1 ? '' : (order.find((id) => known(id) && !own(id)) || '');
   if (NS.tryId && NS.tried.indexOf(NS.tryId) < 0) NS.tried.push(NS.tryId);
   return N1.acts.filter((a) => own(a.id) || a.id === NS.tryId).map((a) => Object.assign({}, a, {
     own: own(a.id) ? (a.id === 'fall' ? a.own : N1.ownText) : night === 1 && a.own ? a.own : N1.tryText, tryout: a.id === NS.tryId,
@@ -2285,7 +2293,7 @@ function boardActs() {
 // from night 2 tonight's notes are paper planes in the room at the board (built once at load, so the room warm-up compiles them), covering the baked
 // night-1 cards; drawn behind the clown, so his head in front of the board is never covered. The HTML buttons over them stay transparent
 function buildBoardPaper() {
-  if (N1.night < 2) return;
+  if (N1.night < 2 && !N1.boardOnlyFall1) return;
   const n = NS.acts.length, slot = N1.boardSpan / Math.max(1, n), w = slot - N1.boardGap;
   const paper = new THREE.MeshBasicMaterial({ color: N1.paperCol, fog: false, toneMapped: false }), tryM = new THREE.MeshBasicMaterial({ color: N1.paperTryCol, fog: false, toneMapped: false });
   const geo = new THREE.PlaneGeometry(w, N1.boardNoteH);
@@ -2800,7 +2808,8 @@ function logoOut() {
   el.logo.classList.add('out');
   setTimeout(() => el.logo.classList.add('hidden'), 500);
 }
-setTimeout(logoOut, 2800);
+// owner 28 Nov (item 1): the logo shows on night 1 only; later nights go straight to the title
+if (N1.logoFirstOnly && N1.night > 1) { el.logo.classList.add('hidden'); setTimeout(logoOut, 0); } else setTimeout(logoOut, 2800);
 el.logo.addEventListener('click', logoOut);
 // session 24: tonight on the curtain and the tab
 document.getElementById('nightLabel').textContent = `Night ${N1.night}${N1.night === N1.nights ? ' (the last)' : ''}`;
@@ -2893,7 +2902,7 @@ function placeBoardActs() {
     b.style.setProperty('--w', Math.round(q[0] - l[0])); b.style.setProperty('--h', Math.round(q[1] - l[1]));
   };
   // night 1: the baked cards (a.x); from night 2 tonight's notes in slots over a flat panel that hides the baked cards
-  const slots = N1.night > 1, n = NS.acts.length, slot = N1.boardSpan / Math.max(1, n), w = slot - N1.boardGap;
+  const slots = N1.night > 1 || N1.boardOnlyFall1, n = NS.acts.length, slot = N1.boardSpan / Math.max(1, n), w = slot - N1.boardGap;
   NS.acts.forEach((a, i) => box(el.boardActBtns[i], slots ? -N1.boardSpan / 2 + slot * (i + 0.5) : a.x, N1.boardCardZ, slots ? w : N1.noteW, slots ? N1.boardNoteH : N1.noteH));
   goalClear();
 }
@@ -3905,7 +3914,7 @@ document.addEventListener('fullscreenchange', () => { el.fs.textContent = docume
 // the notes are made once from tonight's board, NS.acts (projected onto the board when shown); from night 2 they are paper notes over the baked cards
 for (const a of NS.acts) {
   const b = document.createElement('button');
-  b.className = 'note' + (N1.night > 1 ? ' paper' + (a.tryout ? ' try' : '') : ''); b.dataset.act = a.id; b.textContent = a.short; b.setAttribute('aria-label', a.title);
+  b.className = 'note' + (N1.night > 1 || N1.boardOnlyFall1 ? ' paper' + (a.tryout ? ' try' : '') : ''); b.dataset.act = a.id; b.textContent = a.short; b.setAttribute('aria-label', a.title);
   b.addEventListener('click', () => pickAct(a.id));
   el.boardActs.appendChild(b); el.boardActBtns.push(b);
 }
@@ -5422,7 +5431,7 @@ function mwOff(M, f, dt) {
   if (f.off <= 0) { f.off = 0; f.gone = true; mwScene.remove(f.root); }
 }
 // C1: a space lasted pays its glass
-function mwPay(M) { M.shards += N1.mwSpacePay; tip(N1.mwSpacePayTip.replace('{n}', N1.mwSpacePay)); tone(1800, 2400, 0.12, 'sine', 0.06); }
+function mwPay(M) { M.shards += N1.mwSpacePay; tip(N1.mwSpacePayTip.replace('{sym}', N1.shardSym).replace('{n}', N1.mwSpacePay)); tone(1800, 2400, 0.12, 'sine', 0.06); }
 function dropShards(x, z, n) {
   for (let i = 0, k = 0; i < pool.shards.length && k < n; i++) {
     const s = pool.shards[i];
@@ -5844,7 +5853,7 @@ function mwHud(M, dt) {
   const hl = Math.ceil(M.laughs), sp = M.spentT > 0 ? M.spent : 0;
   if (hl !== M.hudL || NS.pies !== M.hudP || M.shards !== M.hudS || sp !== M.hudSp) {
     M.hudL = hl; M.hudP = NS.pies; M.hudS = M.shards; M.hudSp = sp;
-    el.mwHud.textContent = `Laughs ${hl}${sp ? ' (-' + sp + ')' : ''} · Pies ${NS.pies} · Glass ${M.shards}`;
+    el.mwHud.textContent = `Laughs ${hl}${sp ? ' (-' + sp + ')' : ''} · Pies ${NS.pies} · Glass ${N1.shardSym}\u00d7${M.shards}`;
     el.mwHud.classList.toggle('low', hl <= N1.lowLaughs);
     el.padPie.disabled = NS.pies <= 0;
   }
@@ -5900,7 +5909,7 @@ function afterMirror() { if (N1.smallWin) smallWinCard(); else toShop(); }
 function toShop() {
   if (!N1.mergeKept) { keptCard(); return; }
   const lost = NS.result === 'lose';
-  NS.keptLine = (lost ? 'He woke at the mirror and kept half his glass: ' : 'He came out of the mirror with ') + NS.mwKept + (NS.mwKept === 1 ? ' piece' : ' pieces') + ' of glass.';
+  NS.keptLine = (lost ? 'He woke at the mirror and kept half his glass: ' : 'He came out of the mirror with ') + N1.shardSym + '\u00d7' + NS.mwKept + '.';
   if (!N1.performerLearns) { if (S.mirror) leaveMirror(); S.running = false; }
   shopCard();
 }
@@ -5935,10 +5944,10 @@ function keptCard() {
   if (S.mirror) leaveMirror();
   S.running = false;
   const lost = NS.result === 'lose';
-  const d = show('kept', `<p>${lost ? 'He wakes at the mirror. He kept half his glass: ' : 'Out of the mirror, with '}${NS.mwKept} ${NS.mwKept === 1 ? 'piece' : 'pieces'} of glass.</p><button id="toShop">To the mirror</button>`);
+  const d = show('kept', `<p>${lost ? 'He wakes at the mirror. He kept half his glass: ' : 'Out of the mirror, with '}${shardRow(NS.mwKept)}</p><button id="toShop">To the mirror</button>`);
   d.querySelector('#toShop').addEventListener('click', shopCard);
 }
-function shardRow(n, cls) { let h = ''; for (let i = 0; i < n; i++) h += `<span class="shard ${cls || ''}"></span>`; return h; }
+function shardRow(n, cls) { if (N1.shardCount) return `<span class="shard ${cls || ''}"></span><span class="shardx"> \u00d7${n}</span>`; let h = ''; for (let i = 0; i < n; i++) h += `<span class="shard ${cls || ''}"></span>`; return h; }
 // fix 5: the reflection stands while he stays seated, steps toward him and performs the move he just bought
 function learnStart(it) {
   NS.learn = { it, t: 0, phase: 0, from: NS.learnOff, to: NS.learnOff + N1.learnStep, lunge: 0, cracked: false };
