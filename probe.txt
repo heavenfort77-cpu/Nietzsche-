@@ -1,0 +1,9 @@
+entry 5: step0/probe_light_run.cjs sha 79c0cd3
+PASS others standing trial 1: inside the spot 0.67 s of 8.0 | Shame clung 0.00 s | Light lost him 2 | spot r 1.40 | ring light,shame | 172 frames for 8 s of game time, 5.6 fps
+PASS others standing trial 2: inside the spot 0.88 s of 8.0 | Shame clung 0.00 s | Light lost him 1 | spot r 1.75 | ring light,shame | 170 frames for 8 s of game time, 6.3 fps
+PASS others standing trial 3: inside the spot 0.90 s of 8.0 | Shame clung 0.00 s | Light lost him 1 | spot r 1.75 | ring light,shame | 170 frames for 8 s of game time, 6.4 fps
+PASS others down trial 1: inside the spot 0.75 s of 8.0 | Shame clung 0.00 s | Light lost him 1 | spot r 1.55 | ring light,shame | 169 frames for 8 s of game time, 7.9 fps
+PASS others down trial 2: inside the spot 0.67 s of 8.0 | Shame clung 0.00 s | Light lost him 2 | spot r 1.40 | ring light,shame | 167 frames for 8 s of game time, 7.9 fps
+PASS others down trial 3: inside the spot 0.90 s of 8.0 | Shame clung 0.00 s | Light lost him 1 | spot r 1.75 | ring light,shame | 170 frames for 8 s of game time, 8.0 fps
+RESULT light run probe 6 of 6 pass
+exit 0, 192 s
