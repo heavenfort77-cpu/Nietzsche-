@@ -13,10 +13,10 @@
   .hud { position: absolute; left: 10px; top: 8px; font-weight: 600; letter-spacing: .04em; text-shadow: 0 1px 2px #000; pointer-events: none; }
   /* F49: the shot name is hidden while a card is up (desk shop: "Mirror" lay over the card's title) */
   #shotName.under { visibility: hidden; }
-  #hint { position: fixed; left: 0; right: 0; bottom: 10px; text-align: center; opacity: .75; font-size: 12px; pointer-events: none; }
+  #hint { position: fixed; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 14px; color: #f3ead9; pointer-events: none; }
   /* F26: beside the Mirror pads (they take the bottom right), the hint keeps clear of them */
   #hint.padded { right: 100px; padding-left: 12px; text-align: left; }
-  .label { position: absolute; left: 0; top: 0; transform: translate(calc(var(--x, 0) * 1px - 50%), calc(var(--y, 0) * 1px - 100%)); background: #1e1714cc; padding: 2px 8px; border-radius: 4px; font-size: 13px; white-space: nowrap; pointer-events: none; }
+  .label { position: absolute; left: 0; top: 0; transform: translate(calc(var(--x, 0) * 1px - 50%), calc(var(--y, 0) * 1px - 100%)); background: #1e1714f0; padding: 3px 9px; border-radius: 4px; font-size: 14px; color: #f3ead9; white-space: nowrap; pointer-events: none; }
   .hidden { display: none !important; }
   #stick { position: fixed; left: 0; top: 0; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 2px solid #eadfcf55; transform: translate(calc(var(--sx, 0) * 1px), calc(var(--sy, 0) * 1px)); pointer-events: none; }
   #knob { position: absolute; left: 36px; top: 36px; width: 40px; height: 40px; border-radius: 50%; background: #eadfcf66; transform: translate(calc(var(--kx, 0) * 1px), calc(var(--ky, 0) * 1px)); }
@@ -72,7 +72,15 @@
   .card .opt { max-width: 260px; text-align: left; background: #2a2226; color: #eadfcf; border: 1px solid #cfaa4e66; }
   .card .opt b { display: block; color: #f0d27a; margin-bottom: 4px; }
   .quote { font: 400 clamp(18px, 3.2vw, 28px)/1.35 Georgia, serif; max-width: 680px; }
-  .quote small { display: block; font-size: 62%; opacity: .75; margin-top: 8px; }
+  .quote small { display: block; font-size: 62%; margin-top: 8px; color: #e4d8c4; }
+  /* owner 28 Nov (screenshot of the Dazai card): text over the picture gets a solid dark backing so it reads over the bright room */
+  .card.see .quote, .card.see > p, .card.see > h2, .card.see .wfSay, .card.see .pageTxt { background: #0c0809e8; padding: 14px 20px; border-radius: 10px; color: #f3ead9; }
+  #goal, #verbCap, #mwTip, #thought, #hint { background: #0c0809d9; width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; padding: 6px 12px; border-radius: 8px; box-sizing: border-box; }
+  #goal:empty, #verbCap:empty, #mwTip:empty, #thought:empty, #hint:empty { display: none; }
+  .wfSay p, .pageTxt p { font: 600 clamp(17px, 2.6vw, 22px)/1.4 system-ui, sans-serif; margin: 6px 0; }
+  .wfSay h2, .pageTxt h2 { margin-bottom: 8px; }
+  .pageTxt { text-align: left; max-width: 560px; }
+  .pageDots { font: 600 14px system-ui, sans-serif; color: #e4d8c4; }
   #logo { background: #0c0809; z-index: 40; }
   #logo svg { width: min(46vmin, 300px); height: auto; }
   #logo .l, #logo .r { animation: wipe 1.1s ease-out both; }
@@ -907,6 +915,35 @@ const N1 = Object.freeze({
   belongNights: [null, 'Night after night, as I fall, the line between me and the clown blurs till I am no longer sure who is "me".', 'Tonight I fell before the drum. The clown moves on its own now, and I only watch it from inside.'],
   // how long the thought stays on screen, s
   belongSecs: 7,
+  // ----- owner 28 Nov 21:32 items 2, 8, 9, 10 (words a young reader with ADHD can follow: short lines, one idea each, plain words) -----
+  // item 2: every night the whiteface stops him on the way out (switch); it fires when he comes this far (m) short of the whiteface's place along the corridor,
+  // so he cannot walk round it
+  wfStop: true, wfStopAhead: 1.2,
+  // a move longer than this in one frame (m) is a test placing him, not a walk: the stop does not fire (walk speed is about 0.07 m a frame at most)
+  wfJump: 0.5,
+  // what the whiteface says, by night (index 0 = night 1; later nights use the last), cruder each night; the owner's meaning, lead's wording (edit freely)
+  wfName: 'The Whiteface',
+  wfNights: [
+    ['Hey. Stop.', 'You are a clown. A clown has one job.', 'Make them laugh. That is all you are for.'],
+    ['You again?', 'Nobody out there cares about you.', 'They paid to laugh AT you. So fall on your stupid face.'],
+    ['Look at you. A sad joke in paint.', 'There is no "you" under there. Only the clown.', 'Go and be laughed at. It is the only thing you are good for.'],
+  ],
+  // his own thought after it, every night (owner's words: only capitals, "a" and "others" added)
+  wfMind: ['Putting on a mask to be a clown for others?', 'To kill my "self"?'],
+  wfNext: 'Next', wfGo: 'Keep walking',
+  // item 8: on night 1, the pages shown as he lands in the Mirror World (switch); each page: a title and up to four short lines
+  mwPages: true,
+  mwPageList: [
+    ['The Mirror World', ['This is inside his head.', 'Here, his fears come to life.']],
+    ['Laughs = your life', ['The crowd gave you Laughs.', 'Every trick you do costs Laughs.', 'Every hit you take costs Laughs.', 'No Laughs left? You wake up at the mirror.']],
+    ['Mask = paint on your real face', ['A good act puts more paint on.', 'The paint does not come off by itself.', 'More paint = a harder Mirror World.', 'The clown is covering up the real you.']],
+    ['Who is chasing you', ['The Whisper: what people say about you.', 'The Stare: eyes that never stop looking.', 'The Shame: your mistakes, hanging on to you.', 'The Light: you are always being watched.']],
+    ['What to do', ['Keep moving. If you stand still, they bite.', 'Use your tricks to knock them down.', 'Find the door and get out.']],
+  ],
+  mwPageNext: 'Next', mwPageGo: 'Go',
+  // item 9: what wiping the paint means, on the card at the mirror after the Mirror World (win, then loss)
+  winWhy: ['You got out!', 'Now wipe off one line of paint.', 'Less paint = more of the real you.', 'And an easier Mirror World next time.'],
+  loseWhy: ['They got you this time.', 'No paint comes off.', 'You keep half your glass.'],
   // session 42 (F48, stranger step 21): his thought waits until the gold button's caption has gone, so the two lines never share the screen's bottom; false = as before
   thoughtAfterCap: true,
   // the floor contact for every fall pose (switch), and how long the posture lean takes to fade when a fall starts, s
@@ -2079,6 +2116,12 @@ function updateRoom(dt) {
 function updatePerformers(dt) {
   for (let i = 0; i < performers.length; i++) {
     const p = performers[i], c = p.c;
+    // he walks across the line (a jump of over wfJump m in one frame is a test placing him, which never stops); a player cannot skip it at walk speed
+    if (N1.wfStop && c === chars.whiteface && !NS.wfStopped && !S.back && NS.scene === 'walk') {
+      const line = p.y - N1.wfStopAhead, prev = NS.wfPrevY;
+      NS.wfPrevY = S.y;
+      if (prev !== undefined && prev <= line && S.y > line && S.y - prev < N1.wfJump) { wfStop(); return; }
+    }
     const d = Math.hypot(S.x - p.x, S.y - p.y);
     const near = d < CONFIG.meetDist;
     const want = near ? Math.atan2(S.x - p.x, -(S.y - p.y)) : p.restYaw;
@@ -2756,7 +2799,7 @@ function show(id, html) {
   hideCard();
   el.shotName.classList.add('under');
   const d = document.createElement('div');
-  d.className = 'card' + (id === 'dazai' || id === 'small' || id === 'ending' || ((id === 'crowd' || id === 'actLine') && N1.actShow) ? ' see' : '') + (id === 'shop' && N1.performerLearns ? ' see shopAt' : '');
+  d.className = 'card' + (id === 'dazai' || id === 'small' || id === 'wf' || id === 'mwpage' || id === 'ending' || ((id === 'crowd' || id === 'actLine') && N1.actShow) ? ' see' : '') + (id === 'shop' && N1.performerLearns ? ' see shopAt' : '');
   d.id = 'card_' + id;
   if (N1.continueCards.indexOf(id) >= 0) NS.contCount++;
   d.innerHTML = html;
@@ -3871,6 +3914,30 @@ function updateCrew(dt) {
   verbCapUpdate(dt);
   setVerb(best);
 }
+// owner 28 Nov item 2: every night the whiteface stops him on his way out; tonight's line (cruder each night), then his own thought; the walk waits behind the cards
+function wfStop() {
+  NS.wfStopped = 1;
+  releaseHeld(); crewQuiet();
+  setScene('wf'); S.running = false;
+  const L = N1.wfNights[Math.min(NS.night, N1.wfNights.length) - 1];
+  const d = show('wf', `<div class="wfSay"><h2>${N1.wfName}</h2>${L.map((l) => `<p>${l}</p>`).join('')}</div><button id="wfNext">${N1.wfNext}</button>`);
+  d.querySelector('#wfNext').addEventListener('click', wfThought);
+}
+function wfThought() {
+  if (NS.scene !== 'wf') return;
+  setScene('wf2');
+  const d = show('wf', `<div class="quote">${N1.wfMind.map((l) => `<div>${l}</div>`).join('')}</div><button id="wfGo">${N1.wfGo}</button>`);
+  d.querySelector('#wfGo').addEventListener('click', wfEnd);
+}
+function wfEnd() { if (NS.scene !== 'wf2') return; hideCard(); setScene('walk'); S.running = true; startLoop(); }
+// owner 28 Nov item 8: night 1, the pages on what Laughs and Mask do and who chases him, as he lands in the Mirror World (the play waits behind them)
+function mwPagesShow(i) {
+  if (i === 0) { NS.mwPaged = 1; releaseHeld(); S.running = false; setScene('mwpage'); }
+  if (i >= N1.mwPageList.length) { hideCard(); setScene('mw'); S.running = true; startLoop(); return; }
+  const [h, lines] = N1.mwPageList[i], last = i === N1.mwPageList.length - 1;
+  const d = show('mwpage', `<div class="pageTxt"><h2>${h}</h2>${lines.map((l) => `<p>${l}</p>`).join('')}</div><div class="pageDots">${i + 1} / ${N1.mwPageList.length}</div><button id="pageNext">${last ? N1.mwPageGo : N1.mwPageNext}</button>`);
+  d.querySelector('#pageNext').addEventListener('click', () => mwPagesShow(i + 1));
+}
 function belongEnd() { NS.belong = 3; el.thought.classList.add('hidden'); }
 // crew lines stay in the corridor: cleared when he leaves it (board, room, mirror, Mirror World)
 function crewQuiet() { for (let i = 0; i < crew.length; i++) { crew[i].saidT = 0; crewLabel(crew[i], ''); } setVerb(null); verbCapHide(); if (NS.belong === 2) belongEnd(); }
@@ -4328,7 +4395,7 @@ function nietzscheInCard() {
 }
 function fogIn() {
   el.fog.style.opacity = 1;
-  setTimeout(() => { leaveMirror(); enterMW(); setTimeout(() => { el.fog.style.opacity = 0; }, 400); }, N1.fogMs);
+  setTimeout(() => { leaveMirror(); enterMW(); if (N1.mwPages && NS.night === 1 && !NS.mwPaged) mwPagesShow(0); setTimeout(() => { el.fog.style.opacity = 0; }, 400); }, N1.fogMs);
 }
 
 // ----- input for the night layer -----
@@ -4395,6 +4462,7 @@ function n1Key(e) {
   if (NS.scene === 'title') { if (bound('confirm', e.code)) el.start.click(); return true; }
   if (NS.scene === 'paint') { if (NS.paintT < 0) { NS.paintT = 0; setPrompt(''); setGoal('painting'); } else if (NS.painted && bound('confirm', e.code)) goOut(); return true; }
   if (NS.scene === 'bravado') return true;
+  if (NS.scene === 'wf' || NS.scene === 'wf2' || NS.scene === 'mwpage') { if (bound('confirm', e.code) && !e.repeat && NS.card) { const b = NS.card.querySelector('button'); if (b) b.click(); } return true; }
   if (NS.scene === 'walk') { if (bound('interact', e.code)) { doVerb(); return true; } return false; }
   if (NS.scene === 'small') { if (bound('confirm', e.code)) smallPress(); return true; }
   if (NS.scene === 'ending' && NS.end && NS.end.step === 'again') { if (bound('lastFall', e.code)) endFallPress(); return true; }
@@ -5918,7 +5986,8 @@ function smallWinCard() {
   hideCard();
   mirrorSetup('after'); S.running = true; startLoop();
   setScene('small'); NS.smallDone = ''; NS.laughed = false;
-  const d = show('small', `<button id="smallGo">${NS.result === 'win' ? N1.winText : N1.loseText}</button>`);
+  const why = NS.result === 'win' ? N1.winWhy : N1.loseWhy;
+  const d = show('small', `<div class="pageTxt">${why.map((l) => `<p>${l}</p>`).join('')}</div><button id="smallGo">${NS.result === 'win' ? N1.winText : N1.loseText}</button>`);
   d.querySelector('#smallGo').addEventListener('click', smallPress);
 }
 function smallPress() {
@@ -6055,7 +6124,7 @@ function endCard() {
 }
 
 // test hook for night-1 checks (read-mostly; session 25: killFoe for smoke_nights.cjs, which puts each space's figures down directly; stepFrame for gpu_night1.mjs)
-window.__night = { addFoe, cast, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, mwEnterLeg, mwLeaveLeg, hitFoe, boxRoom, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
+window.__night = { addFoe, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, mwEnterLeg, mwLeaveLeg, hitFoe, boxRoom, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
 // test hook for smoke_walk.cjs (read-only use outside the checks)
 window.__walkTest = { CONFIG, renderer, scene, camera, chars, performers, input, renderFrame, cutTo, free, roomScene, roomCam, room, begin, turnRoom, get plateMat() { return plateMat; } };
 boot().catch((e) => { S.error = String(e && e.message || e); el.state.textContent = 'Failed to load: ' + S.error; if (n1) el.loadState.textContent = 'Failed to load: ' + S.error; console.error(e); });
