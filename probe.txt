@@ -1,0 +1,16 @@
+entry 0: step0/probe_s47_b3.cjs sha 41e7555
+PASS item 2: night 1, walking past, the whiteface stops him with tonight's line | {"scene":"wf","card":true,"running":false,"text":"The Whiteface\n\nHey. Stop.\n\nYou are a clown. A clown has one job.\n\nMake them laugh. That is all you are for.\n\nNext","line":9.4,"tr":[]}
+PASS item 2: night 1, his thought follows | "Putting on a mask to be a clown for others?\nTo kill my \"self\"?\nKeep walking"
+PASS item 2: night 1, Keep walking returns to the walk | {"scene":"walk","running":true,"card":false}
+PASS item 8: night 1, the Mirror World pages in order, then Go starts it | {"titles":["The Mirror World","Laughs = your life","Mask = paint on your real face","Who is chasing you","What to do"],"after":{"scene":"mw","running":true}}
+PASS item 9: the card after the mirror says what the wipe means (win) and that no paint comes off (loss) | {"win":"You got out!\n\nNow wipe off one line of paint.\n\nLess paint = more of the real you.\n\nAnd an easier Mirror World next time.\n\nWipe away one line of paint","lose":"They got you this time.\n\nNo paint comes off.\n\nYou keep half your glass.\n\nStand up"}
+PASS item 2: a test jump past the line does not stop him | {"scene":"walk","card":false}
+PASS item 2: night 2, walking past, the whiteface stops him with tonight's line | {"scene":"wf","card":true,"running":false,"text":"The Whiteface\n\nYou again?\n\nNobody out there cares about you.\n\nThey paid to laugh AT you. So fall on your stupid face.\n\nNext","line":9.4,"tr":[]}
+PASS item 2: night 2, his thought follows | "Putting on a mask to be a clown for others?\nTo kill my \"self\"?\nKeep walking"
+PASS item 2: night 2, Keep walking returns to the walk | {"scene":"walk","running":true,"card":false}
+PASS item 8: night 2 shows no pages | {"titles":[],"after":{"scene":"mw","running":true}}
+PASS item 2: night 2's whiteface line differs from night 1's | ["Hey. Stop. You are a clown. A clown has one job. Make them laugh. That is all you are for. Next","You again? Nobody out there cares about you. They paid to laugh AT you. So fall on your stupid face. Next"]
+PASS contrast: card text and overlay lines on a backing at least 85% opaque, 7:1 or more | {"bad":[],"n":8}
+PASS no page errors | []
+RESULT s47 b3 13 of 13 pass
+exit 0, 77 s
