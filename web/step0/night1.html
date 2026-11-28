@@ -1547,10 +1547,30 @@ const N1 = Object.freeze({
   actsAsFall: true,
   // the note's line for each act under that timing game, how this act ends on the floor (lead's wording, edit freely; missing = fallText.note)
   actFallNote: {
-    sweep: 'Sweep your way into the light. The drum starts. Tap Fall when the gold button lights up: he slips on his broom on the crash. Three falls, then a bow.',
-    scale: 'Walk into the light where the scale stands. The drum starts. Tap Fall when the gold button lights up: the verdict knocks him flat on the crash. Three falls, then a bow.',
-    drill: 'March into the light. The drum starts. Tap Fall when the gold button lights up: he trips on his own about-turn on the crash. Three falls, then a bow.',
-    trade: 'Walk into the light. The drum starts. Tap Fall when the gold button lights up: the neighbour\'s swipe puts him down on the crash. Three falls, then a bow.',
+    sweep: 'Sweep your way into the light. The drum starts. Tap Slip when the gold button lights up: he slips on his broom and lands on the crash. Three slips, then a bow.',
+    scale: 'Step into the light where the scale stands. The drum starts. Tap Weigh in when the gold button lights up: the verdict lays him flat on the crash. Three weigh-ins, then a bow.',
+    drill: 'March into the light. The drum starts. Tap About turn when the gold button lights up: he trips on his own about-turn on the crash. Three turns, then a bow.',
+    trade: 'Walk into the light. The drum starts. Tap Hit back when the gold button lights up: the swipe back sits him down on the crash. Three blows, then a bow.',
+  },
+  // session 50 batch 2 (owner 28 Nov 21:32 item 5: "the timing game for fall is perfect. other act use the same timing game but the act must be different:
+  // replace the fall, word and action for respective act"). Switch: each act keeps the fall's timing game (pools, drum, windows, landing on the crash at
+  // fallLand) with its own move (a clip in GPCLIP that lands at fallLand), its own button and words; false = every act plays the fall's trip and words.
+  // Per act: clip; spin = turns he makes during the stagger (0.5: an about-turn); step = how far he travels on the floor, times tripStep (minus = back
+  // the way he faced); text = the lines that replace fallText's (lead's wording, edit freely)
+  actMoveOn: true,
+  actMoves: {
+    sweep: { clip: 'slip', spin: 0, step: 0.5, text: { btn: 'Slip', btnNow: 'Slip now!', goal: 'Sweep into the light. Slip when the gold button lights up.', count: 'Slip {f} of {t}',
+      hintKeys: 'Walk: {m}. Slip: {k}.', hintTouch: 'Walk: drag anywhere. Slip: the gold button.', perfect: 'Perfect. His broom flies on the crash.',
+      early: 'Too early. He was already sitting when the crash came.', lateFell: 'Too late. He slipped into silence.', lateStood: 'Too late. The crash hit a clown still sweeping.' } },
+    scale: { clip: 'flat', spin: 0, step: -0.6, text: { btn: 'Weigh in', btnNow: 'Weigh in now!', goal: 'Step into the light. Weigh in when the gold button lights up.', count: 'Weigh-in {f} of {t}',
+      hintKeys: 'Walk: {m}. Weigh in: {k}.', hintTouch: 'Walk: drag anywhere. Weigh in: the gold button.', perfect: 'Perfect. The verdict lays him flat on the crash.',
+      early: 'Too early. He was already flat when the crash came.', lateFell: 'Too late. He went down in silence.', lateStood: 'Too late. The crash hit a clown still on the scale.' } },
+    drill: { clip: 'turn', spin: 0.5, step: 1, text: { btn: 'About turn', btnNow: 'About turn now!', goal: 'March into the light. About turn when the gold button lights up.', count: 'Turn {f} of {t}',
+      hintKeys: 'Walk: {m}. About turn: {k}.', hintTouch: 'Walk: drag anywhere. About turn: the gold button.', perfect: 'Perfect. He trips over his own feet on the crash.',
+      early: 'Too early. He was already down when the crash came.', lateFell: 'Too late. He tripped into silence.', lateStood: 'Too late. The crash hit a soldier still standing.' } },
+    trade: { clip: 'swipe', spin: 0.25, step: -0.5, text: { btn: 'Hit back', btnNow: 'Hit back now!', goal: 'Walk into the light. Hit back when the gold button lights up.', count: 'Blow {f} of {t}',
+      hintKeys: 'Walk: {m}. Hit back: {k}.', hintTouch: 'Walk: drag anywhere. Hit back: the gold button.', perfect: 'Perfect. The swipe back sits him down on the crash.',
+      early: 'Too early. He was already down when the crash came.', lateFell: 'Too late. He went down in silence.', lateStood: 'Too late. The crash hit a clown still waiting.' } },
   },
   // per night (index 0 = night 1; later nights use the last): pool radius m, drumroll s, perfect and good windows (plus or minus s), pool drift during the roll m/s, the whiteface's early "Now!"
   fallNights: [
@@ -2586,6 +2606,35 @@ const GPCLIP = {
     [0.74, { hy: FLOP, hr: 88, tL: 25, tR: 25, sL: 80, sR: 80, hd: -30, aLx: -170, aLz: 15, aRx: -170, aRz: -15 }],
     [0.88, { hy: FLOP + 0.05, hr: 86, tL: 30, tR: 30, sL: 105, sR: 100, hd: -30, aLx: -165, aLz: 25, aRx: -165, aRz: -25 }],
     [1.20, { hy: FLOP, hr: 88, tL: 25, tR: 25, sL: 60, sR: 55, hd: -25, aLx: -170, aLz: 15, aRx: -170, aRz: -15 }]] },
+  // ----- session 50 batch 2 (item 5): each act's own move on the fall's timing game; each lands on the floor at fallLand (0.74 s), as the trip does -----
+  // the sweep's slip (Chaplin, Muybridge 56 as the prat): leans into the broom, the push, a foot shoots out, airborne flat, on his backside on the crash
+  slip: { secs: 1.2, keys: [[0.12, { sp: 15, hd: -5, aLx: -40, aRx: -55, fL: -30, fR: -30 }], [0.30, { sp: 22, tR: -20, aLx: -60, aRx: -70 }],
+    [0.42, { hy: 0.02, hr: -20, tL: -50, tR: -35, hd: 15, aLx: -100, aLz: 60, aRx: -90, aRz: -60 }],
+    [0.58, { hy: 0.12, hr: -70, tL: -60, tR: -55, sL: 10, sR: 15, hd: 30, aLz: 120, aRz: -120 }],
+    [0.74, { hy: SIT, hr: -50, sp: 8, tL: -60, tR: -62, hd: 20, aLz: 80, aRz: -80 }],
+    [0.90, { hy: SIT + 0.05, hr: -30, tL: -65, tR: -70, hd: 8, aLz: 60, aRz: -60 }],
+    [1.20, { hy: SIT, hr: -12, tL: -80, tR: -80, aLx: 35, aLz: 25, aRx: 35, aRz: -25 }]] },
+  // the scale's verdict: a flinch, he rocks back on his heels and falls like a plank, flat on his back on the crash, a bounce, knees up
+  flat: { secs: 1.2, keys: [[0.12, { sp: -8, hd: 10, aLx: -30, aRx: -30 }], [0.30, { hr: -12, sp: -15, hd: 20, tL: -10, tR: -10, aLz: 50, aRz: -50 }],
+    [0.48, { hy: -0.05, hr: -35, sp: -10, hd: 25, tL: -15, tR: -15, aLx: -40, aLz: 90, aRx: -40, aRz: -90 }],
+    [0.62, { hy: -0.3, hr: -65, hd: 30, tL: -20, tR: -20, aLz: 110, aRz: -110 }],
+    [0.74, { hy: FLOP, hr: -88, hd: 15, tL: -5, tR: -5, aLz: 100, aRz: -100 }],
+    [0.88, { hy: FLOP + 0.05, hr: -86, hd: 10, tL: -30, tR: -25, sL: 30, sR: 20, aLz: 95, aRz: -95 }],
+    [1.20, { hy: FLOP, hr: -88, hd: 10, tL: -10, tR: -10, aLz: 90, aRz: -90 }]] },
+  // the drill's about-turn (the half turn is the act's spin): knee up, the pivot, legs crossed, down on his knees, face down on the crash
+  turn: { secs: 1.2, keys: [[0.12, { tL: -50, sL: 60, aLx: 30, aRx: -30 }], [0.28, { tR: -20, aLx: -30, aRx: 30 }],
+    [0.42, { hr: 15, hd: -10, tL: 20, tR: -30, sL: 20, aLx: -90, aLz: 50, aRx: -90, aRz: -50 }],
+    [0.58, { hy: -0.38, hr: 40, tL: -90, tR: -80, sL: 100, sR: 100, aLx: -120, aRx: -120 }],
+    [0.74, { hy: FLOP, hr: 88, tL: 25, tR: 25, sL: 80, sR: 80, hd: -30, aLx: -170, aLz: 15, aRx: -170, aRz: -15 }],
+    [0.88, { hy: FLOP + 0.05, hr: 86, tL: 30, tR: 30, sL: 105, sR: 100, hd: -30, aLx: -165, aLz: 25, aRx: -165, aRz: -25 }],
+    [1.20, { hy: FLOP, hr: 88, tL: 25, tR: 25, sL: 60, sR: 55, hd: -25, aLx: -170, aLz: 15, aRx: -170, aRz: -15 }]] },
+  // tit-for-tat: he winds up and slaps, the swipe back snaps his head round, he spins down and sits hard on the crash
+  swipe: { secs: 1.2, keys: [[0.12, { sp: 10, aRx: -100, aRz: -30, fR: -20 }], [0.26, { sp: -10, aRx: -80, aRz: 40 }],
+    [0.42, { hr: -10, sp: -20, hd: 35, aLz: 60, aRx: -40, aRz: -70 }],
+    [0.58, { hy: -0.2, hr: -40, hd: 30, tL: -30, tR: -10, sL: 40, aLz: 100, aRz: -100 }],
+    [0.74, { hy: SIT, hr: -40, sp: 10, tL: -50, tR: -55, hd: 25, aLz: 70, aRz: -70 }],
+    [0.90, { hy: SIT + 0.04, hr: -25, tL: -60, tR: -62, hd: 30, aLz: 55, aRz: -55 }],
+    [1.20, { hy: SIT, hr: -15, tL: -78, tR: -78, hd: 20, aLx: 35, aLz: 25, aRx: 35, aRz: -25 }]] },
   // the Mirror pratfall: the trip's dive and flop only, fast (a dodge)
   dive: { secs: 0.45, keys: [[0.15, { hy: 0.08, hr: 60, tL: 20, tR: 20, aLx: -150, aRx: -150 }], [0.45, { hy: FLOP, hr: 88, tL: 25, tR: 25, sL: 80, sR: 80, hd: -30, aLx: -170, aLz: 15, aRx: -170, aRz: -15 }]] },
   // up from wherever he is (sitting, lying, kneeling): knees under, rise, stand
@@ -2652,7 +2701,12 @@ function gpEval(c, dt) {
   return true;
 }
 // falls own the body (panel 22 Nov c 3b): the posture lean fades out as a fall starts and back in as he gets up from one
-const FALL_KINDS = { prat: 1, trip: 1, dive: 1 };
+const FALL_KINDS = { prat: 1, trip: 1, dive: 1, slip: 1, flat: 1, turn: 1, swipe: 1 };
+// session 50 batch 2 (item 5): the act's move, and its words over fallText's, made once (no table built while it plays)
+const ACT_TEXT = {};
+for (const id in N1.actMoves) ACT_TEXT[id] = Object.assign({}, N1.fallText, N1.actMoves[id].text);
+function actMove() { return N1.actMoveOn ? N1.actMoves[NS.act] || null : null; }
+function fallTxt(id) { return (N1.actMoveOn && ACT_TEXT[id === undefined ? NS.act : id]) || N1.fallText; }
 // poses that reach the floor get the floor contact (the kneel too: its knees went 0.16 m under, found by the same probe)
 const FLOOR_KINDS = { prat: 1, trip: 1, dive: 1, kneel: 1 };
 function gpMood(c, mood) {
@@ -3152,7 +3206,7 @@ function pickAct(id) {
   const live = fallLiveFor(a.id);
   const tryBtn = N1.tryAct && !live ? `<button id="tryAct" class="back">${N1.tryLabel}</button>` : '';
   const body = `<p>${live ? (N1.actFallNote[a.id] || N1.fallText.note) : a.line}</p><small>${a.own}</small>${meters}`;
-  const text = N1.noteShort ? `<p>${live ? N1.fallText.goal : a.goal}</p>${tried}<details class="more"><summary>${N1.noteMore}</summary>${body}</details>` : body + tried;
+  const text = N1.noteShort ? `<p>${live ? fallTxt(a.id).goal : a.goal}</p>${tried}<details class="more"><summary>${N1.noteMore}</summary>${body}</details>` : body + tried;
   const d = show('note', `<div class="parchment"><h2>${a.title}</h2>${text}<div class="row"><button id="perform">Do it</button>${tryBtn}<button id="noteBack" class="back">Back</button></div></div>`);
   d.querySelector('#perform').addEventListener('click', () => performAct(id));
   if (tryBtn) d.querySelector('#tryAct').addEventListener('click', () => tryAct(id));
@@ -3841,12 +3895,15 @@ function fallRollNow(F) { return F.audio ? NS.audio.currentTime - F.rollAt : F.r
 function fallStart(A) {
   A.F = { N: fallNight(), rnd: actRand(1795 + NS.night), stage: 'settle', st: 0, n: 0, hush: 0, hushN: 0, duck0: 1, misses: 0, perfects: 0, goods: 0, laughs: 0, mask: 0, falls: 0, grades: [],
     px: 0, pz: 0, poolA: 0, rollT: 0, rollAt: 0, audio: false, crashed: false, fakeShown: false, fakeAt: 0, stick: 0,
-    on: false, t: 0, x0: 0, dir: 1, press: -1, inPool: false, landed: false, up: 0, cap: '', count: '' };
+    on: false, t: 0, x0: 0, dir: 1, press: -1, inPool: false, landed: false, up: 0, cap: '', count: '', spin: 0, step: 1, yawB: 0 };
+
   A.phase = 'fall'; A.t = 0; A.clip = 'idle'; A.excite = 0.1;
   releaseHeld();
   fallPool(A, true);
-  const T = N1.fallText;
+  const T = fallTxt();
   el.hint.textContent = NS.touch ? T.hintTouch : T.hintKeys.replace('{m}', moveLabel()).replace('{k}', keyLabel('drop'));
+  // session 50 batch 2: tonight's act names the button (also when fallBeat is off)
+  el.fallBtn.textContent = T.btn; fallShown.word = T.btn;
 }
 // a new pool settles (the place tell); the next one lands away from where he stands, inside the play area
 function fallPool(A, first) {
@@ -3861,7 +3918,7 @@ function fallPool(A, first) {
     if (!ok) { px = -Math.sign(A.x || 1) * 1.8; pz = 0; }
   }
   F.px = px; F.pz = pz; F.poolA = 0; F.landed = false; F.stage = 'settle'; F.st = 0; F.crashed = false; F.fakeShown = false; F.stick = 0; F.cap = '';
-  F.count = N1.fallText.count.replace('{f}', Math.min(F.n + 1, N1.fallCount)).replace('{t}', N1.fallCount);
+  F.count = fallTxt().count.replace('{f}', Math.min(F.n + 1, N1.fallCount)).replace('{t}', N1.fallCount);
 }
 // standing in the settled light: the roll and the crash are put on the audio clock together, so the picture and the crash agree
 function fallRoll(F) {
@@ -3880,12 +3937,15 @@ function fallPress(ts) {
   F.dir = A.x <= F.px ? 1 : -1;
   F.press = F.stage === 'roll' ? fallRollNow(F) - lag : -1;
   F.inPool = fallInPool(A);
-  gpStart(chars.clown, 'trip'); A.face = 'startle';
+  // session 50 batch 2: the act's own move (the fall's trip when it has none)
+  const mv = actMove();
+  F.spin = mv ? mv.spin : 0; F.step = mv ? mv.step : 1; F.yawB = A.yaw;
+  gpStart(chars.clown, mv ? mv.clip : 'trip'); A.face = 'startle';
 }
 // session 49 (item 4): tonight's act pays fallLaughs times its actPayMul
 function fallPay(kind) { return Math.round(N1.fallLaughs[kind] * (N1.actPayMul[NS.act] || 1)); }
 function fallGrade(A, kind) {
-  const F = A.F, T = N1.fallText;
+  const F = A.F, T = fallTxt();
   F.grades.push(kind); F.stage = 'result'; F.st = 0;
   if (kind === 'perfect') {
     F.perfects++; F.laughs += fallPay('perfect'); F.mask += N1.fallPaint;
@@ -3899,13 +3959,13 @@ function fallGrade(A, kind) {
 // C2: the held beat ends: the roar, the popcorn, the crowd and the music come back, and the Perfect words
 function fallHushEnd(A) {
   const F = A.F;
-  F.hush = 0; A.excite = N1.excitePerfect; actLaugh('crowd'); actFx(A, 'perfect'); F.cap = N1.fallText.perfect;
+  F.hush = 0; A.excite = N1.excitePerfect; actLaugh('crowd'); actFx(A, 'perfect'); F.cap = fallTxt().perfect;
   if (NS.music) { NS.music.duck = F.duck0; musicApply(0.3); }
 }
 // the act is over (three falls, or two misses): its result goes to the pay, then the hold and the bow as for every act
 function fallEnd(A, ok) {
   const F = A.F;
-  F.stage = 'done'; F.cap = ok ? N1.fallText.endOk : N1.fallText.endCut;
+  F.stage = 'done'; F.cap = ok ? fallTxt().endOk : fallTxt().endCut;
   NS.actInfo = { game: 'fall', perfects: F.perfects, goods: F.goods, misses: F.misses, actLaughs: F.laughs, mask: F.mask, beatCount: F.grades.length, falls: F.falls, grades: F.grades.slice(), cut: !ok };
   NS.actBeats = [];
   actPay();
@@ -3944,10 +4004,13 @@ function fallStep(A, dt) {
     } else if (!F.on && F.crashed && r >= R + N1.fallGiveUp) fallGrade(A, 'late');
   } else if (F.on && F.landed && F.stage !== 'result' && F.stage !== 'done') fallGrade(A, F.inPool && N1.fallWaitGrade ? 'wait' : 'dark');
   // the fall: the trip clip's stagger, then the dive carries him N1.tripStep across the house's view
+  // session 50 batch 2: the act's move turns him spin turns over the stagger (from side-on) and carries him step x tripStep, back the way he faced when minus
   if (F.on) {
     F.t += dt;
-    A.yaw = turnToward(A.yaw, F.dir * Math.PI / 2, 14, dt);
-    if (F.t >= N1.fallStagger) A.x = F.x0 + F.dir * N1.tripStep * Math.min(1, (F.t - N1.fallStagger) / (N1.fallLand - N1.fallStagger));
+    F.yawB = turnToward(F.yawB, F.dir * Math.PI / 2, 14, dt);
+    A.yaw = F.yawB + 2 * Math.PI * F.spin * ease(Math.min(1, F.t / N1.fallStagger));
+    const fd = F.dir * (F.spin === 0.5 ? -1 : 1) * F.step;
+    if (F.t >= N1.fallStagger) A.x = F.x0 + fd * N1.tripStep * Math.min(1, (F.t - N1.fallStagger) / (N1.fallLand - N1.fallStagger));
     if (!F.landed && F.t >= N1.fallLand) { F.landed = true; tone(90, 45, 0.2, 'sine', 0.5, 0); }
   }
   // after a result: he gets up, then the next light, or the end
@@ -3968,7 +4031,7 @@ function fallStep(A, dt) {
 const fallShown = { goal: null, cap: null, call: null, btn: null, x: -1, y: -1, beat: null, fill: -1, word: null };
 function fallSet(node, key, s) { if (fallShown[key] === s) return; fallShown[key] = s; node.textContent = s; node.classList.toggle('hidden', !s); }
 function fallUi(A) {
-  const F = A && A.F, live = !!F && A.phase === 'fall', T = N1.fallText;
+  const F = A && A.F, live = !!F && A.phase === 'fall', T = fallTxt();
   fallSet(el.fallGoal, 'goal', live ? T.goal + '  ·  ' + F.count : '');
   fallSet(el.fallCap, 'cap', F && (live || A.phase === 'hold') ? F.cap : '');
   const call = live && F.fakeShown && F.stage === 'roll' && fallRollNow(F) - F.fakeAt < N1.fallFakeShow;
@@ -3982,7 +4045,7 @@ function fallUi(A) {
 }
 // owner 25 Nov 09:12 item 2: dim before the drum, filling while it rolls, lit when a press lands him on the crash; class, fill and words written only on change
 function fallBeatUi(F) {
-  const T = N1.fallText, roll = F.stage === 'roll' && !F.on && !F.crashed, half = F.N.good * N1.fallBeatLitShare, at = F.N.roll - N1.fallLand - half, r = roll ? fallRollNow(F) : 0;
+  const T = fallTxt(), roll = F.stage === 'roll' && !F.on && !F.crashed, half = F.N.good * N1.fallBeatLitShare, at = F.N.roll - N1.fallLand - half, r = roll ? fallRollNow(F) : 0;
   const lit = roll && r >= at && r <= at + 2 * half, beat = !roll ? 'dim' : lit ? 'lit' : 'fill';
   const fill = beat === 'fill' ? Math.round(Math.min(1, r / at) * N1.fallBeatSteps) : beat === 'lit' ? N1.fallBeatSteps : 0;
   if (fallShown.beat !== beat) { fallShown.beat = beat; el.fallBtn.classList.remove('dim', 'fill', 'lit'); el.fallBtn.classList.add('beat', beat); }
@@ -6631,7 +6694,7 @@ function endCard() {
 }
 
 // test hook for night-1 checks (read-mostly; session 25: killFoe for smoke_nights.cjs, which puts each space's figures down directly; stepFrame for gpu_night1.mjs)
-window.__night = { fallPay, chaseV, mwParSecs, addFoe, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
+window.__night = { fallPay, chaseV, mwParSecs, addFoe, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
 // test hook for smoke_walk.cjs (read-only use outside the checks)
 window.__walkTest = { CONFIG, renderer, scene, camera, chars, performers, input, renderFrame, cutTo, free, roomScene, roomCam, room, begin, turnRoom, get plateMat() { return plateMat; } };
 boot().catch((e) => { S.error = String(e && e.message || e); el.state.textContent = 'Failed to load: ' + S.error; if (n1) el.loadState.textContent = 'Failed to load: ' + S.error; console.error(e); });
