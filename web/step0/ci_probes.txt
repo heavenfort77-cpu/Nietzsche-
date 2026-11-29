@@ -29,3 +29,6 @@ pass	step0/probe_s51_b2.cjs
 fail	MUT=off step0/probe_s51_b2.cjs
 pass	step0/probe_s51_b3.cjs
 fail	MUT=off step0/probe_s51_b3.cjs
+# session 52 batch 3: the bot sweep (numbers logged, correctness gated) and the night-7 GPU scenes dry run (software GL, counts only)
+pass	step0/probe_s52_toll.cjs
+pass	step0/dry_gpu_n7.cjs

@@ -132,7 +132,11 @@ const SCENES = {
 const want = { 'n7 ring full group': 'mw', 'n7 house': 'mw', 'n7 theatre': 'mw', 'mirror world ring': 'mw', 'act': 'act', 'mirror shop': 'room', 'walk corridor': 'shot corridor', 'walk wings': 'shot wings', 'walk entrance': 'shot entrance' };
 const rows = [];
 let routeOk = null, capsLine = null;
-for (const [w, h, sf, label] of CONFIG.setups) for (const [scene, setup] of [['control before', null], ...Object.entries(SCENES), ['control after', null]]) {
+// session 52: DRY_N7=1 (with EXTRA_ARGS for software GL, on a Linux runner via step0/dry_gpu_n7.cjs) times only the night-7 scenes, one small setup,
+// a few frames, then stops: proves the new scenes set up and stay in the Mirror World before the Mac run (counts only, no frame-time gates)
+const DRY = !!process.env.DRY_N7;
+if (DRY) { CONFIG.setups = [[960, 540, 1, 'dry']]; CONFIG.frames = 8; CONFIG.warm = 2; for (const k of Object.keys(SCENES)) if (!/^n7 /.test(k)) delete SCENES[k]; }
+for (const [w, h, sf, label] of CONFIG.setups) for (const [scene, setup] of [...(DRY ? [] : [['control before', null]]), ...Object.entries(SCENES), ...(DRY ? [] : [['control after', null]])]) {
   await p.setViewport({ width: w, height: h, deviceScaleFactor: sf, isMobile: /phone/.test(label), hasTouch: /phone/.test(label) });
   if (!setup) { const c = await control(label); c.scene = scene; rows.push(c); continue; }
   const n7 = /^n7 /.test(scene);
@@ -170,6 +174,7 @@ for (const [w, h, sf, label] of CONFIG.setups) for (const [scene, setup] of [['c
   gate(`${label} ${scene} (${r.px}, pixel ratio ${r.dpr}): draw calls <= ${CONFIG.maxCalls}, triangles <= ${CONFIG.maxTris}`, r.calls <= CONFIG.maxCalls && r.tris <= CONFIG.maxTris, { calls: r.calls, tris: r.tris });
   if (!process.env.EXTRA_ARGS) gate(`${label} ${scene}: frame p95 <= ${CONFIG.budgetMs} ms`, st.p95 <= CONFIG.budgetMs, { median: st.median, p95: st.p95, max: st.max, cpuP95: st.cpuP95, gpuP95: st.gpuP95 });
 }
+if (DRY) { for (const r of rows) console.log(`  dry ${r.scene}: calls ${r.calls}, triangles ${r.tris}`); console.log(`RESULT gpu dry n7 ${pass} of ${pass + fail} pass`); await b.close(); srv.close(); process.exit(fail ? 1 : 0); }
 console.log('night1 frame times, ms (update for 1/60 s plus draw, each waited for on the GPU; cpu = until the read back, gpu = the read back):');
 for (const r of rows) console.log(`  ${r.setup.padEnd(16)} ${r.scene.padEnd(18)} ${r.px.padEnd(10)} median ${r.median}  p95 ${r.p95}  max ${r.max}  cpu p95 ${r.cpuP95}  gpu p95 ${r.gpuP95}  over ${CONFIG.budgetMs}: ${r.long} (cpu-led ${r.longCpu})${r.calls !== undefined ? `  calls ${r.calls}  tris ${r.tris}` : ''}`);
 console.log(`frames over ${CONFIG.budgetMs} ms (first ${CONFIG.longList} per row: frame index, total, cpu, gpu):`);
