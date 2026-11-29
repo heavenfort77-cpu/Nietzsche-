@@ -1,0 +1,19 @@
+entry 1: probe_s55_sheet.cjs performer sha f1833a2
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:81: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:88: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:239: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mag = bpy.data.materials.new('magenta'); mag.use_nodes = True
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:287: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(nm); m.use_nodes = True
+performer SHEET_DIAG scale x1.000 | side 0.2859 (slap frame 1 body) | top 0.4281 (walk frame 0 body) | bottom 0.4894 (idle frame 1 body)
+performer SHEET_DIAG scale x0.961 | side 0.2751 (slap frame 1 body) | top 0.3931 (walk frame 0 body) | bottom 0.4875 (idle frame 1 body)
+performer SHEET_DIAG scale x0.927 | side 0.2657 (slap frame 1 body) | top 0.3629 (walk frame 0 body) | bottom 0.4858 (idle frame 1 body)
+performer SHEET_DIAG scale x0.898 | side 0.2575 (slap frame 1 body) | top 0.3365 (walk frame 0 body) | bottom 0.4844 (idle frame 4 body)
+performer SHEET_DIAG scale x0.872 | side 0.2503 (slap frame 1 body) | top 0.3133 (walk frame 0 body) | bottom 0.4831 (idle frame 1 body)
+performer SHEET_DIAG scale x0.849 | side 0.2438 (slap frame 1 body) | top 0.2927 (walk frame 0 body) | bottom 0.4820 (idle frame 4 body)
+performer SHEET_DIAG scale x0.829 | side 0.2381 (slap frame 1 body) | top 0.2744 (walk frame 0 body) | bottom 0.4810 (idle frame 1 body)
+performer FAIL pose sheets: figure inside the frame on every sampled frame | extent 0.481 of 0.480, scale x0.829 of the approved
+RESULT performer sheet fit FAIL
+exit 0, 101 s
