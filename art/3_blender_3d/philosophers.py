@@ -160,7 +160,7 @@ def dazai():
     for s in (-1, 1): ell(toon('BLACK'), (s * 6.6, 1.0, 46.4), (1.8, 3.6, 3.8))
     for k, x in enumerate((-4.6, -3.0, -1.4, 0.2, 1.8)):                                                      # fringe swept to his left
         z = 50.4 - k * 0.5
-        ell(toon('BLACK'), (x, front(HC, HR, x, z, -0.3), z), (2.0, 1.1, 2.2), rot=(0, -20, 0))
+        ell(build.toon('BLACK'), (x, front(HC, HR, x, z, -0.3), z), (2.0, 1.1, 2.2), rot=(0, -20, 0))     # no rim inside the hair (round 4: gold specks)
     face(HC, HR, (1.25, 0.4, 0.7), 45.6, (2.2, 0.8, 0.55), 47.9, 18, lids='SKIN_LID')
     line(flat('#7A2E26'), [(x, front(HC, HR, x, z, 0.2), z) for x, z in ((-1.6, 41.6), (-0.6, 41.3), (0.6, 41.3), (1.6, 41.6))], 0.32)
 
@@ -183,7 +183,7 @@ def camus():
     head(HC, HR)
     ell(toon('BLACK'), (0, 2.2, 50.0), (7.5, 6.2, 4.8))                                                       # hair slicked back
     for s in (-1, 1): ell(toon('BLACK'), (s * 6.4, 1.8, 47.4), (1.6, 3.4, 3.0))
-    ell(toon('BLACK'), (-2.4, front(HC, HR, -2.4, 51.6, -0.4), 51.6), (3.8, 1.2, 1.4), rot=(0, 10, 0))        # the side part's wave
+    ell(build.toon('BLACK'), (-2.4, front(HC, HR, -2.4, 51.6, -0.4), 51.6), (3.8, 1.2, 1.4), rot=(0, 10, 0))  # the side part's wave (no rim inside the hair)
     face(HC, HR, (1.0, 0.4, 0.75), 46.0, (2.4, 0.8, 0.6), 48.0, -4)
     line(flat('#7A2E26'), [(x, front(HC, HR, x, z, 0.2), z) for x, z in ((-2.2, 41.9), (-1.0, 41.8), (0.2, 41.9), (1.4, 42.3))], 0.32)
     m = (1.9, front(HC, HR, 1.9, 42.2, 0.1), 42.2)
