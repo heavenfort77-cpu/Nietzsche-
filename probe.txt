@@ -1,0 +1,40 @@
+entry 3: step0/probe_s52_toll.cjs sha 1399f93
+PASS night 1 good: the page is on night 1 | {"night":1}
+PASS night 1 good: the route ends inside 300 s of game time (lost at 16.8 s) | {"end":"lost","t":16.8,"doors":2,"route":3}
+PASS night 1 good: a door logged for each space passed | {"doors":2,"want":2}
+PASS night 1 mid: the page is on night 1 | {"night":1}
+PASS night 1 mid: the route ends inside 300 s of game time (lost at 16.7 s) | {"end":"lost","t":16.7,"doors":2,"route":3}
+PASS night 1 mid: a door logged for each space passed | {"doors":2,"want":2}
+PASS night 1 poor: the page is on night 1 | {"night":1}
+PASS night 1 poor: the route ends inside 300 s of game time (lost at 17.1 s) | {"end":"lost","t":17.1,"doors":2,"route":3}
+PASS night 1 poor: a door logged for each space passed | {"doors":2,"want":2}
+PASS night 4 good: the page is on night 4 | {"night":4}
+PASS night 4 good: the route ends inside 300 s of game time (lost at 30.3 s) | {"end":"lost","t":30.3,"doors":5,"route":6}
+PASS night 4 good: a door logged for each space passed | {"doors":5,"want":5}
+PASS night 4 mid: the page is on night 4 | {"night":4}
+PASS night 4 mid: the route ends inside 300 s of game time (lost at 18.2 s) | {"end":"lost","t":18.2,"doors":3,"route":6}
+PASS night 4 mid: a door logged for each space passed | {"doors":3,"want":3}
+PASS night 4 poor: the page is on night 4 | {"night":4}
+PASS night 4 poor: the route ends inside 300 s of game time (lost at 13.4 s) | {"end":"lost","t":13.4,"doors":1,"route":6}
+PASS night 4 poor: a door logged for each space passed | {"doors":1,"want":1}
+PASS night 7 good: the page is on night 7 | {"night":7}
+PASS night 7 good: the route ends inside 300 s of game time (lost at 22.6 s) | {"end":"lost","t":22.6,"doors":1,"route":9}
+PASS night 7 good: a door logged for each space passed | {"doors":1,"want":1}
+PASS night 7 mid: the page is on night 7 | {"night":7}
+PASS night 7 mid: the route ends inside 300 s of game time (lost at 12.2 s) | {"end":"lost","t":12.2,"doors":1,"route":9}
+PASS night 7 mid: a door logged for each space passed | {"doors":1,"want":1}
+PASS night 7 poor: the page is on night 7 | {"night":7}
+PASS night 7 poor: the route ends inside 300 s of game time (lost at 12.5 s) | {"end":"lost","t":12.5,"doors":1,"route":9}
+PASS night 7 poor: a door logged for each space passed | {"doors":1,"want":1}
+PASS no page errors | []
+RESULT s52 toll 28 of 28 pass
+TABLE night 1 good: brought 45, doors corridor 38.8@7.4s > photo 29.5@11.7s, end lost with 0 at 16.8s (0% left), slaps 7, route corridor.photo.ring
+TABLE night 1 mid: brought 35, doors corridor 30@7.5s > photo 17@12.5s, end lost with 0 at 16.7s (0% left), slaps 2, route corridor.photo.ring
+TABLE night 1 poor: brought 25, doors corridor 9.1@8.9s > void 2.8@15.9s, end lost with 0 at 17.1s (0% left), slaps 0, route corridor.void.ring
+TABLE night 4 good: brought 60, doors corridor 53.3@7.4s > house 46.2@10.9s > theatre 34.6@17s > tilt 30.3@21.8s > photo 22.1@26.8s, end lost with 0 at 30.3s (0% left), slaps 9, route corridor.house.theatre.tilt.photo.ring
+TABLE night 4 mid: brought 46, doors corridor 40.6@7.7s > tilt 28.4@12.1s > house 10@16s, end lost with 0 at 18.2s (0% left), slaps 0, route corridor.tilt.house.theatre.photo.ring
+TABLE night 4 poor: brought 31, doors corridor 27.2@8.4s, end lost with 0 at 13.4s (0% left), slaps 0, route corridor.house.tilt.theatre.void.ring
+TABLE night 7 good: brought 66, doors corridor 59.7@7.4s, end lost with 0 at 22.6s (0% left), slaps 1, route corridor.house.theatre.photo.tilt.void.parade.house.ring
+TABLE night 7 mid: brought 48, doors corridor 43.3@7.6s, end lost with 0 at 12.2s (0% left), slaps 0, route corridor.house.theatre.photo.void.tilt.parade.house.ring
+TABLE night 7 poor: brought 31, doors corridor 28@7.8s, end lost with 0 at 12.5s (0% left), slaps 0, route corridor.house.theatre.void.parade.tilt.photo.void.ring
+exit 0, 57 s
