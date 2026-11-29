@@ -1204,7 +1204,7 @@ const N1 = Object.freeze({
   // and the parts that wear the Performer's look by night ('grin' = the Performer's wide grin), so by night 7 the glass shows the Performer
   hallRefl: true, hallLag: [0.15, 0.22, 0.3, 0.38, 0.46, 0.54, 0.62],
   // where each reflection stands: this far in from the glass (m), turned this far from facing down the hall toward the middle (radians), so the camera sees it
-  hallReflIn: 0.1, hallReflTurn: 0.45,
+  hallReflIn: 0, hallReflTurn: 0.45,
   hallPerf: [[], ['hat'], ['hat', 'legs'], ['hat', 'legs', 'blouse'], ['hat', 'legs', 'blouse', 'hair'], ['hat', 'legs', 'blouse', 'hair', 'ruff'], ['hat', 'legs', 'blouse', 'hair', 'ruff', 'grin']],
   // P1 (12 of 13): the three photographs show him at three ages (child, youth, man), the smile more forced each time, the last with no expression
   photoFaces: true,
@@ -5092,7 +5092,8 @@ function clownCard(g, L, T, grin) {
   const B = (w, h) => new THREE.BoxGeometry(w, h, T), D = (r) => new THREE.CylinderGeometry(r, r, T, 18).rotateX(Math.PI / 2);
   put(B(0.17, 0.8), L.legs, -0.11, 0.4, 0); put(B(0.17, 0.8), L.legs, 0.11, 0.4, 0);
   put(B(0.6, 0.62), L.blouse, 0, 1.1, 0); put(B(0.15, 0.56), L.blouse, -0.38, 1.08, 0); put(B(0.15, 0.56), L.blouse, 0.38, 1.08, 0);
-  put(D(0.29), L.ruff, 0, 1.44, T * 0.5);
+  // the ruff: a wide flat collar under the face (a full disc hid the face)
+  put(D(0.27).scale(1, 0.42, 1), L.ruff, 0, 1.42, T * 0.5);
   for (const [x, y] of [[-0.17, 1.66], [0.17, 1.66], [-0.12, 1.79], [0.12, 1.79], [0, 1.83]]) put(D(0.09), L.hair, x, y, -T * 0.4);
   put(D(0.15), L.face, 0, 1.64, T);
   put(new THREE.SphereGeometry(0.04, 8, 6), L.nose, 0, 1.63, T * 1.6 + 0.02);
