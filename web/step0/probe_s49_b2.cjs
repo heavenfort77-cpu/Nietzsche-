@@ -91,11 +91,16 @@ const SEEN = { 1: [], 2: ['photo'], 3: ['photo', 'void', 'parade'], 4: ['photo',
             out.figs = N.foes.filter((f) => f.alive && f.kind !== guard && P.foes[f.kind]).map((f) => [f.kind, +(f.x - P.at[0]).toFixed(3), s * P.foes[f.kind][0]]);
             M.x = P.at[0] + s * P.doorX; M.z = P.at[1] - P.half[1] + 0.32;
           } else {
-            out.start = +(M.x - V.at[0]).toFixed(3); out.wantStart = s * V.start[0];
-            const d = s === -1 ? V.doorAlt : V.door;
+            // session 51 batch 2 (owner 29 Nov 09:32, N1.voidSmile): he starts at the smile's corner on his layout's side, the door at the first spot along it, the way
+            // on at the far corner (rule 18: the game changed on purpose); without the smile, session 49's start and doors
+            const A = N1.voidSmileArc, u = -1 + 2 / (A ? A.spots : 1);
+            const d = N1.voidSmile ? [A.x * u, A.zEnd + (A.zMid - A.zEnd) * (1 - u * u)] : s === -1 ? V.doorAlt : V.door;
+            out.start = +(M.x - V.at[0]).toFixed(3); out.wantStart = N1.voidSmile ? -s * A.x : s * V.start[0];
             NS.voidDoorG.updateMatrixWorld(true); NS.voidDoorG.getWorldPosition(v3); out.door = [+(v3.x - V.at[0]).toFixed(3), +(v3.z - V.at[1]).toFixed(3)]; out.wantDoor = [s * d[0], d[1]];
             out.figs = [];
-            M.x = V.at[0] + s * d[0]; M.z = V.at[1] + d[1] + 0.3;
+            const e = N1.voidSmile ? [s * A.x, A.zEnd] : [s * d[0], d[1]];
+            if (M.smile) { M.smile.i = M.smile.spots.length - 1; M.smile.gapT = 0; }
+            M.x = V.at[0] + e[0]; M.z = V.at[1] + e[1] + 0.3;
           }
           for (const f of N.foes) f.alive = false;
           for (let k = 0; k < 3; k++) N.stepFrame(1 / 60);

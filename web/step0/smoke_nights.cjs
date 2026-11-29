@@ -107,7 +107,9 @@ async function suite(b, mut, only) {
   const kill = (pg, kinds) => pg.evaluate((kinds) => { const N = window.__night; for (const f of N.foes) if (f.alive && (!kinds || kinds.indexOf(f.kind) >= 0)) N.killFoe(f); }, kinds || null);
   const toDoor = (pg) => pg.evaluate(() => {
     const N = window.__night, M = N.NS.mw, P = N.boxRoom(M.space);
-    if (P) { M.x = P.at[0] + P.doorX; M.z = P.at[1] - P.half[1] + 0.31; } else { const V = N.N1.voidRoom; M.x = V.at[0] + V.door[0]; M.z = V.at[1] + V.door[1] + 0.4; }
+    // session 51 batch 2 (N1.voidSmile): the void's way on is the smile's far corner, the door already moved there (rule 18: the game changed on purpose)
+    const S = M.smile; if (S) { S.i = S.spots.length - 1; S.gapT = 0; }
+    if (P) { M.x = P.at[0] + P.doorX; M.z = P.at[1] - P.half[1] + 0.31; } else { const V = N.N1.voidRoom, d = S ? S.spots[S.i] : V.door; M.x = V.at[0] + d[0]; M.z = V.at[1] + d[1] + 0.4; }
   });
 
   // ---- 1. the route mixer (owner 23 Nov 09:23: "insecurity come together never as 1 type and solo") ----
