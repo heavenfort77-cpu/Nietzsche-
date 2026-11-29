@@ -1,0 +1,25 @@
+entry 5: NIGHTS=6 step0/probe_s58_fair.cjs sha f5410b5
+PASS night 6 good seed 0: on night 6, the route ends inside 300 s of game time (lost at 17.2 s) | {"night":6,"end":"lost"}
+PASS night 6 good seed 1: on night 6, the route ends inside 300 s of game time (lost at 26.8 s) | {"night":6,"end":"lost"}
+PASS night 6 good seed 2: on night 6, the route ends inside 300 s of game time (lost at 26.2 s) | {"night":6,"end":"lost"}
+PASS night 6 mid seed 0: on night 6, the route ends inside 300 s of game time (lost at 24.6 s) | {"night":6,"end":"lost"}
+PASS night 6 mid seed 1: on night 6, the route ends inside 300 s of game time (lost at 15.6 s) | {"night":6,"end":"lost"}
+PASS night 6 mid seed 2: on night 6, the route ends inside 300 s of game time (lost at 22.5 s) | {"night":6,"end":"lost"}
+PASS night 6 poor seed 0: on night 6, the route ends inside 300 s of game time (lost at 24.5 s) | {"night":6,"end":"lost"}
+PASS night 6 poor seed 1: on night 6, the route ends inside 300 s of game time (lost at 25 s) | {"night":6,"end":"lost"}
+PASS night 6 poor seed 2: on night 6, the route ends inside 300 s of game time (lost at 22.3 s) | {"night":6,"end":"lost"}
+PASS no page errors | []
+RESULT s58 fair 10 of 10 pass
+TABLE night 6 good seed 0: brought 66, end lost with 0 at 17.2s (0% left), rooms passed 1 of 8, slaps 8, drops 13, toll 14.9, own 29, by cause {"whisper":16.8,"stare":4.1,"double":1.2}, hits whisper:4@-1s whisper:8@2.35s stare:4.1@5.75s whisper:4@0.5s double:1.2@3.6s, route corridor.theatre.photo.house.void.tilt.parade.ring
+TABLE night 6 good seed 1: brought 66, end lost with 0 at 26.8s (0% left), rooms passed 5 of 8, slaps 8, drops 20, toll 21.3, own 36, by cause {"whisper":8.6,"stare":0.1}, hits whisper:4@0.3s whisper:4@15.7s, route corridor.theatre.photo.house.tilt.parade.void.ring
+TABLE night 6 good seed 2: brought 66, end lost with 0 at 26.2s (0% left), rooms passed 5 of 8, slaps 7, drops 18, toll 20.8, own 32, by cause {"whisper":8.9,"neighbour":0.3,"stare":4.1}, hits whisper:8@0.4s stare:4.1@6.3s, route corridor.theatre.photo.house.parade.void.tilt.ring
+TABLE night 6 mid seed 0: brought 48, end lost with 0 at 24.6s (0% left), rooms passed 5 of 8, slaps 3, drops 13, toll 14.2, own 19, by cause {"whisper":12.4,"stare":0.2,"sergeant":2.2}, hits whisper:8@0.1s whisper:4@0.1s sergeant:2.2@0.45s, route corridor.theatre.house.photo.parade.tilt.void.ring
+TABLE night 6 mid seed 1: brought 48, end lost with 0 at 15.6s (0% left), rooms passed 2 of 8, slaps 1, drops 5, toll 9.8, own 7, by cause {"whisper":4.4,"stare":26.8}, hits whisper:4@0.55s stare:8@1.5s stare:8@3.05s stare:4@3.4s stare:4@4.4s stare:2.8@4.6s, route corridor.theatre.house.photo.void.tilt.parade.ring
+TABLE night 6 mid seed 2: brought 48, end lost with 0 at 22.5s (0% left), rooms passed 4 of 8, slaps 2, drops 18, toll 12.8, own 22, by cause {"whisper":12.8,"neighbour":0.3,"stare":0.1,"sergeant":0.1}, hits whisper:4@0.1s whisper:8@0.4s, route corridor.theatre.house.photo.parade.tilt.void.ring
+TABLE night 6 poor seed 0: brought 31, end lost with 0 at 24.5s (0% left), rooms passed 3 of 8, slaps 0, drops 0, toll 9.2, own 0, by cause {"shame":21.5,"double":0.3}, hits shame:8@11.45s shame:8@11.05s shame:3@0.55s, route corridor.theatre.void.house.photo.tilt.parade.ring
+TABLE night 6 poor seed 1: brought 31, end lost with 0 at 25s (0% left), rooms passed 3 of 8, slaps 0, drops 0, toll 9.4, own 0, by cause {"shame":12.8,"double":0.3,"whisper":8.5}, hits whisper:8@12.3s, route corridor.theatre.void.house.tilt.parade.photo.ring
+TABLE night 6 poor seed 2: brought 31, end lost with 0 at 22.3s (0% left), rooms passed 3 of 8, slaps 0, drops 0, toll 8.3, own 0, by cause {"shame":14.7,"whisper":8}, hits whisper:8@11.4s shame:8.2@10.6s, route corridor.theatre.void.house.parade.photo.tilt.ring
+FAIR night 6 good: out 0 of 3, left % 0 0 0 (median 0), hits 9, under 0.4 s warning 2
+FAIR night 6 mid: out 0 of 3, left % 0 0 0 (median 0), hits 11, under 0.4 s warning 3
+FAIR night 6 poor: out 0 of 3, left % 0 0 0 (median 0), hits 6, under 0.4 s warning 0
+exit 0, 62 s
