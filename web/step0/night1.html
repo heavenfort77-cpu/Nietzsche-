@@ -1740,7 +1740,7 @@ const S = {
   hold: false, holdAng: 0, basisX: 0, basisZ: -1,
   dprI: 0, slowT: 0, lastT: 0, raf: 0, w: 0, h: 0, cuts: 0, walkStarts: 0,
   back: false, room: false, roomView: '', roomT: 0, turning: false, gloom: -1, mood: CONFIG.moodOut, prepOn: false, countFrom: 0, countNow: 0,
-  result: 'good', laughs: 0, mask: 0, shownLaughs: 0, shownMask: 0, gainT: 0, paintFrom: 0, paintNow: 0, bought: {}, carry: [],
+  result: 'good', laughs: 0, mask: 0, shownLaughs: -1, shownMask: -1, gainT: 0, paintFrom: 0, paintNow: 0, bought: {}, carry: [],
 };
 // test hook: read by the headless checks
 window.__walk = S;
@@ -2196,9 +2196,8 @@ function enterRoom() {
   const r = S.actPay || CONFIG.actResults[S.result];
   S.laughs = r.laughs; S.mask = r.mask; S.bought = {}; S.carry = [];
   S.paintFrom = paintFor(NS.maskStart); S.paintNow = S.paintFrom; S.countFrom = 0; S.countNow = 0; S.gainT = 0;
-  // F23 (session 55): the shown-value caches mirror what the HUD shows, so the count-up never writes the text already there
-  S.shownLaughs = Number(el.laughsN.textContent); S.shownMask = Number(el.maskN.textContent);
-  for (const p of el.prepBtns) p.off = p.b.disabled;
+  S.shownLaughs = -1; S.shownMask = -1;
+  for (const p of el.prepBtns) p.off = null;
   showCarry();
   el.gains.classList.remove('hidden');
 }
