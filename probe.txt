@@ -1,0 +1,44 @@
+entry 0: step0/probe_s56_b1.cjs sha a6e54e2
+PASS night 1 1280x720: whiteface stands in the corridor, the stagehand in the wings (places swapped) | {"wf":[0.62,4.9],"wfCorr":true,"sh":[-1.7,10.6],"shWings":true}
+PASS night 1 1280x720: walking up the corridor (no fall yet) the whiteface stops him there | {"scene":"wf","stopped":1,"y":3.45,"fall":false,"cable":11.3}
+PASS night 1 1280x720: the whiteface's line in its bubble | {"text":"Whiteface: Hey. Stop.\n\nYou are a clown. A clown has one job.\n\nMake them laugh. T"}
+PASS night 1 1280x720: the whiteface's bubble covers at most 3% of the picture | {"area":2.27,"bub":{"l":511,"r":701,"t":126,"b":236},"pic":[1280,720]}
+PASS night 1 1280x720: the whiteface's bubble does not cover the clown | {"bub":{"l":511,"r":701,"t":126,"b":236},"clown":{"l":555,"r":637,"t":281,"b":511}}
+PASS night 1 1280x720: his thought in its bubble | {"text":"Putting on a mask to be a clown for others?\n\nTo kill my \"self\"?\n\nKeep walking"}
+PASS night 1 1280x720: his thought bubble covers at most 3% of the picture | {"area":1.95,"bub":{"l":495,"r":695,"t":137,"b":227},"pic":[1280,720]}
+PASS night 1 1280x720: his thought bubble does not cover the whiteface | {"bub":{"l":495,"r":695,"t":137,"b":227},"wf":{"l":572,"r":639,"t":254,"b":449}}
+PASS night 1 1280x720: the sweep has members with a line and no task | ["stagehand"]
+PASS night 1 1280x720: stagehand (no task) is drawn and says "Stagehand: You can do it." when he is near, the one bubble on screen | {"want":"Stagehand: You can do it.","shown":["Stagehand: You can do it."],"vis":true}
+PASS night 2 1280x720: whiteface stands in the corridor, the stagehand in the wings (places swapped) | {"wf":[0.62,4.9],"wfCorr":true,"sh":[-1.7,10.6],"shWings":true}
+PASS night 2 1280x720: walking up the corridor (no fall yet) the whiteface stops him there | {"scene":"wf","stopped":1,"y":3.45,"fall":false,"cable":11.3}
+PASS night 2 1280x720: the whiteface's line in its bubble | {"text":"Whiteface: You again?\n\nNobody out there cares about you.\n\nThey paid to laugh AT "}
+PASS night 2 1280x720: the whiteface's bubble covers at most 3% of the picture | {"area":2.27,"bub":{"l":510,"r":700,"t":126,"b":236},"pic":[1280,720]}
+PASS night 2 1280x720: the whiteface's bubble does not cover the clown | {"bub":{"l":510,"r":700,"t":126,"b":236},"clown":{"l":555,"r":637,"t":281,"b":511}}
+PASS night 2 1280x720: his thought in its bubble | {"text":"Putting on a mask to be a clown for others?\n\nTo kill my \"self\"?\n\nKeep walking"}
+PASS night 2 1280x720: his thought bubble covers at most 3% of the picture | {"area":1.95,"bub":{"l":495,"r":695,"t":137,"b":227},"pic":[1280,720]}
+PASS night 2 1280x720: his thought bubble does not cover the whiteface | {"bub":{"l":495,"r":695,"t":137,"b":227},"wf":{"l":572,"r":639,"t":254,"b":449}}
+PASS night 2 1280x720: the sweep has members with a line and no task | ["stagehand"]
+PASS night 2 1280x720: stagehand (no task) is drawn and says "Stagehand: You can do it." when he is near, the one bubble on screen | {"want":"Stagehand: You can do it.","shown":["Stagehand: You can do it."],"vis":true}
+PASS night 7 1280x720: whiteface stands in the corridor, the stagehand in the wings (places swapped) | {"wf":[0.62,4.9],"wfCorr":true,"sh":[-1.7,10.6],"shWings":true}
+PASS night 7 1280x720: walking up the corridor (no fall yet) the whiteface stops him there | {"scene":"wf","stopped":1,"y":3.45,"fall":false,"cable":11.3}
+PASS night 7 1280x720: the whiteface's line in its bubble | {"text":"Whiteface: Last night, little clown.\n\nEven if you stop, you will never be anythi"}
+PASS night 7 1280x720: the whiteface's bubble covers at most 3% of the picture | {"area":2.58,"bub":{"l":510,"r":700,"t":111,"b":236},"pic":[1280,720]}
+PASS night 7 1280x720: the whiteface's bubble does not cover the clown | {"bub":{"l":510,"r":700,"t":111,"b":236},"clown":{"l":555,"r":637,"t":281,"b":511}}
+PASS night 7 1280x720: his thought in its bubble | {"text":"Putting on a mask to be a clown for others?\n\nTo kill my \"self\"?\n\nKeep walking"}
+PASS night 7 1280x720: his thought bubble covers at most 3% of the picture | {"area":1.95,"bub":{"l":495,"r":695,"t":137,"b":227},"pic":[1280,720]}
+PASS night 7 1280x720: his thought bubble does not cover the whiteface | {"bub":{"l":495,"r":695,"t":137,"b":227},"wf":{"l":572,"r":639,"t":254,"b":449}}
+PASS night 7 1280x720: the sweep has members with a line and no task | ["stagehand"]
+PASS night 7 1280x720: stagehand (no task) is drawn and says "Stagehand: You can do it." when he is near, the one bubble on screen | {"want":"Stagehand: You can do it.","shown":["Stagehand: You can do it."],"vis":true}
+PASS night 1 390x844: whiteface stands in the corridor, the stagehand in the wings (places swapped) | {"wf":[0.62,4.9],"wfCorr":true,"sh":[-1.7,10.6],"shWings":true}
+PASS night 1 390x844: walking up the corridor (no fall yet) the whiteface stops him there | {"scene":"wf","stopped":1,"y":3.45,"fall":false,"cable":11.3}
+PASS night 1 390x844: the whiteface's line in its bubble | {"text":"Whiteface: Hey. Stop.\n\nYou are a clown. A clown has one job.\n\nMake them laugh. T"}
+FAIL night 1 390x844: the whiteface's bubble covers at most 9% of the picture | {"area":26.88,"bub":{"l":203,"r":383,"t":24,"b":152},"pic":[390,219]}
+PASS night 1 390x844: the whiteface's bubble does not cover the clown | {"bub":{"l":203,"r":383,"t":24,"b":152},"clown":{"l":169,"r":194,"t":86,"b":155}}
+PASS night 1 390x844: his thought in its bubble | {"text":"Putting on a mask to be a clown for others?\n\nTo kill my \"self\"?\n\nKeep walking"}
+FAIL night 1 390x844: his thought bubble covers at most 9% of the picture | {"area":25.24,"bub":{"l":182,"r":382,"t":14,"b":122},"pic":[390,219]}
+FAIL night 1 390x844: his thought bubble does not cover the whiteface | {"bub":{"l":182,"r":382,"t":14,"b":122},"wf":{"l":174,"r":194,"t":77,"b":137}}
+PASS night 1 390x844: the sweep has members with a line and no task | ["stagehand"]
+PASS night 1 390x844: stagehand (no task) is drawn and says "Stagehand: You can do it." when he is near, the one bubble on screen | {"want":"Stagehand: You can do it.","shown":["Stagehand: You can do it."],"vis":true}
+PASS no page errors | []
+RESULT s56 b1 38 of 41 pass
+exit 1, 146 s
