@@ -346,6 +346,12 @@ New session after 3 batch commits, after any context summary, or when the owner 
 
 ## Next step
 
+Session 54 (session 53 closed at 3 batches: the owner's 12:40 items 1-5; all on main 60210f8, probes per batch on wip branches):
+- Owner first: plays the single file of 60210f8 (itch zip `clown_s53_60210f8_itch.zip`, index.html = `tools/bundle_single.py` of 60210f8, sent 29 Nov; single file opens: probe run 122 `RESULT s48 b1 8 of 8 pass`): the whiteface's box in the crew label look; "Stagehand: You can do it." every night; leaving the photographs room (his picture fourth, `photoLeave`, `photoLeaveShow`, `photoShot`); the white room's smile beat on his phone (line at least `voidLineMinPx` 3 px); the ring with the stagehand and the whiteface (`actCast`, `actStickAt`). Pictures sent: `s53-photo-beat.png`, `s53-void-phone.png`, `s53-ring-cast-1280.jpg`.
+- Item 5, the rest (defaults stated in Now, batch 3; owner overrides): tit-for-tat, the whiteface steps in and swipes back on "Hit back"; drill, the whiteface barks it; the scale, one talking-scale sample at play size in the approved style for approval before it goes in (rule 4, cocolito). One batch each.
+- From session 52, still open: read clown run 165 (failed: step0, n1mut (0), cast rigger, cast performer; `tools/status.sh`) by the fault rule; bot sweep result (no profile gets out from night 4: owner's call on `mwTollShare` / chaser speeds); `gpu_measure.mjs` budgetMs 20 -> 16.7; the Performer in the night-7 GPU scene. Session 55 is a checks session (requirement 6).
+- F57 (deferred): the smile's strokes after a long walk in the white room.
+
 Session 53 (session 52 closed at 3 batches, all checks work; no game change, so the build to play is still session 51's game):
 - Owner first (unchanged from session 52): plays the single file: the white's smile and session 51 batch 3's seven room changes; says what to tune. Not built (owner's call): the panel's majorities under 75% (S2, O2, D4, V3, S4, O5).
 - Read the manual full run on main dispatched at session 52's close: clown run 165 (id 46223575922, e33c9bf; results on `ci-out/run-165` from `collect`, the probe lines on `ci-out/run-165-p<index>`, job logs through `gh api .../actions/jobs/<id>/logs`): every `[checks]` job including the first real run of `sprobes` (29 lines) and the night-1 smoke on all three screens in `step0`, the 57 night-1 mutations in `n1mut`, and `gpu` with the three night-7 scenes (owner requirement 2: p95 at most 16.7 ms). Fix by the fault rule what fails; a check that did not run is not a pass.
