@@ -13,6 +13,8 @@ const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   let body = fs.readFileSync(f);
+  // session 55: REACH=<m> serves tradeReach changed (to measure a value before it goes into the game)
+  if (process.env.REACH && path.basename(f) === PAGE) { const re = /\btradeReach: [0-9.]+/, s = body.toString(); if (!re.test(s)) throw new Error('REACH anchor'); body = s.replace(re, 'tradeReach: ' + process.env.REACH); }
   if (MUT === 'off' && path.basename(f) === PAGE) { const a = '  tradeWhite: true,'; const t = body.toString(); if (t.indexOf(a) < 0) throw new Error('MUT anchor'); body = t.replace(a, '  tradeWhite: false,'); }
   r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(body);
 });
