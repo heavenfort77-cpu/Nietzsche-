@@ -1,0 +1,12 @@
+entry 8: step0/probe_s53_b1.cjs sha a6e54e2
+PASS old man (stagehand) in the hall says "You can do it." on night 1 | {"night":1,"text":"Stagehand: You can do it."}
+PASS old man (stagehand) in the hall says "You can do it." on night 2 | {"night":2,"text":"Stagehand: You can do it."}
+PASS old man (stagehand) in the hall says "You can do it." on night 3 | {"night":3,"text":"Stagehand: You can do it."}
+PASS old man (stagehand) in the hall says "You can do it." on night 4 | {"night":4,"text":"Stagehand: You can do it."}
+PASS old man (stagehand) in the hall says "You can do it." on night 5 | {"night":5,"text":"Stagehand: You can do it."}
+PASS old man (stagehand) in the hall says "You can do it." on night 6 | {"night":6,"text":"Stagehand: You can do it."}
+PASS old man (stagehand) in the hall says "You can do it." on night 7 | {"night":7,"text":"Stagehand: You can do it."}
+FAIL whiteface run | "Error: whiteface did not stop him: walk"
+PASS no page errors | []
+RESULT s53 b1 8 of 9 pass
+exit 1, 53 s
