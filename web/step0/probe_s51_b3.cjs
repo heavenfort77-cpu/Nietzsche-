@@ -68,6 +68,11 @@ const shot = async (pg, name) => { shots.push([name, (await pg.screenshot({ type
     report(!h.none && h.shown.every(Boolean) && h.cards === 0 && h.own === 4 && h.masked === h.meshes && h.stencil, 'night 1, the hall: his own model in the glass on each side, drawn only inside the panes', h);
     report(!h.none && Math.abs(h.refl - h.want) < 0.06 && Math.abs(h.mirrorX - h.wantX) < 0.2, 'night 1, the hall: the reflection is mirrored in the glass, a beat behind him (where he was the night\'s lag ago)', h);
     await shot(pg, 's51-hall-night1.jpg');
+    // session 55: a true mirror shows him in the near panes only once he is down the hall (the fixed camera is behind the hall's start): two more pictures
+    for (const [m, nm] of [[4, 's55-hall-mid.jpg'], [4, 's55-hall-far.jpg']]) {
+      await pg.evaluate((m) => { const N = window.__night, M = N.NS.mw; for (let i = 0; i < m * 60 / 1.6; i++) { M.z -= 1.6 / 60; M.moving = true; N.stepFrame(1 / 60); } M.moving = false; for (let i = 0; i < 40; i++) N.stepFrame(1 / 60); }, m);
+      await shot(pg, nm);
+    }
     const hid = await pg.evaluate(() => { const N = window.__night, M = N.NS.mw; N.mwLeaveLeg(); M.leg = M.route.length - 1; N.mwEnterLeg(M); return N.NS.hallRefl ? N.NS.hallRefl.map((r) => r.g.visible) : null; });
     report(hid && hid.every((v) => !v), 'night 1: the reflections are not drawn outside the hall', { hid });
     report(!errs.length, 'night 1: no page errors', errs.slice(0, 3));
