@@ -1,0 +1,14 @@
+entry 3: probe_s55_sheet.cjs stare sha deba741
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:81: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:88: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:239: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mag = bpy.data.materials.new('magenta'); mag.use_nodes = True
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:287: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(nm); m.use_nodes = True
+stare SHEET_DIAG scale x1.000 shift 0.0000 | side 0.3385 (hit frame 3 body) | top 0.0000 () | bottom 0.4852 (hit frame 1 body)
+stare SHEET_DIAG scale x1.000 shift -0.0072 | side 0.3385 (hit frame 3 body) | top 0.0000 () | bottom 0.4780 (hit frame 1 body)
+stare PASS pose sheets: figure inside the frame on every sampled frame | extent 0.478 of 0.480, scale x1.000 of the approved, frame shift -0.0072
+RESULT stare sheet fit PASS
+exit 0, 108 s
