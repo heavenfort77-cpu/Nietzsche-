@@ -1,0 +1,49 @@
+entry 7: LABEL=1 step0/probe_s49_b1.cjs sha 7006b5b
+PASS night 1: loads as night 1 of 7 | {"nights":7,"night":1}
+PASS night 1: is not the last night (label, the Performer) | {"label":"Night 1","last":false,"perf":false}
+PASS night 1: the Light starts no wider than its cap after 7 put-outs | {"r":1.75,"cap":1.75}
+PASS night 1: the strongman keeps his honk line | "Strongman: For luck! Give it a honk."
+PASS night 2: loads as night 2 of 7 | {"nights":7,"night":2}
+PASS night 2: is not the last night (label, the Performer) | {"label":"Night 2","last":false,"perf":false}
+PASS night 2: the Light starts no wider than its cap after 7 put-outs | {"r":1.75,"cap":1.75}
+PASS night 2: the strongman talks about the mask | "Strongman: I used to believe the act is what made me. I kept pushing till it hurt me."
+PASS night 3: loads as night 3 of 7 | {"nights":7,"night":3}
+PASS night 3: is not the last night (label, the Performer) | {"label":"Night 3","last":false,"perf":false}
+PASS night 3: the Light starts no wider than its cap after 7 put-outs | {"r":1.75,"cap":1.75}
+PASS night 3: the strongman talks about the mask | "Strongman: I used to think the muscles were me. Under the mask, I lost a bit of me each night."
+PASS night 3: the crew's polite night-3 lines hold | "Rigger: Rope is down. You know what to do."
+PASS night 4: loads as night 4 of 7 | {"nights":7,"night":4}
+PASS night 4: is not the last night (label, the Performer) | {"label":"Night 4","last":false,"perf":false}
+PASS night 4: the Light starts no wider than its cap after 7 put-outs | {"r":1.75,"cap":1.75}
+PASS night 4: the strongman talks about the mask | "Strongman: This grin is my mask, kid. I have worn it so long, I forget my own face."
+PASS night 4: the crew's polite night-3 lines hold | "Rigger: Rope is down. You know what to do."
+PASS night 5: loads as night 5 of 7 | {"nights":7,"night":5}
+PASS night 5: is not the last night (label, the Performer) | {"label":"Night 5","last":false,"perf":false}
+PASS night 5: the Light starts no wider than its cap after 7 put-outs | {"r":1.75,"cap":1.75}
+PASS night 5: the strongman talks about the mask | "Strongman: I thought if I lifted enough, they would love the man. They only ever loved the act."
+PASS night 5: the crew's polite night-3 lines hold | "Rigger: Rope is down. You know what to do."
+PASS night 5: tit-for-tat is the tryout | "fall,trade*"
+PASS night 6: loads as night 6 of 7 | {"nights":7,"night":6}
+PASS night 6: is not the last night (label, the Performer) | {"label":"Night 6","last":false,"perf":false}
+PASS night 6: the Light starts no wider than its cap after 7 put-outs | {"r":1.75,"cap":1.75}
+PASS night 6: the strongman talks about the mask | "Strongman: My back gave out before the mask did. I still walk out smiling. That is what the mask does."
+PASS night 6: the crew's polite night-3 lines hold | "Rigger: Rope is down. You know what to do."
+PASS night 7: loads as night 7 of 7 | {"nights":7,"night":7}
+PASS night 7: is the last night (label, the Performer) | {"label":"Night 7 (the last)","last":true,"perf":true}
+PASS night 7: the Light starts no wider than its cap after 7 put-outs | {"r":1.75,"cap":1.75}
+PASS night 7: the strongman talks about the mask | "Strongman: Tonight I take my mask off. Do you still know what your own face looks like?"
+PASS night 7: the crew's polite night-3 lines hold | "Rigger: Rope is down. You know what to do."
+PASS nights 1-7: seven different dazai lines | ["My clowning was my last courtship of humanity.","I have lived a life full of shame.","On purpose. On purpose.","Isn't \"society\" just you?","Now I have neither happiness nor unhappiness.","Everything simply passes.","He was a good child, like a god."]
+PASS nights 1-7: seven different nietzsche lines | ["In vain was all our labour.","All is empty, all is alike, all hath been!","Thou hast made danger thy calling.","Everything goeth, everything returneth; eternally rolleth the wheel of existence.","Verily, ye could wear no better masks than your own faces!","Not by wrath, but by laughter, do we slay.","I refuse to be a saint; I would rather be a clown."]
+PASS nights 1-7: seven different thought lines | ["I do it to feel I belong. But when the act ends, whether it went well or not, I always feel I have lost a part of myself.","Night after night, as I fall, the line between me and the clown blurs till I am no longer sure who is \"me\".","Tonight I fell before the drum. The clown moves on its own now, and I only watch it from inside.","They laugh hardest when it really hurts. So now I fall to make it hurt.","I smile even when no one is there. The paint has learned my face.","I cannot remember the last fall that was an accident. Every fall is the act now.","The last night. If I take the paint off, will anyone know me? Will I?"]
+PASS nights 1-7: seven different wf lines | ["Hey. Stop. You are a clown. A clown has one job. Make them laugh. That is all you are for.","You again? Nobody out there cares about you. They paid to laugh AT you. So fall on your stupid face.","Look at you. A sad joke in paint. There is no \"you\" under there. Only the clown. Go and be laughed at. It is the only thing you are good for.","Still here? Every night you fall, and every night they forget you. Fall harder. Maybe this time they will remember.","You smell of old paint. Take the paint off and there is nothing. Not even a face. Out you go, nobody. Make them laugh.","Look how it hangs off you now. You are not a man in a mask. You are a mask with no man in it. Crawl out there. It is all you are.","Last night, little clown. Even if you stop, you will never be anything but this. Go on. Be laughed at one more time."]
+PASS nights 2-7: six different strongman lines | ["Strongman: I used to believe the act is what made me. I kept pushing till it hurt me.","Strongman: I used to think the muscles were me. Under the mask, I lost a bit of me each night.","Strongman: This grin is my mask, kid. I have worn it so long, I forget my own face.","Strongman: I thought if I lifted enough, they would love the man. They only ever loved the act.","Strongman: My back gave out before the mask did. I still walk out smiling. That is what the mask does.","Strongman: Tonight I take my mask off. Do you still know what your own face looks like?"]
+PASS nights 1-7: the fall act never gets easier night to night, night 7 within the floor | [{"pool":1.2,"roll":1.6,"perfect":0.12,"good":0.25,"drift":0,"fake":false},{"pool":1,"roll":1.4,"perfect":0.1,"good":0.22,"drift":0.25,"fake":false},{"pool":0.9,"roll":1.2,"perfect":0.09,"good":0.19,"drift":0.3,"fake":true},{"pool":0.9,"roll":1.2,"perfect":0.09,"good":0.18,"drift":0.35,"fake":true},{"pool":0.85,"roll":1.1,"perfect":0.085,"good":0.18,"drift":0.4,"fake":true},{"pool":0.85,"roll":1.1,"perfect":0.08,"good":0.17,"drift":0.45,"fake":true},{"pool":0.8,"roll":1,"perfect":0.08,"good":0.17,"drift":0.5,"fake":true}]
+PASS night 7: the last night's Dazai and Nietzsche lines | ["He was a good child, like a god.","I refuse to be a saint; I would rather be a clown."]
+PASS night 2 1280x720: the strongman's mask line shows whole, wrapped, inside the picture | {"text":"Strongman: I used to believe the act is what made me. I kept pushing till it hurt me.","want":"Strongman: I used to believe the act is what made me. I kept pushing till it hurt me.","shown":true,"wrap":true,"rows":3,"inside":true,"box":[665,173,278,61],"pic":[1280,720]}
+PASS night 2 390x844: the strongman's mask line shows whole, wrapped, inside the picture | {"text":"Strongman: I used to believe the act is what made me. I kept pushing till it hurt me.","want":"Strongman: I used to believe the act is what made me. I kept pushing till it hurt me.","shown":true,"wrap":true,"rows":3,"inside":true,"box":[111,10,268,61],"pic":[390,219]}
+PASS night 7 390x844: the strongman's mask line shows whole, wrapped, inside the picture | {"text":"Strongman: Tonight I take my mask off. Do you still know what your own face looks like?","want":"Strongman: Tonight I take my mask off. Do you still know what your own face looks like?","shown":true,"wrap":true,"rows":3,"inside":true,"box":[111,10,268,61],"pic":[390,219]}
+PASS night 7 1280x720: the strongman's mask line shows whole, wrapped, inside the picture | {"text":"Strongman: Tonight I take my mask off. Do you still know what your own face looks like?","want":"Strongman: Tonight I take my mask off. Do you still know what your own face looks like?","shown":true,"wrap":true,"rows":3,"inside":true,"box":[665,173,278,61],"pic":[1280,720]}
+PASS no page errors | []
+RESULT s49 b1 46 of 46 pass
+exit 0, 124 s
