@@ -36,10 +36,10 @@ def talking_scale():
     cyl(toon('GOLD'), (0, 3.2, 34.6), 5.4, 2.4, scale=(1, 1, 0.62), rot=(90, 0, 0))
     ell(flat('#1E1714'), (0, 1.85, 34.4), (3.3, 0.5, 1.6))
     ell(toon('RED'), (0, 1.75, 33.6), (1.7, 0.4, 0.7))
-    torus(toon('CRIMSON'), (0, 2.0, 34.5), 3.6, 0.55, scale=(1, 0.5, 0.55))
+    torus(toon('CRIMSON'), (0, 2.0, 34.5), 3.6, 0.55, scale=(1, 0.5, 0.55)).rotation_euler = (math.radians(90), 0, 0)   # lips, facing front
     # dial: brass rim and back, the face
     cyl(toon('GOLD'), (0, 5.0, dz), dr, 5.0, rot=(90, 0, 0))
-    torus(toon('GOLD'), (0, 2.4, dz), dr - 0.6, 1.1, scale=(1, 0.6, 1))
+    torus(toon('GOLD'), (0, 2.4, dz), dr - 0.6, 1.1, scale=(1, 1, 0.6)).rotation_euler = (math.radians(90), 0, 0)   # rim round the face
     cyl(toon('WARM_WHITE'), (0, 2.25, dz), dr - 1.6, 0.6, rot=(90, 0, 0))
     yf = 1.85
     # ticks round the top of the face, every 20 degrees from -100 to 100
