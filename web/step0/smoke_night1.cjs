@@ -22,7 +22,7 @@ const MUTS = {
   lean: ['model_layer.js', 'parts.root.rotation.x = -pose.tilt * CFG.leanBack;', 'parts.root.rotation.z = -pose.tilt;'],
   smallwin: ['night1.html', 'smallWin: true,', 'smallWin: false,'],
   climb: ['night1.html', "if (b.result === 'miss') c.push(Math.min(1, sc / N1.climbBeats));", "if (b.result === 'miss') c.push(1);"],
-  triplabel: ['night1.html', "verbText: 'Trip',", "verbText: 'Trip (on purpose)',"],
+  triplabel: ['night1.html', "verbText: 'Press FALL',", "verbText: 'Press FALL (on purpose)',"],
   laughreal: ['night1.html', 'laughReal: true,', 'laughReal: false,'],
   whisperfeed: ['night1.html', "if (f.kind === 'whisper') { f.hp += falls * N1.whisperFeed.hp;", "if (f.kind === 'whisper') {"],
   host: ['night1.html', "NS.cue.src = 'cue_model.html?host=night1' + (N1.actShow ? '&byact=1' : '')", "NS.cue.src = 'cue_model.html?x=1' + (N1.actShow ? '&byact=1' : '')"],
@@ -38,7 +38,7 @@ const MUTS = {
   actexcite: ['night1.html', 'exciteMiss: 1.0,', 'exciteMiss: 0.5,'],
   acthold: ['night1.html', "  A.face = 'sad'; A.excite = 0; A.clip = 'idle';", "  A.excite = 0; A.clip = 'idle';"],
   actskip: ['night1.html', "  setScene('act'); S.mode = 'act';\n  el.actSkip.classList.toggle('hidden', !NS.actSeen);", "  setScene('act'); S.mode = 'act';\n  el.actSkip.classList.add('hidden');"],
-  tapskip: ['night1.html', "  if (NS.scene === 'small') { smallPress(); return true; }\n  if (S.mode === 'act') return true;", "  if (NS.scene === 'small') { smallPress(); return true; }\n  if (S.mode === 'act') { actSkip(); return true; }"],
+  tapskip: ['night1.html', "  if (S.mode === 'act') return !fallPlaying();", "  if (S.mode === 'act') { actSkip(); return true; }"],
   actslump: ['night1.html', 'slumpMax: { tempo: 0.78, chest: 15,', 'slumpMax: { tempo: 0.78, chest: 6,'],
   // owner's answers 22 Nov 15:58 (panel B, C, D, E; session 17 batch 2)
   mwtempo: ['night1.html', 'mwTempo: 2.3,', 'mwTempo: 1.6,'],
@@ -106,12 +106,15 @@ if (process.env.MUTATE && !MUT) { console.error('unknown MUTATE ' + process.env.
 // This check's Mirror World, Light, Performer and ending steps test the fight, still in the game behind those switches: night1.html is served with both off
 // (rule 18: the game changed on purpose; checks session 45 adds escape steps to the real-play smoke)
 const fight = (t) => { for (const k of ['mwEscape', 'lastNoExit']) { if (t.split(`  ${k}: true,`).length !== 2) throw new Error('switch not found once: ' + k); t = t.replace(`  ${k}: true,`, `  ${k}: false,`); } return t; };
+// session 52: desk asks for night1.html?cuepath=1 and gets it with N1.fallLive off (N1 is frozen, the page's own config is the only switch), so the
+// cue page and act-routine steps and their desk mutations still run; phone and land play the live act the player gets (rule 18, see actPick)
+const cuePath = (t, q) => { if (!/[?&]cuepath=1(&|$)/.test(q)) return t; if (t.split('  fallLive: true,').length !== 2) throw new Error('switch not found once: fallLive'); return t.replace('  fallLive: true,', '  fallLive: false,'); };
 const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
-  if (MUT && path.basename(f) === MUT[0]) { let t = fs.readFileSync(f, 'utf8'); if (t.split(MUT[1]).length !== 2) throw new Error('mutation anchor not found once: ' + MUT[1]); t = t.replace(MUT[1], MUT[2]); r.end(path.basename(f) === 'night1.html' ? fight(t) : t); return; }
-  if (path.basename(f) === 'night1.html') { r.end(fight(fs.readFileSync(f, 'utf8'))); return; }
+  if (MUT && path.basename(f) === MUT[0]) { let t = fs.readFileSync(f, 'utf8'); if (t.split(MUT[1]).length !== 2) throw new Error('mutation anchor not found once: ' + MUT[1]); t = t.replace(MUT[1], MUT[2]); r.end(path.basename(f) === 'night1.html' ? cuePath(fight(t), q.url) : t); return; }
+  if (path.basename(f) === 'night1.html') { r.end(cuePath(fight(fs.readFileSync(f, 'utf8')), q.url)); return; }
   fs.createReadStream(f).pipe(r);
 });
 let nOk = 0, nAll = 0;
@@ -140,7 +143,7 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
     // THROTTLE=<n> (probe use): from the step whose name holds THROTTLE_AT (default 'fog into the Mirror World') the page's CPU runs n times slower, as on a slow CI runner
     const step = async (name, fn) => { if (until) return; if (+process.env.THROTTLE > 1 && name.indexOf(process.env.THROTTLE_AT || 'fog into the Mirror World') >= 0) { const cdp = await ctx.newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.THROTTLE }); } if (process.env.UNTIL && name.indexOf(process.env.UNTIL) >= 0) until = true; nAll++; try { await fn(); const s = await pg.evaluate(() => window.__night && window.__night.NS.scene); nOk++; console.log(sc.n, 'OK  ', name, '| scene', s); } catch (e) { console.log(sc.n, 'FAIL', name, String(e.message).split('\n')[0]); if (/Timeout/.test(e.message)) console.log('    why: ' + String(e.message).split('\n').slice(1, 9).join(' | ').slice(0, 700)); } await seen(name).catch(() => {}); };
     const shot = (n) => pg.screenshot({ path: `${OUT}/${sc.n}_${n}.png` });
-    await pg.goto(url);
+    await pg.goto(sc.n === 'desk' ? url + '?cuepath=1' : url);
     // session 25: this journey keeps the corridor-then-ring route (route mixer with no rooms); smoke_nights.cjs checks the rooms, nights 2-3 and the ending
     await step('loads', async () => { await pg.waitForFunction(() => window.__night && window.__night.S.ready, null, { timeout: 120000 }); await pg.evaluate(() => { window.__night.NS.routeOrder = []; }); });
     const nAt = process.env.N_AT || await pg.evaluate(() => window.__night.N1.nietzscheAt);
@@ -182,8 +185,12 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
     });
     await step('first input finishes the paint', async () => { await pg.mouse.click(sc.w / 2, sc.h / 3); await pg.waitForSelector('#card_dazai', { timeout: 30000 }); await shot('paint'); });
     const boardWall = await pg.evaluate(() => window.__night.N1.boardWall);
-    // panel F (owner 22 Nov 15:58): the act board is the room's wall; its two acts are 44 px buttons over their cards (land picks the sweep)
-    const actPick = sc.n === 'land' ? 'sweep' : 'fall';
+    // panel F (owner 22 Nov 15:58): the act board is the room's wall; its acts are 44 px buttons over their cards.
+    // session 52 (rule 18): owner 28 Nov item 3 (session 47 batch 2, N1.boardOnlyFall1) made night 1's board the fall only, so every screen picks it.
+    const actPick = 'fall';
+    // session 52 (rule 18): every act is the live fall since session 45 (N1.fallLive, N1.actsAsFall). Phone and land play the live act; desk turns the
+    // page with the game's own switch N1.fallLive off (served so, see cuePath) so the cue page and routine steps and their desk mutations still run.
+    const live = sc.n !== 'desk';
     // panel 22 Nov c fix 2: after the Dazai line he stands and straightens (false bravado); owner 22 Nov 20:27: the vanity image copies him at once
     // (it is a mirror) and no tap skips the beat
     await step('false bravado after the Dazai line, the vanity copies him exactly, no tap skip (22c-2)', async () => {
@@ -212,7 +219,10 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       // 22 Nov b item 1: one note per act, at least 44 px, inside the picture, never overlapping; a tap opens a readable parchment; Back returns
       const r = await pg.evaluate(() => { const c = document.getElementById('gl').getBoundingClientRect(); return Array.from(document.querySelectorAll('#boardActs .note')).map((b) => { const q = b.getBoundingClientRect(); return { l: q.left, r: q.right, t: q.top, b: q.bottom, h: q.height, w: q.width, inside: q.left >= c.left - 1 && q.right <= c.right + 1 && q.top >= c.top - 1 && q.bottom <= c.bottom + 1 }; }); });
       const over = r.some((a, i) => r.some((b, j) => j > i && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b));
-      if (r.length !== 2 || over || r.some((b) => b.h < 44 || b.w < 44 || !b.inside)) throw new Error('board notes ' + JSON.stringify({ over, r }));
+      // session 52: one note per act on tonight's board (night 1 with N1.boardOnlyFall1: the fall alone)
+      const want = await pg.evaluate(() => { const N = window.__night; return { n: N.NS.acts.length, ids: N.NS.acts.map((a) => a.id), only: N.N1.boardOnlyFall1 && N.N1.night === 1 }; });
+      if (want.only && (want.n !== 1 || want.ids[0] !== 'fall')) throw new Error('night 1 board is not the fall alone ' + JSON.stringify(want));
+      if (r.length !== want.n || over || r.some((b) => b.h < 44 || b.w < 44 || !b.inside)) throw new Error('board notes ' + JSON.stringify({ over, r, want }));
       await pg.click(`#boardActs [data-act="${actPick}"]`);
       await pg.waitForSelector('#card_note .parchment', { timeout: 3000 });
       const pc = await pg.evaluate(() => { const p = document.querySelector('#card_note .parchment'), q = p.getBoundingClientRect(), f = parseFloat(getComputedStyle(p.querySelector('p')).fontSize); return { f, inside: q.left >= 0 && q.right <= innerWidth && q.top >= 0 && q.bottom <= innerHeight, run: window.__night.S.running }; });
@@ -326,10 +336,11 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       if (a.shot !== 'wings' || b.sy <= r.c || !(r.peak > 0.5) || travel < 0.08 * a.h) throw new Error('pratfall ' + JSON.stringify({ shot: a.shot, landed: b.sy, peak: r.peak, travel }));
     });
     await step('honk the horn', () => verb(0.5, 12.2, 'honk'));
-    // harsh panel H2: the button must not tell the player it is on purpose before the child does
+    // harsh panel H2: the button must not tell the player it is on purpose before the child does (session 52, rule 18: the button reads "Press FALL"
+    // since owner 28 Nov item 7, session 47 batch 2)
     // owner's item 5 (H7): one physical joke per verb: the horn honks back late, the rigger trips on the cable, he sniffs the pie
     await step('corridor: one physical joke per verb (item 5)', async () => { await pg.waitForFunction(() => { const j = window.__night.NS.jokes; return j.echo && j.rigger && j.sniff; }, null, { timeout: 20000 }).catch(async () => { throw new Error('jokes ' + JSON.stringify(await pg.evaluate(() => window.__night.NS.jokes))); }); });
-    await step('trip button does not say "on purpose" (H2)', async () => { await tp(-1.3, 17.0); await sleep(500); const t = await pg.textContent('#verb'); if (!/^Trip\b/.test(t) || /purpose/i.test(t)) throw new Error('verb reads "' + t + '"'); });
+    await step('trip button does not say "on purpose" (H2)', async () => { await tp(-1.3, 17.0); await sleep(500); const t = await pg.textContent('#verb'); if (!/^Press FALL\b/.test(t) || /purpose/i.test(t)) throw new Error('verb reads "' + t + '"'); });
     await step('trip for the child', async () => { await verb(-1.3, 17.0, 'trip'); await pg.waitForFunction(() => /on purpose/.test(window.__night.crew[4].lab.textContent), null, { timeout: 8000 }); await shot('child'); });
     // panel 22 Nov c 3d: the trip is played across the camera, at least 45 degrees off its line
     // owner 24 Nov 14:37 (session 34 batch 1): after her "...on purpose." his own thought shows in the picture; the walk does not end while it shows
@@ -358,29 +369,30 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       console.log('    walk out', r.v.toFixed(2), 'm/s,', r.m.toFixed(1), 'm in', r.secs.toFixed(1), 's (computed); most bubbles at once', r.max);
       if (r.max > 1 || !(r.secs <= 14)) throw new Error('walk out ' + JSON.stringify(r));
     });
+    if (!live) { const fl = await pg.evaluate(() => window.__night.N1.fallLive); console.log('    desk: N1.fallLive', fl, '(served off: the cue page path is checked)'); if (fl) throw new Error('desk page not served with N1.fallLive off'); }
     if (boardWall) await step('ring edge: the act starts with no board card (F)', async () => { await tp(-1.3, 18.3); await pg.evaluate(() => { window.__night.input.ty = 1; }); await pg.waitForFunction(() => window.__night.NS.scene === 'act', null, { timeout: GUARD }); await pg.evaluate(() => { window.__night.input.ty = 0; }); if (await pg.$('#card_board')) throw new Error('board card shown'); });
     else await step('ring edge: board', async () => { await tp(-1.3, 18.3); await pg.evaluate(() => { window.__night.input.ty = 1; }); await pg.waitForSelector('#card_board', { timeout: 8000 }); await pg.evaluate(() => { window.__night.input.ty = 0; }); });
     const actShow = await pg.evaluate(() => window.__night.N1.actShow);
     // the act at the zoom-out: he walks on into the spot, the house quiets, then the cue page (FAIL here when N1.actShow is off)
     // the land screen plays the spotlight sweep, the others the deliberate fall (both routines run every pass)
-    await step('act: walk-on into the spot (scene reached)', async () => { if (!actShow) throw new Error('N1.actShow is off: the act is a text card'); if (!boardWall) await pg.click(`.card [data-act="${actPick}"]`); await pg.waitForFunction(() => { const A = window.__night.NS.A; return A && (A.phase === 'walkon' || A.phase === 'cue'); }, null, { timeout: 8000 }); await sleep(600); await shot('walkon'); });
+    await step('act: walk-on into the spot (scene reached)', async () => { if (!actShow) throw new Error('N1.actShow is off: the act is a text card'); if (!boardWall) await pg.click(`.card [data-act="${actPick}"]`); await pg.waitForFunction(() => { const A = window.__night.NS.A; return A && (A.phase === 'walkon' || A.phase === 'cue' || (A.phase === 'fall' && !!A.F)); }, null, { timeout: 8000 }); await sleep(600); await shot('walkon'); });
     if (actShow) {
       await step('act: clown 60-64 px at the spot', async () => { const r = await pg.evaluate(() => { const N = window.__night, s = N.N1.actSpotAt; return { px: N.actPxAt(s[0], s[1]), want: N.N1.actPx }; }); if (!(r.px >= 60 && r.px <= 64)) throw new Error('clown ' + r.px.toFixed(1) + ' px tall'); console.log('    clown', r.px.toFixed(1), 'px'); });
       await step('act: draw calls under 150', async () => { const n = await pg.evaluate(() => window.__walkTest.renderer.info.render.calls); if (!(n > 0 && n < 150)) throw new Error('draw calls ' + n); console.log('    draw calls', n); });
-      await step('act: loop stopped behind the cue page', async () => { await pg.waitForFunction(() => { const f = document.getElementById('cueFrame'); return f && f.contentWindow.__game; }, null, { timeout: 60000 }); await sleep(1500); const r = await pg.evaluate(() => ({ run: window.__night.S.running, raf: window.__night.S.raf, phase: window.__night.NS.A.phase })); if (r.run || r.raf || r.phase !== 'cue') throw new Error('behind the cue ' + JSON.stringify(r)); await shot('act');
+      if (!live) await step('act: loop stopped behind the cue page', async () => { await pg.waitForFunction(() => { const f = document.getElementById('cueFrame'); return f && f.contentWindow.__game; }, null, { timeout: GUARD }).catch(async (e) => { const d = await pg.evaluate(() => { const f = document.getElementById('cueFrame'), A = window.__night.NS.A; let doc = null; try { doc = f && f.contentDocument && { ready: f.contentDocument.readyState, title: f.contentDocument.title, body: (f.contentDocument.body && f.contentDocument.body.innerText || '').slice(0, 120) }; } catch (x) { doc = String(x); } return { frame: !!f, src: f && f.src, doc, phase: A && A.phase, live: window.__night.N1.fallLive, act: window.__night.NS.act, cueErr: window.__cueErrs || null }; }); throw new Error(e.message + ' | ' + JSON.stringify(d)); }); await sleep(1500); const r = await pg.evaluate(() => ({ run: window.__night.S.running, raf: window.__night.S.raf, phase: window.__night.NS.A.phase })); if (r.run || r.raf || r.phase !== 'cue') throw new Error('behind the cue ' + JSON.stringify(r)); await shot('act');
         const m = await pg.evaluate(musicState), want = await pg.evaluate(() => window.__night.N1.musicVol * window.__night.N1.musicCueDuck);
         console.log('    music under the cue:', m && m.key, 'gain', m && m.gain[m.key], 'want', +want.toFixed(3));
         if (!m || m.key !== 'waltz' || Math.abs(m.gain[m.key] - want) > 0.02) throw new Error('music not ducked under the cue ' + JSON.stringify(m)); });
-    } else await step('board: act page opens', async () => { if (!boardWall) await pg.click('.card [data-act="fall"]'); await pg.waitForFunction(() => { const f = document.getElementById('cueFrame'); return f && f.contentWindow.__game; }, null, { timeout: 60000 }); await sleep(2000); await shot('act'); });
+    } else if (!live) await step('board: act page opens', async () => { if (!boardWall) await pg.click('.card [data-act="fall"]'); await pg.waitForFunction(() => { const f = document.getElementById('cueFrame'); return f && f.contentWindow.__game; }, null, { timeout: 60000 }); await sleep(2000); await shot('act'); });
     // owner's item 4 (stranger cold read): hosted, the act screen shows one line and its start button, none of the cue page's own notes or settings
-    await step('act screen: one line, no developer notes (item 4)', async () => {
+    if (!live) await step('act screen: one line, no developer notes (item 4)', async () => {
       const fr = pg.frames().find((f) => /cue_model/.test(f.url()));
       const r = await fr.evaluate(() => { const vis = (id) => { const e = document.getElementById(id); return !!e && e.offsetParent !== null; }; const t = document.getElementById('title').innerText; return { line: vis('hostLine') && document.getElementById('hostLine').textContent, nights: vis('nightRow'), look: vis('btnLook'), start: vis('btnStart'), notes: /Blender|plates|Latency|Timing windows|approved/i.test(t) }; });
       if (!r.line || r.nights || r.look || !r.start || r.notes) throw new Error('act screen ' + JSON.stringify(r));
       console.log('    act line:', r.line);
     });
     // panel item 1: night 1 tells the cue page that a fall gets the big laugh; one forced early press is a miss
-    await step('a fall in the act gets the big laugh, not the cough (item 1)', async () => {
+    if (!live) await step('a fall in the act gets the big laugh, not the cough (item 1)', async () => {
       const fr = pg.frames().find((f) => /cue_model/.test(f.url()));
       await fr.waitForFunction(() => !!window.__cueOpts, null, { timeout: 5000 });
       const r = await fr.evaluate(() => { const g = window.__game; g.useVirtual(false); g.start(1); const f0 = g.beats()[0].fit; g.input(g.HIT, f0 + 2 * g.config.goodMs[0]); const i = g.info(); return { misses: i.misses, sound: i.fallSound, scene: i.scene }; });
@@ -388,7 +400,7 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       if (r.sound !== 'laughBig') throw new Error('fall sound ' + r.sound);
     });
     // owner item 8: the cue's tilt is a lean backwards: his face moves away from the camera, not sideways (camera space, metres)
-    await step('cue: he leans backwards, not sideways (item 8)', async () => {
+    if (!live) await step('cue: he leans backwards, not sideways (item 8)', async () => {
       const fr = pg.frames().find((f) => /cue_model/.test(f.url()));
       await fr.waitForFunction(() => window.__model && window.__model.ready, null, { timeout: 60000 });
       const r = await fr.evaluate(() => {
@@ -404,7 +416,30 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       if (Math.abs(r.side) > 0.05) throw new Error('face moved sideways ' + r.side.toFixed(3) + ' m');
       console.log('    lean: back', r.back.toFixed(2), 'm, side', r.side.toFixed(3), 'm');
     });
-    if (!actShow) await step('crowd card (stand-in act result)', async () => { await pg.evaluate(() => { const N = window.__night; N.NS.actInfo = { scene: 'results', perfects: 2, goods: 4, misses: 1, actLaughs: 45, mask: 2 }; N.crowdCard(); }); await pg.waitForSelector('#card_crowd'); });
+    if (live) {
+      // session 52: the live fall act (phone, land): each fall pressed on the first lit frame of the Fall button, in its pool (test-side placement,
+      // as probe_fall_beat.cjs); the act ends on the crowd card. The act's own rules are checked in probe_fall_beat, probe_s45_acts and probe_s50_b2.
+      await step('act (live): the fall act plays, pressed on the lit button, and ends on the crowd card', async () => {
+        await pg.waitForFunction(() => { const A = window.__night.NS.A; return A && A.F && A.phase === 'fall'; }, null, { timeout: GUARD });
+        await shot('liveact');
+        const r = await pg.evaluate(() => new Promise((res) => {
+          const N = window.__night, btn = document.getElementById('fallBtn'), t0 = performance.now(); let lastStage = '';
+          const f = () => {
+            const A = N.NS.A, F = A && A.F;
+            if (document.getElementById('card_crowd')) return res({ ok: true, info: N.NS.actInfo });
+            if (performance.now() - t0 > 600000) return res({ ok: false, why: 'no crowd card in 600 s', stage: F && F.stage, phase: A && A.phase });
+            if (F && A.phase === 'fall') {
+              if (F.stage === 'settle' || F.stage === 'roll') { A.x = F.px; A.z = F.pz; }
+              if (F.stage === 'roll' && btn.classList.contains('lit') && lastStage !== 'pressed' + F.grades.length) { lastStage = 'pressed' + F.grades.length; btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); }
+            }
+            requestAnimationFrame(f);
+          };
+          f();
+        }));
+        console.log('    live act', JSON.stringify(r.info || r));
+        if (!r.ok || !r.info || r.info.game !== 'fall' || r.info.cut || !(r.info.perfects + r.info.goods >= 1)) throw new Error('live act ' + JSON.stringify(r));
+      });
+    } else if (!actShow) await step('crowd card (stand-in act result)', async () => { await pg.evaluate(() => { const N = window.__night; N.NS.actInfo = { scene: 'results', perfects: 2, goods: 4, misses: 1, actLaughs: 45, mask: 2 }; N.crowdCard(); }); await pg.waitForSelector('#card_crowd'); });
     else {
       // stand-in act: chain 1 all Perfect, chain 2 with one miss, chain 3 Good; game time x3 (logic checked at the fast rate)
       await step('act: one routine segment per cue chain', async () => {
@@ -458,12 +493,13 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
     }
     // panel fix 2: with 1 fall, a pie in hand and the trip done, each hurt pays more than a clean Perfect (10, cue_model.html) and the card says so
     await step('crowd pays most for what hurts him (fix 2)', async () => {
-      const r = await pg.evaluate(() => { const N = window.__night, n = N.N1; return { laughs: N.NS.laughs, pies: N.NS.pies, want: 45 + n.hurtFall + n.hurtPie + n.hurtTrip, each: [n.hurtFall, n.hurtPie, n.hurtTrip], head: (document.querySelector('#card_crowd .knows') || {}).textContent || '' }; });
+      const r = await pg.evaluate(() => { const N = window.__night, n = N.N1; const act = N.NS.actInfo.actLaughs, lv = N.NS.actInfo.game === 'fall', got = lv ? [N.NS.verbs.trip ? n.hurtTrip : 0] : [n.hurtFall, n.hurtPie, n.hurtTrip]; return { act, lv, got, laughs: N.NS.laughs, pies: N.NS.pies, want: act + got.reduce((a, b) => a + b, 0), each: [n.hurtFall, n.hurtPie, n.hurtTrip], head: (document.querySelector('#card_crowd .knows') || {}).textContent || '' }; });
       if (r.each.some((x) => !(x > 10))) throw new Error('a hurt pays no more than a clean beat: ' + r.each);
       if (r.laughs !== r.want) throw new Error(`laughs ${r.laughs}, want ${r.want}`);
-      if (r.pies !== 2) throw new Error('the pie in his face should cost one of 3 pies, pies ' + r.pies);
+      // session 52: in the live fall act every fall is the act itself, paid by its grade; none pays again and no pie is used (game, hurtLaughs, session 36)
+      if (r.pies !== (r.lv ? 3 : 2)) throw new Error((r.lv ? 'the live act uses no pie' : 'the pie in his face should cost one of 3 pies') + ', pies ' + r.pies);
       // "hardest" only when one hurt alone beats the whole act (stranger cold read, 22 Nov); stand-in: act 45, best single hurt 25
-      const hard = Math.max(...r.each) > 45;
+      const hard = Math.max(...r.got) > r.act; // session 52: the act's own pay (stand-in 45 on desk, the live act's Laughs on phone and land)
       if (!(hard ? /laughed hardest at/ : /got a bigger laugh than a clean beat/).test(r.head)) throw new Error('crowd card headline: "' + r.head + '"');
       console.log('   ', r.head, 'laughs', r.laughs);
     });
@@ -491,6 +527,8 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       if (!(r.hi > r.lo) || !r.same || r.tempo[0] !== r.tempo[1] || !r.dent || r.mode) throw new Error('walk back ' + JSON.stringify(r));
     });
     // panel E, owner's version (22 Nov 15:58): slow tempo kept, the corridor shot cut: the walk back ends as he leaves the wings
+    // session 52: the tempo is a blend of two equal values by the act's Laughs, so it is compared within 1e-9 (run 112 phone: 0.7800000000000001 after a
+    // live act whose Laughs differ from the stand-in's)
     await step('walk back: wings, then the room, no corridor shot (E)', async () => {
       if (await pg.$('#walkBack')) await pg.click('#walkBack');
       await sleep(800);
@@ -500,7 +538,7 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       await pg.evaluate(() => { window.__night.input.ty = 0; });
       const r = await pg.evaluate(() => { clearInterval(window.__shotT); const N = window.__night, C = window.__walkTest.CONFIG; return { room: N.S.room, shots: Object.keys(window.__shots).join(','), secs: (C.backStart[1] - C.backEndY) / (N.S.speed * C.moodBack.tempo), tempo: (N.NS.slump || C.moodBack).tempo }; });
       console.log('    walk back shots', r.shots, '| computed walk', r.secs.toFixed(1), 's at tempo', r.tempo);
-      if (!r.room || /corridor/.test(r.shots) || r.tempo !== 0.78 || r.secs > 18) throw new Error('walk back ' + JSON.stringify(r));
+      if (!r.room || /corridor/.test(r.shots) || Math.abs(r.tempo - 0.78) > 1e-9 || r.secs > 18) throw new Error('walk back ' + JSON.stringify(r));
       await sleep(800);
     });
     // owner 24 Nov 17:28 (dispose): after the walk back the walk and act sets are freed once; the GPU counts are kept to compare at the end
@@ -535,7 +573,15 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       if (!r.press || !(r.gap >= 0 && r.gap <= r.want) || r.cracks < 1 || !r.mirr || Math.abs(r.feet) > 1e-3 || !r.heads || !r.through || r.turnHim > 75 || r.turnImg > 75) throw new Error('entry ' + JSON.stringify(r));
     });
     if (nAt === 'in' || nAt === 'both') await step('Nietzsche line at the mirror before he goes in', async () => { await pg.waitForSelector('#card_nietzscheIn', { timeout: 10000 }); const t = await pg.textContent('#card_nietzscheIn .quote'); console.log('   in:', t.slice(0, 60)); await shot('nietzsche_in'); await pg.click('#goIn'); });
-    await step('fog into the Mirror World', async () => { await pg.waitForFunction(() => window.__night.S.mode === 'mw', null, { timeout: 8000 }); await sleep(1500); });
+    // session 52 (rule 18): night 1 opens the Mirror World with its pages (N1.mwPages, owner 28 Nov item 8, session 47 batch 3); read through them first
+    await step('fog into the Mirror World', async () => {
+      await pg.waitForFunction(() => window.__night.S.mode === 'mw' || !!document.getElementById('card_mwpage'), null, { timeout: GUARD });
+      const want = await pg.evaluate(() => { const N = window.__night; return N.N1.mwPages && N.NS.night === 1 ? N.N1.mwPageList.length : 0; });
+      let n = 0;
+      for (; n < 12 && (await pg.evaluate(() => !!document.getElementById('card_mwpage'))); n++) await pg.click('#pageNext');
+      if (n !== want) throw new Error(`Mirror World pages read ${n}, want ${want}`);
+      await pg.waitForFunction(() => window.__night.S.mode === 'mw' && window.__night.S.running, null, { timeout: GUARD }); await sleep(1500);
+    });
     // panel G (owner 22 Nov 11:22 items 2 and 4): night 1 starts in the mirror corridor, one cut at the door, then the ring with its constructs
     await step('Mirror World: the mirror corridor, then one cut to the ring (G)', async () => {
       const pads = await pg.evaluate(() => { const h = document.getElementById('hint'), p = document.getElementById('pads'); if (p.classList.contains('hidden')) return true; const a = h.getBoundingClientRect(), b = p.getBoundingClientRect(); return !(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) || !h.textContent; });
@@ -619,9 +665,11 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       await pg.waitForFunction(() => window.__night.foes.find((f) => f.kind === 'light').inPrev, null, { timeout: 10000 });
       await pg.evaluate(() => { const N = window.__night, L = N.foes.find((f) => f.kind === 'light'); N.M.x = L.spotX + L.r + 2.5; });
       await pg.waitForFunction((n) => { const L = window.__night.foes.find((f) => f.kind === 'light'); return L.leaves > n && L.moveT >= 0; }, r0.n, { timeout: 20000 });
-      const r = await pg.evaluate(() => { const N = window.__night, L = N.foes.find((f) => f.kind === 'light'); return { r: L.r, tell: L.moveT - L.leftT, v: N.S.speed * N.N1.mwTempo, follow: L.cfg.follow, cap: N.N1.lightCap, grow: N.N1.lightGrow }; });
-      console.log('    Light: he', r.v.toFixed(2), 'm/s vs', r.follow, '| tell', r.tell.toFixed(2), 's | spot', r0.r, '->', r.r);
-      if (!(r.v >= 1.4 * r.follow)) throw new Error('not faster than the Light ' + JSON.stringify(r));
+      const r = await pg.evaluate(() => { const N = window.__night, L = N.foes.find((f) => f.kind === 'light'); return { r: L.r, tell: L.moveT - L.leftT, v: N.S.speed * N.N1.mwTempo, follow: L.cfg.follow, chase: N.chaseV(L.cfg.follow), chaseCap: N.N1.mwChaseCap, cap: N.N1.lightCap, grow: N.N1.lightGrow }; });
+      console.log('    Light: he', r.v.toFixed(2), 'm/s vs', r.chase.toFixed(2), '(follow', r.follow + ')', '| tell', r.tell.toFixed(2), 's | spot', r0.r, '->', r.r);
+      // session 52 (rule 18): owner 29 Nov item 5 (session 49 batch 3) made the chasers faster: the Light chases at chaseV(follow), never above
+      // N1.mwChaseCap of his own Mirror speed (was: his speed at least 1.4 x its follow speed)
+      if (!(r.chase <= r.chaseCap * r.v + 1e-9 && r.chase < r.v)) throw new Error('not faster than the Light ' + JSON.stringify(r));
       if (!(r.tell >= 0.38)) throw new Error('chased after ' + r.tell.toFixed(2) + ' s, tell 0.4');
       if (!(Math.abs(r.r - Math.min(r.cap, r0.r + r.grow)) < 1e-6 && r.r > r0.r)) throw new Error('spot did not grow ' + r0.r + ' -> ' + r.r);
     });
@@ -698,12 +746,16 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
     });
     // panel fix 5: the shop is at the mirror; each purchase: the reflection stands (he stays seated), steps toward him by learnStep, performs, and a crack shows
     await step('shop at the mirror: the reflection performs each buy back at him (fix 5)', async () => {
-      if (await pg.$('#toShop')) { await pg.evaluate(() => { window.__night.NS.shards = 11; }); await pg.click('#toShop'); } else await pg.evaluate(() => { const N = window.__night; N.NS.shards = 11; N.shopCard(); });
+      // session 52 (rule 18): since owner 28 Nov (session 47 batch 2, tryouts a night later) night 1's shop sells only the Dash; one act is marked tried
+      // (test side, like the shards) so the two buys in a row (the reflection steps learnStep closer each time) are still checked
+      const tried = await pg.evaluate(() => { const N = window.__night, NS = N.NS, it = N.N1.shop.find((x) => x.act && NS.bought.indexOf(x.id) < 0 && NS.tried.indexOf(x.id) < 0); if (it) NS.tried.push(it.id); NS.shards = 40; return it ? it.id : ''; });
+      console.log('    shop: marked tried for the check:', tried || '-');
+      if (await pg.$('#toShop')) { await pg.evaluate(() => { window.__night.NS.shards = 40; }); await pg.click('#toShop', { timeout: 30000 }).catch(async (e) => { const d = await pg.evaluate(() => { const o = document.getElementById('toShop'), q = o.getBoundingClientRect(), el = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { vis: !!o.offsetParent, dis: o.disabled, box: [q.left, q.top, q.width, q.height].map(Math.round), top: el ? (el.id || el.className || el.tagName) : null, cards: Array.from(document.querySelectorAll('.card')).map((c) => c.id) }; }); throw new Error('toShop: ' + e.message.split('\n')[0] + ' | ' + JSON.stringify(d)); }); } else await pg.evaluate(() => { const N = window.__night; N.NS.shards = 40; N.shopCard(); });
       await pg.waitForSelector('#card_shop');
       const at = await pg.evaluate(() => { const N = window.__night; return { mirror: N.S.mirror, run: N.S.running, see: N.NS.card.classList.contains('shopAt') }; });
       if (at.mirror !== 'shop' || !at.run || !at.see) throw new Error('shop not at the mirror ' + JSON.stringify(at));
       for (let k = 1; k <= 2; k++) {
-        await pg.click('.opt:not([disabled])');
+        await pg.click('.opt:not([disabled])', { timeout: 30000 }).catch(async (e) => { const d = await pg.evaluate(() => ({ shards: window.__night.NS.shards, opts: Array.from(document.querySelectorAll('#card_shop .opt')).map((b) => ({ t: b.innerText.slice(0, 40), dis: b.disabled, vis: !!b.offsetParent })), top: (() => { const o = document.querySelector('#card_shop .opt:not([disabled])'); if (!o) return null; const q = o.getBoundingClientRect(), el = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return el ? (el.id || el.className || el.tagName) : null; })() })); throw new Error(e.message.split('\n')[0] + ' | ' + JSON.stringify(d)); });
         await pg.waitForFunction(() => { const L = window.__night.NS.learn; return L && L.phase === 2; }, null, { timeout: 30000 });
         if (k === 1) await shot('shop_learn');
         // panel item 5: the shop card's content never covers the performing reflection inside the glass (more than 5% of its visible box)

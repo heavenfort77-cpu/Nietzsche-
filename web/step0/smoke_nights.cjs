@@ -20,7 +20,7 @@ const MUTS = {
   paper: ['night1.html', "  document.body.classList.toggle('paper', on);", '', 'void'],
   parry: ['night1.html', "if (f.kind === 'sergeant' && Math.min(f.beatT, f.cfg.beat - f.beatT) < f.cfg.onBeat)", "if (f.kind === 'sergeant' && false)", 'parade'],
   sergtell: ['night1.html', 'every: 4, tell: 2, len: 3.2,', 'every: 4, tell: 0, len: 3.2,', 'parade'],
-  weighlean: ['night1.html', '  const st = c.speed * (c.lean + w) * dt;', '  const st = c.speed * dt;', 'scale room'],
+  weighlean: ['night1.html', '  const st = chaseV(c.speed * (c.lean + w)) * dt;', '  const st = chaseV(c.speed) * dt;', 'scale room'],
   tilt: ['night1.html', '  if (M.space === \'tilt\') { tiltRead(M, dt); mwCam.rotateZ(deg(M.roll)); }', '', 'scale room'],
   carry: ['night1.html', "  const h = `n=${N1.night + 1}&m=${NS.mask}&s=${NS.shards}&b=", "  const h = `n=${N1.night + 1}&m=0&s=${NS.shards}&b=", 'night 2'],
   widen: ['night1.html', 'lightClick: 1.4, lightWiden: 0.15,', 'lightClick: 1.4, lightWiden: 0,', 'night 2'],
