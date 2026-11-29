@@ -101,7 +101,8 @@ function diff(a, b) {
 async function press(pg, sel) { await pg.waitForSelector(sel, { timeout: 60000 }); await pg.click(sel, { noWaitAfter: true }).catch(() => pg.evaluate((s) => document.querySelector(s).click(), sel).catch(() => {})); }
 async function startNight(pg) {
   await press(pg, '#start');
-  return until(pg, () => window.__night.NS.scene === 'paint' && window.__night.S.running, null, 60000);
+  // the paint scene running and the curtain gone (it hides itself after it opened)
+  return until(pg, () => window.__night.NS.scene === 'paint' && window.__night.S.running && document.getElementById('curtain').classList.contains('hidden'), null, 60000);
 }
 // night 1 played through the corridor: paint, the Dazai line, the walk, the board, the fall chosen (as probe_s56_b1)
 async function playToCorridor(pg) {
