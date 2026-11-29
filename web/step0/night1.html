@@ -1286,10 +1286,22 @@ const N1 = Object.freeze({
   voidRoom: { at: [0, -100], r: 5.6, cam: [0, 5.2, 11.5], start: [0, 3.4], foes: { shame: [2.4, -1.6], whisper: [-3.0, -0.4], stare: [-2.4, -2.6], sergeant: [3.0, -2.6], weigher: [-1.2, -3.0] }, door: [0, -5.2], doorW: 0.55,
     // session 49: layout 1's door, drawn off to the side (offset from the centre, inside the walkable disc); its x is mirrored with everything else
     doorAlt: [3.4, -4.0] },
+  // owner 29 Nov 09:32 (panel V1 answered, design/PANEL-mirror-rooms-29nov.md: "i want to keep the oval with the pencil line. add in [a bit] to subtle nudge player
+  // to walk that they will form a smile, the pale door can shift position"): switch. He starts at the smile's left corner (right in the mirrored layout); the drawn door
+  // stands at the next spot along a smile and is rubbed out and drawn again further along each time he comes within reach of it, so the pencil line he leaves bends
+  // into a smile; at the far corner it stays and leads on. The lit oval and the line stay. false = the door of session 49 (door, doorAlt) and his start at start
+  voidSmile: true,
+  // the smile (lead's numbers): its corners' x (+-, m from the room's middle), the corners' z and the middle's z (m from the middle, + toward the camera), how many
+  // door spots after his start (the last is the way on), how near he comes before the door moves on (m), how long it is gone between spots (s)
+  voidSmileArc: { x: 3.6, zEnd: -2.2, zMid: 1.4, spots: 4, near: 1.1, gap: 0.35 },
+  // the figures' starts with the smile on (offsets like voidRoom.foes), each at least 2.5 m from his corner and off the smile's first stretch
+  voidSmileFoes: { shame: [0, -1.6], whisper: [-1.0, -3.6], stare: [2.6, -3.4], sergeant: [3.6, 0.8], weigher: [-3.0, 1.4], neighbour: [1.2, -3.8], double: [-2.2, -3.8] },
   // paper (background, fog, the fill of everyone in it), pencil (outlines, the line, the shards), the figures' outline width m
   voidPaper: '#F3F0E8', voidPencil: '#2A2622', voidOutline: 0.014,
   // the line he draws: a stroke every step m walked, stroke width m, strokes kept (the oldest is erased first); while Shame reaches for him the line trembles within trembleR m of him by tremble m (its tell)
   voidLine: { step: 0.1, w: 0.035, n: 420, trembleR: 1.6, tremble: 0.05 },
+  // panel V2 (9 of 13, kept faint): once the line is longer than voidLine.n strokes, its oldest strokes thin and shorten away like a rubbed-out line, over this many strokes
+  voidRubN: 60,
   // the void's tips: on entry, and when its group is down and the door is drawn open
   voidTip: 'White paper. The floor is only where you walk.', voidOpenTip: 'A door is drawn. Walk through it.',
   // ----- session 24 batch 2: the Sergeant's parade ground (pitch B: side-on, layered flats that scroll) -----
@@ -4957,14 +4969,18 @@ function buildPhoto() {
 }
 // Shame's pencil void (session 23 batch 3), box and shape: no floor; the line he draws (one instanced draw, strokes written only when one is added; it trembles in the vertex shader),
 // a door drawn in three pencil strokes with its fill shown when open, and pencil outlines for the cast figures (one shared material, pushed out in view space, shown only in the void)
-const voidU = { uTremble: { value: 0 }, uAt: { value: new THREE.Vector3() }, uTime: null };
+const voidU = { uTremble: { value: 0 }, uAt: { value: new THREE.Vector3() }, uTime: null, uHead: { value: 0 } };
 function buildVoid() {
   voidU.uTime = mwU.uTime;
   const V = N1.voidRoom, L = N1.voidLine, pencil = new THREE.MeshBasicMaterial({ color: N1.voidPencil });
   pencil.onBeforeCompile = (sh) => {
-    sh.uniforms.uTremble = voidU.uTremble; sh.uniforms.uAt = voidU.uAt; sh.uniforms.uTime = voidU.uTime;
-    sh.vertexShader = 'uniform float uTremble;\nuniform vec3 uAt;\nuniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.uniforms.uTremble = voidU.uTremble; sh.uniforms.uAt = voidU.uAt; sh.uniforms.uTime = voidU.uTime; sh.uniforms.uHead = voidU.uHead;
+    sh.vertexShader = 'uniform float uTremble;\nuniform vec3 uAt;\nuniform float uTime;\nuniform float uHead;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
+      // V2: the oldest strokes of a full line thin and shorten away (age 0 = the newest stroke; uHead = strokes written so far)
+      float rubAge = mod(uHead - 1.0 - float(gl_InstanceID) + ${L.n.toFixed(1)}, ${L.n.toFixed(1)});
+      float rub = step(${L.n.toFixed(1)}, uHead) * (1.0 - clamp((${(L.n - 1).toFixed(1)} - rubAge) / ${N1.voidRubN.toFixed(1)}, 0.0, 1.0));
+      transformed.xy *= 1.0 - rub; transformed.z *= 1.0 - 0.6 * rub;
       vec3 tp = instanceMatrix[3].xyz;
       float near = uTremble * (1.0 - smoothstep(0.0, ${L.trembleR.toFixed(2)}, distance(tp.xz, uAt.xz)));
       float iid = float(gl_InstanceID);
@@ -5556,7 +5572,7 @@ function endAgain(E, c, dt) {
 // the line starts again under him on entering the void: a short stroke where he stands
 const voidTmp = { m: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), s: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) };
 function voidLineReset(M) {
-  NS.voidLine.count = 0; NS.voidN = 0;
+  NS.voidLine.count = 0; NS.voidN = 0; voidU.uHead.value = 0;
   M.lineX = M.x - 0.3; M.lineZ = M.z; voidLineAdd(M.x + 0.3, M.z);
   M.lineX = M.x; M.lineZ = M.z;
 }
@@ -5566,7 +5582,7 @@ function voidLineAdd(x, z) {
   voidTmp.p.set((x + M.lineX) / 2, 0.005, (z + M.lineZ) / 2); voidTmp.q.setFromAxisAngle(voidTmp.up, Math.atan2(dx, dz)); voidTmp.s.set(1, 1, len + N1.voidLine.w);
   NS.voidLine.setMatrixAt(i, voidTmp.m.compose(voidTmp.p, voidTmp.q, voidTmp.s));
   NS.voidLine.instanceMatrix.needsUpdate = true;
-  NS.voidN++; NS.voidLine.count = Math.min(NS.voidN, N1.voidLine.n);
+  NS.voidN++; NS.voidLine.count = Math.min(NS.voidN, N1.voidLine.n); voidU.uHead.value = NS.voidN;
   M.lineX = x; M.lineZ = z;
 }
 // each frame in the void: a stroke for every step walked; the line under him trembles while Shame reaches for him (its tell)
@@ -5757,7 +5773,7 @@ function mwBuildRoute() {
 // into the route's current space: its fixed camera spot, his start, and its group (the corridor's come out of the glass as he walks)
 function mwEnterLeg(M) {
   const leg = M.route[M.leg], next = M.route[M.leg + 1];
-  M.space = leg.style; M.group = leg.group; M.fall = null;
+  M.space = leg.style; M.group = leg.group; M.fall = null; M.smile = null;
   mwGrade(leg.style);
   if (leg.style === 'corridor') {
     M.x = N1.mwCorStart[0]; M.z = N1.mwCorStart[1]; M.yaw = Math.PI; M.lookX = M.x * 0.5; M.lookZ = (M.z + N1.mwCorDoor) / 2;
@@ -5778,9 +5794,12 @@ function mwEnterLeg(M) {
     roomDoor(leg.style).material.color.set(N1[leg.style + 'Col'].door);
     tip(N1[leg.style + 'Tip']);
   } else if (leg.style === 'void') {
-    const V = N1.voidRoom, d = voidDoor(M);
-    NS.voidDoorG.position.set(V.at[0] + d[0], 0, V.at[1] + d[1]); NS.voidDoorG.updateMatrix();
-    M.x = V.at[0] + M.vs * V.start[0]; M.z = V.at[1] + V.start[1]; M.yaw = Math.PI; M.lookX = M.x; M.lookZ = M.z;
+    const V = N1.voidRoom;
+    if (N1.voidSmile) M.smile = { i: 0, gapT: 0, spots: voidSmileSpots(M) };
+    const d = voidDoor(M);
+    NS.voidDoorG.position.set(V.at[0] + d[0], 0, V.at[1] + d[1]); NS.voidDoorG.updateMatrix(); NS.voidDoorG.visible = true;
+    const st = M.smile ? [-M.vs * N1.voidSmileArc.x, N1.voidSmileArc.zEnd] : [M.vs * V.start[0], V.start[1]];
+    M.x = V.at[0] + st[0]; M.z = V.at[1] + st[1]; M.yaw = Math.PI; M.lookX = M.x; M.lookZ = M.z;
     mwCam.position.set(V.at[0] + V.cam[0], V.cam[1], V.at[1] + V.cam[2]);
     NS.voidDoorFill.visible = false;
     voidLineReset(M);
@@ -5793,7 +5812,27 @@ function mwEnterLeg(M) {
   if (N1.mwEscape) escEnter(M);
 }
 // session 49: the void's door offset for tonight's layout (layout 1: doorAlt, mirrored)
-function voidDoor(M) { const V = N1.voidRoom, s = M.vs === -1 ? -1 : 1, d = s === -1 ? V.doorAlt : V.door; return [s * d[0], d[1]]; }
+function voidDoor(M) { if (M.smile) return M.smile.spots[M.smile.i]; const V = N1.voidRoom, s = M.vs === -1 ? -1 : 1, d = s === -1 ? V.doorAlt : V.door; return [s * d[0], d[1]]; }
+// owner 29 Nov 09:32: the way on (with the smile: its far corner, where the door ends up; else the door)
+function voidExit(M) { return M.smile ? M.smile.spots[M.smile.spots.length - 1] : voidDoor(M); }
+// the door's spots along the smile from his corner to the far one (offsets from the room's middle; mirrored with the layout); made on entry, never per frame
+function voidSmileSpots(M) {
+  const A = N1.voidSmileArc, out = [];
+  for (let i = 1; i <= A.spots; i++) { const u = -1 + 2 * i / A.spots; out.push([M.vs * A.x * u, A.zEnd + (A.zMid - A.zEnd) * (1 - u * u)]); }
+  return out;
+}
+// each frame in the void with the smile: the door is rubbed out once he comes within reach of it and drawn again at the next spot after a short gap
+function voidSmileStep(M, dt) {
+  const S = M.smile, A = N1.voidSmileArc, V = N1.voidRoom;
+  if (S.gapT > 0) {
+    S.gapT -= dt;
+    if (S.gapT <= 0) { const d = S.spots[S.i]; NS.voidDoorG.position.set(V.at[0] + d[0], 0, V.at[1] + d[1]); NS.voidDoorG.updateMatrix(); NS.voidDoorG.visible = true; tone(2600, 1900, 0.09, 'sawtooth', 0.025); }
+    return;
+  }
+  if (S.i >= S.spots.length - 1) return;
+  const d = S.spots[S.i];
+  if (Math.hypot(M.x - V.at[0] - d[0], M.z - V.at[1] - d[1]) < A.near) { S.i++; S.gapT = A.gap; NS.voidDoorG.visible = false; tone(1500, 900, 0.12, 'sawtooth', 0.025); }
+}
 // each space's grade: the photograph room is sepia on the clown and the figures, with the print's border on screen; the rest keep the Mirror's cold grade
 function mwGrade(style) {
   const p = style === 'photo', v = style === 'void';
@@ -5825,7 +5864,7 @@ function mwGroupIn(M, group) {
 }
 // its own start, unless that is within mwSpawnClear of him (Shame's start is his entry spot): then the far side of the ring
 function mwStartAt(M, f) {
-  const P = boxRoom(M.space) || (M.space === 'void' ? N1.voidRoom : null), r = P && P.foes[f.kind];
+  const P = boxRoom(M.space) || (M.space === 'void' ? N1.voidRoom : null), r = P && (M.smile ? N1.voidSmileFoes : P.foes)[f.kind];
   if (r) { f.x = P.at[0] + (M.vs || 1) * r[0]; f.z = P.at[1] + r[1]; return; }
   // session 24: a figure with no start in this room stands at the room's far middle, never in ring coordinates
   if (P) { f.x = P.at[0]; f.z = P.at[1] - (P.half ? P.half[1] * 0.6 : P.r * 0.6); return; }
@@ -6106,7 +6145,7 @@ function escEnter(M) {
   let dx = 0, dz = 0;
   const P = boxRoom(M.space);
   if (P) { M.open = true; roomDoor(M.space).material.color.set(N1[M.space + 'Col'].doorOpen); dx = P.at[0] + M.vs * P.doorX; dz = P.at[1] - P.half[1]; }
-  else if (M.space === 'void') { M.open = true; NS.voidDoorFill.visible = true; const V = N1.voidRoom, d = voidDoor(M); dx = V.at[0] + d[0]; dz = V.at[1] + d[1]; }
+  else if (M.space === 'void') { M.open = true; NS.voidDoorFill.visible = true; const V = N1.voidRoom, d = voidExit(M); dx = V.at[0] + d[0]; dz = V.at[1] + d[1]; }
   else { M.returns = 0; M.escUp = false; escDoorAt(N1.escRingDoor[0], N1.escRingDoor[1]); dx = NS.escDoorX; dz = NS.escDoorZ; }
   // the escape line goes before the space's own tip (queued by mwEnterLeg)
   if (M.tips.indexOf(N1.escTip) < 0 && M.tip !== N1.escTip) M.tips.unshift(N1.escTip);
@@ -6252,8 +6291,9 @@ function mwClown(M, dt) {
     // no walls on paper, only how far he can walk; the drawn door leads on once it is open
     const V = N1.voidRoom, ox = M.x - V.at[0], oz = M.z - V.at[1], rr = Math.hypot(ox, oz);
     if (rr > V.r) { M.x = V.at[0] + ox * V.r / rr; M.z = V.at[1] + oz * V.r / rr; }
-    const d = voidDoor(M);
-    if (M.open && !M.cutting && Math.abs(M.x - V.at[0] - d[0]) < V.doorW && M.z <= V.at[1] + d[1] + 0.5) mwCut();
+    if (M.smile) voidSmileStep(M, dt);
+    const d = voidDoor(M), out = !M.smile || (M.smile.i === M.smile.spots.length - 1 && M.smile.gapT <= 0);
+    if (out && M.open && !M.cutting && Math.abs(M.x - V.at[0] - d[0]) < V.doorW && M.z <= V.at[1] + d[1] + 0.5) mwCut();
   } else { const rr = Math.hypot(M.x, M.z); if (rr > N1.mwRadius) { M.x *= N1.mwRadius / rr; M.z *= N1.mwRadius / rr; } }
   M.still = moving || M.fall || M.slapT > 0 ? 0 : M.still + dt;
   M.isStill = M.still > N1.stillAfter; M.isMoving = moving;
@@ -6747,7 +6787,7 @@ function endCard() {
 }
 
 // test hook for night-1 checks (read-mostly; session 25: killFoe for smoke_nights.cjs, which puts each space's figures down directly; stepFrame for gpu_night1.mjs)
-window.__night = { fallPay, chaseV, mwParSecs, addFoe, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, mwTmp, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
+window.__night = { voidU, fallPay, chaseV, mwParSecs, addFoe, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, mwTmp, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
 // test hook for smoke_walk.cjs (read-only use outside the checks)
 window.__walkTest = { CONFIG, renderer, scene, camera, chars, performers, input, renderFrame, cutTo, free, roomScene, roomCam, room, begin, turnRoom, get plateMat() { return plateMat; } };
 boot().catch((e) => { S.error = String(e && e.message || e); el.state.textContent = 'Failed to load: ' + S.error; if (n1) el.loadState.textContent = 'Failed to load: ' + S.error; console.error(e); });
