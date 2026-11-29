@@ -1,0 +1,11 @@
+entry 1: MUT=noquit step0/probe_s57_b2.cjs sha afa1258
+PASS desk: the sentence names the job | {"text":"End of night 7\n\nThe last night will come again.\n\nFalls: 1\n\nThe choice is his: find the strength to quit the job, or silently go on.\n\nnothing bought tonight\n\nLaughs earned 0 · They laughed hardest at t"}
+FAIL desk: a small "Quit the job." under the buttons (type 14 px at most, 44 px tall) | {"has":false,"text":"End of night 7\n\nThe last night will come again.\n\nFalls: 1\n\nThe choice is his: find the strength to quit the job, or silently go on.\n\nnothing bought tonight\n\nLaughs earned 0 · They laughed hardest at the act · Mask 2\n\nDetails\nTry the last night again\nStart again from night 1"}
+FAIL desk run | "Error: no Quit the job."
+PASS phone: the sentence names the job | {"text":"End of night 7\n\nThe last night will come again.\n\nFalls: 1\n\nThe choice is his: find the strength to quit the job, or silently go on.\n\nnothing bought tonight\n\nLaughs earned 0 · They laughed hardest at t"}
+FAIL phone: a small "Quit the job." under the buttons (type 14 px at most, 44 px tall) | {"has":false,"text":"End of night 7\n\nThe last night will come again.\n\nFalls: 1\n\nThe choice is his: find the strength to quit the job, or silently go on.\n\nnothing bought tonight\n\nLaughs earned 0 · They laughed hardest at the act · Mask 2\n\nDetails\nTry the last night again\nStart again from night 1"}
+FAIL phone run | "Error: no Quit the job."
+PASS lost night 3: no Quit the job. | {"has":false,"text":"End of night 3\n\nnothing bought tonight\n\nLaughs earned 0 · They laughed hardest at the act · Mask 1\n\nDetails\nGo on to night 4\nStart again from night 1"}
+PASS no page errors | []
+RESULT s57 b2 4 of 8 pass (MUT=noquit)
+exit 1, 22 s
