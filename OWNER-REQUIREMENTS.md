@@ -16,7 +16,7 @@ Density and frame rate are both required; neither is traded for the other.
 - Owner, 22 Nov 2026: "workable running 60fps or higher on desktop while phone need to be 60fps minimum" and "priority is to adhere to frame rate". Desktop 60 fps or higher, phone 60 fps minimum (p95 at most 16.7 ms on both); no 30 fps tier. Where a GDD budget and the frame rate conflict, the frame rate wins: pixel ratio at most 1.25, AO off by default, face texture 1024 desktop / 512 phone (GDD updated 22 Nov). Phone frame rate is proven only on a real phone (rule 30); not enforced by any check yet.
 - Enforced by:
   - `web/check_perf.mjs` gate 1: density floors (crowd 500, scatter 2,000, confetti 2,500, bulbs 250) and triangles at most 500,000; gate 6: the frame governor never cuts density.
-  - `web/gpu_measure.mjs` (Mac runner, real GPU): frame p95 at most `budgetMs`.
+  - `web/gpu_night1.mjs` (Mac runner, real GPU): frame p95 at most 16.7 ms in every timed scene of the played game, night1.html (the hall since session 56). `web/gpu_measure.mjs` timed the old page web/game/index.html and was retired from the job on 29 Nov 2026 (session 56; owner left the call to the lead).
 - Not enforced yet:
   - `budgetMs` is 20 ms (50 fps), not 16.7 ms. Run 10 measured p95 12.0 to 12.4 ms with AO on, so tightening should pass; it needs one `[gpu]` run to prove.
   - The `gpu` job runs only with `[gpu]` in the commit message or on a manual run. Every batch that changes `web/`, `ring/` or a character must include `[gpu]`.
@@ -126,7 +126,7 @@ Status: **in use** = in the build per START-HERE (20 Nov build status); **planne
 | Method | Status |
 | --- | --- |
 | Count gates: draws, triangles, density floors, texture memory (`web/check_perf.mjs`) | in use |
-| Real-GPU frame times on the Mac runner (`web/gpu_measure.mjs`) | in use (on `[gpu]` only) |
+| Real-GPU frame times on the Mac runner (`web/gpu_night1.mjs`; `gpu_measure.mjs` retired 29 Nov) | in use (on `[gpu]` only) |
 | Before and after frame time for each density increase, same run | new |
 | CPU and GPU time per frame (GPU timer query) so the slow side is named before any fix | new |
 

@@ -120,13 +120,16 @@ const SCENES = {
   'n7 ring with the Performer': () => {
     window.__n7Ring(); const N = window.__night; N.perfEnter(N.NS.mw);
   },
+  // session 56 (open since session 55: the hall's reflection, two copies of his model behind a stencil, had no real-GPU scene): the mirror hall
+  // halfway to its door, where both side reflections are in view
+  'n7 hall': () => { window.__n7Room('corridor'); const N = window.__night, M = N.NS.mw; M.z = (M.z + N.N1.mwCorDoor) / 2; },
   'n7 house': () => window.__n7Room('house'),
   'n7 theatre': () => window.__n7Room('theatre'),
   'walk corridor': walkAt(CONFIG.walkAt.corridor),
   'walk wings': walkAt(CONFIG.walkAt.wings),
   'walk entrance': walkAt(CONFIG.walkAt.entrance),
 };
-const want = { 'n7 ring full group': 'mw', 'n7 ring with the Performer': 'mw', 'n7 house': 'mw', 'n7 theatre': 'mw', 'mirror world ring': 'mw', 'act': 'act', 'mirror shop': 'room', 'walk corridor': 'shot corridor', 'walk wings': 'shot wings', 'walk entrance': 'shot entrance' };
+const want = { 'n7 hall': 'mw', 'n7 ring full group': 'mw', 'n7 ring with the Performer': 'mw', 'n7 house': 'mw', 'n7 theatre': 'mw', 'mirror world ring': 'mw', 'act': 'act', 'mirror shop': 'room', 'walk corridor': 'shot corridor', 'walk wings': 'shot wings', 'walk entrance': 'shot entrance' };
 const rows = [];
 let routeOk = null, capsLine = null;
 // session 52: DRY_N7=1 (with EXTRA_ARGS for software GL, on a Linux runner via step0/dry_gpu_n7.cjs) times only the night-7 scenes, one small setup,
@@ -157,7 +160,7 @@ for (const [w, h, sf, label] of CONFIG.setups) for (const [scene, setup] of [...
       const N = window.__night, NS = N.NS;
       NS.act = 'trade'; NS.actInfo = { scene: 'results', perfects: 3, goods: 0, misses: 0, actLaughs: 50, mask: 2 }; NS.hurt = { falls: 0, total: 0, rows: [], best: '', bestN: 0 }; NS.routeOrder = ['house', 'theatre']; NS.mwPaged = 2;
       N.enterMW(); const M = NS.mw; M.laughs = 1e6; M.bag.length = 0; M.brk = null;
-      const i = M.route.findIndex((r) => r.style === st); N.mwLeaveLeg(); M.leg = i; N.mwEnterLeg(M);
+      const i = M.route.findIndex((r) => r.style === st); if (i < 0) throw new Error('no ' + st + ' in the night-7 route'); N.mwLeaveLeg(); M.leg = i; N.mwEnterLeg(M);
       ['whisper', 'stare', 'shame', 'sergeant', 'weigher', 'neighbour', 'double'].forEach((k, j) => { if (!N.foes.some((f) => f.kind === k && f.alive)) { N.addFoe(k); const f = N.foes[N.foes.length - 1]; f.x = M.x + (j - 3) * 0.7; f.z = M.z - 1.4; } });
     }; });
   }
