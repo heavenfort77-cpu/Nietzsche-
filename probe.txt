@@ -1,0 +1,26 @@
+entry 12 (fail): MUT=off step0/probe_s49_b3.cjs sha f98cfe9
+FAIL night 1: the Mirror drinks Laughs as he goes (5 s: 0 of 60, want 5.66) | {"t":{"rate":0,"par":26.508021378895386,"laughs":60,"tips":["The mirror hall. The way to the photographs is the pale door."],"legs":3,"share":0.5,"slack":1.5},"r5":{"drop":0,"over":""}}
+FAIL night 1: the line on entry says the Mirror drinks Laughs | ["The mirror hall. The way to the photographs is the pale door."]
+FAIL night 1: model: a straight run with no stops pays 33% of what he brought, a par run 50% (route 3 spaces, par 26.5 s) | {"share":0.5,"slack":1.5,"par":26.508021378895386}
+PASS night 1: nothing drunk during a cut | {"drop":0}
+PASS night 1: the whisper chases at 1.2 m/s (old 0.8, cap 1.549) | {"v":1.2,"want":1.2,"cap":1.549,"base":1.2}
+PASS night 1: the shame chases at 1.3 m/s (old 0.9, cap 1.549) | {"v":1.3,"want":1.3,"cap":1.549,"base":1.3}
+PASS night 1: the light chases at 1.45 m/s (old 1.2, cap 1.549) | {"v":1.45,"want":1.45,"cap":1.549,"base":1.45}
+FAIL night 7: the Mirror drinks Laughs as he goes (5 s: 0 of 60, want 3.72) | {"t":{"rate":0,"par":64.4628310717147,"laughs":60,"tips":["The mirror hall. The way to the house is the pale door."],"legs":9,"share":0.8,"slack":1.5},"r5":{"drop":0,"over":""}}
+FAIL night 7: the line on entry says the Mirror drinks Laughs | ["The mirror hall. The way to the house is the pale door."]
+FAIL night 7: model: a straight run with no stops pays 53% of what he brought, a par run 80% (route 9 spaces, par 64.5 s) | {"share":0.8,"slack":1.5,"par":64.4628310717147}
+PASS night 7: nothing drunk during a cut | {"drop":0}
+PASS night 7: nothing drunk once the Performer is met | {"drop":0}
+PASS night 7: the whisper chases at 1.549 m/s (old 0.8, cap 1.549) | {"v":1.549,"want":1.549,"cap":1.549,"base":1.2}
+PASS night 7: the shame chases at 1.549 m/s (old 0.9, cap 1.549) | {"v":1.549,"want":1.549,"cap":1.549,"base":1.3}
+PASS night 7: the light chases at 1.549 m/s (old 1.2, cap 1.549) | {"v":1.549,"want":1.549,"cap":1.549,"base":1.45}
+PASS the whisper is faster on night 7 than on night 1 | [1.2,1.549]
+PASS the shame is faster on night 7 than on night 1 | [1.3,1.549]
+PASS the light is faster on night 7 than on night 1 | [1.45,1.549]
+PASS every act he can buy pays more per Perfect and Good than the fall | {"fall":[10,5],"sweep":[12,6],"scale":[14,7],"drill":[15,8],"trade":[17,8]}
+PASS the shop's act notes say the act earns more Laughs | [["sweep","On the board tonight. Buy it and it is yours. It earns more Laughs than the fall.","It was on the board. Buy it and it is yours. It earns more Laughs than the fall."],["scale","On the board tonight. Buy it and it is yours. It earns more Laughs than the fall.","It was on the board. Buy it and it is yours. It earns more Laughs than the fall."],["drill","On the board tonight. Buy it and it is yours. It earns more Laughs than the fall.","It was on the board. Buy it and it is yours. It earns more Laughs than the fall."],["trade","Never on the board yet. Buy it and it is yours. It earns more Laughs than the fall.","Never on the board yet. Buy it and it is yours. It earns more Laughs than the fall."]]
+PASS out of the Mirror (got out or not), the card says a new act earns more Laughs | {"win":"You got out!\n\nNow wipe off one line of paint.\n\nLess paint = more of the real you.\n\nAnd an easier Mirror World next time.\n\nA new act from the mirror earns more Laughs.\n\nWipe away one line of paint","lose":"They got you this time.\n\nNo paint comes off.\n\nYou keep half your glass.\n\nA new act from the mirror earns more Laughs.\n\nStand up"}
+PASS no page errors | []
+RESULT s49 b3 16 of 22 pass
+exit 1
+PASS mutation caught: MUT=off step0/probe_s49_b3.cjs
