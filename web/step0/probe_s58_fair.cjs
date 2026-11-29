@@ -2,6 +2,9 @@
 // over every turn"). The bot sweep of probe_s52_toll.cjs on every night (NIGHTS=1,2,.. picks some), several seeds, with the fairness skill's
 // tables: per run where the Laughs went by cause (the toll, his own gags and drops, the gnaw, each figure kind), every hit (1 Laugh or more in one
 // step) with its warning (s since that figure's tell began; -1 = no tell seen), and the end (out, lost, the Performer on the last night).
+// Bots (changed from probe_s52_toll.cjs after run 184 showed them stuck or spending without end): one drop per tell, never a slap (in the escape
+// game a slap only holds a figure 2 s; the bots go round), a sidestep when blocked 1.2 s, a drop to shake the Shame off after `shake` s; good reacts
+// in 0.15 s, mid in 0.4 s (the skill's comfortable reaction), poor in 0.7 s with a slack stick and a wide wander.
 // Bots are the lead's model, not measured players (headless only: no human has played these numbers). The route's random picks are seeded.
 // TUNE=<name> serves the page with a preset of CONFIG lines swapped (PRESETS below), to compare numbers in one CI round.
 // GATE=1 adds the balance gates (after tuning): on every night the mid player gets out (the Performer on the last night) on every seed with
@@ -35,9 +38,9 @@ const ROOMS = ['photo', 'void', 'parade', 'tilt', 'house', 'theatre'], ACTS = ['
 const WANT = (process.env.NIGHTS || '1,2,3,4,5,6,7').split(',').map(Number);
 const NIGHTS = WANT.map((n) => ({ n, act: ACTS[n - 1], hash: n === 1 ? '' : `#n=${n}&m=2&s=0&b=&t=${TRIED.slice(0, Math.min(n - 1, 4)).join('.')}&lo=0&sp=${ROOMS.slice(0, n - 1).join('.')}` }));
 const BOTS = {
-  good: { stick: 1.0, avoid: 2.0, late: 0, wander: 0, slap: 1.1, dodge: 1.8, grades: ['perfect', 'perfect', 'perfect'] },
-  mid: { stick: 0.8, avoid: 1.2, late: 0.4, wander: 25, slap: 0.9, dodge: 1.8, grades: ['perfect', 'good', 'good'] },
-  poor: { stick: 0.6, avoid: 0, late: 0, wander: 50, slap: 0, dodge: 0, grades: ['good', 'good', 'miss'] },
+  good: { shake: 0.3, stick: 1.0, avoid: 2.0, late: 0.15, wander: 0, slap: 0, dodge: 1.8, grades: ['perfect', 'perfect', 'perfect'] },
+  mid: { shake: 1.0, stick: 0.8, avoid: 1.2, late: 0.4, wander: 25, slap: 0, dodge: 1.8, grades: ['perfect', 'good', 'good'] },
+  poor: { shake: 2.5, stick: 0.6, avoid: 0, late: 0.7, wander: 50, slap: 0, dodge: 1.2, grades: ['good', 'good', 'miss'] },
 };
 async function open(b, hash) {
   const ctx = await b.newContext({ viewport: { width: 480, height: 270 } });
@@ -71,7 +74,8 @@ async function botRun(arg) {
     return [NS.escDoorX, NS.escDoorZ];
   };
   let t = 0, leg = M.leg, wand = 0, wandT = 0, seenAt = {}, tellAt = {}, slaps = 0, drops = 0, hits0 = M.laughs, end = '';
-  let topped = 0;
+  let topped = 0, clingT = 0, stuckT = 0, sideT = 0, side = 1, px = 0, pz = 0;
+  const dropFor = {};
   const spent = { toll: 0, gags: 0, drops: 0, rest: 0 }, cause = {}, hits = [], lastTell = {};
   const key = (type) => window.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true }));
   const dt = 0.05;
@@ -98,8 +102,14 @@ async function botRun(arg) {
         if (bot.slap > 0 && fd < bot.slap && ((f.x - M.x) * dx + (f.z - M.z) * dz) / (fd * d) > 0.5 && M.cd <= 0 && M.laughs > N1.slap.cost + 1) { const l0 = M.laughs; N.gag('slap'); if (M.laughs < l0) { slaps++; spent.gags += l0 - M.laughs; } }
         // drop (dodge) when a figure near him shows its tell, after the bot's reaction time
         if (f.tell >= 0) { tellAt[k] = tellAt[k] === undefined ? t : tellAt[k]; lastTell[f.kind] = { start: tellAt[k], end: t }; } else delete tellAt[k];
-        if (bot.dodge > 0 && f.tell >= 0 && fd < bot.dodge && t - tellAt[k] >= bot.late && !M.fall && M.laughs > N1.fall.cost + 1) { dodgeNow = true; }
+        if (bot.dodge > 0 && f.tell >= 0 && fd < bot.dodge && t - tellAt[k] >= bot.late && !M.fall && M.laughs > N1.fall.cost + 1 && dropFor[k] !== tellAt[k]) { dodgeNow = true; dropFor[k] = tellAt[k]; }
+        // a Shame that clings is shaken off by a drop (its hint says so), after the bot's shake time
+        if (f.kind === 'shame' && f.cling) { clingT += dt; if (clingT >= bot.shake && !M.fall && M.laughs > N1.fall.cost) { dodgeNow = true; clingT = 0; } }
       }
+      // no headway for 1.2 s (a figure in the way): step round it to one side for 1 s, as a player would
+      if (Math.hypot(M.x - px, M.z - pz) > 0.5) { px = M.x; pz = M.z; stuckT = 0; } else stuckT += dt;
+      if (stuckT > 1.2 && sideT <= 0) { sideT = 1.0; side = rnd() < 0.5 ? -1 : 1; stuckT = 0; }
+      if (sideT > 0) { sideT -= dt; const ox = vx; vx = -vz * side * 0.9 + vx * 0.3; vz = ox * side * 0.9 + vz * 0.3; }
       const vl = Math.hypot(vx, vz) || 1;
       ix = vx / vl * bot.stick; iy = -vz / vl * bot.stick;
     }
