@@ -72,7 +72,7 @@ const read = () => {
     const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3]));
     const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
     const out = [];
-    const ids = ['gains', 'prompt', 'mwHud', 'fallGoal', 'fallCap', 'fallCall', 'shotName', 'goal', 'verbCap', 'mwTip', 'thought', 'hint'];
+    const ids = ['gains', 'prompt', 'mwHud', 'fallGoal', 'fallCap', 'fallCall', 'shotName', 'goal', 'verbCap', 'mwTip', 'thought', 'hint', 'fsBtn'];
     for (const paper of [false, true]) for (const low of [false, true]) {
       document.body.classList.toggle('paper', paper);
       for (const id of ids) {
