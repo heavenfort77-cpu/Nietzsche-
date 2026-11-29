@@ -569,3 +569,19 @@ Checked with no fault found are listed at the end of each sweep, so the next ses
 - Sweep: the probe's phases on night 5 and night 2 tit-for-tat, night 5 drill and night 5 fall (the stagehand and the whiteface at their places): those two never touched once the clown moves only through the game's input (the play area stops him 1.2 m short; run 133's touches there were the probe placing him outside the play area, corrected in f1833a2). Measured idle and facing: apart at 0.50-0.55 m (whiteface), 0.60 m (stagehand).
 - Fix: `N1.tradeKeep` 0.85 m: the whiteface keeps it while following and steps away at once when the clown comes nearer (the drill's `back`); once the clown stands in the light (`fallInPool`) he steps in to `tradeReach` for the blow, 0.7 -> 0.68 (stepping in left the night-5 slap 0.357 m from the head at 0.7, runs 141-142; `KEEP=0.7` passes, so the step-in is the cause; 0.68 and 0.66 land it with no body touch, run 143); `drillMin` 0.7 -> 0.75. The slap's landing (cells within 0.2 m of the whiteface's slapping hand or of the clown's hands at the press) is the contact the act wants and is counted apart (`slapCells`), not as a FAIL. `probe_s54_trade.cjs` judges the following distance against `tradeKeep` (changed on purpose).
 - Proof: probe run 144 (43261a0, same game code as the main commit) `PASS night 5 tit-for-tat, press whiteface: the clown does not pass into him`, `RESULT s55 acttouch 21 of 21 pass` (every phase of night 5 and night 2 tit-for-tat, night 5 drill and night 5 fall: no shared cell outside the blows), `RESULT s54 trade 23 of 23 pass` (the blow lands within 0.35 m at fallStagger), `MUT=off` 13 of 23 (caught), `RESULT s54 drill 23 of 23 pass`, `RESULT night1 smoke 68 of 68 pass` (desk), 57 of 57 (phone), `RESULT s45 acts 19 of 19 pass`, `RESULT s53 cast 9 of 9 pass`.
+
+## F60: the corridor's stagehand was never heard ("You can do it.")
+- Found: owner 29 Nov 17:19 item 1 ("the old man in corridor is not saying good luck").
+- Probe: new `web/step0/probe_s56_b1.cjs`; with session 55's rule put back (`MUT=off`) probe run 153: no crew member with no task shows its line. `probe_s53_b1.cjs` passed all along because it read `m.lineText`, not what is on screen.
+- Cause: `updateCrew` with `N1.oneBubble` showed a line only for `nextVerb()`, the member with the next task; the stagehand has had no task since session 53 batch 1, so his line was never drawn.
+- Class: every crew member with a line and no task, every night (sweep in the probe: the stagehand is the only one; the child has no title or line).
+- Fix: `oneSay(next)`: one bubble, from the nearest member within `meetDist` that has the next task or no task at all; walk back none.
+- Proof: probe run 155 (6ad8cde) `RESULT s56 b1 41 of 41 pass` (nights 1, 2, 7 desk and night 1 phone: "Stagehand: You can do it." drawn and the only bubble); `MUT=off` run 153 1 of 13.
+
+## F61: the cover probe crashed on the act note (step0 red in run 176)
+- Found: run 176 (f98cfe9) step0: `probe_cover.cjs:39 TypeError: Cannot read properties of null (reading 'click')` after "desk note: 4 buttons checked".
+- Probe: the crash line itself (run 176 log), on every screen at the first note.
+- Cause: since session 50 every act plays on the fall's timing (`fallLiveFor`), so a note has no Try button (`#tryAct`) and no rehearse page; the probe still clicked it. The game changed on purpose (rule 18): the probe was stale.
+- Class: probes that open the rehearse page: `probe_cover.cjs` only (grep `tryAct` in web/).
+- Fix: the probe checks the rehearse page only when the note has a Try button and prints "no rehearse page (live act)" otherwise; every other page's buttons are still checked.
+- Proof: probe run 148 (a6e54e2) `RESULT cover probe 147 of 147 buttons reachable`.

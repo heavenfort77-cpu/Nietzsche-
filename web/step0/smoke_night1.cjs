@@ -60,7 +60,7 @@ const MUTS = {
   belong: ['night1.html', 'belongThought: true,', 'belongThought: false,'],
   // owner 24 Nov 17:28: unseen crew hidden, LOD, dispose
   unseen: ['night1.html', "crewHide: { corridor: ['rigger'],", "crewHide: { corridor: [],"],
-  hideseen: ['night1.html', "wings: ['stagehand', 'child'],", "wings: ['stagehand', 'child', 'rigger'],"],
+  hideseen: ['night1.html', "wings: ['child'],", "wings: ['child', 'rigger'],"],
   lodfar: ['night1.html', 'lodFar: 8,', 'lodFar: 99,'],
   nofree: ['night1.html', 'freeAfterWalk: true,', 'freeAfterWalk: false,'],
   // the keep filter bypassed for one resource still in use (the clown's body material, drawn in the room right after the free)

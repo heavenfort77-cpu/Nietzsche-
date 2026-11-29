@@ -115,13 +115,17 @@
      in a bubble over the one speaking, the picture still running behind it */
   /* session 53 (owner 29 Nov 12:40: "make white face dialogue box same as them"): the whiteface's lines use the crew's label box (.label, .label.wrap):
      dark box, cream text, square corners, no tail, "Name: line"; his thought (.think) keeps the cream thought bubble */
-  #wfBub { position: absolute; left: 0; top: 0; z-index: 3; transform: translate(calc(var(--x, 0) * 1px - 50%), calc(var(--y, 0) * 1px - 100%)); width: max-content; max-width: min(64vw, 260px); box-sizing: border-box; background: #1e1714f0; color: #f3ead9; padding: 3px 9px; border-radius: 4px; font-size: 14px; line-height: 1.3; text-align: center; }
+  /* session 56 (owner 29 Nov 19:09: "the dialogue and the thought bubble between white face and him is way too large and block view"): smaller
+     boxes (width, padding; the whiteface's type stays the crew label's 14 px, session 53), set beside the one speaking when over him they would cover the other (wfBubPlace); 44 px button on touch only */
+  #wfBub { position: absolute; left: 0; top: 0; z-index: 3; transform: translate(calc(var(--x, 0) * 1px - 50%), calc(var(--y, 0) * 1px - 100%)); width: max-content; max-width: min(46vw, 190px); box-sizing: border-box; background: #1e1714f0; color: #f3ead9; padding: 2px 7px; border-radius: 4px; font-size: 14px; line-height: 1.15; text-align: center; }
   #wfBub p { margin: 0; }
-  #wfBub button { display: block; margin: 6px auto 4px; font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border-radius: 6px; border: 0; background: #cfaa4e; color: #1e1714; }
-  #wfBub.think { transform: translate(calc(var(--x, 0) * 1px - 50%), calc(var(--y, 0) * 1px - 100% - 16px)); max-width: min(82%, 340px); background: #f3ead9; color: #1e1714; padding: 9px 14px 10px; font-size: 15px; line-height: 1.4; text-align: left; box-shadow: 0 2px 10px #000a; font-style: italic; border-radius: 26px; }
-  #wfBub.think p { margin: 2px 0; }
-  #wfBub.think button { margin: 8px 0 0 auto; }
-  #wfBub.think::after { content: ''; position: absolute; left: 50%; width: 12px; height: 12px; border-radius: 50%; background: #f3ead9; bottom: -16px; margin-left: -6px; box-shadow: 7px 11px 0 -3px #f3ead9; }
+  #wfBub button { display: block; margin: 3px auto 2px; font: inherit; font-weight: 600; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 0; background: #cfaa4e; color: #1e1714; }
+  @media (pointer: fine) { #wfBub button { min-height: 22px; margin: 2px auto 1px; padding: 0 10px; } }
+  #wfBub.think { transform: translate(calc(var(--x, 0) * 1px - 50%), calc(var(--y, 0) * 1px - 100% - 10px)); max-width: min(52vw, 200px); background: #f3ead9; color: #1e1714; padding: 5px 10px 6px; font-size: 12px; line-height: 1.3; text-align: left; box-shadow: 0 2px 8px #0008; font-style: italic; border-radius: 18px; }
+  #wfBub.think p { margin: 1px 0; }
+  #wfBub.think button { margin: 4px 0 0 auto; }
+  #wfBub.below.think::after { display: none; }
+  #wfBub.think::after { content: ''; position: absolute; left: var(--tail, 50%); width: 9px; height: 9px; border-radius: 50%; background: #f3ead9; bottom: -11px; margin-left: -5px; box-shadow: 5px 8px 0 -2px #f3ead9; }
   /* panel F and 22 Nov b item 1: one note per act on the board (the card's own size, at least 44 px); a tap opens it as a parchment */
   #boardActs { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
   #boardActs .note { position: absolute; left: calc(var(--x, 0) * 1px); top: calc(var(--y, 0) * 1px); width: calc(max(44, var(--w, 44)) * 1px); height: calc(max(44, var(--h, 44)) * 1px); transform: translate(-50%, -50%); pointer-events: auto; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: center; padding: 3px; border: 2px solid transparent; border-radius: 3px; background: none; color: #3a2a1a; font: 600 11px/1.1 Georgia, serif; text-align: center; cursor: pointer; }
@@ -894,7 +898,8 @@ const N1 = Object.freeze({
   // owner 24 Nov 17:28 ("THREE.LOD"): crew farther than this (m) from the camera draw their far body (<id>_far.glb, tools/cast_lod.mjs, 25% of the triangles)
   lodFar: 8,
   // owner 24 Nov 17:28 ("what is not shown don't render"): crew drawn on no pixel of a walk shot are hidden in it (session 33 pixel probe; smoke step "not drawn")
-  crewHide: { corridor: ['rigger'], wings: ['stagehand', 'child'], entrance: ['stagehand', 'rigger', 'props_girl'] },
+  // session 56: the stagehand stands in the wings now (N1.crew): drawn there, and seen from the corridor too (probe run 148, smoke: 70 px on desk)
+  crewHide: { corridor: ['rigger'], wings: ['child'], entrance: ['stagehand', 'rigger', 'props_girl'] },
   // session 42 (F48, stranger steps 32-33 "a giant fist"): crew standing outside a shot's zone whose body is cut by the frame edge (a hand with no body) are hidden in it;
   // a hidden crew member offers no gold button. Measured by probe_s42_stranger.cjs on desk, phone and landscape, out and back
   crewCut: { entrance: ['strongman'] },
@@ -920,7 +925,8 @@ const N1 = Object.freeze({
   // the nearest night before it that has one (session 49: night 3's polite lines hold on nights 4-7), else line
   crew: [
     // owner 29 Nov 12:40: "the old man at the corridor, let him just say 'you can do it.' every night" (no night lines, so every night says line)
-    { id: 'stagehand', title: 'Stagehand', at: [0.62, 4.9], yaw: -90, line: 'You can do it.' },
+    // session 56 (owner 29 Nov 17:19 item 3): he stands at the whiteface's old wings place (shots.json whiteface at, yaw); the whiteface takes his corridor place (N1.wfAt)
+    { id: 'stagehand', title: 'Stagehand', at: [-1.7, 10.6], yaw: -60, line: 'You can do it.' },
     { id: 'rigger', title: 'Rigger', at: [2.5, 10.9], yaw: -90, line: 'Rope going down. Fall over it, they love that.', lines: { 3: 'Rope is down. You know what to do.' }, verb: 'fall', verbText: 'Fall over the rope', across: true, done: 'Neat.' },
     // props girl yaw -13 (was -120, back to the wings camera): side-on to the wings camera, facing the clown's way in with the pie held out (owner 23 Nov 21:01 "turn her side way")
     { id: 'props_girl', title: 'Props', at: [1.5, 9.3], yaw: -13, line: "Your pie. Don't eat it this time.", lines: { 3: 'Your pie.' }, verb: 'take', verbText: 'Take the pie', done: 'Break a leg.' },
@@ -1007,12 +1013,19 @@ const N1 = Object.freeze({
   // so he cannot walk round it
   // owner 28 Nov 22:20 ("stops him every night in the corridor once he's past the rope. He can't walk around it"): it fires when he walks across
   // this far (m) past the rope's line (N1.cableY) after his fall over it; the line spans the whole wings, so there is no way round it
-  wfStop: true, wfPastRope: 0.9,
+  wfStop: true,
+  // session 56 (owner 29 Nov 17:19 item 3: "the white face should switch place with the old man, white face in corridor to say discouraging words"):
+  // the whiteface's place in the corridor (Blender floor x, y m; was the stagehand's) and its rest yaw, degrees
+  wfAt: [0.62, 4.9], wfYaw: -90,
+  // it stops him when he walks across this line (floor y, m), this far short of its place; the line spans the whole corridor, so there is no way round it
+  wfLine: 3.4,
   // session 48: then the whiteface walks into his way and he is held: it stops this far (m) in front of him, its x kept in this span (the way to the
   // ring); walk speed m/s; it stops walking after this long, s; turn rate rad/s; its stand-off from the clown, crew and set is CONFIG.performerR
-  wfBlock: 1.05, wfBlockX: [-1.9, 0.3], wfWalk: 1.6, wfWalkMax: 3.5, wfTurn: 6,
+  wfBlock: 1.05, wfBlockX: [-0.9, 0.9], wfWalk: 1.6, wfWalkMax: 3.5, wfTurn: 6,
   // the speech bubble's point over the floor (m): over the whiteface (its measured height plus this), over the clown (his height plus this)
   wfBubUp: 0.15, wfThinkUp: 0.3,
+  // session 56: a bubble set beside the speaker keeps this far (px) clear of the other one's body box on screen
+  wfBubGap: 10,
   // a move longer than this in one frame (m) is a test placing him, not a walk: the stop does not fire (walk speed is about 0.07 m a frame at most)
   wfJump: 0.5,
   // the name before its first line, as the crew's labels ("Strongman: ...")
@@ -2413,9 +2426,9 @@ function updatePerformers(dt) {
   for (let i = 0; i < performers.length; i++) {
     const p = performers[i], c = p.c;
     // he walks across the line (a jump of over wfJump m in one frame is a test placing him, which never stops); a player cannot skip it at walk speed
-    // session 48: only once he is past the rope (after his fall over it), across a line the width of the wings
-    if (N1.wfStop && c === chars.whiteface && !NS.wfStopped && !S.back && NS.scene === 'walk' && NS.verbs.fall && !NS.anim) {
-      const line = N1.cableY + N1.wfPastRope, prev = NS.wfPrevY;
+    // session 56: in the corridor, across a line the width of the corridor short of the whiteface's place (N1.wfLine)
+    if (N1.wfStop && c === chars.whiteface && !NS.wfStopped && !S.back && NS.scene === 'walk' && !NS.anim) {
+      const line = N1.wfLine, prev = NS.wfPrevY;
       NS.wfPrevY = S.y;
       if (prev !== undefined && prev <= line && S.y > line && S.y - prev < N1.wfJump) wfStop(p);
     }
@@ -2559,7 +2572,9 @@ async function boot() {
   for (const pd of S.data.performers) {
     const c = chars[pd.name];
     if (!c) continue;
-    const p = { c, x: pd.at[0], y: pd.at[1], restYaw: THREE.MathUtils.degToRad(pd.yaw), lx: -1, ly: -1, shown: false };
+    // session 56: the whiteface stands at N1.wfAt (the corridor), not at its shots.json place in the wings
+    const wfHere = pd.name === 'whiteface' && N1.wfAt, at = wfHere ? N1.wfAt : pd.at;
+    const p = { c, x: at[0], y: at[1], restYaw: THREE.MathUtils.degToRad(wfHere ? N1.wfYaw : pd.yaw), lx: -1, ly: -1, shown: false };
     c.root.position.set(p.x, 0, -p.y); c.root.rotation.y = p.restYaw; c.blob.position.set(p.x, 0.02, -p.y);
     el.labels[performers.length].textContent = pd.title;
     performers.push(p);
@@ -4349,9 +4364,22 @@ function testMarkMake() {
   c.blob.add(ring); c.root.add(arrow);
   NS.testMark = { ring, arrow };
 }
+// session 56 (owner 29 Nov 17:19 item 1, the stagehand was never heard): one bubble at a time, from the nearest one within meetDist that has the next
+// task or has no task at all (his line is all he has); a member whose task is not next stays quiet. Walk back: none
+function oneSay(next) {
+  let n = null, nd = CONFIG.meetDist;
+  if (S.back) return null;
+  for (let i = 0; i < crew.length; i++) {
+    const m = crew[i];
+    if (!m.lineText || (m.cd.verb && m !== next)) continue;
+    const d = Math.hypot(S.x - m.x, S.y - m.y);
+    if (d < nd) { n = m; nd = d; }
+  }
+  return n;
+}
 function updateCrew(dt) {
   let best = null, bestD = 1e9;
-  const next = N1.oneBubble ? nextVerb() : null;
+  const say = N1.oneBubble ? oneSay(nextVerb()) : null;
   for (let i = 0; i < crew.length; i++) {
     const m = crew[i];
     const d = Math.hypot(S.x - m.x, S.y - m.y);
@@ -4360,7 +4388,7 @@ function updateCrew(dt) {
     const want = near ? Math.atan2(S.x - m.x, -(S.y - m.y)) : m.restYaw + (S.back ? Math.PI : 0);
     m.root.rotation.y = turnToward(m.root.rotation.y, want, CONFIG.performerTurn, dt);
     if (m.saidT > 0) m.saidT -= dt;
-    const text = NS.wfHold ? '' : N1.oneBubble ? (m.saidT > 0 ? m.doneText : (near && m === next ? m.lineText : '')) : m.saidT > 0 ? m.doneText : (near ? (m.done ? m.afterText : m.lineText) : '');
+    const text = NS.wfHold ? '' : N1.oneBubble ? (m.saidT > 0 ? m.doneText : (m === say ? m.lineText : '')) : m.saidT > 0 ? m.doneText : (near ? (m.done ? m.afterText : m.lineText) : '');
     crewLabel(m, text);
     if (m.cd.id === 'rigger' && NS.riggerT >= 0) {
       NS.riggerT += dt;
@@ -4438,20 +4466,54 @@ function wfArrive(p) {
   wfBubShow('wf', `${L.map((l, i) => `<p>${i ? '' : N1.wfName + ': '}${l}</p>`).join('')}<button id="wfNext">${N1.wfNext}</button>`);
   el.wfBub.querySelector('#wfNext').addEventListener('click', wfThought);
 }
-// the bubble's words; its size is read once here (never per frame) to keep it inside the picture
+// the bubble's words; its size and the other one's body box on screen are read once here (never per frame) to keep it inside the picture and off him
 function wfBubShow(who, html) {
   const W = NS.wf;
   el.wfBub.innerHTML = html; el.wfBub.className = who === 'clown' ? 'think' : '';
-  W.bub = 1; W.who = who; W.bw = el.wfBub.offsetWidth; W.bh = el.wfBub.offsetHeight; W.bx = -1;
+  W.bub = 1; W.who = who; W.sw = -1;
   wfBubPlace();
 }
-// over the one speaking, inside the picture; written only when it moves a whole pixel
+// session 56: the screen box (px) of the one not speaking, from its bounding box's 8 corners
+const WF_BOX = new THREE.Box3(), WF_R = { l: 0, r: 0, t: 0, b: 0 };
+function wfOtherBox(root) {
+  WF_BOX.setFromObject(root);
+  WF_R.l = 1e9; WF_R.r = -1e9; WF_R.t = 1e9; WF_R.b = -1e9;
+  for (let i = 0; i < 8; i++) {
+    tmp.set(i & 1 ? WF_BOX.max.x : WF_BOX.min.x, i & 2 ? WF_BOX.max.y : WF_BOX.min.y, i & 4 ? WF_BOX.max.z : WF_BOX.min.z).project(camera);
+    const x = (tmp.x + 1) / 2 * S.w, y = (1 - tmp.y) / 2 * S.h;
+    WF_R.l = Math.min(WF_R.l, x); WF_R.r = Math.max(WF_R.r, x); WF_R.t = Math.min(WF_R.t, y); WF_R.b = Math.max(WF_R.b, y);
+  }
+}
+// does a bubble of w x h px whose bottom centre is at (x, y) (its tail included in h) cover the other one's screen box
+function wfBubHits(x, y, w, h) { return x + w / 2 > WF_R.l && x - w / 2 < WF_R.r && y > WF_R.t && y - h < WF_R.b; }
+// over the one speaking, inside the picture; if that box would cover the other one's body, beside the speaker on the side with more room
+// (N1.wfBubGap px clear of the other's box); written only when it moves a whole pixel
 function wfBubPlace() {
   const W = NS.wf, me = W.who === 'clown';
-  tmp.set(me ? S.x : W.p.x, (me ? NS.clownH + N1.wfThinkUp : NS.wfH + N1.wfBubUp), me ? -S.y : -W.p.y).project(camera);
+  // read on show and after a resize only (DOM size and the other's box)
+  if (W.sw !== S.w || W.sh !== S.h) {
+    W.sw = S.w; W.sh = S.h; W.bw = el.wfBub.offsetWidth; W.bh = el.wfBub.offsetHeight; W.bx = -1; W.side = 0; wfOtherBox(me ? W.p.c.root : chars.clown.root);
+    // a short picture with dark screen under it (phone portrait): the bubble goes under the picture, over the speaker's x, and covers nothing in it
+    W.under = (window.innerHeight - S.h) / 2 >= W.bh + N1.wfBubGap * 2;
+    el.wfBub.classList.toggle('below', W.under);
+  }
   const half = W.bw / 2 + 8;
-  const x = Math.round(Math.min(S.w - half, Math.max(half, (tmp.x + 1) / 2 * S.w))), y = Math.round(Math.max(W.bh + 24, (1 - tmp.y) / 2 * S.h));
-  if (x !== W.bx || y !== W.by) { W.bx = x; W.by = y; el.wfBub.style.setProperty('--x', x); el.wfBub.style.setProperty('--y', y); }
+  if (W.under) {
+    tmp.set(me ? S.x : W.p.x, 0, me ? -S.y : -W.p.y).project(camera);
+    const ux = Math.round(Math.min(S.w - half, Math.max(half, (tmp.x + 1) / 2 * S.w))), uy = S.h + N1.wfBubGap + W.bh + (me ? 10 : 0);
+    if (ux !== W.bx || uy !== W.by) { W.bx = ux; W.by = uy; el.wfBub.style.setProperty('--x', ux); el.wfBub.style.setProperty('--y', uy); }
+    return;
+  }
+  tmp.set(me ? S.x : W.p.x, (me ? NS.clownH + N1.wfThinkUp : NS.wfH + N1.wfBubUp), me ? -S.y : -W.p.y).project(camera);
+  let x = Math.min(S.w - half, Math.max(half, (tmp.x + 1) / 2 * S.w));
+  const y = Math.round(Math.max(W.bh + 24, (1 - tmp.y) / 2 * S.h));
+  if (W.side === 0) W.side = wfBubHits(x, y, W.bw, W.bh + (me ? 10 : 0)) ? (WF_R.l > S.w - WF_R.r ? -1 : 1) : 2;
+  if (W.side !== 2) x = W.side < 0 ? Math.max(half, WF_R.l - N1.wfBubGap - W.bw / 2) : Math.min(S.w - half, WF_R.r + N1.wfBubGap + W.bw / 2);
+  x = Math.round(x);
+  if (x !== W.bx || y !== W.by) {
+    W.bx = x; W.by = y; el.wfBub.style.setProperty('--x', x); el.wfBub.style.setProperty('--y', y);
+    if (me) el.wfBub.style.setProperty('--tail', W.side === -1 ? '85%' : W.side === 1 ? '15%' : '50%');
+  }
 }
 function wfThought() {
   if (NS.scene !== 'wf' || !NS.wf) return;

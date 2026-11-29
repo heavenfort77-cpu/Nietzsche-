@@ -76,16 +76,17 @@ async function open(b, hash) {
         report(m.anim === 'sitPulse' && m.running > 0 && m.still, 'mirror: "Face the mirror" pulses (a ring round it; the button stays still to tap)', m);
       }
       await toCorridor(pg);
-      const cable = await pg.evaluate(() => window.__night.N1.cableY);
+      // session 56: the stop moved into the corridor (N1.wfLine, owner 29 Nov 17:19 item 3); 'cable' is kept 0.9 m short of the line so every offset below holds
+      const cable = await pg.evaluate(() => window.__night.N1.wfLine - 0.9);
       if (n === 1) {
-        const pre = await pg.evaluate(walk, [9.0, cable - 0.1, false]);
-        report(pre.scene === 'walk' && !pre.stopped, 'whiteface: before the rope nothing stops him', pre);
+        const pre = await pg.evaluate(walk, [2.0, cable + 0.8, false]);
+        report(pre.scene === 'walk' && !pre.stopped, 'whiteface: before its line nothing stops him', pre);
       } else {
         const j = await pg.evaluate(walk, [cable + 0.3, cable + 2.0, true]);
         report(j.scene === 'walk' && !j.stopped, 'whiteface: a test jump past the line does not stop him', j);
       }
       const w = await pg.evaluate(walk, [cable + 0.3, cable + 2.2, false]);
-      report(w.scene === 'wf' && !w.card && w.running, `whiteface: night ${n}, past the rope he is stopped, no page over the picture`, w);
+      report(w.scene === 'wf' && !w.card && w.running, `whiteface: night ${n}, past its line in the corridor he is stopped, no page over the picture`, w);
       if (w.scene !== 'wf') throw new Error('not stopped');
       const y0 = await pg.evaluate(() => [window.__night.S.x, window.__night.S.y]);
       await pg.keyboard.down('KeyW'); await pg.waitForTimeout(1000); await pg.keyboard.up('KeyW');
@@ -104,7 +105,7 @@ async function open(b, hash) {
       await pg.click('#wfBub #wfGo');
       const back = await pg.evaluate(() => ({ scene: window.__night.NS.scene, running: window.__night.S.running, hold: window.__night.NS.wfHold, bub: !document.getElementById('wfBub').classList.contains('hidden') }));
       await pg.waitForFunction(() => !window.__night.NS.wf, null, { timeout: 15000 }).catch(() => {});
-      const home = await pg.evaluate(() => { const N = window.__night, p = N.S.data.performers.find((q) => q.name === 'whiteface'), c = N.chars.whiteface.root.position; return { gone: !N.NS.wf, off: +Math.hypot(c.x - p.at[0], -c.z - p.at[1]).toFixed(2), minD: +window.__s48.minD.toFixed(2) }; });
+      const home = await pg.evaluate(() => { const N = window.__night, p = N.S.data.performers.find((q) => q.name === 'whiteface'), at = N.N1.wfAt || p.at, c = N.chars.whiteface.root.position; return { gone: !N.NS.wf, off: +Math.hypot(c.x - at[0], -c.z - at[1]).toFixed(2), minD: +window.__s48.minD.toFixed(2) }; });
       report(back.scene === 'walk' && back.running && !back.hold && !back.bub && home.gone && home.off < 0.1 && home.minD >= s.need, `whiteface: night ${n}, Keep walking: he walks on, it goes back to its place without touching him`, { back, home });
     } catch (x) { report(false, `night ${n}: run`, String(x).slice(0, 200)); }
     errs.push(...e); await ctx.close();
