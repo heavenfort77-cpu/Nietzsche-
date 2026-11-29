@@ -1120,6 +1120,9 @@ const N1 = Object.freeze({
   // s between one figure stepping in and the next; his distance from the clown, m; the card's width and height, m; s held after the last
   // before the thanks; the thanks shown for s; the clapping: s per clap of each figure's hands
   trueGap: 1.3, trueR: 2.5, trueSize: [0.95, 1.9], trueHold: 1.4, trueThankSecs: 2.6, trueClap: 0.24,
+  // its camera, lower and nearer than the clear ending's (faces and outlines read at play size; run 163's picture from the high camera did not):
+  // position x, y, z; the height it looks at over him, m; field of view, degrees
+  trueCam: [0, 2.1, 7.4], trueLookH: 1.15, trueFov: 40,
   // the figures' colours: coat, face (dim, so the dark hair and moustache read), the warm rim from his light, the butterfly
   trueCols: { coat: '#1F1A1D', face: '#6A5246', rim: '#E7B877', fly: '#F3EAD9' },
   // session 42 (F48, stranger step 21): his thought waits until the gold button's caption has gone, so the two lines never share the screen's bottom; false = as before
@@ -6064,7 +6067,7 @@ function buildTrue() {
   for (let i = 0; i < n; i++) for (let f = 0; f < 2; f++) { x.save(); x.translate(128 * i, 256 * f); trueDraw(x, L[i][3], f); x.restore(); }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
   const g = new THREE.Group(), geo = new THREE.PlaneGeometry(N1.trueSize[0], N1.trueSize[1]), [ex, ez] = N1.endAt, R = N1.trueR;
-  const cam = trueTmp.fromArray(N1.mwCamPos);
+  const cam = trueTmp.fromArray(N1.trueCam);
   endObj.trueFig = L.map(([who, word, deg], i) => {
     const t = tex.clone(); t.repeat.set(1 / n, 0.5); t.offset.set(i / n, 0.5);
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5 }));
@@ -6089,7 +6092,7 @@ function trueEndStart() {
   el.mwHud.classList.add('hidden'); el.pads.classList.add('hidden'); el.mwTip.textContent = ''; el.hint.textContent = ''; el.hint.classList.remove('padded');
   endFade(true, 0);
   const c = chars.clown, E = NS.end = { t: 0, step: 'tblack', tru: true, said: 0, clapT: 0, frame: 0, x: N1.endAt[0], z: N1.endAt[1], yaw: 0 };
-  E.yaw = Math.atan2(N1.mwCamPos[0] - E.x, N1.mwCamPos[2] - E.z);
+  E.yaw = Math.atan2(N1.trueCam[0] - E.x, N1.trueCam[2] - E.z); el.shotName.textContent = '';
   endScene.add(c.root, c.blob);
   endObj.crowd.count = 0; endObj.trueDisc.count = 0; endObj.tru.visible = true;
   for (const F of endObj.trueFig) { F.m.visible = false; F.t.offset.y = 0.5; F.lab.classList.add('hidden'); }
@@ -6097,7 +6100,7 @@ function trueEndStart() {
   E.paint0 = c.face.material.uniforms.uPaintAmt.value;
   shared.uGradeAmt.value = 0; rampU.uGradeAmt.value = 0; mwPaper(false); mwCam.up.set(0, 1, 0);
   c.walk.stop(); c.idle.reset().setEffectiveWeight(1).play(); setFace(c, 'sad');
-  mwTmp.look.set(E.x, N1.mwLookH + 0.8, E.z); mwCam.position.fromArray(N1.mwCamPos); mwCam.fov = N1.endFov; mwCam.updateProjectionMatrix(); mwCam.lookAt(mwTmp.look); mwCam.updateMatrixWorld();
+  mwTmp.look.set(E.x, N1.trueLookH, E.z); mwCam.position.fromArray(N1.trueCam); mwCam.fov = N1.trueFov; mwCam.updateProjectionMatrix(); mwCam.lookAt(mwTmp.look); mwCam.updateMatrixWorld();
   S.mode = 'end'; S.running = true; startLoop();
 }
 // where each figure's words stand over his head, in the frame's pixels (when one steps in, and on resize)
