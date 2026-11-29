@@ -103,8 +103,10 @@ const SEEN = { 1: [], 2: ['photo'], 3: ['photo', 'void', 'parade'], 4: ['photo',
             M.x = V.at[0] + e[0]; M.z = V.at[1] + e[1] + 0.3;
           }
           for (const f of N.foes) f.alive = false;
-          // session 51 batch 2: the void's way on first shows the smile for a beat (N1.voidSmileShow), then cuts
-          const steps = M.smile ? 3 + Math.ceil(N1.voidSmileShow.secs * 60) + 3 : 3;
+          // session 51 batch 2: the void's way on first shows the smile for a beat (N1.voidSmileShow), then cuts; session 53 batch 2: the photograph
+          // room's door first takes his picture and holds a beat (N1.photoLeaveShow), then cuts (rule 18, the game changed on purpose)
+          const beat = M.smile ? N1.voidSmileShow.secs : M.space === 'photo' && N1.photoLeave ? N1.photoLeaveShow.secs : 0;
+          const steps = beat ? 3 + Math.ceil(beat * 60) + 3 : 3;
           for (let k = 0; k < steps; k++) N.stepFrame(1 / 60);
           out.cut = M.cutting;
           return out;

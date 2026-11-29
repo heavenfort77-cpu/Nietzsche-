@@ -522,3 +522,21 @@ Checked with no fault found are listed at the end of each sweep, so the next ses
 - Where: `web/step0/night1.html` style block: the `body.paper` rule, a new rule before `</style>`.
 - Fix: over the paper the Mirror lines keep a backing, paper-coloured with pencil text and a thin pencil edge (`body.paper #mwTip, #mwHud, #hint`; the low counters dark red `#9C2A1A`); every other text line over the picture gets the dark backing of the goal and the tips (`#0c0809d9`, small padding, rounded), hidden when empty. No wording or position changed.
 - Proof: probe run 99 (f7809a9, this game code with `#fsBtn` added to the probe) `RESULT s51 text 53 of 53 pass`, `PASS void: mwTip readable (contrast at least 4.5)` and `PASS void: hint readable (contrast at least 4.5)`; run 98 (d1d712f, same game code) `RESULT s51 text 51 of 51 pass`; side effects `RESULT fall smoke 24 of 24 pass`, `RESULT s50 b2 40 of 40 pass`, `RESULT s42 stranger 44 of 44 pass`, `RESULT s51 rooms 24 of 24 pass`.
+
+## F56: the white room's pencil line too thin to see on a phone at the smile's beat
+- Found: owner 29 Nov 12:40, playing the single file on his phone: "the pencil line never zoom out to show."
+- Probe: new `web/step0/probe_s53_void.cjs` (night 3, the white room, figures up and the toll on; a bot on the game's stick input to each door spot and out; desk, phone landscape, phone portrait), probe run 117 on 030546a: the beat fires on all three (`camY 11.93`), but `FAIL phone: at the beat the pencil line is at least 2 device px wide on screen | {... "canvas":[487,273],"ratio":1.25,"linePx":0.94 ...}` and `FAIL land: ... "linePx":1.67`.
+- Cause: the stroke is a fixed 0.035 m (`N1.voidLine.w`); at the beat the camera is 14.1 m away with a 34 degree view, so on a phone's 273 px tall picture one stroke is under one device pixel. The camera does zoom out; the line does not show.
+- Class: sizes set in metres that fall under a pixel on small screens: thin lines and rings drawn on the floor or set (the pencil line, the Sergeant's stripe, the tell rings, the rope, the trapeze bars).
+- Sweep: the pencil line in play and at the beat on desk, land and phone (this probe). The others in the class were not measured: prototype scope (owner requirement 5), deferred until the Mirror rooms are kept; the rope and the tell rings were seen at play size on phone in earlier picture runs, the stripe and the trapeze bars were not.
+- Where: `web/step0/night1.html` `N1.voidLineMinPx`, `voidU.uWide`, the pencil line's vertex shader, `voidWide` (called from `mwCamera` in the white room).
+- Fix: the stroke is widened at the camera now so it is never under `voidLineMinPx` 3 device px (play and the beat; arithmetic per frame, no objects).
+- Proof: probe run 119 (3354197, same game code as the main commit) `RESULT s53 void 12 of 12 pass`: every screen at least 2 device px at the beat (the game holds 3); run 118 (f308299, same game code) `PASS phone: at the beat the pencil line is at least 2 device px wide on screen`, `PASS land: ...`, side effects `RESULT s51 b2 11 of 11 pass`, `RESULT s50 b3 23 of 23 pass`, `RESULT s51 text 53 of 53 pass`.
+
+## F57: the smile's strokes overwritten after a long walk in the white room (deferred)
+- Found: session 53, `probe_s53_void.cjs` scenario "wander" (the toll held off, 45 m of dodging between the third spot and the way out).
+- Probe: probe run 118 (f308299): `FAIL wander: after 45 m of dodging, the smile's strokes are still drawn at the beat (at least 0.9) | {... "smileKept":0.44,"smileStrokes":87,"strokes":514}`.
+- Cause: the line keeps its last `voidLine.n` 420 strokes (42 m) and V2 rubs out the oldest 60; past that the smile's early strokes are gone before the beat.
+- Class: anything the beat shows that was drawn earlier in the same room (the line's ring and rub-out).
+- Where: `web/step0/night1.html` `N1.voidLine.n`, `N1.voidRubN`.
+- Deferred: prototype code (owner requirement 5 scope), and not shown in play: with the toll on the bot was emptied after 14 m in the room (run 117). The probe prints it as INFO. Fix when the room is kept, or if the owner's play shows it: keep the strokes written between the smile's spots out of the ring.
