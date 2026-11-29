@@ -2,7 +2,9 @@
 // software GL, desktop 1280x720, game time only. Night 7 with every room in a fixed order: in each space, for every visible text line that
 // has its own backing (#mwTip, #hint) and for the counters (#mwHud, over the scene), the computed text colour against its backing (or, with
 // no backing, against the scene pixel under its middle) must reach a contrast ratio of 4.5. The backing's alpha is laid over both black
-// and white and the worse case counts. Ends with RESULT s51 text n of m pass.
+// and white and the worse case counts. Then the whole class, every scene: each text line drawn over the picture (shown or not, its
+// text set for the read) must have its own backing and reach 4.5 against it, normally and over the paper, the counters also when low.
+// Ends with RESULT s51 text n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs');
 const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
 const ROOT = __dirname, PAGE = 'night1.html';
@@ -64,6 +66,29 @@ const read = () => {
     const r = await pg.evaluate(read);
     for (const o of r.out) report(o.ratio >= 4.5, `${r.space}: ${o.id} readable (contrast at least 4.5)`, o);
   }
+  const st = await pg.evaluate(() => {
+    const rgba = (s) => { const m = s.match(/[\d.]+/g) || [0, 0, 0, 0]; return [+m[0], +m[1], +m[2], m.length > 3 ? +m[3] : 1]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3]));
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const out = [];
+    const ids = ['gains', 'prompt', 'mwHud', 'fallGoal', 'fallCap', 'fallCall', 'shotName', 'goal', 'verbCap', 'mwTip', 'thought', 'hint'];
+    for (const paper of [false, true]) for (const low of [false, true]) {
+      document.body.classList.toggle('paper', paper);
+      for (const id of ids) {
+        if (low && id !== 'mwHud') continue;
+        const e = document.getElementById(id), keep = e.textContent; if (!keep) e.textContent = 'Text';
+        e.classList.toggle('low', low && id === 'mwHud');
+        const cs = getComputedStyle(e), fg = rgba(cs.color), bg = rgba(cs.backgroundColor);
+        const worst = bg[3] < 0.5 ? 0 : Math.min(ratio(over(fg, over(bg, [0, 0, 0])), over(bg, [0, 0, 0])), ratio(over(fg, over(bg, [255, 255, 255])), over(bg, [255, 255, 255])));
+        out.push({ id, paper, low, ratio: +worst.toFixed(2), fg: cs.color, bg: cs.backgroundColor });
+        if (!keep) e.textContent = keep; e.classList.remove('low');
+      }
+    }
+    document.body.classList.remove('paper');
+    return out;
+  });
+  for (const o of st) report(o.ratio >= 4.5, `every scene: ${o.id}${o.paper ? ' over the paper' : ''}${o.low ? ' when low' : ''} has its own backing and reads at 4.5`, o);
   report(!errs.length, 'no page errors', errs.slice(0, 3));
   console.log(`RESULT s51 text ${pass} of ${all} pass`);
   await b.close(); srv.close();
