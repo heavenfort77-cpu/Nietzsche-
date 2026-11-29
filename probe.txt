@@ -1,0 +1,57 @@
+entry 22 (pass): step0/probe_s51_text.cjs sha 4a2124a
+PASS corridor: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"The mirror hall. The way to the photogra"}
+PASS corridor: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS corridor: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Laughs 59 · Pies 0 · Glass ◆×0"}
+PASS photo: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Get out: the pale door."}
+PASS photo: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS photo: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Laughs 58 · Pies 0 · Glass ◆×0"}
+PASS void: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":10.54,"fg":"rgb(42, 38, 34)","bg":"rgba(243, 240, 232, 0.9)","text":"Get out: the pale door."}
+PASS void: hint readable (contrast at least 4.5) | {"id":"hint","ratio":10.54,"fg":"rgb(42, 38, 34)","bg":"rgba(243, 240, 232, 0.9)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS void: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":10.54,"fg":"rgb(42, 38, 34)","bg":"rgba(243, 240, 232, 0.9)","text":"Laughs 54 · Pies 0 · Glass ◆×0"}
+PASS parade: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Get out: the pale door."}
+PASS parade: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS parade: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Laughs 50 · Pies 0 · Glass ◆×0"}
+PASS tilt: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Get out: the pale door."}
+PASS tilt: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS tilt: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Laughs 54 · Pies 0 · Glass ◆×0"}
+PASS house: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Get out: the pale door."}
+PASS house: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS house: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Laughs 54 · Pies 0 · Glass ◆×0"}
+PASS theatre: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Get out: the pale door."}
+PASS theatre: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS theatre: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Laughs 38 · Pies 0 · Glass ◆×0"}
+PASS ring: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Get out: the pale door."}
+PASS ring: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS ring: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Laughs 54 · Pies 0 · Glass ◆×0"}
+PASS every scene: gains has its own backing and reads at 4.5 | {"id":"gains","paper":false,"low":false,"ratio":10.34,"fg":"rgb(234, 223, 207)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: prompt has its own backing and reads at 4.5 | {"id":"prompt","paper":false,"low":false,"ratio":10.34,"fg":"rgb(234, 223, 207)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: mwHud has its own backing and reads at 4.5 | {"id":"mwHud","paper":false,"low":false,"ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: fallGoal has its own backing and reads at 4.5 | {"id":"fallGoal","paper":false,"low":false,"ratio":9.2,"fg":"rgb(240, 210, 122)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: fallCap has its own backing and reads at 4.5 | {"id":"fallCap","paper":false,"low":false,"ratio":12.38,"fg":"rgb(255, 243, 220)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: fallCall has its own backing and reads at 4.5 | {"id":"fallCall","paper":false,"low":false,"ratio":12.38,"fg":"rgb(255, 243, 220)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: shotName has its own backing and reads at 4.5 | {"id":"shotName","paper":false,"low":false,"ratio":10.34,"fg":"rgb(234, 223, 207)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: goal has its own backing and reads at 4.5 | {"id":"goal","paper":false,"low":false,"ratio":9.2,"fg":"rgb(240, 210, 122)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: verbCap has its own backing and reads at 4.5 | {"id":"verbCap","paper":false,"low":false,"ratio":12.29,"fg":"rgb(255, 243, 207)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: mwTip has its own backing and reads at 4.5 | {"id":"mwTip","paper":false,"low":false,"ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: thought has its own backing and reads at 4.5 | {"id":"thought","paper":false,"low":false,"ratio":9.2,"fg":"rgb(240, 210, 122)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: hint has its own backing and reads at 4.5 | {"id":"hint","paper":false,"low":false,"ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: fsBtn has its own backing and reads at 4.5 | {"id":"fsBtn","paper":false,"low":false,"ratio":4.67,"fg":"rgb(233, 217, 176)","bg":"rgba(30, 23, 20, 0.7)"}
+PASS every scene: mwHud when low has its own backing and reads at 4.5 | {"id":"mwHud","paper":false,"low":true,"ratio":4.56,"fg":"rgb(232, 115, 92)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: gains over the paper has its own backing and reads at 4.5 | {"id":"gains","paper":true,"low":false,"ratio":10.34,"fg":"rgb(234, 223, 207)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: prompt over the paper has its own backing and reads at 4.5 | {"id":"prompt","paper":true,"low":false,"ratio":10.34,"fg":"rgb(234, 223, 207)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: mwHud over the paper has its own backing and reads at 4.5 | {"id":"mwHud","paper":true,"low":false,"ratio":10.54,"fg":"rgb(42, 38, 34)","bg":"rgba(243, 240, 232, 0.9)"}
+PASS every scene: fallGoal over the paper has its own backing and reads at 4.5 | {"id":"fallGoal","paper":true,"low":false,"ratio":9.2,"fg":"rgb(240, 210, 122)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: fallCap over the paper has its own backing and reads at 4.5 | {"id":"fallCap","paper":true,"low":false,"ratio":12.38,"fg":"rgb(255, 243, 220)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: fallCall over the paper has its own backing and reads at 4.5 | {"id":"fallCall","paper":true,"low":false,"ratio":12.38,"fg":"rgb(255, 243, 220)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: shotName over the paper has its own backing and reads at 4.5 | {"id":"shotName","paper":true,"low":false,"ratio":10.34,"fg":"rgb(234, 223, 207)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: goal over the paper has its own backing and reads at 4.5 | {"id":"goal","paper":true,"low":false,"ratio":9.2,"fg":"rgb(240, 210, 122)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: verbCap over the paper has its own backing and reads at 4.5 | {"id":"verbCap","paper":true,"low":false,"ratio":12.29,"fg":"rgb(255, 243, 207)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: mwTip over the paper has its own backing and reads at 4.5 | {"id":"mwTip","paper":true,"low":false,"ratio":10.54,"fg":"rgb(42, 38, 34)","bg":"rgba(243, 240, 232, 0.9)"}
+PASS every scene: thought over the paper has its own backing and reads at 4.5 | {"id":"thought","paper":true,"low":false,"ratio":9.2,"fg":"rgb(240, 210, 122)","bg":"rgba(12, 8, 9, 0.85)"}
+PASS every scene: hint over the paper has its own backing and reads at 4.5 | {"id":"hint","paper":true,"low":false,"ratio":10.54,"fg":"rgb(42, 38, 34)","bg":"rgba(243, 240, 232, 0.9)"}
+PASS every scene: fsBtn over the paper has its own backing and reads at 4.5 | {"id":"fsBtn","paper":true,"low":false,"ratio":4.67,"fg":"rgb(233, 217, 176)","bg":"rgba(30, 23, 20, 0.7)"}
+PASS every scene: mwHud over the paper when low has its own backing and reads at 4.5 | {"id":"mwHud","paper":true,"low":true,"ratio":5.34,"fg":"rgb(156, 42, 26)","bg":"rgba(243, 240, 232, 0.9)"}
+PASS no page errors | []
+RESULT s51 text 53 of 53 pass
+exit 0
+PASS probe: step0/probe_s51_text.cjs
