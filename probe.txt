@@ -1,0 +1,16 @@
+entry 1: MUT=cards step0/probe_s58_b1.cjs sha 9a39614
+FAIL desk: the five are the 3D figures with the clap key, no card | [{"card":true,"meshes":0},{"card":true,"meshes":0},{"card":true,"meshes":0},{"card":true,"meshes":0},{"card":true,"meshes":0}]
+FAIL desk: every material through the page's ramps, the rim on exactly the _RIM ones | {"n":0,"bad":[]}
+FAIL desk: they clap (each figure's key seen at 1, hands apart, and 0, palms meeting) | [{"lo":false,"hi":false},{"lo":false,"hi":false},{"lo":false,"hi":false},{"lo":false,"hi":false},{"lo":false,"hi":false}]
+FAIL desk run | "Error: no thanks step seen: tblack,tbow,tsay,done"
+FAIL land: the five are the 3D figures with the clap key, no card | [{"card":true,"meshes":0},{"card":true,"meshes":0},{"card":true,"meshes":0},{"card":true,"meshes":0},{"card":true,"meshes":0}]
+FAIL land: every material through the page's ramps, the rim on exactly the _RIM ones | {"n":0,"bad":[]}
+FAIL land: they clap (each figure's key seen at 1, hands apart, and 0, palms meeting) | [{"lo":false,"hi":false},{"lo":false,"hi":false},{"lo":false,"hi":false},{"lo":false,"hi":false},{"lo":false,"hi":false}]
+FAIL land run | "Error: no thanks step seen: tblack,tbow,tsay,done"
+FAIL phone: the five are the 3D figures with the clap key, no card | [{"card":true,"meshes":0},{"card":true,"meshes":0},{"card":true,"meshes":0},{"card":true,"meshes":0},{"card":true,"meshes":0}]
+FAIL phone: every material through the page's ramps, the rim on exactly the _RIM ones | {"n":0,"bad":[]}
+FAIL phone: they clap (each figure's key seen at 1, hands apart, and 0, palms meeting) | [{"lo":false,"hi":false},{"lo":false,"hi":false},{"lo":false,"hi":false},{"lo":false,"hi":false},{"lo":false,"hi":false}]
+FAIL phone run | "Error: no thanks step seen: tblack,tbow,tsay,done"
+PASS no page errors | []
+RESULT s58 b1 1 of 13 pass (MUT=cards)
+exit 1, 89 s
