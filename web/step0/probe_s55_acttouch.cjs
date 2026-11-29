@@ -48,37 +48,45 @@ const RUN = async (id) => {
     r.minRoots = Math.min(r.minRoots ?? 9, roots);
   };
   const partner = wf.root.parent === N.scenes.act;
-  // 1. follow: outside the light, on the far side of the pool from the whiteface
+  // he moves only through the game's own input (the act's walk: speed, play area and its margin), as a player's stick
+  const steer = (tx, tz) => { const dx = tx - A.x, dz = tz - A.z, d = Math.hypot(dx, dz); if (d < 0.03) { N.input.tx = 0; N.input.ty = 0; return false; } N.input.tx = dx / d; N.input.ty = -dz / d; return true; };
+  const walk = (frames, target, ph, other, who, every) => { for (let i = 0; i < frames; i++) { const [tx, tz] = target(); steer(tx, tz); N.stepFrame(1 / 60); if (other && i % every === 0) sample(ph, other, who); } N.input.tx = 0; N.input.ty = 0; };
+  // 1. follow: he walks to the far side of the pool from the whiteface, then stands
   for (let i = 0; i < 120 && F.stage === 'settle'; i++) N.stepFrame(1 / 60);
-  const side = wf.root.position.x >= F.px ? 1 : -1;
-  A.x = Math.max(-3.6, Math.min(3.6, F.px - side * (F.N.pool + 1.0))); A.z = F.pz;
-  for (let i = 0; i < 180; i++) { N.stepFrame(1 / 60); if (i % 3 === 0 && partner) sample('follow', wf.root, 'whiteface'); }
-  // 2. into the light at his walk speed until the button lights
+  const side = wf.root.position.x >= F.px ? 1 : -1, fx = F.px - side * (F.N.pool + 1.0), fz = F.pz;
+  walk(150, () => [fx, fz], 'follow', partner ? wf.root : null, 'whiteface', 3);
+  for (let i = 0; i < 60; i++) { N.stepFrame(1 / 60); if (i % 3 === 0 && partner) sample('follow', wf.root, 'whiteface'); }
+  // 2. into the light until the button lights
   for (let i = 0; i < 600 && !(F.stage === 'roll' && !F.on && btn.classList.contains('lit')); i++) {
-    const s = N1.fallWalk / 60, dx = F.px - A.x; A.x += Math.abs(dx) <= s ? dx : Math.sign(dx) * s; A.z = F.pz;
-    N.stepFrame(1 / 60); if (i % 3 === 0 && partner) sample('walk in', wf.root, 'whiteface');
+    steer(F.px, F.pz); N.stepFrame(1 / 60); if (i % 3 === 0 && partner) sample('walk in', wf.root, 'whiteface');
   }
+  N.input.tx = 0; N.input.ty = 0;
   // 3. the press and the blow, every frame
   N.fallPress(0);
   for (let i = 0; i < 90; i++) { N.stepFrame(1 / 60); if (partner) sample('press', wf.root, 'whiteface'); }
   for (let i = 0; i < 60; i++) N.stepFrame(1 / 60);
   // 4. he walks straight at the partner for 2 s (a player testing him)
-  for (let i = 0; i < 120; i++) {
-    const p = wf.root.position, dx = p.x - A.x, dz = p.z - A.z, d = Math.hypot(dx, dz) || 1, s = N1.fallWalk / 60;
-    A.x = Math.max(-N1.fallArea[0], Math.min(N1.fallArea[0], A.x + dx / d * s)); A.z = Math.max(-N1.fallArea[1], Math.min(N1.fallArea[1], A.z + dz / d * s));
-    N.stepFrame(1 / 60); if (i % 3 === 0 && partner) sample('walk at him', wf.root, 'whiteface');
-  }
-  // 5. the play area's edge nearest the band leader (and the whiteface's own place when he is not the partner), facing it, 1 s
-  const edges = [['edge', sh, 'stagehand']];
-  if (!partner && shown(wf.root)) edges.push(['edge', wf.root, 'whiteface']);
-  for (const [ph, o, who] of edges) {
+  walk(120, () => [wf.root.position.x, wf.root.position.z], 'walk at him', partner ? wf.root : null, 'whiteface', 3);
+  // 5. he walks at the band leader (and at the whiteface's own place when he is not the partner) for 3 s: the play area's edge stops him
+  const edges = [[sh, 'stagehand']];
+  if (!partner && shown(wf.root)) edges.push([wf.root, 'whiteface']);
+  for (const [o, who] of edges) {
     if (!o || o.parent !== N.scenes.act) continue;
-    for (let i = 0; i < 60; i++) {
-      A.x = Math.max(-N1.fallArea[0], Math.min(N1.fallArea[0], o.position.x)); A.z = Math.max(-N1.fallArea[1], Math.min(N1.fallArea[1], o.position.z));
-      N.stepFrame(1 / 60); if (i % 3 === 0) sample(ph, o, who);
-    }
+    walk(180, () => [o.position.x, o.position.z], 'edge', o, who, 3);
   }
-  return { partner, rows, reach: N1.tradeReach, drillMin: N1.drillMin };
+  // 6. measurement, not a gate: how far apart (roots) the clown and each figure must stand, idle and facing each other, to share no cell
+  const need = {};
+  for (const [o, who] of [[wf.root, 'whiteface'], [sh, 'stagehand']]) {
+    if (!o || o.parent !== N.scenes.act) continue;
+    const keep = [o.position.clone(), o.rotation.y, c.root.position.clone(), c.root.rotation.y];
+    for (let d = 0.45; d <= 1.3; d += 0.05) {
+      c.root.position.set(0, 0, 0); c.root.rotation.y = Math.PI / 2; o.position.set(d, 0, 0); o.rotation.y = -Math.PI / 2;
+      const a = cells(c.root), b = cells(o); let shared = 0; for (const k of a) if (b.has(k)) { shared++; break; }
+      if (!shared) { need[who] = +d.toFixed(2); break; }
+    }
+    o.position.copy(keep[0]); o.rotation.y = keep[1]; c.root.position.copy(keep[2]); c.root.rotation.y = keep[3];
+  }
+  return { partner, rows, need, reach: N1.tradeReach, drillMin: N1.drillMin };
 };
 (async () => {
   await new Promise((r) => srv.listen(0, r));
@@ -92,7 +100,7 @@ const RUN = async (id) => {
       await pg.waitForFunction(() => window.__night && window.__night.S.ready, null, { timeout: 180000 });
       const r = await pg.evaluate(RUN, id);
       if (!Object.keys(r.rows).length) report(false, `${name}: something sampled`, r);
-      for (const [k, row] of Object.entries(r.rows)) report(row.hits === 0, `${name}, ${k}: the clown does not pass into him`, { ...row, reach: r.reach, drillMin: r.drillMin });
+      for (const [k, row] of Object.entries(r.rows)) report(row.hits === 0, `${name}, ${k}: the clown does not pass into him`, { ...row, reach: r.reach, drillMin: r.drillMin, apartNeeded: r.need });
     } catch (x) { report(false, `${name}: run`, String(x).slice(0, 300)); }
     await ctx.close();
   }

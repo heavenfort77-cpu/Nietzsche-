@@ -3,7 +3,7 @@
 // Runs on a GitHub runner through the probe workflow (OWNER-REQUIREMENTS 10). Usage: node probe_s55_sheet.cjs <char> [SHEET_FIT=0 via env]
 const { execSync } = require('child_process'), path = require('path');
 const CHAR = process.argv[2] || 'rigger', DIR = path.resolve(__dirname, '..', 'clown_v2'), O = 'out_' + CHAR;
-const sh = (c) => execSync(c, { cwd: DIR, env: { ...process.env, CHAR }, stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 28 }).toString();
+const sh = (c) => execSync(c, { cwd: DIR, env: { ...process.env, CHAR, APPROVED: path.resolve(__dirname, '..', 'art', '3_blender_3d') }, stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 28 }).toString();
 try { execSync('sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null 2>&1'); } catch (e) { /* the walk renders ran without them */ }
 sh('python3 -m pip install -q bpy==5.3.0 numpy pillow');
 for (const s of ['s2_build.py', 's2_shell.py', 's3_rig.py']) sh(`python3 -I ${s} ${O} > /dev/null`);
