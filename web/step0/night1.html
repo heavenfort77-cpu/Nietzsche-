@@ -1194,6 +1194,26 @@ const N1 = Object.freeze({
   double: { h: 1.75, hp: 4, shards: 4, at: [0, -2.0], speed: 1.6, delay: 0.6, slot: 0.05, copyR: 0.9, strike: 6 },
   neighbourLook: { legs: 'M_DARK', body: 'WOOL', collar: 'PAINT', head: 'SKIN', glasses: 'BLACK', handle: 'OCHRE', iron: 'SILVER' },
   doubleLook: { card: 'CANVAS', suit: 'M_PALE', face: 'PAINT', nose: 'RED', hat: 'BLACK', stand: 'OCHRE' },
+  // ----- session 51 batch 3: the panel's room changes (owner 29 Nov 09:32 "do the rest", design/PANEL-mirror-rooms-29nov.md), each a switch -----
+  // his own look on a flat cut-out (clownCard): trousers, blouse, ruff, curls, face, nose, mouth, small bowler; the Performer's pale look for the same parts
+  himLook: { legs: 'WOOL', blouse: 'WARM_WHITE', ruff: 'PAINT', hair: 'RUST_HAIR', face: 'PAINT', nose: 'RED', mouth: 'RED', hat: 'HAT' },
+  perfLook: { legs: 'M_MID', blouse: 'M_PALE', ruff: 'M_PALE', hair: 'M_PALE', face: 'PAINT', nose: 'RED', mouth: 'RED', hat: 'BLACK' },
+  // T1 (12 of 13): the Double's card is cut in his own outline and paint (bare card on its back); false = the earlier pale card
+  doubleHim: true,
+  // H1 (12 of 13): in the mirror hall the glass on each side holds his reflection (a flat cut-out in front of the panes), a beat behind him: the lag by night (s),
+  // and the parts that wear the Performer's look by night ('grin' = the Performer's wide grin), so by night 7 the glass shows the Performer
+  hallRefl: true, hallLag: [0.15, 0.22, 0.3, 0.38, 0.46, 0.54, 0.62],
+  // where each reflection stands: this far in from the glass (m), turned this far from facing down the hall toward the middle (radians), so the camera sees it
+  hallReflIn: 0.1, hallReflTurn: 0.45,
+  hallPerf: [[], ['hat'], ['hat', 'legs'], ['hat', 'legs', 'blouse'], ['hat', 'legs', 'blouse', 'hair'], ['hat', 'legs', 'blouse', 'hair', 'ruff'], ['hat', 'legs', 'blouse', 'hair', 'ruff', 'grin']],
+  // P1 (12 of 13): the three photographs show him at three ages (child, youth, man), the smile more forced each time, the last with no expression
+  photoFaces: true,
+  // D2 (12 of 13): the parade ground's two near layers of flats are ranks of soldiers in step (one to a flat near, three to a flat behind); false = plain flats
+  paradeRanks: true,
+  // O1 (10 of 13): his spare bowler and ruff hang on a peg by the house's door, so the house is plainly his
+  houseHisHat: true,
+  // S1 (8 of 13): the scale's dial shows the Laughs he holds (the word, then the number), redrawn only when the number changes
+  tiltDialNum: true, tiltDialWord: 'Laughs',
   // ----- session 24 batch 3 (build plan 24.3; GDD "Final night and the ending", owner 22 Nov 23:54): the last night's Performer, his pale double (the v2 Performer model) -----
   // switch: false = the last night ends like the others
   performerFight: true,
@@ -1211,7 +1231,8 @@ const N1 = Object.freeze({
     dash: { name: 'the dash', kind: 'line', tell: 0.6, len: 5.2, width: 0.9, move: 5.0, moveSecs: 0.25, hit: 9, hz: [800, 1600] },
     trade: { name: 'tit-for-tat', kind: 'answer', tell: 0.6, r: 2.0, hit: 8, hz: [700, 500] },
   },
-  perfTip: 'The Performer. It does every act you bought. Dodge its tell, then strike.',
+  // panel R1 (13 of 13, owner 29 Nov "do the rest", design/PANEL-mirror-rooms-29nov.md): no order to strike (the night ends when he stops) and no "stand still" either
+  perfTip: 'The Performer. It does every act you bought. It cannot be beaten or outrun.',
   // the ending (GDD steps 1-4): black after the shatter for s, the Nietzsche line, the warm light (colour, radius m), the audience one by one (count, first gap s, each gap x, then held s),
   // the clapping cut to silence, then the two worded buttons
   endBlackSecs: 1.4, endWarmCol: '#FFD9A0', endWarmR: 1.5,
@@ -4961,6 +4982,16 @@ function buildPhoto() {
   box(0.2, H, 2 * D + 6, C.side, -W - 0.1, H / 2, 1.5); box(0.2, H, 2 * D + 6, C.side, W + 0.1, H / 2, 1.5);
   // the three photographs (child, schoolboy, the face with no expression): frames with blank prints
   for (let i = 0; i < 3; i++) { const x = -2.4 + i * 1.6; box(1.0, 1.3, 0.06, C.frame, x, 2.6, -D + 0.04); box(0.8, 1.1, 0.07, C.print, x, 2.6, -D + 0.06); }
+  // P1: the three prints show him (child, youth, man): one canvas drawn once, three quads in one draw
+  if (N1.photoFaces) {
+    const tex = photoFaceTex(C), quads = [];
+    for (let i = 0; i < 3; i++) {
+      const q = new THREE.PlaneGeometry(0.76, 1.04), uv = q.attributes.uv;
+      for (let k = 0; k < uv.count; k++) uv.setX(k, (i + uv.getX(k)) / 3);
+      q.translate(-2.4 + i * 1.6, 2.6, -D + 0.1); quads.push(q);
+    }
+    NS.photoFaces = new THREE.Mesh(mergeGeometries(quads, false), new THREE.MeshBasicMaterial({ map: tex })); g.add(NS.photoFaces);
+  }
   box(0.5, 0.06, 0.5, C.prop, -2.6, 0.6, -1.4); box(0.06, 0.6, 0.06, C.prop, -2.6, 0.3, -1.4);
   box(0.4, 0.9, 0.4, C.prop, 2.0, 0.45, -2.3);
   const palm = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.1, 7), mat(C.side)); palm.position.set(2.0, 1.45, -2.3); g.add(palm);
@@ -4969,6 +5000,40 @@ function buildPhoto() {
   mwScene.add(g);
   g.updateMatrixWorld(true);
   g.traverse((o) => { o.matrixAutoUpdate = false; });
+}
+// P1: three sepia portraits of him side by side (child with a wide grin, youth with a tight smile, man with no expression), drawn once at load
+function photoFaceTex(C) {
+  const W = 256, H = 352, cv = document.createElement('canvas'); cv.width = 3 * W; cv.height = H;
+  const x = cv.getContext('2d');
+  const tones = { print: C.print, dark: C.frame, mid: C.prop, light: '#E6D6B4', face: '#EFE2C6' };
+  for (let i = 0; i < 3; i++) {
+    const ox = i * W, cx = ox + W / 2, age = i, fy = 150 - age * 6, fw = 58 + age * 4, fh = 66 + age * 12;
+    x.fillStyle = tones.print; x.fillRect(ox, 0, W, H);
+    const gr = x.createRadialGradient(cx, H / 2, 40, cx, H / 2, 210); gr.addColorStop(0, 'rgba(255,240,210,0.25)'); gr.addColorStop(1, 'rgba(60,40,20,0.45)'); x.fillStyle = gr; x.fillRect(ox, 0, W, H);
+    // shoulders and blouse, the ruff
+    x.fillStyle = tones.light; x.beginPath(); x.ellipse(cx, H + 30, 110 + age * 10, 120, 0, Math.PI, 0); x.fill();
+    x.fillStyle = tones.face; for (let k = 0; k < 9; k++) { const a = Math.PI + k * Math.PI / 8; x.beginPath(); x.arc(cx + Math.cos(a) * 70, fy + fh + 30 + Math.sin(a) * -14, 16, 0, Math.PI * 2); x.fill(); }
+    // curls round the face
+    x.fillStyle = tones.mid; for (let k = 0; k < 9; k++) { const a = -0.25 + k * (Math.PI + 0.5) / 8; x.beginPath(); x.arc(cx - Math.cos(a) * (fw + 10), fy - Math.sin(a) * (fh * 0.8) - 6, 20 - age * 2, 0, Math.PI * 2); x.fill(); }
+    // the face paint, the nose
+    x.fillStyle = tones.face; x.beginPath(); x.ellipse(cx, fy, fw, fh, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = tones.dark; x.beginPath(); x.arc(cx, fy + 8, 9, 0, Math.PI * 2); x.fill();
+    // eyes: wide (child), narrower, level and still (man)
+    x.lineWidth = 4; x.strokeStyle = tones.dark; x.fillStyle = tones.dark;
+    for (const s of [-1, 1]) { x.beginPath(); x.ellipse(cx + s * fw * 0.4, fy - fh * 0.22, 7 - age * 2, 8 - age * 3, 0, 0, Math.PI * 2); x.fill(); }
+    // the mouth: a wide grin, a tight forced smile with pressed corners, a flat line
+    x.beginPath();
+    if (age === 0) { x.arc(cx, fy + fh * 0.2, fw * 0.62, 0.15 * Math.PI, 0.85 * Math.PI); }
+    else if (age === 1) { x.moveTo(cx - fw * 0.5, fy + fh * 0.42); x.quadraticCurveTo(cx, fy + fh * 0.58, cx + fw * 0.5, fy + fh * 0.42); x.moveTo(cx - fw * 0.5, fy + fh * 0.42); x.lineTo(cx - fw * 0.56, fy + fh * 0.36); x.moveTo(cx + fw * 0.5, fy + fh * 0.42); x.lineTo(cx + fw * 0.56, fy + fh * 0.36); }
+    else { x.moveTo(cx - fw * 0.34, fy + fh * 0.48); x.lineTo(cx + fw * 0.34, fy + fh * 0.48); }
+    x.stroke();
+    // the small bowler (youth and man)
+    if (age > 0) { x.fillStyle = tones.dark; x.fillRect(cx - 52, fy - fh - 22, 104, 10); x.beginPath(); x.ellipse(cx, fy - fh - 22, 34, 26, 0, Math.PI, 0); x.fill(); }
+    // grain
+    x.fillStyle = 'rgba(40,28,16,0.05)'; for (let k = 0; k < 500; k++) x.fillRect(ox + ((k * 97) % W), (k * 53) % H, 2, 2);
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
 }
 // Shame's pencil void (session 23 batch 3), box and shape: no floor; the line he draws (one instanced draw, strokes written only when one is added; it trembles in the vertex shader),
 // a door drawn in three pencil strokes with its fill shown when open, and pencil outlines for the cast figures (one shared material, pushed out in view space, shown only in the void)
@@ -5020,6 +5085,21 @@ function buildVoid() {
 // ----- session 24 batch 2: the Sergeant and the Weigher (box and shape, ramp materials so the photo grade and the void's paper reach them) and their spaces -----
 // figures are built in metres, feet at y 0; userData.h is the height (the Stare's lens and the label code read it)
 function figPart(g, geo, ramp, x, y, z, name) { const m = new THREE.Mesh(geo, rampMat(ramp)); m.position.set(x, y, z); if (name) m.name = name; g.add(m); return m; }
+// session 51 batch 3 (panel T1, H1): a flat cut-out of him in his outline and paint, box and shape; L names each part's ramp; parts sharing a ramp are merged
+// into one mesh (one draw each); T = card thickness m; grin = the Performer's wide grin in place of his small mouth
+function clownCard(g, L, T, grin) {
+  const parts = {}, put = (geo, ramp, x, y, z) => { geo.translate(x, y, z); (parts[ramp] = parts[ramp] || []).push(geo); };
+  const B = (w, h) => new THREE.BoxGeometry(w, h, T), D = (r) => new THREE.CylinderGeometry(r, r, T, 18).rotateX(Math.PI / 2);
+  put(B(0.17, 0.8), L.legs, -0.11, 0.4, 0); put(B(0.17, 0.8), L.legs, 0.11, 0.4, 0);
+  put(B(0.6, 0.62), L.blouse, 0, 1.1, 0); put(B(0.15, 0.56), L.blouse, -0.38, 1.08, 0); put(B(0.15, 0.56), L.blouse, 0.38, 1.08, 0);
+  put(D(0.29), L.ruff, 0, 1.44, T * 0.5);
+  for (const [x, y] of [[-0.17, 1.66], [0.17, 1.66], [-0.12, 1.79], [0.12, 1.79], [0, 1.83]]) put(D(0.09), L.hair, x, y, -T * 0.4);
+  put(D(0.15), L.face, 0, 1.64, T);
+  put(new THREE.SphereGeometry(0.04, 8, 6), L.nose, 0, 1.63, T * 1.6 + 0.02);
+  put(B(grin ? 0.2 : 0.09, grin ? 0.045 : 0.025), L.mouth, 0, 1.555, T * 1.6);
+  put(B(0.36, 0.04), L.hat, 0, 1.9, T * 0.8); put(B(0.2, 0.12), L.hat, 0, 1.98, T * 0.8);
+  for (const r in parts) { const m = new THREE.Mesh(mergeGeometries(parts[r], false), rampMat(r)); m.name = 'card:' + r; g.add(m); }
+}
 function buildSergeant() {
   const L = N1.sergeantLook, g = new THREE.Group(), B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
   figPart(g, B(0.16, 0.9, 0.18), L.dark, -0.13, 0.45, 0); figPart(g, B(0.16, 0.9, 0.18), L.dark, 0.13, 0.45, 0);
@@ -5056,8 +5136,11 @@ function buildParade() {
   g.position.set(P.at[0], 0, P.at[1]); mwScene.add(g);
   g.updateMatrixWorld(true); g.traverse((o) => { o.matrixAutoUpdate = false; });
   const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), Wr = N1.paradeWrap;
+  // D2: a soldier's silhouette (shako, head, coat, legs in step) for the two near layers, drawn once at load; alpha-tested, not blended
+  const ranks = N1.paradeRanks ? paradeRankTex() : null;
   N1.paradeFlats.forEach((F, li) => {
     const r = N1.ramps[F.ramp], mm = new THREE.MeshBasicMaterial({ color: r[li === 0 ? 1 : 2] });
+    if (ranks && li < 2) { mm.map = li === 0 ? ranks : ranks.clone(); if (li === 1) { mm.map.wrapS = THREE.RepeatWrapping; mm.map.repeat.x = 3; } mm.alphaTest = 0.5; }
     mm.onBeforeCompile = (sh) => {
       sh.uniforms.uScroll = paradeU.uScroll;
       sh.vertexShader = 'uniform float uScroll;\n' + sh.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition = vec4(transformed, 1.0);
@@ -5069,13 +5152,25 @@ function buildParade() {
         mvPosition = modelViewMatrix * mvPosition;
         gl_Position = projectionMatrix * mvPosition;`);
     };
-    mm.customProgramCacheKey = () => 'paradeFlat' + li;
+    mm.customProgramCacheKey = () => 'paradeFlat' + li + (mm.map ? 'r' : '');
     const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(F.w, F.h), mm, F.n);
     for (let i = 0; i < F.n; i++) { p.set(P.at[0] - Wr / 2 + (i + 0.5) * Wr / F.n, F.h / 2 + (li === 0 ? 0.5 : 0), P.at[1] - D - 0.3 - F.d); im.setMatrixAt(i, m4.compose(p, q, s)); }
     // culled as one: bounds are the whole wrap width
     im.boundingSphere = new THREE.Sphere(new THREE.Vector3(P.at[0], F.h / 2, P.at[1] - D - F.d), Wr / 2 + F.w);
     im.matrixAutoUpdate = false; mwScene.add(im);
   });
+}
+// D2: one soldier in step, white on clear (the layer's colour tints it), drawn once
+function paradeRankTex() {
+  const W = 64, H = 288, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d'); x.fillStyle = '#fff';
+  x.fillRect(22, 4, 20, 34); x.fillRect(18, 36, 28, 6);
+  x.beginPath(); x.arc(32, 54, 12, 0, Math.PI * 2); x.fill();
+  x.fillRect(14, 66, 36, 104); x.fillRect(8, 70, 8, 80); x.fillRect(48, 70, 8, 80);
+  x.save(); x.translate(26, 168); x.rotate(0.12); x.fillRect(-7, 0, 14, 112); x.restore();
+  x.save(); x.translate(38, 168); x.rotate(-0.12); x.fillRect(-7, 0, 14, 112); x.restore();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
 }
 // the scale room: floor, low walls, a dial on the floor whose needle reads the Laughs he holds, the door in the back wall
 function buildTilt() {
@@ -5088,6 +5183,15 @@ function buildTilt() {
   NS.tiltNeedle = box(0.08, 0.01, 1.3, C.needle, 0, 0.008, 0);
   NS.tiltNeedle.geometry.translate(0, 0, -0.65);
   NS.tiltDoor = box(2 * P.doorW, 0.06, 0.5, C.door, P.doorX, 0.52, -D - 0.1);
+  // S1: the Laughs he holds written in the dial (a small canvas, redrawn only when the number changes, tiltDialDraw)
+  if (N1.tiltDialNum) {
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
+    NS.tiltDial = { cv, n: -1, tex: new THREE.CanvasTexture(cv) };
+    NS.tiltDial.tex.colorSpace = THREE.SRGBColorSpace; NS.tiltDial.tex.anisotropy = 4;
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshBasicMaterial({ map: NS.tiltDial.tex, alphaTest: 0.5 }));
+    face.rotation.x = -Math.PI / 2; face.position.set(0, 0.009, 0.55); g.add(face);
+    tiltDialDraw(0);
+  }
   g.position.set(P.at[0], 0, P.at[1]); mwScene.add(g);
   g.updateMatrixWorld(true); g.traverse((o) => { o.matrixAutoUpdate = false; });
   NS.tiltNeedle.matrixAutoUpdate = false; NS.tiltAng = 0;
@@ -5116,6 +5220,15 @@ function buildNeighbour() {
 function buildDouble() {
   const L = N1.doubleLook, g = new THREE.Group(), B = (w, h, d) => new THREE.BoxGeometry(w, h, d), T = 0.04;
   figPart(g, B(0.5, 0.06, 0.3), L.stand, 0, 0.03, -0.08); figPart(g, B(0.05, 0.7, 0.05), L.stand, 0, 0.35, -0.1);
+  // T1: his own outline and paint on the front, the bare card behind it
+  if (N1.doubleHim) {
+    const back = new THREE.Group(), bare = {};
+    for (const k in N1.himLook) bare[k] = L.card;
+    clownCard(back, bare, T * 0.5, false); back.position.z = -0.03; g.add(back);
+    clownCard(g, N1.himLook, T, false);
+    g.userData.h = N1.double.h;
+    return g;
+  }
   figPart(g, B(0.66, 1.92, T * 0.5), L.card, 0, 0.99, -0.03);
   figPart(g, B(0.5, 0.8, T), L.suit, 0, 0.48, 0); figPart(g, B(0.6, 0.66, T), L.suit, 0, 1.18, 0);
   figPart(g, B(0.14, 0.56, T), L.suit, -0.38, 1.16, 0); figPart(g, B(0.14, 0.56, T), L.suit, 0.38, 1.16, 0);
@@ -5146,6 +5259,14 @@ function buildHouse() {
   NS.houseDoor = box(2 * P.doorW, 2.1, 0.08, C.door, P.doorX, 1.05, wz + 0.14);
   box(2 * P.doorW + 0.4, 0.12, 0.5, C.trim, 0, -0.99, 0.2, NS.houseDoor); box(2 * P.doorW + 0.24, 0.12, 0.1, C.trim, 0, 1.11, 0, NS.houseDoor);
   box(0.12, 0.2, 0.1, C.pane, P.doorW + 0.3, 0.7, 0.05, NS.houseDoor);
+  // O1: his spare bowler and ruff on a peg by the door (they move with the door on the mirrored layout)
+  if (N1.houseHisHat) {
+    const hx = -P.doorW - 0.36, L = N1.himLook;
+    box(0.05, 0.05, 0.16, C.trim, hx, 0.62, 0.08, NS.houseDoor);
+    NS.houseHat = figPart(NS.houseDoor, new THREE.CylinderGeometry(0.17, 0.17, 0.03, 18), L.hat, hx, 0.5, 0.14);
+    figPart(NS.houseDoor, new THREE.CylinderGeometry(0.1, 0.11, 0.13, 16), L.hat, hx, 0.58, 0.14);
+    figPart(NS.houseDoor, new THREE.TorusGeometry(0.13, 0.05, 8, 20), L.ruff, hx, 0.2, 0.14);
+  }
   g.position.set(P.at[0], 0, P.at[1]); mwScene.add(g);
   g.updateMatrixWorld(true); g.traverse((o) => { o.matrixAutoUpdate = false; });
   NS.houseBroken = 0; NS.houseFalling = 0;
@@ -5229,7 +5350,17 @@ function roomDoor(st) { return st === 'photo' ? NS.photoDoor : st === 'parade' ?
 // session 50 batch 1: the middle of the space he is in, across which the Double mirrors him (x)
 function mwMidX(M) { const P = boxRoom(M.space); return P ? P.at[0] : M.space === 'void' ? N1.voidRoom.at[0] : 0; }
 // the needle and the room's lean read his Laughs (needle matrix written only when it moves)
+// S1: the dial's number, drawn only when it changes
+function tiltDialDraw(n) {
+  const T = NS.tiltDial; if (!T || T.n === n) return;
+  T.n = n; const x = T.cv.getContext('2d'), C = N1.tiltCol;
+  x.clearRect(0, 0, 256, 128); x.fillStyle = C.needle; x.textAlign = 'center';
+  x.font = '600 30px Georgia, serif'; x.fillText(N1.tiltDialWord, 128, 38);
+  x.font = '700 72px Georgia, serif'; x.fillText(String(n), 128, 112);
+  T.tex.needsUpdate = true;
+}
 function tiltRead(M, dt) {
+  if (NS.tiltDial) tiltDialDraw(Math.max(0, Math.round(M.laughs)));
   const P = N1.tilt, w = Math.min(N1.weigher.heavy, M.laughs / N1.weigher.ref), a = -2.4 + 4.8 * Math.min(1, w / N1.weigher.heavy);
   if (Math.abs(a - NS.tiltAng) > 0.004) { NS.tiltAng = a; NS.tiltNeedle.rotation.y = a; NS.tiltNeedle.updateMatrix(); NS.tiltNeedle.updateMatrixWorld(); }
   const want = Math.min(P.tiltMax, P.tiltDeg * w) * (M.x >= P.at[0] ? -1 : 1);
@@ -5663,6 +5794,13 @@ function buildUnworld() {
   door.position.set(0, 1.2, cz[1] - 0.48);
   mwScene.add(sky, glass, cfloor, panels, endWall, door);
   NS.corMesh = panels;
+  // H1: his reflection on each side, built once for tonight (the parts that wear the Performer's look by night), shown only in the hall
+  if (N1.hallRefl) {
+    const n = Math.min(NS.night || 1, N1.hallPerf.length) - 1, P = N1.hallPerf[n], look = {};
+    for (const k in N1.himLook) look[k] = (P.indexOf(k) >= 0 ? N1.perfLook : N1.himLook)[k];
+    NS.hallRefl = [-1, 1].map((side) => { const g = new THREE.Group(); clownCard(g, look, 0.03, P.indexOf('grin') >= 0); g.rotation.y = -side * N1.hallReflTurn; g.position.set(side * (X - N1.hallReflIn), 0, cz[0]); g.visible = false; mwScene.add(g); return g; });
+    NS.hallH = { buf: new Float32Array(64), mv: new Uint8Array(64), i: 0, slotT: 0, lag: N1.hallLag[n], grin: P.indexOf('grin') >= 0 };
+  }
   for (const o of [sky, glass, cfloor, panels, endWall, door]) { o.updateMatrix(); o.matrixAutoUpdate = false; }
 }
 // A4: the Light's beam starts wider for each night it was put out
@@ -5777,10 +5915,12 @@ function mwBuildRoute() {
 function mwEnterLeg(M) {
   const leg = M.route[M.leg], next = M.route[M.leg + 1];
   M.space = leg.style; M.group = leg.group; M.fall = null; M.smile = null; M.reveal = 0;
+  hallReflShow(M, false);
   mwGrade(leg.style);
   if (leg.style === 'corridor') {
     M.x = N1.mwCorStart[0]; M.z = N1.mwCorStart[1]; M.yaw = Math.PI; M.lookX = M.x * 0.5; M.lookZ = (M.z + N1.mwCorDoor) / 2;
     mwCam.position.fromArray(N1.mwCorCam);
+    hallReflShow(M, true);
     tip(`The mirror hall. The way to ${N1.mwSpaceName[next ? next.style : 'ring']} is the pale door.`);
     mwBag(leg.group);
     return;
@@ -5825,6 +5965,19 @@ function voidSmileSpots(M) {
   return out;
 }
 // each frame in the void with the smile: the door is rubbed out once he comes within reach of it and drawn again at the next spot after a short gap
+// H1: the reflections in the hall's glass follow where he was a beat ago (a ring of his z every 0.02 s; no allocation)
+function hallReflShow(M, on) {
+  if (!NS.hallRefl) return;
+  for (const g of NS.hallRefl) g.visible = on;
+  if (on) { NS.hallH.buf.fill(M.z); NS.hallH.mv.fill(0); NS.hallH.slotT = 0; }
+}
+function hallReflStep(M, dt) {
+  const H = NS.hallH, n = H.buf.length;
+  H.slotT += dt;
+  while (H.slotT >= 0.02) { H.slotT -= 0.02; H.buf[H.i] = M.z; H.mv[H.i] = M.moving ? 1 : 0; H.i = (H.i + 1) % n; }
+  const j = (H.i - 1 - Math.round(H.lag / 0.02) + 2 * n) % n, y = H.mv[j] ? 0.03 * Math.abs(Math.sin((M.t - H.lag) * 9)) : 0;
+  for (const g of NS.hallRefl) { g.position.z = H.buf[j]; g.position.y = y; }
+}
 function voidSmileStep(M, dt) {
   const S = M.smile, A = N1.voidSmileArc, V = N1.voidRoom;
   if (S.gapT > 0) {
@@ -6238,7 +6391,7 @@ function updateMW(dt) {
   // those still to enter count as left: no win and no shard sweep before the last one is down
   if (M.space === 'ring' && N1.mwEscape) { alive = mwFoes(M, dt); mwEntry(M, dt, alive); escRing(M); }
   else if (M.space === 'ring') { alive = mwFoes(M, dt); mwEntry(M, dt, alive); mwShards(M, dt, alive + M.queue.length, true); }
-  else if (M.space === 'corridor') { mwCorridor(M, dt); if (foes.length) { alive = mwFoes(M, dt); mwShards(M, dt, 1, false); } }
+  else if (M.space === 'corridor') { mwCorridor(M, dt); if (NS.hallRefl) hallReflStep(M, dt); if (foes.length) { alive = mwFoes(M, dt); mwShards(M, dt, 1, false); } }
   else { alive = mwFoes(M, dt); mwShards(M, dt, alive, false); if (!N1.mwEscape) mwRoomOpen(M, alive); if (M.space === 'void') voidLineDraw(M); }
   if (NS.houseFalling) houseFall(dt);
   mwGnaw(M, dt, alive);
