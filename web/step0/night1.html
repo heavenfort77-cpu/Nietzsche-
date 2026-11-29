@@ -456,10 +456,19 @@ void main() {
 </script>
 <!-- night-1 cast (art/cast2 GLBs): the material name is the palette ramp; 4 constant bands, the Blender build's light (view space) -->
 <script type="x-shader/x-vertex" id="rampVert">
+// session 58: morph targets (the true ending's clap key "apart"; no-ops on meshes without one) and the view vector for the rim
+#include <morphtarget_pars_vertex>
 varying vec3 vN;
+varying vec3 vV;
 void main() {
-  vN = normalize(normalMatrix * normal);
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  #include <beginnormal_vertex>
+  #include <morphnormal_vertex>
+  #include <begin_vertex>
+  #include <morphtarget_vertex>
+  vN = normalize(normalMatrix * objectNormal);
+  vec4 mv = modelViewMatrix * vec4(transformed, 1.0);
+  vV = -mv.xyz;
+  gl_Position = projectionMatrix * mv;
 }
 </script>
 <script type="x-shader/x-fragment" id="rampFrag">
@@ -476,11 +485,18 @@ uniform vec3 uGradeTint;
 uniform float uGradeAmt;
 uniform float uPaper;
 uniform vec3 uPaperCol;
+uniform vec3 uRim;
+uniform float uRimOn;
+uniform float uRimFrom;
 varying vec3 vN;
+varying vec3 vV;
 void main() {
   float f = dot(normalize(vN), uL) * 0.5 + 0.5;
   vec3 c = f < uBands.y ? uC0 : (f < uBands.z ? uC1 : (f < uBands.w ? uC2 : uC3));
   c = mix(c, uC2, uFlat);
+  // session 58: materials named <ramp>_RIM (the true ending's figures) take the warm rim where the surface grazes the view (Blender Layer Weight facing)
+  float fc = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+  c = mix(c, uRim, uRimOn * step(uRimFrom, fc));
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   c = mix(c, l * uGloomTint, uGloomAmt);
   c = mix(c, l * uGradeTint, uGradeAmt);
@@ -1125,6 +1141,17 @@ const N1 = Object.freeze({
   trueCam: [0, 2.1, 7.4], trueLookH: 1.15, trueFov: 40,
   // the figures' colours: coat, face (dim, so the dark hair and moustache read), the warm rim from his light, the butterfly
   trueCols: { coat: '#1F1A1D', face: '#6A5246', rim: '#E7B877', fly: '#F3EAD9' },
+  // session 58 (owner 30 Nov 00:22, "yes" to the round-5 samples): the five as 3D figures in place of the cards (art/3_blender_3d/philosophers_game.py:
+  // the approved samples joined, with the shape key "apart"; files true_<id>.glb in castDir); false = session 57's drawn cards (trueDraw)
+  trueGlbOn: true,
+  // each figure's GLB, in trueSay's order
+  trueGlb: ['dazai', 'nietzsche', 'camus', 'kierkegaard', 'zhuangzi'],
+  // the warm rim from his light on their outline (philosophers.py CONFIG rim_col and rim_from: Blender's Layer Weight facing at blend 0.5)
+  trueRim: ['#D7B06A', 0.62],
+  // how far each figure turns from facing the clown toward the camera (0 = faces the clown, 1 = faces the camera)
+  trueTurn: 0.3,
+  // s for the hands to meet or open on each clap beat (the beat is trueClap)
+  trueClapMove: 0.08,
   // session 42 (F48, stranger step 21): his thought waits until the gold button's caption has gone, so the two lines never share the screen's bottom; false = as before
   thoughtAfterCap: true,
   // the floor contact for every fall pose (switch), and how long the posture lean takes to fade when a fall starts, s
@@ -3013,10 +3040,11 @@ function rawColor(hex) {
 function rampMat(raw) {
   const name = String(raw || '').replace(/\.\d+$/, '');
   if (rampMats[name]) return rampMats[name];
-  const flat = name.startsWith('flat#');
-  const r = flat ? [name.slice(4), name.slice(4), name.slice(4), name.slice(4)] : (N1.ramps[name] || ['#FF00FF', '#FF00FF', '#FF00FF', '#FF00FF']);
+  const flat = name.startsWith('flat#'), rim = name.endsWith('_RIM'), ramp = rim ? name.slice(0, -4) : name;
+  const r = flat ? [name.slice(4), name.slice(4), name.slice(4), name.slice(4)] : (N1.ramps[ramp] || ['#FF00FF', '#FF00FF', '#FF00FF', '#FF00FF']);
   const m = new THREE.ShaderMaterial({
-    uniforms: { uC0: { value: rawColor(r[3]) }, uC1: { value: rawColor(r[2]) }, uC2: { value: rawColor(r[1]) }, uC3: { value: rawColor(r[0]) }, uFlat: { value: flat ? 1 : 0 }, ...rampU, ...gloomU },
+    uniforms: { uC0: { value: rawColor(r[3]) }, uC1: { value: rawColor(r[2]) }, uC2: { value: rawColor(r[1]) }, uC3: { value: rawColor(r[0]) }, uFlat: { value: flat ? 1 : 0 },
+      uRim: { value: rawColor(N1.trueRim[0]) }, uRimOn: { value: rim ? 1 : 0 }, uRimFrom: { value: N1.trueRim[1] }, ...rampU, ...gloomU },
     vertexShader: shaderText('rampVert'), fragmentShader: shaderText('rampFrag'),
   });
   rampMats[name] = m;
@@ -3026,12 +3054,22 @@ function rampMat(raw) {
 // userData: h (height), acts (clip name -> action), now (playing clip), faceMat, face (cell index: 0 default, 1 the tell, 2 wince, 3 fade / out)
 const castAnimList = [];
 const CAST_ONCE = ['flare', 'hit', 'out', 'reach', 'copy', 'strike', 'gaze', 'judge', 'shaken', 'slap'];
-async function loadCast(id) {
+function castLoader() {
   if (!NS.castLoader) {
     const k = new KTX2Loader().setTranscoderPath(N1.basisDir).detectSupport(renderer);
     NS.castLoader = new GLTFLoader().setKTX2Loader(k).setMeshoptDecoder(MeshoptDecoder);
   }
-  const g = await NS.castLoader.loadAsync(N1.castUrls[id] || N1.castDir + id + '.glb');
+  return NS.castLoader;
+}
+// session 58: one true-ending figure (true_<id>.glb, style units, one mesh per material, the morph target "apart"), through the cast's ramp
+// shader by material name; returns its scene and meshes
+async function loadTrue(id) {
+  const g = await castLoader().loadAsync(N1.castUrls['true_' + id] || N1.castDir + 'true_' + id + '.glb'), meshes = [];
+  g.scene.traverse((o) => { if (o.isMesh) { o.material = rampMat(o.material.name); meshes.push(o); } });
+  return { scene: g.scene, meshes };
+}
+async function loadCast(id) {
+  const g = await castLoader().loadAsync(N1.castUrls[id] || N1.castDir + id + '.glb');
   const inner = g.scene;
   let body = null, face = null;
   inner.traverse((o) => { if (o.isSkinnedMesh) { if (o.material.name === 'face') face = o; else body = o; } });
@@ -3118,6 +3156,7 @@ async function n1Load() {
   const ids = N1.crew.map((c) => c.id).concat(['light', 'whisper', 'stare', 'shame']);
   const roots = await Promise.all(ids.map(loadCast));
   ids.forEach((id, i) => { cast[id] = roots[i]; });
+  if (N1.trueGlbOn) NS.trueGlb = await Promise.all(N1.trueGlb.map(loadTrue));
   cast.light.traverse((o) => { if (o.isBone && o.name === 'head') NS.lampHead = o; });
   // session 24 batch 2: box-and-shape figures until the art pass
   cast.sergeant = buildSergeant(); cast.weigher = buildWeigher();
@@ -6061,6 +6100,26 @@ function trueMarks(x, kind, cx, h) {
   if (kind === 'coat') { x.beginPath(); x.ellipse(cx, h - 13, 16, 9, 0, Math.PI, 0); x.fill(); x.strokeStyle = C.fly; x.lineWidth = 2; x.beginPath(); x.moveTo(cx + 5, h + 10); x.lineTo(cx + 18, h + 13); x.stroke(); x.fillStyle = C.rim; x.fillRect(cx + 17, h + 11, 3, 3); }
   if (kind === 'robe') { x.beginPath(); x.arc(cx, h - 24, 7, 0, 7); x.ellipse(cx, h - 12, 16, 9, 0, Math.PI, 0); x.fill(); x.beginPath(); x.moveTo(cx - 8, h + 10); x.lineTo(cx, h + 40); x.lineTo(cx + 8, h + 10); x.fill(); x.fillStyle = C.fly; x.beginPath(); x.ellipse(cx + 34, h - 8, 5, 3, 0.6, 0, 7); x.ellipse(cx + 40, h - 8, 5, 3, -0.6, 0, 7); x.fill(); }
 }
+// session 58: one of the five as a 3D figure at (px, pz), feet on the floor, turned from the clown toward the camera by trueTurn; static (matrices
+// frozen). Culling stays on: three's bounds of a morphed geometry already hold the open frame (computeBoundingSphere reads the targets)
+function trueFigure(T, px, pz, ex, ez, cam) {
+  const root = new THREE.Group();
+  root.add(T.scene); T.scene.scale.setScalar(NS.unit);
+  const box = new THREE.Box3().setFromObject(T.scene);
+  T.scene.position.y = -box.min.y;
+  const yc = Math.atan2(ex - px, ez - pz), d = Math.atan2(cam.x - px, cam.z - pz) - yc;
+  root.position.set(px, 0, pz); root.rotation.y = yc + Math.atan2(Math.sin(d), Math.cos(d)) * N1.trueTurn;
+  root.updateMatrixWorld(true);
+  root.traverse((o) => { o.matrixAutoUpdate = false; });
+  const F = { m: root, t: null, meshes: T.meshes, at: [px, pz], h: box.max.y - box.min.y, apart: 1 };
+  trueHands(F, 1);
+  return F;
+}
+// the clap key's weight on every mesh of a figure: 1 hands apart, 0 palms meeting (the approved pose)
+function trueHands(F, a) {
+  F.apart = a;
+  for (let i = 0; i < F.meshes.length; i++) F.meshes[i].morphTargetInfluences[0] = a;
+}
 function buildTrue() {
   const L = N1.trueSay, n = L.length, cv = document.createElement('canvas'); cv.width = 128 * n; cv.height = 512;
   const x = cv.getContext('2d');
@@ -6069,12 +6128,13 @@ function buildTrue() {
   const g = new THREE.Group(), geo = new THREE.PlaneGeometry(N1.trueSize[0], N1.trueSize[1]), [ex, ez] = N1.endAt, R = N1.trueR;
   const cam = trueTmp.fromArray(N1.trueCam);
   endObj.trueFig = L.map(([who, word, deg], i) => {
+    const a = THREE.MathUtils.degToRad(deg), px = ex + Math.sin(a) * R, pz = ez - Math.cos(a) * R;
+    const lab = document.createElement('div'); lab.className = 'tsay hidden'; lab.innerHTML = `${word}<small>${who}</small>`; el.frame.appendChild(lab);
+    if (N1.trueGlbOn) { const F = trueFigure(NS.trueGlb[i], px, pz, ex, ez, cam); F.lab = lab; g.add(F.m); return F; }
     const t = tex.clone(); t.repeat.set(1 / n, 0.5); t.offset.set(i / n, 0.5);
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5 }));
-    const a = THREE.MathUtils.degToRad(deg), px = ex + Math.sin(a) * R, pz = ez - Math.cos(a) * R;
     m.position.set(px, N1.trueSize[1] / 2, pz); m.rotation.y = Math.atan2(cam.x - px, cam.z - pz); m.updateMatrix(); m.matrixAutoUpdate = false;
-    const lab = document.createElement('div'); lab.className = 'tsay hidden'; lab.innerHTML = `${word}<small>${who}</small>`; el.frame.appendChild(lab);
-    g.add(m); return { m, t, lab, at: [px, pz] };
+    g.add(m); return { m, t, lab, at: [px, pz], h: N1.trueSize[1] };
   });
   // the warm discs under them, one draw, shown one by one (instance count)
   const warm = new THREE.MeshBasicMaterial({ color: N1.endWarmCol, transparent: true, opacity: N1.endWarmOp[0] * 0.5, blending: THREE.AdditiveBlending, depthWrite: false });
@@ -6095,7 +6155,7 @@ function trueEndStart() {
   E.yaw = Math.atan2(N1.trueCam[0] - E.x, N1.trueCam[2] - E.z); el.shotName.textContent = '';
   endScene.add(c.root, c.blob);
   endObj.crowd.count = 0; endObj.trueDisc.count = 0; endObj.tru.visible = true;
-  for (const F of endObj.trueFig) { F.m.visible = false; F.t.offset.y = 0.5; F.lab.classList.add('hidden'); }
+  for (const F of endObj.trueFig) { F.m.visible = false; if (F.t) F.t.offset.y = 0.5; else trueHands(F, 1); F.lab.classList.add('hidden'); }
   endObj.warm.position.set(E.x, 0.02, E.z); endObj.cone.position.set(E.x, 4.5, E.z); endObj.warm.updateMatrix(); endObj.cone.updateMatrix();
   E.paint0 = c.face.material.uniforms.uPaintAmt.value;
   shared.uGradeAmt.value = 0; rampU.uGradeAmt.value = 0; mwPaper(false); mwCam.up.set(0, 1, 0);
@@ -6106,7 +6166,7 @@ function trueEndStart() {
 // where each figure's words stand over his head, in the frame's pixels (when one steps in, and on resize)
 function trueSayPlace() {
   for (const F of endObj.trueFig) {
-    const v = trueTmp.set(F.at[0], N1.trueSize[1] + 0.25, F.at[1]).project(mwCam);
+    const v = trueTmp.set(F.at[0], F.h + 0.25, F.at[1]).project(mwCam);
     F.lab.style.setProperty('--x', Math.round((v.x + 1) / 2 * S.w)); F.lab.style.setProperty('--y', Math.round((1 - v.y) / 2 * S.h));
   }
 }
@@ -6143,10 +6203,15 @@ function trueIn(E) {
 function trueClapping(E, dt) {
   if (E.step === 'done') return;
   E.clapT += dt;
-  if (E.clapT < N1.trueClap) return;
-  E.clapT = 0; E.frame = 1 - E.frame;
-  for (let i = 0; i < E.said; i++) endObj.trueFig[i].t.offset.y = E.frame ? 0 : 0.5;
-  if (E.frame && E.said) { clap(); if (E.said > 2) clap(); }
+  if (E.clapT >= N1.trueClap) {
+    E.clapT = 0; E.frame = 1 - E.frame;
+    for (let i = 0; i < E.said; i++) { const F = endObj.trueFig[i]; if (F.t) F.t.offset.y = E.frame ? 0 : 0.5; }
+    if (E.frame && E.said) { clap(); if (E.said > 2) clap(); }
+  }
+  // session 58, the 3D figures: the hands close (frame 1) or open (frame 0) over trueClapMove after each beat, then hold
+  if (!N1.trueGlbOn) return;
+  const k = Math.min(1, E.clapT / N1.trueClapMove), a = E.frame ? 1 - k : k;
+  for (let i = 0; i < E.said; i++) trueHands(endObj.trueFig[i], a);
 }
 // 2: one last act, shown with no judgement: his falls in the light, the audience still, no laugh, no numbers
 function endAgain(E, c, dt) {

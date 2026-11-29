@@ -6,6 +6,7 @@
 //    with his own word and name, one set of words on screen at a time; they clap (both hand frames seen); "Thank you."; black, words gone;
 //    then Start again from night 1 gives a night 1 with the clown back in the walk scene.
 // Pictures (base64 jpeg between BEGIN FILE and END FILE): desk 1280 x 720 with the second figure speaking and at the thanks; phone portrait 390 x 844 at the thanks.
+// Session 58: the figures are 3D (N1.trueGlbOn); a figure's hands read as card frames: apart (key 1) = 0.5, together (key 0) = 0.
 // MUT=noquit sets loopExitOn false; MUT=allsay keeps every figure's words up. Ends with RESULT s57 b2 n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs');
 const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
@@ -50,7 +51,7 @@ const sample = () => {
   const labs = (O.trueFig || []).map((F) => (F.lab.classList.contains('hidden') ? '' : F.lab.innerText.replace(/\s+/g, ' ')));
   return { scene: N.NS.scene, mode: N.S.mode, step: E.step, tru: !!E.tru, said: E.said || 0, prompt: document.getElementById('prompt').textContent,
     paint: +c.face.material.uniforms.uPaintAmt.value.toFixed(3), shown: labs.filter(Boolean), vis: (O.trueFig || []).filter((F) => F.m.visible).length,
-    frames: (O.trueFig || []).slice(0, E.said || 0).map((F) => F.t.offset.y), black: document.getElementById('fade').classList.contains('black'), restart: !!document.getElementById('again1') };
+    frames: (O.trueFig || []).slice(0, E.said || 0).map((F) => (F.t ? F.t.offset.y : F.apart >= 0.99 ? 0.5 : F.apart <= 0.01 ? 0 : -1)), black: document.getElementById('fade').classList.contains('black'), restart: !!document.getElementById('again1') };
 };
 async function open(b, hash, vp) {
   const ctx = await b.newContext({ viewport: vp || { width: 1280, height: 720 } });
