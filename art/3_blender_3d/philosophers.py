@@ -86,7 +86,7 @@ def nietzsche():
     ell(flat('#1E1714'), (0, front(BC, BR, 0, 33.6, 0.5), 33.6), (0.8, 0.4, 2.2))                             # tie
     for z in (30.2, 27.0, 23.8): ell(toon('HAT'), (0, front(BC, BR, 0, z, 0.35), z), (0.7, 0.4, 0.7))        # buttons
     torus(toon('WARM_WHITE'), (0, 0, 37.6), 3.0, 0.8)                                                         # collar
-    clap_arms('HAT_BAND', 'WARM_WHITE')
+    clap_arms('HAT_BAND', None)
     HC, HR = (0, 0, 45.4), (7.4, 7.0, 8.0)
     head(HC, HR)
     ell(toon('HAT'), (0, 2.8, 49.4), (7.4, 5.6, 5.6))                                                         # hair swept back
@@ -108,11 +108,10 @@ def dazai():
     BC, BR = (0, 0, 28.6), (8.0, 5.8, 9.2)
     ell(toon('BLACK'), BC, BR)
     torus(toon('HAT_BAND'), (0, 0, 22.2), 7.6, 1.4, scale=(1, 0.74, 1))                                       # obi
-    for k in range(7):                                                                                        # the white collar's V
-        t = k / 6
-        for s in (-1, 1):
-            x, z = s * (3.4 - 3.0 * t), 37.4 - 8.4 * t
-            ell(toon('WARM_WHITE'), (x, front(BC, BR, x, z, 0.25), z), (0.9, 0.5, 0.9))
+    for s in (-1, 1):                                                                                         # the white collar's V, one band a side
+        pts = [(s * (3.4 - 3.0 * k / 6), 37.4 - 8.4 * k / 6) for k in range(7)]
+        for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+            capsule(toon('WARM_WHITE'), (x0, front(BC, BR, x0, z0, 0.2), z0), (x1, front(BC, BR, x1, z1, 0.2), z1), 0.7)
     clap_arms('BLACK', None, sleeve='BLACK')
     HC, HR = (0, 0, 45.4), (7.2, 6.8, 7.9)
     head(HC, HR)
@@ -138,7 +137,7 @@ def camus():
     ell(toon('WARM_WHITE'), (0, front(BC, BR, 0, 35.4, 0.15), 35.4), (2.0, 0.6, 2.4))                        # shirt
     ell(flat('#1E1714'), (0, front(BC, BR, 0, 35.0, 0.5), 35.0), (0.7, 0.4, 1.8))                            # tie
     for s in (-1, 1): ell(toon('OCHRE'), (s * 4.2, 0.4, 38.8), (2.6, 3.4, 3.6), rot=(0, s * -16, 0))         # collar turned up
-    clap_arms('OCHRE', 'WARM_WHITE')
+    clap_arms('OCHRE', None)
     HC, HR = (0, 0, 45.6), (7.2, 6.8, 7.9)
     head(HC, HR)
     ell(toon('BLACK'), (0, 2.2, 50.0), (7.5, 6.2, 4.8))                                                       # hair slicked back
@@ -161,8 +160,8 @@ def kierkegaard():
     for s in (-1, 1): ell(toon('BLACK'), (s * 2.6, 3.8, 15.4), (2.6, 1.3, 7.4), rot=(-8, 0, 0))              # the tails
     ell(toon('WARM_WHITE'), (0, front(BC, BR, 0, 33.4, 0.1), 33.4), (2.6, 0.6, 3.6))                         # shirt front
     torus(toon('PAINT'), (0, -0.8, 38.0), 3.2, 1.2)                                                           # high cravat
-    ell(toon('PAINT'), (0, front(BC, BR, 0, 36.4, 0.6), 36.4), (1.6, 0.8, 1.2))                              # its knot
-    clap_arms('BLACK', 'WARM_WHITE')
+    ell(toon('PAINT'), (0, -3.8, 38.0), (1.3, 0.7, 1.0))                                                      # its knot, at the throat
+    clap_arms('BLACK', None)
     cyl(toon('HAT'), (9.2, -6.0, 15.4), 0.55, 24.0)                                                           # the cane, hung from his left forearm
     ell(toon('SILVER'), (9.2, -6.0, 27.8), (1.0, 1.0, 1.0))                                                   # its knob
     HC, HR = (0, -1.4, 45.0), (7.2, 6.8, 7.9)                                                                 # head carried forward
@@ -185,9 +184,9 @@ def zhuangzi():
     BC, BR = (0, 0, 28.6), (8.0, 6.0, 9.2)
     ell(toon('SILVER'), BC, BR)
     torus(toon('HAT_BAND'), (0, 0, 22.0), 8.2, 1.2, scale=(1, 0.78, 1))                                       # sash
-    for k in range(9):                                                                                        # crossed collar: his right over left
-        t = k / 8; x, z = 4.2 - 7.0 * t, 37.6 - 12.4 * t
-        ell(toon('BLACK'), (x, front(BC, BR, x, z, 0.25), z), (1.0, 0.5, 1.0))
+    pts = [(4.2 - 7.0 * k / 8, 37.6 - 12.4 * k / 8) for k in range(9)]                                         # crossed collar: his right over left
+    for (x0, z0), (x1, z1) in zip(pts, pts[1:]):                                                              # one band, not beads
+        capsule(toon('BLACK'), (x0, front(BC, BR, x0, z0, 0.2), z0), (x1, front(BC, BR, x1, z1, 0.2), z1), 0.75)
     clap_arms('SILVER', None, sleeve='SILVER')
     HC, HR = (0, 0, 45.4), (7.2, 6.8, 7.9)
     head(HC, HR)
