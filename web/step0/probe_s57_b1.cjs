@@ -7,6 +7,7 @@
 //    Start again from night 1 clears the run.
 // B  the loop named on the end card of a lost night 7, with the count of his falls (N1.loopOn, N1.loopLines): Falls 1, then 2 after a retry,
 //    kept over a reload of the page (the run's f), never on nights 1-6, cleared by Start again from night 1. No cap: the retry button stays.
+//    Session 57 batch 2 (owner 29 Nov 22:48 "must read as quit job"): the sentence names the job; this check follows it (rule 18).
 // C  his thought after the whiteface's lines changes every night (N1.wfMindNights, 7 different pairs; night 1 is the owner's words): nights 1, 2, 7
 //    played to the corridor stop, the thought bubble shows that night's pair.
 // MUT=retry puts the old retry back (nightGo(runNow)); MUT=noloop sets loopOn false; MUT=onemind shows night 1's thought every night.
@@ -94,7 +95,7 @@ const walkUp = ([x, y0, y1]) => new Promise((res) => {
     const { ctx, pg, errs: e } = await open(b, '#n=7&m=1&s=3&b=&t=&lo=0&sp=');
     try {
       const cfg = await pg.evaluate(() => { const N1 = window.__night.N1; return { buy: N1.shop[0].id, lines: N1.loopLines || null, on: !!N1.loopOn }; });
-      const sentence = 'The choice is his: find the strength to quit, or silently go on.';
+      const sentence = 'The choice is his: find the strength to quit the job, or silently go on.';
       const c1 = await pg.evaluate(loseNight, [5, cfg.buy]);
       report(c1.retry, 'lost night 7: the end card keeps "Try the last night again" (no cap)', c1);
       report(/Falls: 1\b/.test(c1.text) && c1.text.includes(sentence) && c1.text.includes('The last night will come again.'), 'lost night 7: the end card names the loop, Falls: 1 and the owner\'s sentence', { text: c1.text.slice(0, 300) });
