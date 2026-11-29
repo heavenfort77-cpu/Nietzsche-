@@ -1294,6 +1294,9 @@ const N1 = Object.freeze({
   // the smile (lead's numbers): its corners' x (+-, m from the room's middle), the corners' z and the middle's z (m from the middle, + toward the camera), how many
   // door spots after his start (the last is the way on), how near he comes before the door moves on (m), how long it is gone between spots (s)
   voidSmileArc: { x: 3.6, zEnd: -2.2, zMid: 1.4, spots: 4, near: 1.1, gap: 0.35 },
+  // at the way on, the smile is shown whole for a beat before the cut (no time passes for the figures, the toll or the gnaw): how long (s), the camera's spot
+  // (offset from the room's middle, m), where it looks (x, z offset) and its field of view (degrees); secs 0 = straight through, no beat
+  voidSmileShow: { secs: 1.8, cam: [0, 12, 6.5], look: [0, -0.4], fov: 34 },
   // the figures' starts with the smile on (offsets like voidRoom.foes), each at least 2.5 m from his corner and off the smile's first stretch
   voidSmileFoes: { shame: [0, -1.6], whisper: [-1.0, -3.6], stare: [2.6, -3.4], sergeant: [3.6, 0.8], weigher: [-3.0, 1.4], neighbour: [1.2, -3.8], double: [-2.2, -3.8] },
   // paper (background, fog, the fill of everyone in it), pencil (outlines, the line, the shards), the figures' outline width m
@@ -5773,7 +5776,7 @@ function mwBuildRoute() {
 // into the route's current space: its fixed camera spot, his start, and its group (the corridor's come out of the glass as he walks)
 function mwEnterLeg(M) {
   const leg = M.route[M.leg], next = M.route[M.leg + 1];
-  M.space = leg.style; M.group = leg.group; M.fall = null; M.smile = null;
+  M.space = leg.style; M.group = leg.group; M.fall = null; M.smile = null; M.reveal = 0;
   mwGrade(leg.style);
   if (leg.style === 'corridor') {
     M.x = N1.mwCorStart[0]; M.z = N1.mwCorStart[1]; M.yaw = Math.PI; M.lookX = M.x * 0.5; M.lookZ = (M.z + N1.mwCorDoor) / 2;
@@ -6225,6 +6228,8 @@ function updateMW(dt) {
   const M = NS.mw;
   // the photograph's flash freezes the frame: no game time passes, the white sheet fades when it ends
   if (M.freezeT > 0) { M.freezeT -= dt; if (M.freezeT <= 0) el.flash.classList.remove('on'); return; }
+  // owner 29 Nov 09:32: the white room's smile shown whole for a beat at the way on (N1.voidSmileShow): only the camera moves, then the cut
+  if (M.reveal > 0) { M.reveal -= dt; mwCamera(M, dt); if (M.reveal <= 0 && !M.cutting) mwCut(); return; }
   M.t += dt; if (M.cd > 0) M.cd -= dt;
   mwU.uTime.value += dt;
   mwClown(M, dt);
@@ -6293,7 +6298,9 @@ function mwClown(M, dt) {
     if (rr > V.r) { M.x = V.at[0] + ox * V.r / rr; M.z = V.at[1] + oz * V.r / rr; }
     if (M.smile) voidSmileStep(M, dt);
     const d = voidDoor(M), out = !M.smile || (M.smile.i === M.smile.spots.length - 1 && M.smile.gapT <= 0);
-    if (out && M.open && !M.cutting && Math.abs(M.x - V.at[0] - d[0]) < V.doorW && M.z <= V.at[1] + d[1] + 0.5) mwCut();
+    if (out && M.open && !M.cutting && Math.abs(M.x - V.at[0] - d[0]) < V.doorW && M.z <= V.at[1] + d[1] + 0.5) {
+      if (M.smile && N1.voidSmileShow.secs > 0 && !M.smile.shown) { M.smile.shown = true; M.reveal = N1.voidSmileShow.secs; } else mwCut();
+    }
   } else { const rr = Math.hypot(M.x, M.z); if (rr > N1.mwRadius) { M.x *= N1.mwRadius / rr; M.z *= N1.mwRadius / rr; } }
   M.still = moving || M.fall || M.slapT > 0 ? 0 : M.still + dt;
   M.isStill = M.still > N1.stillAfter; M.isMoving = moving;
@@ -6535,11 +6542,14 @@ function mwRoomOpen(M, alive) {
 function mwCamera(M, dt) {
   const k = 1 - Math.exp(-N1.mwCamLerp * dt), cor = M.space === 'corridor', B = boxRoom(M.space);
   // the box rooms are one fixed shot each: aim and field of view never move
-  const tx = B ? B.at[0] : cor ? M.x * 0.5 : M.x, tz = B ? B.at[1] : cor ? (M.z + N1.mwCorDoor) / 2 : M.z;
+  const W = M.reveal > 0 ? N1.voidSmileShow : null, V = N1.voidRoom;
+  // the smile's beat: the camera rises from its spot and looks at the whole drawn line (no new objects: the position is eased in place)
+  if (W) { mwCam.position.x += (V.at[0] + W.cam[0] - mwCam.position.x) * k; mwCam.position.y += (W.cam[1] - mwCam.position.y) * k; mwCam.position.z += (V.at[1] + W.cam[2] - mwCam.position.z) * k; }
+  const tx = W ? V.at[0] + W.look[0] : B ? B.at[0] : cor ? M.x * 0.5 : M.x, tz = W ? V.at[1] + W.look[1] : B ? B.at[1] : cor ? (M.z + N1.mwCorDoor) / 2 : M.z;
   M.lookX += (tx - M.lookX) * k; M.lookZ += (tz - M.lookZ) * k;
   mwTmp.look.set(M.lookX, B ? B.lookH : cor ? N1.mwCorLookH : N1.mwLookH, M.lookZ);
   const cd = mwCam.position.distanceTo(mwTmp.look);
-  const fov = B ? B.fov : cor ? N1.mwCorFov : THREE.MathUtils.clamp(2 * THREE.MathUtils.radToDeg(Math.atan(N1.mwFrame / cd)), N1.mwFovMin, N1.mwFovMax);
+  const fov = W ? W.fov : B ? B.fov : cor ? N1.mwCorFov : THREE.MathUtils.clamp(2 * THREE.MathUtils.radToDeg(Math.atan(N1.mwFrame / cd)), N1.mwFovMin, N1.mwFovMax);
   M.fovNow += (fov - M.fovNow) * k;
   if (Math.abs(mwCam.fov - M.fovNow) > 0.01) { mwCam.fov = M.fovNow; mwCam.updateProjectionMatrix(); }
   mwCam.lookAt(mwTmp.look);

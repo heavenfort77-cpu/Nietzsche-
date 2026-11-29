@@ -80,9 +80,13 @@ const line = () => {
   const zAt = (x0) => { const near = pts.filter((p) => Math.abs(p[0] - x0) < 0.4); return near.length ? near.reduce((a, p) => a + p[1], 0) / near.length : null; };
   const zl = zAt(minX + 0.3), zm = zAt((minX + maxX) / 2), zr = zAt(maxX - 0.3);
   report(maxX - minX > 6 && zm !== null && zm - zl > 2 && zm - zr > 2, 'the white: the pencil line he left is a smile (its middle at least 2 m nearer the camera than both ends)', { strokes: pts.length, minX: +minX.toFixed(2), maxX: +maxX.toFixed(2), zl: zl && +zl.toFixed(2), zm: zm && +zm.toFixed(2), zr: zr && +zr.toFixed(2) });
+  const w5 = await pg.evaluate(walkTo, [sp[3][0], sp[3][1] + 0.45]);
+  // the smile's beat at the way on: the camera rises and frames the whole line, no game time passes for the room, then the cut
+  const bt = await pg.evaluate(() => { const N = window.__night, M = N.NS.mw, t0 = M.t; for (let i = 0; i < 90; i++) N.stepFrame(1 / 60); return { reveal: +(M.reveal || 0).toFixed(2), camY: +N.mwCam.position.y.toFixed(2), fov: +N.mwCam.fov.toFixed(1), tMoved: +(M.t - t0).toFixed(3), cut: !!M.cutting }; });
   const shot = (await pg.screenshot({ type: 'jpeg', quality: 80, timeout: 150000 })).toString('base64');
-  const w5 = await pg.evaluate(walkTo, [sp[3][0], sp[3][1] - 0.1]);
-  report(w5.cut, 'the white: at the far corner the door stays and leads on', { w4: w4.seen, w5 });
+  const bt2 = await pg.evaluate(() => { const N = window.__night, M = N.NS.mw; for (let i = 0; i < 60; i++) N.stepFrame(1 / 60); return { cut: !!M.cutting, space: M.space }; });
+  report(bt.reveal > 0 && bt.camY > 10 && bt.tMoved === 0 && !bt.cut, 'the white: at the way on the smile is shown whole for a beat (camera up, no game time for the room)', { w5, bt });
+  report(bt2.cut || bt2.space !== 'void', 'the white: after the beat the door leads on', { w4: w4.seen, bt2 });
 
   // the escape's guard by the way on
   const e1 = await pg.evaluate(into, [0, true]);
