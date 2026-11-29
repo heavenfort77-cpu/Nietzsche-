@@ -105,7 +105,7 @@ async function open(b, hash) {
       await pg.click('#wfBub #wfGo');
       const back = await pg.evaluate(() => ({ scene: window.__night.NS.scene, running: window.__night.S.running, hold: window.__night.NS.wfHold, bub: !document.getElementById('wfBub').classList.contains('hidden') }));
       await pg.waitForFunction(() => !window.__night.NS.wf, null, { timeout: 15000 }).catch(() => {});
-      const home = await pg.evaluate(() => { const N = window.__night, p = N.S.data.performers.find((q) => q.name === 'whiteface'), c = N.chars.whiteface.root.position; return { gone: !N.NS.wf, off: +Math.hypot(c.x - p.at[0], -c.z - p.at[1]).toFixed(2), minD: +window.__s48.minD.toFixed(2) }; });
+      const home = await pg.evaluate(() => { const N = window.__night, p = N.S.data.performers.find((q) => q.name === 'whiteface'), at = N.N1.wfAt || p.at, c = N.chars.whiteface.root.position; return { gone: !N.NS.wf, off: +Math.hypot(c.x - at[0], -c.z - at[1]).toFixed(2), minD: +window.__s48.minD.toFixed(2) }; });
       report(back.scene === 'walk' && back.running && !back.hold && !back.bub && home.gone && home.off < 0.1 && home.minD >= s.need, `whiteface: night ${n}, Keep walking: he walks on, it goes back to its place without touching him`, { back, home });
     } catch (x) { report(false, `night ${n}: run`, String(x).slice(0, 200)); }
     errs.push(...e); await ctx.close();

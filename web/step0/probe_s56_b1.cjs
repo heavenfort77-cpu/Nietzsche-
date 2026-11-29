@@ -39,7 +39,7 @@ const MUTS = {
 };
 const BUB = [["max-width: min(46vw, 190px); box-sizing: border-box; background: #1e1714f0; color: #f3ead9; padding: 2px 7px; border-radius: 4px; font-size: 12px; line-height: 1.25;", "max-width: min(64vw, 260px); box-sizing: border-box; background: #1e1714f0; color: #f3ead9; padding: 3px 9px; border-radius: 4px; font-size: 14px; line-height: 1.3;"],
   ["max-width: min(52vw, 200px); background: #f3ead9; color: #1e1714; padding: 5px 10px 6px; font-size: 12px; line-height: 1.3;", "max-width: min(82%, 340px); background: #f3ead9; color: #1e1714; padding: 9px 14px 10px; font-size: 15px; line-height: 1.4;"],
-  ["@media (pointer: fine) { #wfBub button { min-height: 26px; } }", ""], ["if (W.side !== 2) x = W.side", "if (false) x = W.side"]];
+  ["@media (pointer: fine) { #wfBub button { min-height: 26px; } }", ""], ["if (W.side !== 2) x = W.side", "if (false) x = W.side"], ["W.under = (window.innerHeight", "W.under = false && (window.innerHeight"]];
 MUTS.off.push(...BUB); MUTS.oldbub.push(...BUB);
 const MUT = process.env.MUT || '';
 if (MUT && !MUTS[MUT]) { console.log('FAIL unknown MUT ' + MUT); process.exit(1); }
@@ -69,7 +69,9 @@ const boxes = () => {
   const N = window.__night, S = N.S, cam = window.__walkTest.camera, b = document.getElementById('wfBub'), q = document.getElementById('gl').getBoundingClientRect();
   const scr = (root, h) => { let l = 1e9, r = -1e9, t = 1e9, bo = -1e9; for (const dx of [-0.28, 0.28]) for (const dy of [0, h]) { const v = root.position.clone(); v.x += dx; v.y += dy; v.project(cam); const x = (v.x + 1) / 2 * S.w, y = (1 - v.y) / 2 * S.h; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); bo = Math.max(bo, y); } return { l: Math.round(l), r: Math.round(r), t: Math.round(t), b: Math.round(bo) }; };
   const br = b.getBoundingClientRect(), bub = { l: Math.round(br.left - q.left), r: Math.round(br.right - q.left), t: Math.round(br.top - q.top), b: Math.round(br.bottom - q.top) };
-  const area = +(100 * br.width * br.height / (q.width * q.height)).toFixed(2);
+  // the part of the bubble inside the picture
+  const ix = Math.max(0, Math.min(br.right, q.right) - Math.max(br.left, q.left)), iy = Math.max(0, Math.min(br.bottom, q.bottom) - Math.max(br.top, q.top));
+  const area = +(100 * ix * iy / (q.width * q.height)).toFixed(2);
   return { shown: !b.classList.contains('hidden') && br.width > 0, think: b.classList.contains('think'), text: b.innerText.slice(0, 80), area, bub, clown: scr(N.chars.clown.root, N.NS.clownH), wf: scr(N.chars.whiteface.root, N.NS.wfH || 1.8), pic: [Math.round(q.width), Math.round(q.height)] };
 };
 const over = (a, c) => a.l < c.r && a.r > c.l && a.t < c.b && a.b > c.t;

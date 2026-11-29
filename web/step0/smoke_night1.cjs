@@ -59,7 +59,7 @@ const MUTS = {
   lightlose: ['night1.html', 'lightChase: 2.5, lightLose: 1.5,', 'lightChase: 99, lightLose: 1.5,'],
   belong: ['night1.html', 'belongThought: true,', 'belongThought: false,'],
   // owner 24 Nov 17:28: unseen crew hidden, LOD, dispose
-  unseen: ['night1.html', "crewHide: { corridor: ['rigger', 'stagehand'],", "crewHide: { corridor: [],"],
+  unseen: ['night1.html', "crewHide: { corridor: ['rigger'],", "crewHide: { corridor: [],"],
   hideseen: ['night1.html', "wings: ['child'],", "wings: ['child', 'rigger'],"],
   lodfar: ['night1.html', 'lodFar: 8,', 'lodFar: 99,'],
   nofree: ['night1.html', 'freeAfterWalk: true,', 'freeAfterWalk: false,'],

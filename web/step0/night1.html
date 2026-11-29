@@ -124,6 +124,7 @@
   #wfBub.think { transform: translate(calc(var(--x, 0) * 1px - 50%), calc(var(--y, 0) * 1px - 100% - 10px)); max-width: min(52vw, 200px); background: #f3ead9; color: #1e1714; padding: 5px 10px 6px; font-size: 12px; line-height: 1.3; text-align: left; box-shadow: 0 2px 8px #0008; font-style: italic; border-radius: 18px; }
   #wfBub.think p { margin: 1px 0; }
   #wfBub.think button { margin: 4px 0 0 auto; }
+  #wfBub.below.think::after { display: none; }
   #wfBub.think::after { content: ''; position: absolute; left: var(--tail, 50%); width: 9px; height: 9px; border-radius: 50%; background: #f3ead9; bottom: -11px; margin-left: -5px; box-shadow: 5px 8px 0 -2px #f3ead9; }
   /* panel F and 22 Nov b item 1: one note per act on the board (the card's own size, at least 44 px); a tap opens it as a parchment */
   #boardActs { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
@@ -897,8 +898,8 @@ const N1 = Object.freeze({
   // owner 24 Nov 17:28 ("THREE.LOD"): crew farther than this (m) from the camera draw their far body (<id>_far.glb, tools/cast_lod.mjs, 25% of the triangles)
   lodFar: 8,
   // owner 24 Nov 17:28 ("what is not shown don't render"): crew drawn on no pixel of a walk shot are hidden in it (session 33 pixel probe; smoke step "not drawn")
-  // session 56: the stagehand stands in the wings now (N1.crew), so he is drawn there and hidden in the corridor (lead's guess from the whiteface's old place; the smoke's pixel step decides)
-  crewHide: { corridor: ['rigger', 'stagehand'], wings: ['child'], entrance: ['stagehand', 'rigger', 'props_girl'] },
+  // session 56: the stagehand stands in the wings now (N1.crew): drawn there, and seen from the corridor too (probe run 148, smoke: 70 px on desk)
+  crewHide: { corridor: ['rigger'], wings: ['child'], entrance: ['stagehand', 'rigger', 'props_girl'] },
   // session 42 (F48, stranger steps 32-33 "a giant fist"): crew standing outside a shot's zone whose body is cut by the frame edge (a hand with no body) are hidden in it;
   // a hidden crew member offers no gold button. Measured by probe_s42_stranger.cjs on desk, phone and landscape, out and back
   crewCut: { entrance: ['strongman'] },
@@ -4490,8 +4491,19 @@ function wfBubHits(x, y, w, h) { return x + w / 2 > WF_R.l && x - w / 2 < WF_R.r
 function wfBubPlace() {
   const W = NS.wf, me = W.who === 'clown';
   // read on show and after a resize only (DOM size and the other's box)
-  if (W.sw !== S.w || W.sh !== S.h) { W.sw = S.w; W.sh = S.h; W.bw = el.wfBub.offsetWidth; W.bh = el.wfBub.offsetHeight; W.bx = -1; W.side = 0; wfOtherBox(me ? W.p.c.root : chars.clown.root); }
+  if (W.sw !== S.w || W.sh !== S.h) {
+    W.sw = S.w; W.sh = S.h; W.bw = el.wfBub.offsetWidth; W.bh = el.wfBub.offsetHeight; W.bx = -1; W.side = 0; wfOtherBox(me ? W.p.c.root : chars.clown.root);
+    // a short picture with dark screen under it (phone portrait): the bubble goes under the picture, over the speaker's x, and covers nothing in it
+    W.under = (window.innerHeight - S.h) / 2 >= W.bh + N1.wfBubGap * 2;
+    el.wfBub.classList.toggle('below', W.under);
+  }
   const half = W.bw / 2 + 8;
+  if (W.under) {
+    tmp.set(me ? S.x : W.p.x, 0, me ? -S.y : -W.p.y).project(camera);
+    const ux = Math.round(Math.min(S.w - half, Math.max(half, (tmp.x + 1) / 2 * S.w))), uy = S.h + N1.wfBubGap + W.bh + (me ? 10 : 0);
+    if (ux !== W.bx || uy !== W.by) { W.bx = ux; W.by = uy; el.wfBub.style.setProperty('--x', ux); el.wfBub.style.setProperty('--y', uy); }
+    return;
+  }
   tmp.set(me ? S.x : W.p.x, (me ? NS.clownH + N1.wfThinkUp : NS.wfH + N1.wfBubUp), me ? -S.y : -W.p.y).project(camera);
   let x = Math.min(S.w - half, Math.max(half, (tmp.x + 1) / 2 * S.w));
   const y = Math.round(Math.max(W.bh + 24, (1 - tmp.y) / 2 * S.h));

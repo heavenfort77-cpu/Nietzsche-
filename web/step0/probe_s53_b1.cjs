@@ -78,7 +78,8 @@ async function open(b, hash) {
   const { ctx, pg, errs: e } = await open(b, '');
   try {
     await toCorridor(pg);
-    const cable = await pg.evaluate(() => window.__night.N1.cableY);
+    // session 56: the stop moved into the corridor (N1.wfLine); 'cable' is kept 0.9 m short of the line so the walk below still crosses it
+    const cable = await pg.evaluate(() => window.__night.N1.wfLine - 0.9);
     const w = await pg.evaluate(walk, [cable + 0.3, cable + 2.2]);
     if (w.scene !== 'wf') throw new Error('whiteface did not stop him: ' + w.scene);
     await pg.waitForFunction(() => window.__night.NS.wf && window.__night.NS.wf.phase === 'say', null, { timeout: 15000 });
