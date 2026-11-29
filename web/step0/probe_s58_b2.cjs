@@ -103,6 +103,20 @@ const tone = () => { const N = window.__night, E = N.NS.end || {}, F = (N.endObj
         return { n, lods, bad };
       });
       report(r.n > 50 && r.lods >= 5 && r.bad.length === 0, 'F65: every textured mesh in the scenes and cast has a uv attribute, each LOD level included', { meshes: r.n, lods: r.lods, bad: r.bad.slice(0, 8), badN: r.bad.length });
+      // pictures (owner 07:33 "rigger hair is also lost"): the five crew in a row, the far bodies forced, then the near ones, same camera
+      for (const lvl of ['far', 'near']) {
+        const url = await pg.evaluate((lvl) => {
+          const N = window.__night, R = window.__walkTest.renderer, ids = N.N1.crew.map((c) => c.id).filter((id) => N.cast[id]);
+          N.S.running = false;
+          const sc = window.__row || (window.__row = new N.scenes.walk.constructor()), cam = window.__rowCam || (window.__rowCam = N.mwCam.clone());
+          ids.forEach((id, i) => { const o = N.cast[id]; sc.add(o); o.visible = true; o.position.set((i - (ids.length - 1) / 2) * 1.5, 0, 0); o.rotation.set(0, 0, 0); o.traverse((m) => { m.visible = true; if (m.isLOD) { m.autoUpdate = true; m.levels[1].distance = lvl === 'far' ? 0 : 1e9; } m.updateMatrix(); }); });
+          cam.fov = 32; cam.aspect = R.domElement.width / R.domElement.height; cam.updateProjectionMatrix(); cam.position.set(0, 1.0, 7.5); cam.up.set(0, 1, 0); cam.lookAt(0, 0.95, 0); cam.updateMatrixWorld();
+          sc.updateMatrixWorld(true);
+          R.setRenderTarget(null); R.setClearColor(0x2a2422, 1); R.clear(); R.render(sc, cam);
+          return R.domElement.toDataURL('image/jpeg', 0.85);
+        }, lvl);
+        const j = url.split(',')[1]; console.log(`BEGIN FILE s58-b2-crew-${lvl}.jpg ${Buffer.from(j, 'base64').length}`); console.log(j.replace(/(.{1000})/g, '$1\n')); console.log('END FILE');
+      }
     } catch (x) { report(false, 'F65 run', String(x).slice(0, 200)); }
     errs.push(...e); await ctx.close();
   }
@@ -115,7 +129,7 @@ const tone = () => { const N = window.__night, E = N.NS.end || {}, F = (N.endObj
       await pg.waitForFunction(() => { const M = window.__night.NS.mw; return M && !M.cutting && window.__night.S.mode === 'mw'; }, null, { timeout: 60000 });
       const own = !tag.includes('not');
       const go = async (how) => {
-        const p0 = await pg.evaluate(() => { const M = window.__night.NS.mw; window.__night.input.kx = 0; window.__night.input.ky = 0; M.x = 0; M.z = 2.5; M.yaw = Math.PI; M.fall = null; M.dash = null; M.dashCd = 0; return [M.x, M.z, M.laughs]; });
+        const p0 = await pg.evaluate(() => { const M = window.__night.NS.mw; window.__night.input.kx = 0; window.__night.input.ky = 0; window.__home = window.__home || [M.x, M.z, M.yaw]; [M.x, M.z, M.yaw] = window.__home; M.fall = null; M.dash = null; M.dashCd = 0; return [M.x, M.z, M.laughs]; });
         if (how === 'Shift') { await pg.keyboard.down('ShiftLeft'); await pg.keyboard.up('ShiftLeft'); }
         else await pg.evaluate((id) => { const el = document.getElementById(id); if (el && el.offsetParent) el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); }, how);
         await pg.waitForFunction((t) => { const M = window.__night.NS.mw; window.__t0 = window.__t0 ?? M.t; if (M.t - window.__t0 >= t) { window.__t0 = undefined; return true; } return false; }, 0.8, { timeout: 120000 });
@@ -128,7 +142,7 @@ const tone = () => { const N = window.__night, E = N.NS.end || {}, F = (N.endObj
         const f = await go('padFall'); report(f.moved >= cfg.fall.dist * 0.85 && f.moved < (cfg.dash ? cfg.dash.dist * 0.85 : 99), `F66 ${tag}: the Drop pad moves him the drop's length`, { f, want: cfg.fall.dist });
       } else if (own) {
         const d = await go('Shift'); report(!!cfg.dash && d.moved >= cfg.dash.dist * 0.85, `F66 ${tag}: Shift carries him the dash's length`, { d, want: cfg.dash && cfg.dash.dist });
-        const d2 = await pg.evaluate(() => { const M = window.__night.NS.mw; M.x = 0; M.z = 2.5; const p = [M.x, M.z]; window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ShiftLeft', bubbles: true })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft', bubbles: true })); return { again: !!M.dash, cd: M.dashCd }; });
+        const d2 = await pg.evaluate(() => { const M = window.__night.NS.mw; [M.x, M.z, M.yaw] = window.__home; window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ShiftLeft', bubbles: true })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft', bubbles: true })); return { again: !!M.dash, cd: M.dashCd }; });
         report(!d2.again || d2.cd > 0, `F66 ${tag}: the dash has its wait before the next`, d2);
       } else {
         const d = await go('Shift'); report(d.moved < 0.3 && !cfg.pad, `F66 ${tag}: no dash and no pad`, { d, pad: cfg.pad });

@@ -36,9 +36,10 @@ for (const sem of prim.listSemantics()) {
   kept[sem] = { type: a.getArray().constructor, norm: a.getNormalized() };
   a.setArray(f).setNormalized(false);
 }
+// F65: the textures go, the uv set stays (keepAttributes below): the page draws this body with the near body's textured material
 for (const t of root.listTextures()) t.dispose();
 for (const a of root.listAnimations()) a.dispose();
-await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: RATIO, error: ERROR }), prune({ keepLeaves: true }));
+await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: RATIO, error: ERROR }), prune({ keepLeaves: true, keepAttributes: true }));
 const after = prim.getIndices().getCount() / 3;
 
 const LIM = { Int8Array: 127, Uint8Array: 255, Int16Array: 32767, Uint16Array: 65535 };
@@ -57,5 +58,6 @@ for (const sem of prim.listSemantics()) {
   a.setArray(dst).setNormalized(q.norm);
 }
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+if (!prim.getAttribute('TEXCOORD_0')) throw new Error('F65: the far body lost its uv set: ' + outPath);
 await io.write(outPath, doc);
 console.log(`${outPath}: body ${before} -> ${after} triangles (ratio ${RATIO})`);

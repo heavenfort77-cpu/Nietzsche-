@@ -239,7 +239,7 @@
 <button id="fallBtn" class="hidden">Fall</button>
 <div id="pauseCard" class="card hidden"><h2>Paused</h2><table id="pauseList"></table><button id="resumeBtn">Resume</button></div>
 <button id="fsBtn" class="hidden" aria-label="Full screen">Full screen</button>
-<div id="pads" class="hidden"><button id="padSlap">SLAP</button><button id="padPie">PIE</button><button id="padFall">DODGE</button></div>
+<div id="pads" class="hidden"><button id="padSlap">SLAP</button><button id="padPie">PIE</button><button id="padFall">DODGE</button><button id="padDash" class="hidden">DASH</button></div>
 <div id="gnaw"></div>
 <div id="flash"></div>
 <div id="fog">The Mirror</div>
@@ -783,6 +783,8 @@ const CONFIG = Object.freeze({
     pie: { keys: ['KeyK'], mouse: [2], label: 'Throw a pie' },
     // owner 23 Nov 06:22 item 5 ("the first fall should be name as dodge but keep the animation"): the one name the player reads for the Mirror pratfall (pause card, pad, key hint); 'Pratfall' switches it back; the action id, animation and sound are unchanged
     fall: { keys: ['Space'], mouse: [], label: 'Drop' },
+    // F66: the dash he bought at the mirror (only when owned)
+    dash: { keys: ['ShiftLeft', 'ShiftRight'], mouse: [], label: 'Dash' },
     // session 36: the live fall act's press (the same keys as the corridor's gold button: the trips there are its rehearsal)
     drop: { keys: ['KeyE', 'Space', 'Enter'], mouse: [], label: 'Fall (in the light, on the crash)' },
     // session 24 batch 3: the ending's two worded buttons
@@ -795,7 +797,7 @@ const CONFIG = Object.freeze({
   bindScenes: {
     title: ['confirm'], paint: ['confirm', 'pause'], walk: ['up', 'down', 'left', 'right', 'interact', 'pause'], room: ['turnL', 'turnR', 'sit', 'pause'],
     board: ['act1', 'act2', 'act3', 'act4', 'act5', 'pause'], note: ['confirm', 'back'], rehearse: ['back'], mirror: ['press', 'pause'], act: ['up', 'down', 'left', 'right', 'drop', 'pause'], small: ['confirm', 'pause'],
-    mw: ['up', 'down', 'left', 'right', 'slap', 'pie', 'fall', 'pause'], ending: ['quit', 'again', 'lastFall', 'pause'],
+    mw: ['up', 'down', 'left', 'right', 'slap', 'pie', 'fall', 'dash', 'pause'], ending: ['quit', 'again', 'lastFall', 'pause'],
   },
   // idle and walk blend time, s
   blend: 0.2,
@@ -1252,6 +1254,9 @@ const N1 = Object.freeze({
   slap: { cost: 2, reach: 1.6, dot: 0.3, dmg: 1, cd: 0.45 },
   pie: { cost: 3, speed: 9, range: 8, hitR: 0.7, dmg: 2, cd: 0.5 },
   fall: { cost: 1, dist: 2.0, secs: 0.45 },
+  // F66 (owner 30 Nov 07:28 "mirror(dash) don't work"): the shop's "Dash (Mirror)" is his dash in the Mirror World once bought (GDD: a dash you buy is
+  // a dash the Performer gets). Lead's values: it carries him dist m in secs s on his feet (he can still be hit, unlike the Drop), free, then waits cd s
+  dash: { dist: 3.2, secs: 0.22, cd: 1.6 },
   // still = no input for this long, s
   stillAfter: 0.25,
   // the insecurities (constructs): height m, hit points, shards dropped, start (x, z)
@@ -1873,7 +1878,7 @@ const el = {
   mwHud: document.getElementById('mwHud'), mwTip: document.getElementById('mwTip'), pads: document.getElementById('pads'), fog: document.getElementById('fog'), gnaw: document.getElementById('gnaw'),
   curtain: document.getElementById('curtain'), start: document.getElementById('start'), loadState: document.getElementById('loadState'), logo: document.getElementById('logo'),
   boardActs: document.getElementById('boardActs'), boardActBtns: [],
-  padSlap: document.getElementById('padSlap'), padPie: document.getElementById('padPie'), padFall: document.getElementById('padFall'),
+  padSlap: document.getElementById('padSlap'), padPie: document.getElementById('padPie'), padFall: document.getElementById('padFall'), padDash: document.getElementById('padDash'),
   fallGoal: document.getElementById('fallGoal'), fallCap: document.getElementById('fallCap'), fallCall: document.getElementById('fallCall'), fallBtn: document.getElementById('fallBtn'),
 };
 // session 55: stencil on, for the hall's reflections (H1): drawn only inside the glass
@@ -5195,7 +5200,7 @@ function pauseGame() {
   if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
   if (NS.audio && NS.audio.state === 'running') NS.audio.suspend().catch(() => {});
   musicHold(true);
-  const sc = bindScene(), rows = CONFIG.bindScenes[sc].filter((a) => a !== 'pause' && !(/^act\d$/.test(a) && Number(a.slice(3)) > NS.acts.length)).map((a) => `<tr><td>${CONFIG.binds[a].label}</td><td>${keyLabel(a, true)}</td></tr>`).join('');
+  const sc = bindScene(), rows = CONFIG.bindScenes[sc].filter((a) => a !== 'pause' && !(a === 'dash' && !dashOwned()) && !(/^act\d$/.test(a) && Number(a.slice(3)) > NS.acts.length)).map((a) => `<tr><td>${CONFIG.binds[a].label}</td><td>${keyLabel(a, true)}</td></tr>`).join('');
   // session 38 (cold players): a phone sees no key names, and the card repeats the goal line
   const goal = N1.goalLines && NS.goalKey ? `<tr><td colspan="2"><b>${N1.goalText[NS.goalKey]}</b></td></tr>` : '';
   el.pauseList.innerHTML = goal + (NS.touch ? `<tr><td colspan="2">${N1.pauseTouch}</td></tr>` : rows + `<tr><td>${CONFIG.binds.pause.label}</td><td>${keyLabel('pause')}</td></tr>`);
@@ -5237,6 +5242,7 @@ function n1Key(e) {
     if (bound('slap', e.code)) { gag('slap', null); return true; }
     if (bound('pie', e.code)) { gag('pie', null); return true; }
     if (bound('fall', e.code)) { pratfall(); return true; }
+    if (bound('dash', e.code)) { dash(); return true; }
     return false;
   }
   if (S.room && S.roomView === 'mirror' && bound('sit', e.code)) { el.sit.click(); return true; }
@@ -5270,6 +5276,7 @@ function aimMouse(e) {
 el.padSlap.addEventListener('pointerdown', (e) => { e.preventDefault(); gag('slap', null); });
 el.padPie.addEventListener('pointerdown', (e) => { e.preventDefault(); gag('pie', null); });
 el.padFall.addEventListener('pointerdown', (e) => { e.preventDefault(); pratfall(); });
+el.padDash.addEventListener('pointerdown', (e) => { e.preventDefault(); dash(); });
 el.fallBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); audio(); fallPress(e.timeStamp); });
 
 // ----- Mirror World: the ring relit cold, fixed-spot turning camera, the insecurities -----
@@ -6024,6 +6031,8 @@ function endLight() {
   if (!N1.endPaintStays) c.face.material.uniforms.uPaintAmt.value = 0;
   E.lamp = N1.endLampStays ? foes.find((f) => f.kind === 'light' && f.dark) || null : null;
   if (E.lamp) { endScene.add(E.lamp.root, pool.glint); E.lamp.clickT = 0; }
+  // F64: the endings set their own gloom (the mirror shop before the end card leaves it at 1)
+  setGloom(0);
   shared.uGradeAmt.value = 0; rampU.uGradeAmt.value = 0; mwPaper(false); mwCam.up.set(0, 1, 0);
   c.walk.stop(); c.idle.reset().setEffectiveWeight(1).play();
   setFace(c, 'sad');
@@ -6153,6 +6162,8 @@ function trueEndStart() {
   if (NS.music) { NS.music.key = ''; musicApply(0.01); }
   el.mwHud.classList.add('hidden'); el.pads.classList.add('hidden'); el.mwTip.textContent = ''; el.hint.textContent = ''; el.hint.classList.remove('padded');
   endFade(true, 0);
+  // F64: the endings set their own gloom
+  setGloom(0);
   const c = chars.clown, E = NS.end = { t: 0, step: 'tblack', tru: true, said: 0, clapT: 0, frame: 0, x: N1.endAt[0], z: N1.endAt[1], yaw: 0 };
   E.yaw = Math.atan2(N1.trueCam[0] - E.x, N1.trueCam[2] - E.z); el.shotName.textContent = '';
   endScene.add(c.root, c.blob);
@@ -6379,8 +6390,9 @@ function enterMW() {
   if (NS.mw.tollRate) tip(N1.mwTollTip);
   el.mwHud.classList.remove('hidden'); el.pads.classList.toggle('hidden', !NS.touch); el.hint.classList.toggle('padded', NS.touch);
   el.shotName.textContent = '';
-  el.hint.textContent = NS.touch ? 'Drag: move. Each trick costs Laughs. Stand still and they bite.' : `${moveLabel()}: move. ${keyLabel('slap', true)}: slap -${N1.slap.cost}. ${keyLabel('pie', true)}: pie -${N1.pie.cost}. ${keyLabel('fall')}: ${CONFIG.binds.fall.label.toLowerCase()} -${N1.fall.cost}. Laughs are all you have. Stand still and they bite.`;
+  el.hint.textContent = NS.touch ? 'Drag: move. Each trick costs Laughs. Stand still and they bite.' : `${moveLabel()}: move. ${keyLabel('slap', true)}: slap -${N1.slap.cost}. ${keyLabel('pie', true)}: pie -${N1.pie.cost}. ${keyLabel('fall')}: ${CONFIG.binds.fall.label.toLowerCase()} -${N1.fall.cost}.${dashOwned() ? ` ${keyLabel('dash')}: dash.` : ''} Laughs are all you have. Stand still and they bite.`;
   el.padSlap.textContent = `SLAP -${N1.slap.cost}`; el.padPie.textContent = `PIE -${N1.pie.cost}`; el.padFall.textContent = `${CONFIG.binds.fall.label.toUpperCase()} -${N1.fall.cost}`;
+  el.padDash.classList.toggle('hidden', !dashOwned());
   setPrompt('');
   S.running = true; startLoop();
 }
@@ -6437,7 +6449,7 @@ function mwBuildRoute() {
 // into the route's current space: its fixed camera spot, his start, and its group (the corridor's come out of the glass as he walks)
 function mwEnterLeg(M) {
   const leg = M.route[M.leg], next = M.route[M.leg + 1];
-  M.space = leg.style; M.group = leg.group; M.fall = null; M.smile = null; M.reveal = 0; M.revealKind = '';
+  M.space = leg.style; M.group = leg.group; M.fall = null; M.dash = null; M.smile = null; M.reveal = 0; M.revealKind = '';
   if (M.shot) { M.shot = false; setFace(chars.clown, 'sad'); }
   hallReflShow(M, false);
   mwGrade(leg.style);
@@ -6767,6 +6779,16 @@ function pratfall() {
     if (f.kind === 'shame' && f.cling) { f.cling = false; f.stun = f.cfg.stun; f.x -= dx * f.cfg.push; f.z -= dz * f.cfg.push; f.reach = 0; }
   }
 }
+// F66: the dash he bought: a burst along the stick (or the way he faces), on his feet
+function dashOwned() { return NS.bought.indexOf('dash') >= 0; }
+function dash() {
+  const M = NS.mw;
+  if (!M || !dashOwned() || M.fall || M.dash || M.over || M.cutting || M.dashCd > 0) return;
+  const ix = input.tx || input.kx, iy = input.ty || input.ky, l = Math.hypot(ix, iy);
+  M.dash = { t: 0, dx: l > 0.2 ? ix / l : Math.sin(M.yaw), dz: l > 0.2 ? -iy / l : Math.cos(M.yaw) };
+  M.yaw = Math.atan2(M.dash.dx, M.dash.dz); M.dashCd = N1.dash.cd; M.still = 0;
+  tone(500, 1400, N1.dash.secs, 'triangle', 0.07);
+}
 function nearestFoe(x, z) {
   let best = null, bd = 1e9;
   for (const f of foes) { if (!f.alive) continue; const d = Math.hypot(f.x - x, f.z - z); if (d < bd) { bd = d; best = f; } }
@@ -6956,7 +6978,7 @@ function escReturn(M) {
     M.cutting = false; M.returns++;
     if (!M.perfMet) perfEnter(M);
     const f = foes.find((q) => q.kind === 'performer');
-    M.x = 0; M.z = 4.2; M.yaw = Math.PI; M.still = 0; M.fall = null;
+    M.x = 0; M.z = 4.2; M.yaw = Math.PI; M.still = 0; M.fall = null; M.dash = null;
     // X2: each return the trap is closer: the Performer nearer, the door just behind it, the Mirror warping more
     const near = N1.escNear[Math.min(M.returns, N1.escNear.length) - 1];
     if (f) { f.x = 0; f.z = M.z - near; f.escT = 0; f.root.rotation.x = 0; escDoorAt(0, Math.max(N1.escRingDoor[1], f.z - N1.escBehind)); }
@@ -7034,8 +7056,14 @@ function mwClown(M, dt) {
   let moving = false;
   let shame = false;
   for (let i = 0; i < foes.length; i++) if (foes[i].kind === 'shame' && foes[i].alive && foes[i].cling) shame = true;
+  if (M.dashCd > 0) M.dashCd -= dt;
   if (M.fall) mwFall(M, c, dt);
-  else if (mag > CONFIG.deadzone && !M.over) {
+  else if (M.dash) {
+    moving = true;
+    const step = N1.dash.dist / N1.dash.secs * Math.min(dt, N1.dash.secs - M.dash.t);
+    M.x += M.dash.dx * step; M.z += M.dash.dz * step; M.dash.t += dt;
+    if (M.dash.t >= N1.dash.secs) M.dash = null;
+  } else if (mag > CONFIG.deadzone && !M.over) {
     moving = true;
     const n = Math.hypot(ix, iy), sp = S.speed * N1.mwTempo * mag * (shame ? N1.shame.slow : 1);
     M.x += ix / n * sp * dt; M.z -= iy / n * sp * dt;
