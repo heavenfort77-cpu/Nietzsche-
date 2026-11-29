@@ -1,0 +1,19 @@
+entry 5: ONLY=desk step0/smoke_fall.cjs sha 61130bf
+desk OK   loads: start card with nights 1-3
+desk OK   night 1 starts: the goal line is on screen
+    pool settled, then wait
+desk OK   place tell: the pool settles before a roll can start, even with him standing in it
+    stick up 0.50 s before the crash
+desk OK   time tell: the band leader's stick rises only in the last stickSecs, at least 0.4 s every night
+desk OK   night 1: no press, the crash hits a clown still standing (late)
+    press at roll 0.852 s, landing error -0.008 s
+desk OK   night 1: in the light, landing on the crash, is Perfect (+10 Laughs, +1 Mask)
+desk OK   night 1: second miss ends the act early (Two misses)
+desk OK   again: three Perfects, the bow, "The act is over.", Laughs 30 Mask 3
+    "Now!" at roll 0.223 s, crash seen at 1.201 s, roll 1.2 s
+desk OK   night 3: a press on the whiteface's early "Now!" lands early; the crash keeps its time
+desk OK   night 3: pressing after the crash, he falls into silence (late)
+desk OK   text is written only when it changes (HUD, caption, goal)
+desk no page errors
+RESULT fall smoke 12 of 12 pass
+exit 0, 41 s
