@@ -1,0 +1,25 @@
+entry 0: MEASURE=1 TUNE=tell6 NIGHTS=1 step0/probe_s58_fair.cjs sha dad66a2
+PASS night 1 good seed 0: on night 1, the route ends inside 300 s of game time (out at 23 s) | {"night":1,"end":"out"}
+PASS night 1 good seed 1: on night 1, the route ends inside 300 s of game time (out at 23 s) | {"night":1,"end":"out"}
+PASS night 1 good seed 2: on night 1, the route ends inside 300 s of game time (out at 23 s) | {"night":1,"end":"out"}
+PASS night 1 mid seed 0: on night 1, the route ends inside 300 s of game time (out at 19.6 s) | {"night":1,"end":"out"}
+PASS night 1 mid seed 1: on night 1, the route ends inside 300 s of game time (out at 20.5 s) | {"night":1,"end":"out"}
+PASS night 1 mid seed 2: on night 1, the route ends inside 300 s of game time (out at 19.3 s) | {"night":1,"end":"out"}
+PASS night 1 poor seed 0: on night 1, the route ends inside 300 s of game time (out at 21.8 s) | {"night":1,"end":"out"}
+PASS night 1 poor seed 1: on night 1, the route ends inside 300 s of game time (out at 23.4 s) | {"night":1,"end":"out"}
+PASS night 1 poor seed 2: on night 1, the route ends inside 300 s of game time (out at 21.8 s) | {"night":1,"end":"out"}
+PASS no page errors | []
+RESULT s58 fair 10 of 10 pass (TUNE=tell6)
+TABLE night 1 good seed 0: brought 45, end out with 47.4 at 23s (105% left), whole cost 77.6 (172% of brought, topped 80), rooms passed 2 of 3, slaps 0, drops 3, toll 17.4, own 3, by cause {"whisper":32.2,"shame":13.9,"stare":11}, hits whisper:8@2.2s stare:4@5.15s whisper:8@0.6s shame:4.5@12.6s stare:4.6@7.15s, route corridor.photo.ring
+TABLE night 1 good seed 1: brought 45, end out with 47.4 at 23s (105% left), whole cost 77.6 (172% of brought, topped 80), rooms passed 2 of 3, slaps 0, drops 3, toll 17.4, own 3, by cause {"whisper":32.2,"shame":13.9,"stare":11}, hits whisper:8@2.2s stare:4@5.15s whisper:8@0.6s shame:4.5@12.6s stare:4.6@7.15s, route corridor.photo.ring
+TABLE night 1 good seed 2: brought 45, end out with 47.4 at 23s (105% left), whole cost 77.6 (172% of brought, topped 80), rooms passed 2 of 3, slaps 0, drops 3, toll 17.4, own 3, by cause {"whisper":32.2,"shame":13.9,"stare":11}, hits whisper:8@2.2s stare:4@5.15s whisper:8@0.6s shame:4.5@12.6s stare:4.6@7.15s, route corridor.photo.ring
+TABLE night 1 mid seed 0: brought 35, end out with 38.4 at 19.6s (110% left), whole cost 36.6 (105% of brought, topped 40), rooms passed 2 of 3, slaps 0, drops 2, toll 11.3, own 2, by cause {"whisper":8.2,"shame":15.1}, hits whisper:8@2.25s shame:4@10.85s, route corridor.photo.ring
+TABLE night 1 mid seed 1: brought 35, end out with 28.9 at 20.5s (83% left), whole cost 46.1 (132% of brought, topped 40), rooms passed 2 of 3, slaps 0, drops 2, toll 11.9, own 2, by cause {"whisper":16.3,"stare":0.7,"shame":15.2}, hits whisper:8@2.3s shame:4@10.4s whisper:8@6.1s, route corridor.photo.ring
+TABLE night 1 mid seed 2: brought 35, end out with 35.6 at 19.3s (102% left), whole cost 39.4 (113% of brought, topped 40), rooms passed 2 of 3, slaps 0, drops 3, toll 11.1, own 3, by cause {"whisper":8.2,"stare":0.2,"shame":16.9}, hits whisper:8@2.2s, route corridor.photo.ring
+TABLE night 1 poor seed 0: brought 25, end out with 25.2 at 21.8s (101% left), whole cost 39.8 (159% of brought, topped 40), rooms passed 2 of 3, slaps 0, drops 1, toll 8.8, own 1, by cause {"whisper":10.7,"shame":19.2}, hits whisper:4@8s whisper:4@9s shame:4.3@2.6s shame:4@3.6s shame:4@4.6s shame:4@5.6s, route corridor.void.ring
+TABLE night 1 poor seed 1: brought 25, end out with 24.5 at 23.4s (98% left), whole cost 40.5 (162% of brought, topped 40), rooms passed 2 of 3, slaps 0, drops 1, toll 9.5, own 1, by cause {"whisper":18.4,"shame":11.5}, hits whisper:4@-1s whisper:4@3.7s whisper:4@4.7s whisper:4@5.7s shame:4@4.45s shame:4@5.45s, route corridor.void.ring
+TABLE night 1 poor seed 2: brought 25, end out with 25.5 at 21.8s (102% left), whole cost 39.5 (158% of brought, topped 40), rooms passed 2 of 3, slaps 0, drops 1, toll 8.8, own 1, by cause {"whisper":9.8,"shame":19.8}, hits whisper:4@8.1s whisper:4@9.1s shame:4.3@2.6s shame:4@3.6s shame:4@4.6s shame:4@5.6s, route corridor.void.ring
+FAIR night 1 good: out 3 of 3, left % 105 105 105 (median 105), hits 15, under 0.4 s warning 0
+FAIR night 1 mid: out 3 of 3, left % 110 83 102 (median 102), hits 6, under 0.4 s warning 0
+FAIR night 1 poor: out 3 of 3, left % 101 98 102 (median 101), hits 18, under 0.4 s warning 1
+exit 0, 60 s
