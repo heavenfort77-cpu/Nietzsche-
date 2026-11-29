@@ -1,0 +1,35 @@
+entry 1: step0/smoke_fall.cjs sha d1d712f
+desk OK   loads: start card with nights 1-3
+desk OK   night 1 starts: the goal line is on screen
+    pool settled, then wait
+desk OK   place tell: the pool settles before a roll can start, even with him standing in it
+    stick up 0.48 s before the crash
+desk OK   time tell: the band leader's stick rises only in the last stickSecs, at least 0.4 s every night
+desk OK   night 1: no press, the crash hits a clown still standing (late)
+    press at roll 0.861 s, landing error 0.001 s
+desk OK   night 1: in the light, landing on the crash, is Perfect (+10 Laughs, +1 Mask)
+desk OK   night 1: second miss ends the act early (Two misses)
+desk OK   again: three Perfects, the bow, "The act is over.", Laughs 30 Mask 3
+    "Now!" at roll 0.220 s, crash seen at 1.201 s, roll 1.2 s
+desk OK   night 3: a press on the whiteface's early "Now!" lands early; the crash keeps its time
+desk OK   night 3: pressing after the crash, he falls into silence (late)
+desk OK   text is written only when it changes (HUD, caption, goal)
+desk no page errors
+phone OK   loads: start card with nights 1-3
+phone OK   night 1 starts: the goal line is on screen
+    pool settled, then roll
+phone OK   place tell: the pool settles before a roll can start, even with him standing in it
+    stick up 0.49 s before the crash
+phone OK   time tell: the band leader's stick rises only in the last stickSecs, at least 0.4 s every night
+phone OK   night 1: no press, the crash hits a clown still standing (late)
+    press at roll 0.861 s, landing error 0.001 s
+phone OK   night 1: in the light, landing on the crash, is Perfect (+10 Laughs, +1 Mask)
+phone OK   night 1: second miss ends the act early (Two misses)
+phone OK   again: three Perfects, the bow, "The act is over.", Laughs 30 Mask 3
+    "Now!" at roll 0.211 s, crash seen at 1.209 s, roll 1.2 s
+phone OK   night 3: a press on the whiteface's early "Now!" lands early; the crash keeps its time
+phone OK   night 3: pressing after the crash, he falls into silence (late)
+phone OK   text is written only when it changes (HUD, caption, goal)
+phone no page errors
+RESULT fall smoke 24 of 24 pass
+exit 0, 79 s
