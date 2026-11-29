@@ -572,16 +572,18 @@ Checked with no fault found are listed at the end of each sweep, so the next ses
 
 ## F60: the corridor's stagehand was never heard ("You can do it.")
 - Found: owner 29 Nov 17:19 item 1 ("the old man in corridor is not saying good luck").
-- Probe: new `web/step0/probe_s56_b1.cjs`; with session 55's rule put back (`MUT=off`) probe run 153: no crew member with no task shows its line. `probe_s53_b1.cjs` passed all along because it read `m.lineText`, not what is on screen.
+- Probe: new `web/step0/probe_s56_b1.cjs`; with session 55's rule put back (`MUT=off`) probe run 153: `FAIL night 1 1280x720: whiteface stands in the corridor ...` and the stagehand steps never reached (1 of 13); session 55's rule put back alone hides his line (the probe's sweep step). `probe_s53_b1.cjs` passed all along because it read `m.lineText`, not what is on screen.
 - Cause: `updateCrew` with `N1.oneBubble` showed a line only for `nextVerb()`, the member with the next task; the stagehand has had no task since session 53 batch 1, so his line was never drawn.
-- Class: every crew member with a line and no task, every night (sweep in the probe: the stagehand is the only one; the child has no title or line).
+- Class: every crew member with a line and no task, every night.
+- Sweep: the probe lists `crew` members with a line and no task on nights 1, 2 and 7: the stagehand only (the child has no title or line).
 - Fix: `oneSay(next)`: one bubble, from the nearest member within `meetDist` that has the next task or no task at all; walk back none.
-- Proof: probe run 155 (6ad8cde) `RESULT s56 b1 41 of 41 pass` (nights 1, 2, 7 desk and night 1 phone: "Stagehand: You can do it." drawn and the only bubble); `MUT=off` run 153 1 of 13.
+- Proof: probe run 155 (6ad8cde) `PASS night 1 1280x720: stagehand (no task) is drawn and says "Stagehand: You can do it." when he is near, the one bubble on screen`, `RESULT s56 b1 41 of 41 pass` (nights 1, 2, 7 desk and night 1 phone).
 
 ## F61: the cover probe crashed on the act note (step0 red in run 176)
 - Found: run 176 (f98cfe9) step0: `probe_cover.cjs:39 TypeError: Cannot read properties of null (reading 'click')` after "desk note: 4 buttons checked".
-- Probe: the crash line itself (run 176 log), on every screen at the first note.
+- Probe: the crash line itself, run 176 log: `FAIL` (step0 exit 1) on `page.evaluate: TypeError: Cannot read properties of null (reading 'click')` at the first note.
 - Cause: since session 50 every act plays on the fall's timing (`fallLiveFor`), so a note has no Try button (`#tryAct`) and no rehearse page; the probe still clicked it. The game changed on purpose (rule 18): the probe was stale.
-- Class: probes that open the rehearse page: `probe_cover.cjs` only (grep `tryAct` in web/).
+- Class: probes that open the rehearse page.
+- Sweep: grep `tryAct` in web/: `probe_cover.cjs` only.
 - Fix: the probe checks the rehearse page only when the note has a Try button and prints "no rehearse page (live act)" otherwise; every other page's buttons are still checked.
-- Proof: probe run 148 (a6e54e2) `RESULT cover probe 147 of 147 buttons reachable`.
+- Proof: probe run 148 (a6e54e2) `RESULT cover probe 147 of 147 buttons reachable` (PASS, exit 0).
