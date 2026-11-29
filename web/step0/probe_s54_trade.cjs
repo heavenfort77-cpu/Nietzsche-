@@ -59,17 +59,17 @@ const PLAY = (grab) => {
   // the press and the blow
   const x0 = A.x, wx = wf.root.position.x, hand = wf.root.getObjectByName('hand_R'), head = c.root.getObjectByName('head'), h = hand.position.clone(), q = head.position.clone();
   N.fallPress(0);
-  let best = 1e9, bestT = -1, slapSeen = false, pic = null;
+  let geo = null, best = 1e9, bestT = -1, slapSeen = false, pic = null;
   for (let i = 0; i < 80; i++) {
     N.stepFrame(1 / 60);
     wf.root.updateMatrixWorld(true); c.root.updateMatrixWorld(true);
     hand.getWorldPosition(h); head.getWorldPosition(q);
     const d = h.distanceTo(q);
-    if (d < best) { best = d; bestT = F.t; }
+    if (d < best) { best = d; bestT = F.t; geo = { handY: +h.y.toFixed(2), headY: +q.y.toFixed(2), dx: +(q.x - h.x).toFixed(2), dz: +(q.z - h.z).toFixed(2), roots: +Math.hypot(wf.root.position.x - c.root.position.x, wf.root.position.z - c.root.position.z).toFixed(2) }; }
     const T = N.actObj.tr; if (T && T.slapOn && T.slap.time > 0.3) slapSeen = true;
     if (grab && !pic && F.t >= N1.fallStagger) pic = document.getElementById('gl').toDataURL('image/jpeg', 0.85);
   }
-  out.blow = { minDist: +best.toFixed(3), atT: +bestT.toFixed(3), want: N1.fallStagger, slapSeen, dir: F.dir, wfSide: Math.sign(wx - x0), moved: +(A.x - x0).toFixed(3) };
+  out.blow = { minDist: +best.toFixed(3), atT: +bestT.toFixed(3), want: N1.fallStagger, slapSeen, dir: F.dir, wfSide: Math.sign(wx - x0), moved: +(A.x - x0).toFixed(3), geo };
   for (let i = 0; i < 120; i++) N.stepFrame(1 / 60);
   const T = N.actObj.tr;
   out.after = { idle: !!T && T.cur === wf.idle, hit: T ? T.hit : null };
