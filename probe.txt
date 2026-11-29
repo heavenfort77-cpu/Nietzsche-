@@ -1,0 +1,32 @@
+entry 4: probe_s55_sheet.cjs light sha 3388aed
+Traceback (most recent call last):
+  File "/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_build.py", line 8, in <module>
+    from chars.common import build, res, current
+  File "/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/chars/common.py", line 11, in <module>
+    import render3d
+ModuleNotFoundError: No module named 'render3d'
+node:child_process:991
+    throw err;
+    ^
+
+Error: Command failed: python3 -I s2_build.py out_light > /dev/null
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execSync (node:child_process:988:15)
+    at sh (/home/runner/work/Nietzsche-/Nietzsche-/web/probe_s55_sheet.cjs:6:19)
+    at Object.<anonymous> (/home/runner/work/Nietzsche-/Nietzsche-/web/probe_s55_sheet.cjs:9:62)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12) {
+  status: 1,
+  signal: null,
+  output: [ null, Buffer(0) [Uint8Array] [], null ],
+  pid: 2680,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: null
+}
+
+Node.js v22.23.5
+exit 1, 20 s
