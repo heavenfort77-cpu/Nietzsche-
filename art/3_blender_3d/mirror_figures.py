@@ -65,7 +65,7 @@ def sergeant():
         ell(toon('M_PALE'), (s * 9.2, 0, 43.0), (3.6, 3.2, 1.5))                                   # epaulettes
         for k in range(5):
             x = s * (6.8 + k * 1.15)
-            capsule(toon('M_PALE'), (x, -2.0, 42.0), (x, -2.0, 39.8), 0.42)                        # fringe
+            ell(toon('M_PALE'), (x, -2.0, 40.9), (0.5, 0.5, 1.3))                                   # fringe (one ellipsoid each: triangles)
     cyl(toon('M_DARK'), (0, 0, 45.0), 4.4, 3.2)                                                    # high collar
     # his right arm pinned to the seam (screen left), white glove, crimson cuff
     cone(toon('M_MID'), (-10.2, 0, 41.5), (-11.4, 0, 27.5), 2.7, 2.4)
@@ -86,9 +86,9 @@ def sergeant():
     for s in (-1, 1):
         ell(toon('PAINT'), (s * 6.6, 0, 51.6), (1.0, 1.4, 1.8))                                    # ears
         x = s * 2.6
-        ell(flat('#071315'), (x, on_surface(HC, HR, x, 52.6, 0.25), 52.6), (1.1, 0.4, 0.55))      # narrowed eyes
-        arc(flat('#11272B'), [(s * xx, on_surface(HC, HR, s * xx, zz, 0.3), zz)                   # brows driven down to the centre
-                              for xx, zz in ((1.0, 53.5), (2.1, 54.2), (3.3, 54.8), (4.4, 55.1))], (0.65, 0.4, 0.6))
+        ell(flat('#071315'), (x, on_surface(HC, HR, x, 52.5, 0.25), 52.5), (1.3, 0.4, 0.7))       # narrowed eyes
+        bx, bz = s * 2.8, 54.2                                                                     # brow, inner end driven down
+        ell(flat('#11272B'), (bx, on_surface(HC, HR, bx, bz, 0.3), bz), (2.5, 0.9, 0.75), rot=(0, -s * 25, 0))
         mx = s * 2.1
         ell(toon('M_DARK'), (mx, front_y([(HC, HR), (JC, JR)], mx, 49.0, 0.5), 49.0), (2.5, 1.0, 1.0), rot=(0, -s * 15, 0))   # moustache
     ell(toon('PAINT'), (0, on_surface(HC, HR, 0, 50.6, 0.7), 50.6), (0.9, 0.9, 1.1))               # nose
@@ -107,7 +107,7 @@ def weigher():
     """The Weigher (talking scale; grows heavier the more Laughs he holds; rises and drops to crush): not the stage's talking scale
     (a tall crimson column with a speaking dial) but what it becomes in the Mirror: a squat cast-iron weight on four claw feet, too
     heavy to lift, long arms dragging two weighing pans, a coin slot for a mouth turned down, and on top a dial tilted up toward him that
-    is one unblinking eye, its needle growing from the pupil (the needle swings with the Laughs he holds; the room is seen from above).
+    is one heavy-lidded eye, its needle growing from the pupil (the needle swings with the Laughs he holds; the room is seen from above).
     Accent: the crimson needle only."""
     for x, y in ((-9.0, -6.0), (9.0, -6.0), (-9.0, 6.0), (9.0, 6.0)):
         ell(toon('M_DARK'), (x, y, 1.6), (3.0, 3.6, 1.6))                                          # claw feet
@@ -138,14 +138,15 @@ def weigher():
     cyl(toon('M_DARK'), D, 9.6, 3.6, rot=R)
     torus(toon('M_PALE'), P(0, 0, 1.8), 8.8, 0.9).rotation_euler = (t, 0, 0)
     cyl(toon('PAINT'), P(0, 0, 1.85), 8.0, 0.4, rot=R)
-    for k in range(9):
-        a = math.radians(-80 + 20 * k); rr = 6.5
+    for k in range(9):                                                                             # ticks round the lower half
+        a = math.radians(100 + 20 * k); rr = 6.5
         ell(flat('#11272B'), P(rr * math.sin(a), rr * math.cos(a), 2.15), (0.6 if k % 4 == 0 else 0.42,) * 2 + (0.2,), rot=R)
-    ell(toon('M_MID'), P(0, 0, 2.15), (2.7, 2.7, 0.25), rot=R)                                     # iris
-    ell(flat('#071315'), P(0, 0, 2.4), (1.5, 1.5, 0.25), rot=R)                                    # pupil
-    ell(flat('#F4F4F2'), P(-0.6, 0.6, 2.6), (0.45, 0.45, 0.2), rot=R)                              # glint
-    a = math.radians(52)
+    ell(toon('M_MID'), P(0, 0, 2.15), (3.3, 3.3, 0.25), rot=R)                                     # iris
+    ell(flat('#071315'), P(0, 0, 2.4), (1.9, 1.9, 0.25), rot=R)                                    # pupil
+    ell(flat('#F4F4F2'), P(-0.8, 0.8, 2.6), (0.5, 0.5, 0.2), rot=R)                                # glint
+    a = math.radians(128)
     cone(toon('CRIMSON'), P(0, 0, 2.6), P(6.2 * math.sin(a), 6.2 * math.cos(a), 2.6), 0.7, 0.15)   # the needle, from the pupil
+    ell(toon('M_DARK'), P(0, 5.6, 2.2), (8.4, 4.0, 0.7), rot=R)                                    # heavy lid over the top of the eye
     ell(toon('M_PALE'), P(0, 10.4, 0.0), (1.5, 1.5, 1.5))                                          # finial
 
 # ---------------------------------------------------------------- the Neighbour
@@ -198,13 +199,13 @@ def neighbour():
     for s in (-1, 1):
         ell(toon('M_PALE'), (s * 6.4, 0, 53.4), (1.0, 1.4, 1.8))                                   # ears
         x, z = s * 2.6, 54.0; y = on_surface(HC, HR, x, z, 0.5)
-        ell(flat('#C9D5D7'), (x, y, z), (1.9, 0.4, 1.6))                                           # lenses: glare, no eyes
+        ell(flat('#F4F4F2'), (x, y, z), (1.9, 0.4, 1.6))                                           # lenses: white glare, no eyes
         torus(toon('M_DARK'), (x, y + 0.1, z), 2.0, 0.35, scale=(1, 0.85, 1)).rotation_euler = (math.radians(90), 0, 0)
         capsule(toon('M_DARK'), (s * 4.5, y + 1.0, z + 0.2), (s * 6.3, 0.2, z + 0.4), 0.3)          # temple arms
     capsule(toon('M_DARK'), (-0.7, on_surface(HC, HR, 0, 54.4, 0.6), 54.4), (0.7, on_surface(HC, HR, 0, 54.4, 0.6), 54.4), 0.3)
     ell(toon('M_PALE'), (0, on_surface(HC, HR, 0, 52.0, 0.8), 52.0), (1.0, 1.0, 1.3))              # nose
-    arc(flat('#071315'), [(x, on_surface(HC, HR, x, z, 0.2), z)                                    # the polite smile
-                          for x, z in ((-1.9, 50.3), (-0.95, 49.85), (0, 49.75), (0.95, 49.85), (1.9, 50.3))], (0.5, 0.35, 0.35))
+    arc(flat('#071315'), [(x, on_surface(HC, HR, x, 49.75 + 0.13 * x * x, 0.2), 49.75 + 0.13 * x * x)  # the polite smile, one line
+                          for x in (-2.0, -1.35, -0.7, 0.0, 0.7, 1.35, 2.0)], (0.62, 0.35, 0.42))
 
 # ---------------------------------------------------------------- the Double
 DOUBLE_RAMPS = dict(SKIN='M_PALE', SKIN_LID='M_PALE', WARM_WHITE='M_PALE', PAINT='PAINT', OCHRE='M_MID', HAT='M_DARK', SHOE='M_DARK',
