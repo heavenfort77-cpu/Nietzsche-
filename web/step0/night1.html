@@ -64,6 +64,8 @@
   /* still not: each item's note and the long lines go (title and price stay) */
   .card.shopAt.tighter .opt .note, .card.shopAt.tighter #keptLine, .card.shopAt.tighter #shopSay { display: none; }
   .card .knows { color: #f0d27a; font: 400 18px/1.5 Georgia, serif; }
+  .card .loop p { color: #f3ead9; font: 400 19px/1.45 Georgia, serif; margin: 4px 0; }
+  .card .loopExit { color: #9a8f85; font: 400 13px/1.4 system-ui, sans-serif; margin-top: 10px; }
   .card h2 { margin: 0; font: 600 22px/1.2 Georgia, serif; color: #f0d27a; }
   .card p { margin: 0; max-width: 560px; }
   .card button, .btn { font: inherit; font-weight: 600; min-height: 44px; padding: 10px 22px; border-radius: 6px; border: 0; background: #cfaa4e; color: #1e1714; cursor: pointer; }
@@ -866,6 +868,7 @@ const CONFIG = Object.freeze({
 // ===== RUN: the nights so far (session 24 batch 1, build plan row 24.1) =====
 // Carried from night to night in the address hash, so each night is a fresh page and every scene's state is reset by the reload:
 // #n=<night>&m=<Mask>&s=<shards>&b=<acts and abilities bought, dot separated>&t=<acts tried on the board, dot separated>&lo=<times the Light was put out>
+// &sp=<Mirror rooms seen, dot separated>&f=<times the last night was lost in this run (session 57, the loop's count; only Try the last night again writes it)>
 // No hash = night 1. Laughs are not carried: each night's act earns its own (GDD Meters: they come from the crowd, on stage).
 // session 33: the run is also kept in sessionStorage (key RUN_KEY), read when the hash comes back empty: an artifact frame passes only
 // a plain #name, so a key=value hash may be dropped on the reload; same tab only, cleared by "Start again"
@@ -880,18 +883,18 @@ function runHash() {
 function runLoad() { return runParse(runHash()); }
 // session 56 batch 2: the run from a hash string (the page's own at load; nightBegin's for a night begun in the page)
 function runParse(h) {
-  const r = { n: 1, m: 0, s: 0, b: [], t: [], lo: 0, sp: [] };
+  const r = { n: 1, m: 0, s: 0, b: [], t: [], lo: 0, sp: [], f: 0 };
   try {
     const q = new URLSearchParams(h);
     const int = (k, lo, hi) => { const v = parseInt(q.get(k), 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : r[k]; };
-    r.n = int('n', 1, 7); r.m = int('m', 0, 99); r.s = int('s', 0, 999); r.lo = int('lo', 0, 7);
+    r.n = int('n', 1, 7); r.m = int('m', 0, 99); r.s = int('s', 0, 999); r.lo = int('lo', 0, 7); r.f = int('f', 0, 9999);
     const ids = (k) => (q.get(k) || '').split('.').filter((x) => /^[a-z]+$/.test(x));
     r.b = ids('b'); r.t = ids('t'); r.sp = ids('sp');
   } catch (e) { /* no readable hash: night 1 */ }
   return r;
 }
 const RUN = runLoad();
-// the run this night began with (Try the last night again begins it again)
+// the run this night began with (session 57: Try the last night again now builds its own run, F63)
 let runNow = runHash();
 
 // ===== CONFIG, night 1 (owner, 22 Nov: night-1 prototype in GDD order) =====
@@ -1061,8 +1064,18 @@ const N1 = Object.freeze({
     ['Look how it hangs off you now.', 'You are not a man in a mask. You are a mask with no man in it.', 'Crawl out there. It is all you are.'],
     ['Last night, little clown.', 'Even if you stop, you will never be anything but this.', 'Go on. Be laughed at one more time.'],
   ],
-  // his own thought after it, every night (owner's words: only capitals, "a" and "others" added)
-  wfMind: ['Putting on a mask to be a clown for others?', 'To kill my "self"?'],
+  // his own thought after it, by night (index 0 = night 1; later nights use the last). Night 1: the owner's words (only capitals, "a" and
+  // "others" added). Owner 29 Nov, session 57: "his thought to the white face should be in same vein but change every night": nights 2-7 the
+  // lead's wording, each answering that night's whiteface line with a question about the mask and the "self" (edit freely)
+  wfMindNights: [
+    ['Putting on a mask to be a clown for others?', 'To kill my "self"?'],
+    ['Falling on my face for people who never see me?', 'Then who is it that falls?'],
+    ['If there is no "me" under the paint,', 'who is it that hurts?'],
+    ['Fall harder, so they remember the clown?', 'And who remembers me?'],
+    ['Paint over paint, night after night.', 'Was there ever a face under it?'],
+    ['A mask with no man in it.', 'Then who is wearing it?'],
+    ['If I stop, am I nothing?', 'Or is nothing where my "self" begins?'],
+  ],
   wfNext: 'Next', wfGo: 'Keep walking',
   // item 8: on night 1, the pages shown as he lands in the Mirror World (switch); each page: a title and up to four short lines
   mwPages: true,
@@ -1077,6 +1090,15 @@ const N1 = Object.freeze({
   // item 9: what wiping the paint means, on the card at the mirror after the Mirror World (win, then loss)
   winWhy: ['You got out!', 'Now wipe off one line of paint.', 'Less paint = more of the real you.', 'And an easier Mirror World next time.', 'A new act from the mirror earns more Laughs.'],
   loseWhy: ['They got you this time.', 'No paint comes off.', 'You keep half your glass.', 'A new act from the mirror earns more Laughs.'],
+  // owner 29 Nov, session 57 (panel design/PANEL-ending-29nov.md, his pick B): the lost last night loops with no cap, named on the end card
+  // with the count of his falls there (the run's f); switch; false = the end card as before
+  loopOn: true,
+  // the end card's lines after a lost last night; {n} = his falls on the last night in this run. The last line is the owner's sentence ("to" added
+  // by the lead); the panel's options for it and for an added line: design/PANEL-loss-card-29nov.md
+  loopLines: ['The last night will come again.', 'Falls: {n}', 'The choice is his: find the strength to quit, or silently go on.'],
+  // the panel's L2 (7 of 13, under 75%: the owner's call): a small line under the buttons naming the real exit; off until the owner says
+  loopExitOn: false,
+  loopExit: 'To quit, close the game. Nobody will clap.',
   // session 42 (F48, stranger step 21): his thought waits until the gold button's caption has gone, so the two lines never share the screen's bottom; false = as before
   thoughtAfterCap: true,
   // the floor contact for every fall pose (switch), and how long the posture lean takes to fade when a fall starts, s
@@ -2710,10 +2732,15 @@ function runNext() {
   try { location.hash = h; } catch (e) { /* hash refused: the stored run carries it */ }
   location.reload();
 }
-// the last night again, with what the run carried into it (the address hash, or the host's run, is unchanged)
+// the last night again. F63: with what he has now (the glass kept from the loss, what he bought after it, Mask, tries, the Light), the same
+// Mirror rooms the run carried into the night (RUN.sp), and one more fall counted (f); was the run as it entered the night, which dropped them
 function runRetry() {
-  if (N1.nightInPage) { nightGo(runNow); return; }
-  if (HOSTED) { window.parent.__nightHost.go(window.parent.__nightHost.run()); return; }
+  const h = `n=${N1.night}&m=${NS.mask}&s=${NS.shards}&b=${NS.bought.join('.')}&t=${NS.tried.join('.')}&lo=${NS.lightOuts}&sp=${RUN.sp.join('.')}&f=${RUN.f + 1}`;
+  try { sessionStorage.setItem(RUN_KEY, h); } catch (e) { /* no storage: the hash alone carries the run */ }
+  if (N1.nightInPage) { runWrite(h); nightGo(h); return; }
+  // F63: the host's run is replaced too (the old route reloaded it unchanged)
+  if (HOSTED) { window.parent.__nightHost.go(h); return; }
+  try { location.hash = h; } catch (e) { /* hash refused: the stored run carries it */ }
   location.reload();
 }
 function runRestart() {
@@ -4571,7 +4598,8 @@ function wfBubPlace() {
 function wfThought() {
   if (NS.scene !== 'wf' || !NS.wf) return;
   setScene('wf2');
-  wfBubShow('clown', `${N1.wfMind.map((l) => `<p>${l}</p>`).join('')}<button id="wfGo">${N1.wfGo}</button>`);
+  const mind = N1.wfMindNights[Math.min(NS.night, N1.wfMindNights.length) - 1];
+  wfBubShow('clown', `${mind.map((l) => `<p>${l}</p>`).join('')}<button id="wfGo">${N1.wfGo}</button>`);
   el.wfBub.querySelector('#wfGo').addEventListener('click', wfEnd);
 }
 // he walks on; the whiteface goes back to its place behind him
@@ -7290,14 +7318,16 @@ function endCard() {
   const titles = NS.bought.map((id) => (N1.shop.find((x) => x.id === id) || { title: id }).title);
   const knows = N1.performerLearns ? `<p class="knows">${N1.endKnowsOn ? N1.endKnows + '<br>' : ''}${titles.length ? titles.join('<br>') + `<br><small>${N1.endLearned}</small>` : 'nothing bought tonight'}</p>` : '';
   const best = NS.hurt && NS.hurt.bestN > (i.actLaughs || 0) ? NS.hurt.best : 'the act';
+  // session 57 (owner's B): the lost last night names the loop and counts his falls; nights before the last have no line
+  const last = NS.night >= N1.nights, loop = N1.loopOn && last ? `<div class="loop">${N1.loopLines.map((l) => `<p>${l.replace('{n}', RUN.f + 1)}</p>`).join('')}</div>` : '';
   const brief = N1.endBrief ? `<p class="facts">Laughs earned ${NS.laughs} &middot; They laughed hardest at ${best} &middot; Mask ${NS.mask}</p>${NS.smallDone ? `<p>${NS.smallDone}</p>` : ''}` : '';
-  const d = show('end', `<h2>End of night ${NS.night}</h2>${knows}${brief}${N1.endBrief ? '<details id="endLog"><summary>Details</summary>' : ''}<div class="sum">
+  const d = show('end', `<h2>End of night ${NS.night}</h2>${loop}${knows}${brief}${N1.endBrief ? '<details id="endLog"><summary>Details</summary>' : ''}<div class="sum">
     Corridor: jumped the cable ${v.jump ? 'yes' : 'no'}, took the pie ${v.take ? 'yes' : 'no'}, honked the horn ${v.honk ? 'yes' : 'no'}, tripped for the child ${v.trip ? 'yes' : 'no'}<br>
     Act: ${actTitle(NS.act)}${NS.act === NS.tryId ? ' (tryout)' : ''}; Perfect ${i.perfects}, Good ${i.goods}, Miss ${i.misses}; Laughs +${NS.laughs}${NS.hurt && NS.hurt.total ? ` (${NS.hurt.rows.join(', ')})` : ''}<br>
     Crowd: ${NS.crowd}<br>
     Mirror: ${NS.result === 'win' ? (N1.mwEscape ? 'got out' : 'came out') : 'lost, woke at the mirror'} in ${Math.round(NS.mwTime || 0)} s; met ${(NS.met || []).join(', ')}${N1.mwEscape ? '; they followed him out' : `; ${N1.mwDriveOff ? 'driven off' : 'beaten'} ${(NS.beaten || []).join(', ') || 'none'}`}${NS.putOut ? '; the Light put out' : ''}; Laughs left ${NS.mwLaughs}${NS.smallDone ? '; ' + NS.smallDone : ''}<br>
     Shop: ${NS.bought.join(', ') || 'nothing bought'}; shards left ${NS.shards}; Mask ${NS.mask}</div>${N1.endBrief ? '</details>' : ''}
-    ${NS.night < N1.nights ? `<button id="nextNight">Go on to night ${NS.night + 1}</button>` : `<button id="retryNight">Try the last night again</button>`}<button id="again1" class="back">Start again from night 1</button>`);
+    ${NS.night < N1.nights ? `<button id="nextNight">Go on to night ${NS.night + 1}</button>` : `<button id="retryNight">Try the last night again</button>`}<button id="again1" class="back">Start again from night 1</button>${loop && N1.loopExitOn ? `<p class="loopExit">${N1.loopExit}</p>` : ''}`);
   // session 24: the next night carries Mask, shards, what he bought, what he tried and the Light's widening (runNext); start over clears the run
   const nx = d.querySelector('#nextNight');
   if (nx) nx.addEventListener('click', runNext);

@@ -1,7 +1,7 @@
 # Handoff (live state)
 
-Session start: d53f73e (2026-11-29)
-Session: 56
+Session start: b786435 (2026-11-29)
+Session: 57
 
 Owner requirements: `OWNER-REQUIREMENTS.md` (handoff, density with frame rate, natural movement). Rules, design and history: Project doc `claude/START-HERE.md`; where they differ, `OWNER-REQUIREMENTS.md` section 6 (checks only every 5th session) and section 7 (zoom in / zoom out framings and the 2.5D methods: cube room, fixed-camera rooms, Mirror World turning camera) win (owner, 22 Nov: START-HERE.md cannot be edited from his side). This file is only the live state. Update it in every "Batch " commit (CI gate `tools/check_handoff.sh`).
 
@@ -34,6 +34,12 @@ New session after 3 batch commits, after any context summary, or when the owner 
 
 ## Now
 
+- Session 57, batch 1 (owner 29 Nov, session 57: "B (6 votes): keep the loop with no cap, but say so on screen with a count of his falls ... 'the choice is his: find the strength quit, or silently go on.' panel judge the sentence and anything lacking in theme?" and "2. his thought to the white face should be in same vein but change every night."). `web/step0/night1.html` (wip branch `wip/s57-b1`):
+  - B: the end card of a lost last night shows `N1.loopLines`: "The last night will come again." / "Falls: n" / "The choice is his: find the strength to quit, or silently go on." (the owner's sentence, "to" added by the lead); switch `loopOn`. No cap: "Try the last night again" stays. The count is the run's `f` (on the address and in sessionStorage; only the retry writes it; Start again clears it). Nights 1-6 show no line.
+  - F63: the retry now carries the glass kept from the loss, what he bought after it, Mask, tries and the Light; the Mirror rooms stay those the run carried into the night (`RUN.sp`).
+  - His thought after the whiteface: `N1.wfMindNights`, one pair a night (night 1 the owner's words; nights 2-7 the lead's wording, each a question about the mask and the "self" answering that night's whiteface line; owner edits freely).
+  - Panel `design/PANEL-loss-card-29nov.md` (13 seats, one agent each, 4 models): no wording won (S0 keep 3, S1 "quit, or silently go on" 3, S7 "wash off the paint and walk out, or silently go on" 3, S2 2, S3 1, S5 1; S0 has the most approvals, 8 of 13; "silently go on" kept by 10 of 13). Lacking: L2, a small line under the buttons naming the real exit, "To quit, close the game. Nobody will clap." 7 of 13 (11 approve): built behind `N1.loopExitOn` (off), the owner's call. Theme point raised by 4 seats on their own: a bare "find the strength to quit" under "Falls: n", with Dazai as the source and no Quit button, can be read as quitting life; L2 or S7 answer it.
+  - Proof: probe run 160 (da00875, control on the unchanged game) `RESULT s57 b1 4 of 15 pass`; run 161 (8ec3493, same game code as this commit) `RESULT s57 b1 15 of 15 pass`, MUT=retry 10 of 15, MUT=noloop 12 of 15, MUT=onemind 13 of 15 (each exit 1), `RESULT s56 b1 41 of 41` (bubble sizes with the new thoughts), `RESULT s56 b2 44 of 44`, `RESULT nights 12 of 12`, `RESULT s48 b1 8 of 8`, night-1 smoke desk 68 of 68, phone 57 of 57; session box: check-static PASS, anchors 100 of 100.
 - Session 56, batch 3 (owner 29 Nov 17:19 item 2 and 19:09: "the Sergeant, Weigher, Neighbour and Double in the approved style for your yes or no, then the swap. use /cocolito ... do not veer off the style"): one sample each, NOT in the game (rule 4). cocolito skill; the attached package's `1_study` and `3_blender_3d` are byte-identical to the repo's copies. `art/3_blender_3d/mirror_figures.py` builds them with `build.py`'s primitives and `palette.py`'s Mirror ramps (M_PALE, M_MID, M_DARK, crimson as the one accent); rendered on a runner by `web/step0/art/s56_mirror_samples_ci.cjs` (art worker branch `wip/s56-b3-art`, log /home/claude/w-art-log.md).
   - The four (lead's readings, owner overrides): the Sergeant, the whiteface's barking grown into a drill master (white painted face, shako, pace stick; 1.180x the clown); the Weigher, the stage scale in the Mirror: a squat iron weight on claw feet, pans for hands, a coin-slot mouth, the dial as one lidded eye (0.780x); the Neighbour, the nice man next door in cardigan and tie, waving, hammer at his side, white lenses (1.033x); the Double, his own approved model through the Mirror ramps, mirrored left to right, closed pose and frown (a recolour on purpose: he is the clown).
   - Proof: probe run 151 (01e0b8c) `RESULT s56 mirror samples 31 of 31 pass` (run 150: 30 of 31, the Sergeant's triangles over the clown's; fringe changed). Play size 211 px (the clown's height at the arena centre on 1280x720, `N1.mwCamPos` and `mwCamera`'s fov). Colours at 1024: clown 33, Sergeant 19, Weigher 17, Neighbour 19, Double 15, all on the palette ramps; isolated pixels at play size 10.8 / 11.6 / 9.7 / 10.0 / 10.0%. Pictures sent: `lineup_front.png`, `lineup_play_x4.png`.
@@ -401,6 +407,10 @@ New session after 3 batch commits, after any context summary, or when the owner 
 - Not in step 0, on purpose: encore dial, whiteface's late spoken call (nights 3+), soldier-drill calls, Mirror World, shop. Step 0 is the cue alone (GDD build plan).
 
 ## Next step
+
+Session 57 batch 2 or session 58:
+- Owner first: plays the single file of this commit (itch zip sent): lose night 7 (the end card with the count and his sentence; Try the last night again keeps the glass), the corridor thought on each night. His calls: the sentence (keep, or one of the panel's S1-S13), `loopExitOn` (L2 on or off), any of L3-L6 (`design/PANEL-loss-card-29nov.md`). Still waiting from session 56: yes or no to the four Mirror World samples (`art/3_blender_3d/samples/s56_mirror/`).
+- Next `[gpu]` run: the `n7 hall` scene's real-GPU p95. Session 60 is the next checks session (requirement 6).
 
 Session 57 (session 56 closed at 3 batches: the corridor, nights in one page, the Mirror World samples):
 - Owner first: plays the single file of this session's last commit (corridor: the whiteface stops him in the corridor, "Stagehand: You can do it." in the wings, the smaller bubbles; nights 2-7 without loading again). Says yes or no to the four Mirror World samples (`art/3_blender_3d/samples/s56_mirror/`, sent): on yes, the swap in one batch (compressed GLBs, triangles down to the budget only with his OK: 35k-75k now against 10-15k).
