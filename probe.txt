@@ -1,0 +1,21 @@
+entry 3: step0/probe_s48_b2.cjs sha 6ad8cde
+PASS mirror: no line tells him to sit (he does not sit there) | {"sitLines":[],"label":"Face the mirror","anim":"sitPulse","running":1,"still":true,"bg":"rgb(207, 170, 78)"}
+PASS mirror: "Face the mirror" pulses (a ring round it; the button stays still to tap) | {"sitLines":[],"label":"Face the mirror","anim":"sitPulse","running":1,"still":true,"bg":"rgb(207, 170, 78)"}
+PASS whiteface: before its line nothing stops him | {"scene":"walk","stopped":0,"y":3.35,"card":false,"running":true}
+PASS whiteface: night 1, past its line in the corridor he is stopped, no page over the picture | {"scene":"wf","stopped":1,"y":3.45,"card":false,"running":true}
+PASS whiteface: night 1, he is held while it speaks | {"y0":[-0.3,3.4499999999999975],"y1":[-0.3,3.4499999999999975]}
+PASS whiteface: night 1, it walks into his way without touching him | {"phase":"say","ahead":1.06,"side":0.02,"minD":1.06,"need":0.77,"want":"Hey. Stop.","card":false}
+PASS whiteface: night 1, tonight's line in a bubble over it, inside the picture | {"shown":true,"think":false,"text":"Whiteface: Hey. Stop.\n\nYou are a clown. A clown has one job.\n\nMake them laugh. That is all you are for.\n\nNext","inside":true,"cx":605}
+PASS whiteface: night 1, his thought in a bubble over him | {"b2":{"shown":true,"think":true,"text":"Putting on a mask to be a clown for others?\n\nTo kill my \"self\"?\n\nKeep walking","inside":true,"cx":595},"cx":600.9274056501621}
+PASS whiteface: night 1, Keep walking: he walks on, it goes back to its place without touching him | {"back":{"scene":"walk","running":true,"hold":0,"bub":false},"home":{"gone":true,"off":0,"minD":1.06}}
+PASS whiteface: a test jump past the line does not stop him | {"scene":"walk","stopped":0,"y":4.5}
+PASS whiteface: night 2, past its line in the corridor he is stopped, no page over the picture | {"scene":"wf","stopped":1,"y":3.45,"card":false,"running":true}
+PASS whiteface: night 2, he is held while it speaks | {"y0":[-0.3,3.4499999999999975],"y1":[-0.3,3.4499999999999975]}
+PASS whiteface: night 2, it walks into his way without touching him | {"phase":"say","ahead":1.06,"side":0.02,"minD":1.06,"need":0.77,"want":"You again?","card":false}
+PASS whiteface: night 2, tonight's line in a bubble over it, inside the picture | {"shown":true,"think":false,"text":"Whiteface: You again?\n\nNobody out there cares about you.\n\nThey paid to laugh AT you. So fall on your stupid face.\n\nNext","inside":true,"cx":606}
+PASS whiteface: night 2, his thought in a bubble over him | {"b2":{"shown":true,"think":true,"text":"Putting on a mask to be a clown for others?\n\nTo kill my \"self\"?\n\nKeep walking","inside":true,"cx":595},"cx":600.9274056501621}
+PASS whiteface: night 2, Keep walking: he walks on, it goes back to its place without touching him | {"back":{"scene":"walk","running":true,"hold":0,"bub":false},"home":{"gone":true,"off":0,"minD":1.06}}
+PASS whiteface: night 2's line differs from night 1's | ["Whiteface: Hey. Stop.\n\nYou are a clown. A clown has one job.\n\nMake them laugh. That is all you are for.\n\nNext","Whiteface: You again?\n\nNobody out there cares about you.\n\nThey paid to laugh AT you. So fall on your stupid face.\n\nNext"]
+PASS no page errors | []
+RESULT s48 b2 18 of 18 pass
+exit 0, 66 s
