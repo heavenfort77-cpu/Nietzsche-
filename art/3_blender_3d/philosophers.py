@@ -158,7 +158,7 @@ def kierkegaard():
     BC, BR = (0, -0.6, 28.8), (7.6, 5.4, 9.4)
     ell(toon('BLACK'), BC, BR)                                                                                # tailcoat body
     for s in (-1, 1): ell(toon('BLACK'), (s * 2.6, 3.8, 15.4), (2.6, 1.3, 7.4), rot=(-8, 0, 0))              # the tails
-    ell(toon('WARM_WHITE'), (0, front(BC, BR, 0, 33.4, 0.1), 33.4), (2.6, 0.6, 3.6))                         # shirt front
+    ell(toon('WARM_WHITE'), (0, front(BC, BR, 0, 36.0, 0.1), 36.0), (1.5, 0.6, 1.8))                         # shirt front, a narrow V above the hands
     torus(toon('PAINT'), (0, -0.8, 38.0), 3.2, 1.2)                                                           # high cravat
     ell(toon('PAINT'), (0, -3.8, 38.0), (1.3, 0.7, 1.0))                                                      # its knot, at the throat
     clap_arms('BLACK', None)
