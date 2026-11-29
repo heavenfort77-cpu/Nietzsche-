@@ -1,0 +1,179 @@
+// Session 58 batch 3 (owner 30 Nov 07:28: "balance the speed /game-fairness-testing in mirror world, i want him to barely make not out for game
+// over every turn"). The bot sweep of probe_s52_toll.cjs on every night (NIGHTS=1,2,.. picks some), several seeds, with the fairness skill's
+// tables: per run where the Laughs went by cause (the toll, his own gags and drops, the gnaw, each figure kind), every hit (1 Laugh or more in one
+// step) with its warning (s since that figure's tell began; -1 = no tell seen), and the end (out, lost, the Performer on the last night).
+// Bots (changed from probe_s52_toll.cjs after run 184 showed them stuck or spending without end): one drop per tell, a slap only at a figure in the way and at most one a second, a sidestep when blocked 1.2 s, a drop to shake the Shame off after `shake` s; good reacts
+// in 0.15 s, mid in 0.4 s (the skill's comfortable reaction), poor in 0.7 s with a slack stick and a wide wander.
+// Bots are the lead's model, not measured players (headless only: no human has played these numbers). The route's random picks are seeded.
+// TUNE=<name> serves the page with a preset of CONFIG lines swapped (PRESETS below), to compare numbers in one CI round.
+// GATE=1 adds the balance gates (after tuning): on every night the mid player gets out (the Performer on the last night) on every seed with
+// LEFT_MIN..LEFT_MAX % of the Laughs he brought (median over seeds), the good player gets out on every seed, and no hit comes with a warning
+// under 0.4 s. Ends with RESULT s58 fair n of m pass, then TABLE and FAIR lines.
+const path = require('path'), http = require('http'), fs = require('fs');
+const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
+const ROOT = __dirname, PAGE = 'night1.html';
+const PRESETS = {
+  // the three 0.4 s tells at 0.6 s (the Performer's floor, N1.perfAttacks)
+  tell6: [["speed: 1.2, keep: 2.5, tell: 0.4, strikeR", "speed: 1.2, keep: 2.5, tell: 0.6, strikeR"], ["turn: 35, cone: 22, tell: 0.4, judge", "turn: 35, cone: 22, tell: 0.6, judge"], ["speed: 1.3, grab: 0.87, tell: 0.4, slow", "speed: 1.3, grab: 0.87, tell: 0.6, slow"]],
+  // tell6 and the toll at one share on every night
+  m1: [["speed: 1.2, keep: 2.5, tell: 0.4, strikeR", "speed: 1.2, keep: 2.5, tell: 0.6, strikeR"], ["turn: 35, cone: 22, tell: 0.4, judge", "turn: 35, cone: 22, tell: 0.6, judge"], ["speed: 1.3, grab: 0.87, tell: 0.4, slow", "speed: 1.3, grab: 0.87, tell: 0.6, slow"], ["mwTollShare: [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8]", "mwTollShare: [0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45]"]],
+};
+// MEASURE=1: the bot never runs dry (Laughs topped up, counted), so each run crosses the whole route and the tables give its full cost
+const MEASURE = process.env.MEASURE === '1';
+const TUNE = process.env.TUNE || '', GATE = process.env.GATE === '1', SEEDS = Number(process.env.SEEDS || 3), LEFT_MIN = 3, LEFT_MAX = 30;
+if (TUNE && !PRESETS[TUNE]) { console.log('FAIL unknown TUNE ' + TUNE); process.exit(1); }
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm' };
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+  if (TUNE && path.basename(f) === PAGE) {
+    let t = fs.readFileSync(f, 'utf8');
+    for (const [a, b] of PRESETS[TUNE]) { if (t.split(a).length !== 2) { console.log('FAIL tune anchor not found once: ' + a.slice(0, 70)); process.exit(1); } t = t.replace(a, b); }
+    r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(t); return;
+  }
+  r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
+});
+let pass = 0, all = 0;
+const report = (ok, name, info) => { all++; if (ok) pass++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name} | ${JSON.stringify(info)}`); };
+const ROOMS = ['photo', 'void', 'parade', 'tilt', 'house', 'theatre'], ACTS = ['fall', 'sweep', 'scale', 'drill', 'trade', 'trade', 'trade'], TRIED = ['sweep', 'scale', 'drill', 'trade'];
+const WANT = (process.env.NIGHTS || '1,2,3,4,5,6,7').split(',').map(Number);
+const NIGHTS = WANT.map((n) => ({ n, act: ACTS[n - 1], hash: n === 1 ? '' : `#n=${n}&m=2&s=0&b=&t=${TRIED.slice(0, Math.min(n - 1, 4)).join('.')}&lo=0&sp=${ROOMS.slice(0, n - 1).join('.')}` }));
+const BOTS = {
+  good: { shake: 0.3, stick: 1.0, avoid: 2.0, late: 0.15, wander: 0, slap: 1.1, dodge: 1.8, grades: ['perfect', 'perfect', 'perfect'] },
+  mid: { shake: 1.0, stick: 0.8, avoid: 1.2, late: 0.4, wander: 25, slap: 0.9, dodge: 1.8, grades: ['perfect', 'good', 'good'] },
+  poor: { shake: 2.5, stick: 0.6, avoid: 0, late: 0.7, wander: 50, slap: 0, dodge: 1.2, grades: ['good', 'good', 'miss'] },
+};
+async function open(b, hash) {
+  const ctx = await b.newContext({ viewport: { width: 480, height: 270 } });
+  const pg = await ctx.newPage(), errs = [];
+  pg.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+  await pg.goto(`http://127.0.0.1:${srv.address().port}/${PAGE}${hash}`); if (hash) await pg.reload();
+  await pg.waitForFunction(() => window.__night && window.__night.S.ready, null, { timeout: 180000 });
+  await pg.waitForSelector('#logo.hidden', { state: 'attached', timeout: 30000 });
+  return { ctx, pg, errs };
+}
+// one bot run in the page: enter the Mirror on the game's own route with the act's Laughs, step game time, steer, log each door
+async function botRun(arg) {
+  const { act, bot, seed, measure } = arg;
+  const N = window.__night, NS = N.NS, N1 = N.N1, S = N.S, R = window.__walkTest.renderer;
+  if (!R.__noDraw) { R.__noDraw = true; R.render = () => {}; }
+  let rs = seed; const rnd = () => { rs = (rs * 1103515245 + 12345) & 0x7fffffff; return rs / 0x7fffffff; };
+  Math.random = rnd;
+  NS.act = act;
+  const g = { perfect: 0, good: 0, miss: 0 }; for (const k of bot.grades) g[k]++;
+  const actLaughs = N.fallPay('perfect') * g.perfect + N.fallPay('good') * g.good, brought = actLaughs + N1.hurtTrip;
+  NS.actInfo = { scene: 'results', perfects: g.perfect, goods: g.good, misses: g.miss, actLaughs, mask: 1 };
+  NS.hurt = { falls: 0, total: 0, rows: [], best: '', bestN: 0 }; NS.routeOrder = null; NS.laughs = brought; NS.mwPaged = 2;
+  N.enterMW();
+  S.running = false; if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
+  const M = NS.mw, route = M.route.map((r) => r.style), doors = [];
+  const target = () => {
+    if (M.space === 'corridor') return [0, N1.mwCorDoor - 0.3];
+    const P = N.boxRoom(M.space);
+    if (P) return [P.at[0] + M.vs * P.doorX, P.at[1] - P.half[1] + 0.1];
+    if (M.space === 'void') { const V = N1.voidRoom, d = M.smile ? M.smile.spots[M.smile.i] : (M.vs === -1 ? [-V.doorAlt[0], V.doorAlt[1]] : V.door); return [V.at[0] + d[0], V.at[1] + d[1]]; }
+    return [NS.escDoorX, NS.escDoorZ];
+  };
+  let t = 0, leg = M.leg, wand = 0, wandT = 0, seenAt = {}, tellAt = {}, slaps = 0, drops = 0, hits0 = M.laughs, end = '';
+  let topped = 0, clingT = 0, stuckT = 0, sideT = 0, side = 1, px = 0, pz = 0;
+  let slapAt = -9;
+  const dropFor = {};
+  const spent = { toll: 0, gags: 0, drops: 0, rest: 0 }, cause = {}, hits = [], lastTell = {};
+  const key = (type) => window.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true }));
+  const dt = 0.05;
+  while (t < 300) {
+    if (measure && !M.over && M.laughs < 15) { M.laughs += 40; topped += 40; }
+    if (M.over) { end = M.over === 'win' ? 'out' : M.over === 'lose' ? 'lost' : String(M.over); break; }
+    if (M.perfMet) { end = 'performer'; break; }
+    if (M.leg !== leg) { doors.push({ from: route[leg], laughs: +M.laughs.toFixed(1), t: +t.toFixed(1) }); leg = M.leg; }
+    // a cut between spaces runs on the page's wall-clock fade (fadeThen): wait for it in real time, no game time passes
+    if (M.cutting) { N.input.tx = 0; N.input.ty = 0; await new Promise((r) => setTimeout(r, 40)); continue; }
+    let ix = 0, iy = 0, dodgeNow = false;
+    if (!M.cutting && !(M.reveal > 0)) {
+      const [tx, tz] = target(), dx = tx - M.x, dz = tz - M.z, d = Math.hypot(dx, dz) || 1;
+      let vx = dx / d, vz = dz / d;
+      if ((wandT -= dt) <= 0) { wand = (rnd() * 2 - 1) * bot.wander * Math.PI / 180; wandT = 1.5 + rnd() * 1.5; }
+      const c = Math.cos(wand), s = Math.sin(wand); [vx, vz] = [vx * c - vz * s, vx * s + vz * c];
+      for (const f of N.foes) {
+        if (!f.alive) continue;
+        const fx = M.x - f.x, fz = M.z - f.z, fd = Math.hypot(fx, fz);
+        // a figure is seen only after the bot's reaction time
+        const k = f.kind + N.foes.indexOf(f); if (fd < bot.avoid) { seenAt[k] = seenAt[k] === undefined ? t : seenAt[k]; } else delete seenAt[k];
+        if (bot.avoid > 0 && fd < bot.avoid && t - seenAt[k] >= bot.late) { const w = (bot.avoid - fd) / bot.avoid * 1.6; vx += fx / fd * w; vz += fz / fd * w; }
+        // slap one standing in the way to the door (ahead of him, within reach)
+        if (bot.slap > 0 && fd < bot.slap && ((f.x - M.x) * dx + (f.z - M.z) * dz) / (fd * d) > 0.5 && M.cd <= 0 && t - slapAt >= 1 && M.laughs > N1.slap.cost + 1) { const l0 = M.laughs; slapAt = t; N.gag('slap'); if (M.laughs < l0) { slaps++; spent.gags += l0 - M.laughs; } }
+        // drop (dodge) when a figure near him shows its tell, after the bot's reaction time
+        if (f.tell >= 0) { tellAt[k] = tellAt[k] === undefined ? t : tellAt[k]; lastTell[f.kind] = { start: tellAt[k], end: t }; } else delete tellAt[k];
+        if (bot.dodge > 0 && f.tell >= 0 && fd < bot.dodge && t - tellAt[k] >= bot.late && !M.fall && M.laughs > N1.fall.cost + 1 && dropFor[k] !== tellAt[k]) { dodgeNow = true; dropFor[k] = tellAt[k]; }
+        // a Shame that clings is shaken off by a drop (its hint says so), after the bot's shake time
+        if (f.kind === 'shame' && f.cling) { clingT += dt; if (clingT >= bot.shake && !M.fall && M.laughs > N1.fall.cost) { dodgeNow = true; clingT = 0; } }
+      }
+      // no headway for 1.2 s (a figure in the way): step round it to one side for 1 s, as a player would
+      if (Math.hypot(M.x - px, M.z - pz) > 0.5) { px = M.x; pz = M.z; stuckT = 0; } else stuckT += dt;
+      if (stuckT > 1.2 && sideT <= 0) { sideT = 1.0; side = rnd() < 0.5 ? -1 : 1; stuckT = 0; }
+      if (sideT > 0) { sideT -= dt; const ox = vx; vx = -vz * side * 0.9 + vx * 0.3; vz = ox * side * 0.9 + vz * 0.3; }
+      const vl = Math.hypot(vx, vz) || 1;
+      ix = vx / vl * bot.stick; iy = -vz / vl * bot.stick;
+    }
+    N.input.tx = ix; N.input.ty = iy;
+    if (dodgeNow) { const l0 = M.laughs; key('keydown'); key('keyup'); if (M.laughs < l0) { drops++; spent.drops += l0 - M.laughs; } }
+    const l1 = M.laughs, toll = !M.cutting && !M.perfMet ? (M.tollRate || 0) * dt : 0;
+    N.stepFrame(dt); t += dt;
+    const lost = l1 - M.laughs;
+    if (lost > 0) {
+      const a = Math.min(lost, toll), rest = lost - a; spent.toll += a; spent.rest += rest;
+      if (rest > 1e-6) {
+        let who = 'none', bd = 1e9;
+        for (const f of N.foes) { if (!f.alive) continue; const fd = Math.hypot(f.x - M.x, f.z - M.z); if (fd < bd) { bd = fd; who = f.kind; } }
+        const big = rest >= 0.9;
+        if (!big && M.gnawLvl === 2) who = 'gnaw';
+        if (big) { let w = -1, wk = who; for (const k in lastTell) { const L = lastTell[k]; if (t - L.end <= 0.35 && (w < 0 || k === who)) { w = +(t - L.start).toFixed(2); wk = k; } } who = wk; hits.push({ kind: who, n: +rest.toFixed(1), warn: w, room: M.space }); }
+        cause[who] = (cause[who] || 0) + rest;
+      }
+    }
+  }
+  N.input.tx = 0; N.input.ty = 0;
+  if (!end) end = 'timeout';
+  for (const k in spent) spent[k] = +spent[k].toFixed(1);
+  for (const k in cause) cause[k] = +cause[k].toFixed(1);
+  return { topped, cost: +(brought + topped - ((NS.mw && NS.mw.laughs) || 0)).toFixed(1), cause, hits, brought, route, doors, end, left: +((NS.mw && NS.mw.laughs) || 0).toFixed(1), t: +t.toFixed(1), slaps, drops, spent, start: hits0 };
+}
+(async () => {
+  await new Promise((r) => srv.listen(0, r));
+  const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  const rows = [], errsAll = [];
+  for (const nt of NIGHTS) {
+    for (const [name, bot] of Object.entries(BOTS)) {
+      for (let sd = 0; sd < SEEDS; sd++) {
+        const { ctx, pg, errs } = await open(b, nt.hash);
+        try {
+          const night = await pg.evaluate(() => window.__night.NS.night);
+          const r = await pg.evaluate(botRun, { act: nt.act, bot, seed: nt.n * 31 + name.length + sd * 977, measure: MEASURE });
+          r.night = night; r.bot = name; r.seed = sd; rows.push(r);
+          report(night === nt.n && r.end !== 'timeout', `night ${nt.n} ${name} seed ${sd}: on night ${nt.n}, the route ends inside 300 s of game time (${r.end} at ${r.t} s)`, { night, end: r.end });
+        } catch (e) { report(false, `night ${nt.n} ${name} seed ${sd}: probe crashed`, String(e).slice(0, 300)); }
+        errsAll.push(...errs);
+        await ctx.close();
+      }
+    }
+  }
+  report(!errsAll.length, 'no page errors', errsAll.slice(0, 3));
+  const pct = (r) => (r.end === 'lost' || !r.brought ? 0 : Math.round(100 * r.left / r.brought)), okEnd = (r) => r.end === 'out' || r.end === 'performer';
+  const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[(s.length - 1) >> 1] : 0; };
+  const fair = [];
+  for (const nt of NIGHTS) for (const name of Object.keys(BOTS)) {
+    const rs = rows.filter((r) => r.night === nt.n && r.bot === name); if (!rs.length) continue;
+    const hits = rs.flatMap((r) => r.hits), fast = hits.filter((h) => h.warn < 0.4).length;
+    fair.push({ night: nt.n, bot: name, out: rs.filter(okEnd).length, of: rs.length, left: rs.map(pct), med: med(rs.map(pct)), hits: hits.length, fast });
+  }
+  if (GATE) for (const nt of NIGHTS) {
+    const m = fair.find((f) => f.night === nt.n && f.bot === 'mid'), g = fair.find((f) => f.night === nt.n && f.bot === 'good');
+    report(!!m && m.out === m.of && m.med >= LEFT_MIN && m.med <= LEFT_MAX, `night ${nt.n}: the mid player gets out on every seed with ${LEFT_MIN}-${LEFT_MAX}% of his Laughs left (median)`, m);
+    report(!!g && g.out === g.of, `night ${nt.n}: the good player gets out on every seed`, g);
+    report(fair.filter((f) => f.night === nt.n).every((f) => f.fast === 0), `night ${nt.n}: no hit with under 0.4 s of warning`, rows.filter((r) => r.night === nt.n).flatMap((r) => r.hits.filter((h) => h.warn < 0.4)).slice(0, 6));
+  }
+  console.log(`RESULT s58 fair ${pass} of ${all} pass${TUNE ? ' (TUNE=' + TUNE + ')' : ''}`);
+  for (const r of rows) console.log(`TABLE night ${r.night} ${r.bot} seed ${r.seed}: brought ${r.brought}, end ${r.end} with ${r.left} at ${r.t}s (${pct(r)}% left), whole cost ${r.cost} (${Math.round(100 * r.cost / r.brought)}% of brought, topped ${r.topped}), rooms passed ${r.doors.length} of ${r.route.length}, slaps ${r.slaps}, drops ${r.drops}, toll ${r.spent.toll}, own ${+(r.spent.gags + r.spent.drops).toFixed(1)}, by cause ${JSON.stringify(r.cause)}, hits ${r.hits.map((h) => `${h.kind}:${h.n}@${h.warn}s`).join(' ') || '-'}, route ${r.route.join('.')}`);
+  for (const f of fair) console.log(`FAIR night ${f.night} ${f.bot}: out ${f.out} of ${f.of}, left % ${f.left.join(' ')} (median ${f.med}), hits ${f.hits}, under 0.4 s warning ${f.fast}`);
+  await b.close(); srv.close(); process.exit(pass === all ? 0 : 1);
+})();
