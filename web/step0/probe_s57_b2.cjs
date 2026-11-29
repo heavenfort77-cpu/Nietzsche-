@@ -58,6 +58,9 @@ async function open(b, hash, vp) {
   pg.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   await pg.goto(`http://127.0.0.1:${srv.address().port}/${PAGE}${hash}`); if (hash) await pg.reload();
   await pg.waitForFunction(() => window.__night && window.__night.S.ready, null, { timeout: 240000 });
+  // past the title as a player is (the end card only ever follows the night): Start, then the curtain gone
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.innerText === 'Start' && x.offsetParent); if (b) b.click(); });
+  await pg.waitForFunction(() => document.getElementById('curtain').classList.contains('hidden'), null, { timeout: 60000 });
   return { ctx, pg, errs };
 }
 async function shot(pg, name) { const jpg = await pg.screenshot({ type: 'jpeg', quality: 80 }); shots.push([name, jpg.toString('base64')]); }
