@@ -1,0 +1,54 @@
+entry 0: step0/probe_s51_rooms.cjs sha 3f7c03e
+ROUTE night 1 | corridor:whisper+shame > photo:stare+whisper > ring:light+stare
+TEXT n1-00-corridor-a.jpg | mwHud: Laughs 59 · Pies 0 · Glass ◆×0 || mwTip: The mirror hall. The way to the photographs is the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: 
+PASS n1-00-corridor-a.jpg: picture taken, no page error | {"bytes":54052,"errs":[]}
+TEXT n1-00-corridor-b.jpg | mwHud: Laughs 56 · Pies 0 · Glass ◆×0 || mwTip: The mirror hall. The way to the photographs is the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: 
+PASS n1-00-corridor-b.jpg: picture taken, no page error | {"bytes":53534,"errs":[]}
+TEXT n1-01-photo-a.jpg | mwHud: Laughs 59 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, whisper
+PASS n1-01-photo-a.jpg: picture taken, no page error | {"bytes":54003,"errs":[]}
+TEXT n1-01-photo-b.jpg | mwHud: Laughs 40 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, whisper
+PASS n1-01-photo-b.jpg: picture taken, no page error | {"bytes":55135,"errs":[]}
+TEXT n1-02-ring-a.jpg | mwHud: Laughs 55 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, whisper, light
+PASS n1-02-ring-a.jpg: picture taken, no page error | {"bytes":40492,"errs":[]}
+TEXT n1-02-ring-b.jpg | mwHud: Laughs 34 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, whisper, light
+PASS n1-02-ring-b.jpg: picture taken, no page error | {"bytes":41271,"errs":[]}
+ROUTE night 7 | corridor:whisper+stare > photo:stare+shame > void:shame+whisper > parade:sergeant+whisper > tilt:weigher+stare > house:neighbour+shame > theatre:double+whisper > ring:light+stare
+TEXT n7-00-corridor-a.jpg | mwHud: Laughs 60 · Pies 0 · Glass ◆×0 || mwTip: The mirror hall. The way to the photographs is the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: 
+PASS n7-00-corridor-a.jpg: picture taken, no page error | {"bytes":53921,"errs":[]}
+TEXT n7-00-corridor-b.jpg | mwHud: Laughs 57 · Pies 0 · Glass ◆×0 || mwTip: The mirror hall. The way to the photographs is the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: 
+PASS n7-00-corridor-b.jpg: picture taken, no page error | {"bytes":53034,"errs":[]}
+TEXT n7-01-photo-a.jpg | mwHud: Laughs 59 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, shame
+PASS n7-01-photo-a.jpg: picture taken, no page error | {"bytes":52631,"errs":[]}
+TEXT n7-01-photo-b.jpg | mwHud: Laughs 40 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, shame
+PASS n7-01-photo-b.jpg: picture taken, no page error | {"bytes":51758,"errs":[]}
+TEXT n7-02-void-a.jpg | mwHud: Laughs 59 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, shame, whisper
+PASS n7-02-void-a.jpg: picture taken, no page error | {"bytes":44150,"errs":[]}
+TEXT n7-02-void-b.jpg | mwHud: Laughs 35 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, shame, whisper
+PASS n7-02-void-b.jpg: picture taken, no page error | {"bytes":43700,"errs":[]}
+TEXT n7-03-parade-a.jpg | mwHud: Laughs 59 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, shame, whisper, sergeant
+PASS n7-03-parade-a.jpg: picture taken, no page error | {"bytes":46086,"errs":[]}
+TEXT n7-03-parade-b.jpg | mwHud: Laughs 40 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, shame, whisper, sergeant
+PASS n7-03-parade-b.jpg: picture taken, no page error | {"bytes":45798,"errs":[]}
+TEXT n7-04-tilt-a.jpg | mwHud: Laughs 55 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, shame, whisper, sergeant, weigher
+PASS n7-04-tilt-a.jpg: picture taken, no page error | {"bytes":40084,"errs":[]}
+TEXT n7-04-tilt-b.jpg | mwHud: Laughs 9 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, shame, whisper, sergeant, weigher
+PASS n7-04-tilt-b.jpg: picture taken, no page error | {"bytes":38754,"errs":[]}
+TEXT n7-05-house-a.jpg | mwHud: Laughs 55 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, shame, whisper, sergeant, weigher, neighbour
+PASS n7-05-house-a.jpg: picture taken, no page error | {"bytes":46041,"errs":[]}
+TEXT n7-05-house-b.jpg | mwHud: Laughs 5 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, shame, whisper, sergeant, weigher, neighbour
+PASS n7-05-house-b.jpg: picture taken, no page error | {"bytes":45467,"errs":[]}
+TEXT n7-06-theatre-a.jpg | mwHud: Laughs 55 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, shame, whisper, sergeant, weigher, neighbour, double
+PASS n7-06-theatre-a.jpg: picture taken, no page error | {"bytes":60529,"errs":[]}
+TEXT n7-06-theatre-b.jpg | mwHud: Laughs 5 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, shame, whisper, sergeant, weigher, neighbour, double
+PASS n7-06-theatre-b.jpg: picture taken, no page error | {"bytes":62331,"errs":[]}
+TEXT n7-07-ring-a.jpg | mwHud: Laughs 59 · Pies 0 · Glass ◆×0 || mwTip: Get out: the pale door. || hint: WASD or arrows: move. J / Click: slap -2. K / Right click: pie -3. Space: drop -1. Laughs are all you have. Stand still and they bite. || figures: stare, shame, whisper, sergeant, weigher, neighbour, double, light
+PASS n7-07-ring-a.jpg: picture taken, no page error | {"bytes":46150,"errs":[]}
+FAIL probe crashed | page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+
+    at snap (/home/runner/work/Nietzsche-/Nietzsche-/web/step0/probe_s51_rooms.cjs:62:24)
+    at /home/runner/work/Nietzsche-/Nietzsche-/web/step0/probe_s51_rooms.cjs:79:42
+exit 1, 377 s
