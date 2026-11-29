@@ -1,0 +1,31 @@
+# Session 52 (handoff open item since session 50): the session 47-51 probes in the [checks] run, one runner each (CI jobs sprobeplan and sprobes).
+# Line: <want><TAB><entry>. want "pass": exit 0 and no FAIL line. want "fail": a mutation run; it must end with its RESULT line, a FAIL line and a
+# non-zero exit, and must not crash. entry = optional VAR=value words, then a .cjs path under web/ (as tools/probe_ci.sh).
+# the live fall act: the night-1 smoke's phone and land screens play it; its own rules are checked here (session 52)
+pass	step0/probe_fall_beat.cjs
+pass	step0/probe_s45_acts.cjs
+fail	MUT=off step0/probe_s45_acts.cjs
+pass	step0/probe_s47_mwtouch.cjs
+pass	step0/probe_s48_b1.cjs
+pass	step0/probe_s48_b2.cjs
+pass	step0/probe_s49_b1.cjs
+pass	LABEL=1 step0/probe_s49_b1.cjs
+pass	step0/probe_s49_b2.cjs
+fail	MUT=novar step0/probe_s49_b2.cjs
+fail	MUT=norep step0/probe_s49_b2.cjs
+pass	step0/probe_s49_b3.cjs
+fail	MUT=off step0/probe_s49_b3.cjs
+pass	step0/probe_s50_b1.cjs
+fail	MUT=from step0/probe_s50_b1.cjs
+fail	MUT=notit step0/probe_s50_b1.cjs
+fail	MUT=nocopy step0/probe_s50_b1.cjs
+pass	step0/probe_s50_b2.cjs
+fail	MUT=off step0/probe_s50_b2.cjs
+pass	step0/probe_s50_b3.cjs
+fail	MUT=off step0/probe_s50_b3.cjs
+fail	MUT=tells step0/probe_s50_b3.cjs
+pass	step0/probe_s51_text.cjs
+pass	step0/probe_s51_b2.cjs
+fail	MUT=off step0/probe_s51_b2.cjs
+pass	step0/probe_s51_b3.cjs
+fail	MUT=off step0/probe_s51_b3.cjs
