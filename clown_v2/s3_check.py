@@ -129,6 +129,8 @@ if '--sheet' in sys.argv:
         # frame edge). The bottom only has to stay inside the frame: the approved camera puts the floor in front of the feet near
         # the bottom edge (the Light's front tripod foot at 0.005 of the frame), so a margin there would shrink every figure
         dg = bpy.context.evaluated_depsgraph_get(); worst = 0.0
+        # session 55 probe (F43): SHEET_DIAG=1 prints the worst value of each term (side, top, bottom) with its clip and frame
+        diag = {'side': (0.0, ''), 'top': (0.0, ''), 'bottom': (0.0, '')}
         for name, yaw in SHEETS:
             piv.rotation_euler = (0, 0, math.radians(yaw)); act = bpy.data.actions[name]; arm.animation_data.action = act
             f0, f1 = act.frame_range
@@ -138,9 +140,14 @@ if '--sheet' in sys.argv:
                     ev = o.evaluated_get(dg); me = ev.to_mesh(); mw = ev.matrix_world
                     for v in me.vertices:
                         p = world_to_camera_view(sc, co_, mw @ v.co); worst = max(worst, abs(p.x - 0.5), p.y - 0.5, edge - p.y)
+                        if DIAG:
+                            for t, val in (('side', abs(p.x - 0.5)), ('top', p.y - 0.5), ('bottom', edge - p.y)):
+                                if val > diag[t][0]: diag[t] = (val, f'{name} frame {k} {o.name}')
                     ev.to_mesh_clear()
+        if DIAG: print('SHEET_DIAG scale x%.3f | ' % (piv.scale[0] * 0.03) + ' | '.join(f'{t} {v:.4f} ({w})' for t, (v, w) in diag.items()))
         return worst
     edge = 0.5 - CONFIG['sheet_margin']
+    DIAG = os.environ.get('SHEET_DIAG') == '1'
     # SHEET_FIT=0 is the gate's mutation (cast job, the Light): no fitting, so the gate must FAIL
     for _ in range(6 if os.environ.get('SHEET_FIT', '1') != '0' else 0):
         ext = sheet_extent()
