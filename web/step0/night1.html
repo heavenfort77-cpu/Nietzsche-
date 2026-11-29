@@ -1212,6 +1212,16 @@ const N1 = Object.freeze({
   hallPerf: [[], ['hat'], ['hat', 'legs'], ['hat', 'legs', 'blouse'], ['hat', 'legs', 'blouse', 'hair'], ['hat', 'legs', 'blouse', 'hair', 'ruff'], ['hat', 'legs', 'blouse', 'hair', 'ruff', 'grin']],
   // P1 (12 of 13): the three photographs show him at three ages (child, youth, man), the smile more forced each time, the last with no expression
   photoFaces: true,
+  // owner 29 Nov 12:40 "the photographs room should show his pic when he left": switch; at the open door he turns round, the flash goes and his picture
+  // is taken (painted smile on); it hangs as a fourth print after the three ages, and the camera holds on the four for a beat before the cut.
+  // It stays on the wall for the rest of the night (the room seen again shows his last picture); false = the three prints only
+  photoLeave: true,
+  // the frames' centres along the back wall with the fourth print, x m (room coordinates; clear of the door on either layout, doorX - doorW = 2.6)
+  photoFrameX: [-1.95, -0.65, 0.65, 1.95],
+  // the beat: s; camera spot (room coordinates x, y, z); aim (room x, z) and aim height m; field of view degrees
+  photoLeaveShow: { secs: 2.0, cam: [0, 2.3, 1.8], look: [0, -3.0], lookH: 2.3, fov: 40 },
+  // his picture: render size px (the print's shape), the picture camera this far in front of him m, at this height m, aimed at this height m, field of view degrees
+  photoShot: { size: [256, 352], dist: 2.4, h: 1.5, aimH: 1.3, fov: 34 },
   // D2 (12 of 13): the parade ground's two near layers of flats are ranks of soldiers in step (one to a flat near, three to a flat behind); false = plain flats
   paradeRanks: true,
   // O1 (10 of 13): his spare bowler and ruff hang on a peg by the house's door, so the house is plainly his
@@ -1330,6 +1340,9 @@ const N1 = Object.freeze({
   voidLine: { step: 0.1, w: 0.035, n: 420, trembleR: 1.6, tremble: 0.05 },
   // panel V2 (9 of 13, kept faint): once the line is longer than voidLine.n strokes, its oldest strokes thin and shorten away like a rubbed-out line, over this many strokes
   voidRubN: 60,
+  // F56 (owner 29 Nov 12:40 "the pencil line never zoom out to show"): the pencil line is never thinner than this on screen, device px (on a phone at the
+  // smile's beat it was 0.94 px, probe run 117); its stroke is widened from voidLine.w to keep it
+  voidLineMinPx: 3,
   // the void's tips: on entry, and when its group is down and the door is drawn open
   voidTip: 'White paper. The floor is only where you walk.', voidOpenTip: 'A door is drawn. Walk through it.',
   // ----- session 24 batch 2: the Sergeant's parade ground (pitch B: side-on, layered flats that scroll) -----
@@ -4985,16 +4998,25 @@ function buildPhoto() {
   box(2 * W + 2, H, 0.2, C.back, 0, H / 2, -D - 0.1);
   box(0.2, H, 2 * D + 6, C.side, -W - 0.1, H / 2, 1.5); box(0.2, H, 2 * D + 6, C.side, W + 0.1, H / 2, 1.5);
   // the three photographs (child, schoolboy, the face with no expression): frames with blank prints
-  for (let i = 0; i < 3; i++) { const x = -2.4 + i * 1.6; box(1.0, 1.3, 0.06, C.frame, x, 2.6, -D + 0.04); box(0.8, 1.1, 0.07, C.print, x, 2.6, -D + 0.06); }
+  const FX = N1.photoLeave ? N1.photoFrameX : [-2.4, -0.8, 0.8];
+  for (let i = 0; i < FX.length; i++) { box(1.0, 1.3, 0.06, C.frame, FX[i], 2.6, -D + 0.04); box(0.8, 1.1, 0.07, C.print, FX[i], 2.6, -D + 0.06); }
   // P1: the three prints show him (child, youth, man): one canvas drawn once, three quads in one draw
   if (N1.photoFaces) {
     const tex = photoFaceTex(C), quads = [];
     for (let i = 0; i < 3; i++) {
       const q = new THREE.PlaneGeometry(0.76, 1.04), uv = q.attributes.uv;
       for (let k = 0; k < uv.count; k++) uv.setX(k, (i + uv.getX(k)) / 3);
-      q.translate(-2.4 + i * 1.6, 2.6, -D + 0.1); quads.push(q);
+      q.translate(FX[i], 2.6, -D + 0.1); quads.push(q);
     }
     NS.photoFaces = new THREE.Mesh(mergeGeometries(quads, false), new THREE.MeshBasicMaterial({ map: tex })); g.add(NS.photoFaces);
+  }
+  // owner 29 Nov 12:40: the fourth print shows his picture once taken (a render target drawn once at the door, never per frame); hidden until then
+  if (N1.photoLeave) {
+    const Z = N1.photoShot;
+    NS.photoRT = new THREE.WebGLRenderTarget(Z.size[0], Z.size[1]);
+    NS.photoCam = new THREE.PerspectiveCamera(Z.fov, Z.size[0] / Z.size[1], 0.1, 30);
+    NS.photoMine = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 1.04), new THREE.MeshBasicMaterial({ map: NS.photoRT.texture }));
+    NS.photoMine.position.set(FX[3], 2.6, -D + 0.1); NS.photoMine.visible = false; g.add(NS.photoMine);
   }
   box(0.5, 0.06, 0.5, C.prop, -2.6, 0.6, -1.4); box(0.06, 0.6, 0.06, C.prop, -2.6, 0.3, -1.4);
   box(0.4, 0.9, 0.4, C.prop, 2.0, 0.45, -2.3);
@@ -5041,17 +5063,19 @@ function photoFaceTex(C) {
 }
 // Shame's pencil void (session 23 batch 3), box and shape: no floor; the line he draws (one instanced draw, strokes written only when one is added; it trembles in the vertex shader),
 // a door drawn in three pencil strokes with its fill shown when open, and pencil outlines for the cast figures (one shared material, pushed out in view space, shown only in the void)
-const voidU = { uTremble: { value: 0 }, uAt: { value: new THREE.Vector3() }, uTime: null, uHead: { value: 0 } };
+const voidU = { uTremble: { value: 0 }, uAt: { value: new THREE.Vector3() }, uTime: null, uHead: { value: 0 }, uWide: { value: 1 } };
 function buildVoid() {
   voidU.uTime = mwU.uTime;
   const V = N1.voidRoom, L = N1.voidLine, pencil = new THREE.MeshBasicMaterial({ color: N1.voidPencil });
   pencil.onBeforeCompile = (sh) => {
-    sh.uniforms.uTremble = voidU.uTremble; sh.uniforms.uAt = voidU.uAt; sh.uniforms.uTime = voidU.uTime; sh.uniforms.uHead = voidU.uHead;
-    sh.vertexShader = 'uniform float uTremble;\nuniform vec3 uAt;\nuniform float uTime;\nuniform float uHead;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.uniforms.uTremble = voidU.uTremble; sh.uniforms.uAt = voidU.uAt; sh.uniforms.uTime = voidU.uTime; sh.uniforms.uHead = voidU.uHead; sh.uniforms.uWide = voidU.uWide;
+    sh.vertexShader = 'uniform float uTremble;\nuniform vec3 uAt;\nuniform float uTime;\nuniform float uHead;\nuniform float uWide;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
       // V2: the oldest strokes of a full line thin and shorten away (age 0 = the newest stroke; uHead = strokes written so far)
       float rubAge = mod(uHead - 1.0 - float(gl_InstanceID) + ${L.n.toFixed(1)}, ${L.n.toFixed(1)});
       float rub = step(${L.n.toFixed(1)}, uHead) * (1.0 - clamp((${(L.n - 1).toFixed(1)} - rubAge) / ${N1.voidRubN.toFixed(1)}, 0.0, 1.0));
+      // F56: widened so the line is never thinner than voidLineMinPx on screen (uWide from voidWide)
+      transformed.x *= uWide;
       transformed.xy *= 1.0 - rub; transformed.z *= 1.0 - 0.6 * rub;
       vec3 tp = instanceMatrix[3].xyz;
       float near = uTremble * (1.0 - smoothstep(0.0, ${L.trembleR.toFixed(2)}, distance(tp.xz, uAt.xz)));
@@ -5919,7 +5943,8 @@ function mwBuildRoute() {
 // into the route's current space: its fixed camera spot, his start, and its group (the corridor's come out of the glass as he walks)
 function mwEnterLeg(M) {
   const leg = M.route[M.leg], next = M.route[M.leg + 1];
-  M.space = leg.style; M.group = leg.group; M.fall = null; M.smile = null; M.reveal = 0;
+  M.space = leg.style; M.group = leg.group; M.fall = null; M.smile = null; M.reveal = 0; M.revealKind = '';
+  if (M.shot) { M.shot = false; setFace(chars.clown, 'sad'); }
   hallReflShow(M, false);
   mwGrade(leg.style);
   if (leg.style === 'corridor') {
@@ -6139,6 +6164,31 @@ function mwGroupLeft(M) {
   return false;
 }
 // a cut of the route: this space's exit -> the next space's fixed spot (cuts only between spaces, never inside a fight)
+// owner 29 Nov 12:40: at the photograph room's open door he turns round with the painted smile, the flash goes and his picture is drawn once into the
+// fourth print (NS.photoRT); then the beat (N1.photoLeaveShow: no game time, the camera holds on the four prints) and the cut
+function photoTake(M, c) {
+  const Z = N1.photoShot, cam = NS.photoCam;
+  M.shot = true; M.yaw = 0; M.moving = false;
+  c.walk.stop(); c.idle.reset().play(); c.idle.setEffectiveWeight(1); c.mixer.update(0);
+  setFace(c, 'smile');
+  c.root.position.set(M.x, 0, M.z); c.root.rotation.y = 0; c.root.updateMatrixWorld(true);
+  cam.position.set(M.x, Z.h, M.z + Z.dist); cam.lookAt(M.x, Z.aimH, M.z); cam.updateMatrixWorld();
+  // the light directions are in camera space: set for the picture camera, then the next frame's mwCamera sets them back for mwCam
+  shared.uKeyDir.value.fromArray(CONFIG.keyDir).normalize().transformDirection(cam.matrixWorldInverse);
+  shared.uFillDir.value.fromArray(CONFIG.fillDir).normalize().transformDirection(cam.matrixWorldInverse);
+  shared.uRimDir.value.fromArray(CONFIG.rimDir).normalize().transformDirection(cam.matrixWorldInverse);
+  renderer.setRenderTarget(NS.photoRT); renderer.render(mwScene, cam); renderer.setRenderTarget(null);
+  NS.photoMine.visible = true;
+  el.flash.classList.add('on'); M.flashT = 0.2; tone(2800, 400, 0.08, 'square', 0.09);
+  M.revealKind = 'photo'; M.reveal = N1.photoLeaveShow.secs;
+}
+// F56: the pencil stroke's width on screen at the camera now (device px; floor foreshortening by the camera's height over its distance to the aim):
+// widened to voidLineMinPx when under it. Arithmetic only, no objects
+function voidWide() {
+  const d = mwCam.position.distanceTo(mwTmp.look), pxm = S.h * renderer.getPixelRatio() / (2 * d * Math.tan(mwCam.fov * Math.PI / 360));
+  const px = N1.voidLine.w * pxm * Math.min(1, mwCam.position.y / d);
+  voidU.uWide.value = px > 0 ? Math.max(1, N1.voidLineMinPx / px) : 1;
+}
 function mwCut() {
   const M = NS.mw;
   M.cutting = true;
@@ -6387,7 +6437,12 @@ function updateMW(dt) {
   // the photograph's flash freezes the frame: no game time passes, the white sheet fades when it ends
   if (M.freezeT > 0) { M.freezeT -= dt; if (M.freezeT <= 0) el.flash.classList.remove('on'); return; }
   // owner 29 Nov 09:32: the white room's smile shown whole for a beat at the way on (N1.voidSmileShow): only the camera moves, then the cut
-  if (M.reveal > 0) { M.reveal -= dt; mwCamera(M, dt); if (M.reveal <= 0 && !M.cutting) mwCut(); return; }
+  if (M.reveal > 0) {
+    M.reveal -= dt; mwCamera(M, dt);
+    if (M.flashT > 0) { M.flashT -= dt; if (M.flashT <= 0) el.flash.classList.remove('on'); }
+    if (M.reveal <= 0 && !M.cutting) mwCut();
+    return;
+  }
   M.t += dt; if (M.cd > 0) M.cd -= dt;
   mwU.uTime.value += dt;
   mwClown(M, dt);
@@ -6449,7 +6504,7 @@ function mwClown(M, dt) {
     // the room's walls; the back wall's door leads on once it is open
     const P = boxRoom(M.space), back = P.at[1] - P.half[1];
     M.x = THREE.MathUtils.clamp(M.x, P.at[0] - P.half[0] + 0.3, P.at[0] + P.half[0] - 0.3); M.z = THREE.MathUtils.clamp(M.z, back + 0.3, P.at[1] + P.half[1]);
-    if (M.open && !M.cutting && Math.abs(M.x - P.at[0] - M.vs * P.doorX) < P.doorW && M.z <= back + 0.35) mwCut();
+    if (M.open && !M.cutting && Math.abs(M.x - P.at[0] - M.vs * P.doorX) < P.doorW && M.z <= back + 0.35) { if (M.space === 'photo' && N1.photoLeave && !M.shot) { photoTake(M, c); return; } mwCut(); }
   } else if (M.space === 'void') {
     // no walls on paper, only how far he can walk; the drawn door leads on once it is open
     const V = N1.voidRoom, ox = M.x - V.at[0], oz = M.z - V.at[1], rr = Math.hypot(ox, oz);
@@ -6457,7 +6512,7 @@ function mwClown(M, dt) {
     if (M.smile) voidSmileStep(M, dt);
     const d = voidDoor(M), out = !M.smile || (M.smile.i === M.smile.spots.length - 1 && M.smile.gapT <= 0);
     if (out && M.open && !M.cutting && Math.abs(M.x - V.at[0] - d[0]) < V.doorW && M.z <= V.at[1] + d[1] + 0.5) {
-      if (M.smile && N1.voidSmileShow.secs > 0 && !M.smile.shown) { M.smile.shown = true; M.reveal = N1.voidSmileShow.secs; } else mwCut();
+      if (M.smile && N1.voidSmileShow.secs > 0 && !M.smile.shown) { M.smile.shown = true; M.revealKind = 'void'; M.reveal = N1.voidSmileShow.secs; } else mwCut();
     }
   } else { const rr = Math.hypot(M.x, M.z); if (rr > N1.mwRadius) { M.x *= N1.mwRadius / rr; M.z *= N1.mwRadius / rr; } }
   M.still = moving || M.fall || M.slapT > 0 ? 0 : M.still + dt;
@@ -6700,12 +6755,12 @@ function mwRoomOpen(M, alive) {
 function mwCamera(M, dt) {
   const k = 1 - Math.exp(-N1.mwCamLerp * dt), cor = M.space === 'corridor', B = boxRoom(M.space);
   // the box rooms are one fixed shot each: aim and field of view never move
-  const W = M.reveal > 0 ? N1.voidSmileShow : null, V = N1.voidRoom;
+  const W = M.reveal > 0 ? (M.revealKind === 'photo' ? N1.photoLeaveShow : N1.voidSmileShow) : null, V = M.revealKind === 'photo' ? N1.photo : N1.voidRoom;
   // the smile's beat: the camera rises from its spot and looks at the whole drawn line (no new objects: the position is eased in place)
   if (W) { mwCam.position.x += (V.at[0] + W.cam[0] - mwCam.position.x) * k; mwCam.position.y += (W.cam[1] - mwCam.position.y) * k; mwCam.position.z += (V.at[1] + W.cam[2] - mwCam.position.z) * k; }
   const tx = W ? V.at[0] + W.look[0] : B ? B.at[0] : cor ? M.x * 0.5 : M.x, tz = W ? V.at[1] + W.look[1] : B ? B.at[1] : cor ? (M.z + N1.mwCorDoor) / 2 : M.z;
   M.lookX += (tx - M.lookX) * k; M.lookZ += (tz - M.lookZ) * k;
-  mwTmp.look.set(M.lookX, B ? B.lookH : cor ? N1.mwCorLookH : N1.mwLookH, M.lookZ);
+  mwTmp.look.set(M.lookX, W && W.lookH !== undefined ? W.lookH : B ? B.lookH : cor ? N1.mwCorLookH : N1.mwLookH, M.lookZ);
   const cd = mwCam.position.distanceTo(mwTmp.look);
   const fov = W ? W.fov : B ? B.fov : cor ? N1.mwCorFov : THREE.MathUtils.clamp(2 * THREE.MathUtils.radToDeg(Math.atan(N1.mwFrame / cd)), N1.mwFovMin, N1.mwFovMax);
   M.fovNow += (fov - M.fovNow) * k;
@@ -6715,6 +6770,7 @@ function mwCamera(M, dt) {
   if (M.space === 'tilt') { tiltRead(M, dt); mwCam.rotateZ(deg(M.roll)); }
   if (N1.mwBreak && NS.night >= 2) mwBreakCam(M, dt);
   mwCam.updateMatrixWorld();
+  if (M.space === 'void') voidWide();
   shared.uKeyDir.value.fromArray(CONFIG.keyDir).normalize().transformDirection(mwCam.matrixWorldInverse);
   shared.uFillDir.value.fromArray(CONFIG.fillDir).normalize().transformDirection(mwCam.matrixWorldInverse);
   shared.uRimDir.value.fromArray(CONFIG.rimDir).normalize().transformDirection(mwCam.matrixWorldInverse);
