@@ -1637,7 +1637,7 @@ const N1 = Object.freeze({
     scale: { clip: 'flat', spin: 0, step: -0.6, text: { btn: 'Weigh in', btnNow: 'Weigh in now!', goal: 'Step into the light. Weigh in when the gold button lights up.', count: 'Weigh-in {f} of {t}',
       hintKeys: 'Walk: {m}. Weigh in: {k}.', hintTouch: 'Walk: drag anywhere. Weigh in: the gold button.', perfect: 'Perfect. The verdict lays him flat on the crash.',
       early: 'Too early. He was already flat when the crash came.', lateFell: 'Too late. He went down in silence.', lateStood: 'Too late. The crash hit a clown still on the scale.' } },
-    drill: { clip: 'turn', spin: 0.5, step: 1, text: { btn: 'About turn', btnNow: 'About turn now!', goal: 'March into the light. About turn when the gold button lights up.', count: 'Turn {f} of {t}',
+    drill: { clip: 'turn', spin: 0.5, step: 1, text: { call: 'About turn!', btn: 'About turn', btnNow: 'About turn now!', goal: 'March into the light. About turn when the gold button lights up.', count: 'Turn {f} of {t}',
       hintKeys: 'Walk: {m}. About turn: {k}.', hintTouch: 'Walk: drag anywhere. About turn: the gold button.', perfect: 'Perfect. He trips over his own feet on the crash.',
       early: 'Too early. He was already down when the crash came.', lateFell: 'Too late. He tripped into silence.', lateStood: 'Too late. The crash hit a soldier still standing.' } },
     trade: { clip: 'swipe', spin: 0.25, step: -0.5, text: { btn: 'Hit back', btnNow: 'Hit back now!', goal: 'Walk into the light. Hit back when the gold button lights up.', count: 'Blow {f} of {t}',
@@ -1699,6 +1699,14 @@ const N1 = Object.freeze({
   tradeSlapHit: 0.4,
   // the farthest the whiteface goes from the middle across the ring, m (phone portrait picture half width about 5.6 m)
   tradeMaxX: 4.9,
+  // session 54 batch 2 (item 5, the drill: "The whiteface barks the drill"): switch; in the drill the whiteface comes into the play area on every night,
+  // stands upstage of each light facing him and barks the drill over his head; false = the whiteface only at his place on early-call nights
+  drillWhite: true,
+  // where he stands: this far upstage of the light's edge, m; he steps back when the clown comes nearer than drillMin, m
+  drillGap: 0.7, drillMin: 0.7,
+  // his barks (lead's wording, edit freely): while a light settles and waits for the clown; while the drum rolls (until the early call or the press).
+  // The early call on nights 3+ is the drill's own call word (actMoves.drill.text.call)
+  drillBarks: { settle: 'Fall in!', roll: 'Eyes front!' },
   // owner 25 Nov 09:12 (kid-reader record, item 1): a fall pressed in the light before the drum starts is graded 'wait' with its own words, not 'dark'; false = dark as before
   fallWaitGrade: true,
   // owner 25 Nov 09:12 (item 2, the crash seen without sound): the gold Fall button is dim until the drum starts, fills while it rolls and lights up (words fallText.btnNow) when to press, so he lands on the crash; false = the plain button
@@ -3697,7 +3705,7 @@ function actFit() {
 // ring for the act and put back where it stood when he leaves (as the child)
 function actCastIn(live) {
   const L = N1.fallLeader, W = N1.fallWhite, sh = cast.stagehand, wf = chars.whiteface, k = N1.actStickAt;
-  const lead = live && !!sh, white = live && (fallNight().fake || tradeOn()) && !!wf;
+  const lead = live && !!sh, white = live && (fallNight().fake || !!partnerMode()) && !!wf;
   if (lead) {
     actObj.leader.visible = false;
     actObj.shAt = sh.position.clone(); actObj.shYaw = sh.rotation.y; actObj.shVis = sh.visible; actObj.shIn = true;
@@ -3709,16 +3717,22 @@ function actCastIn(live) {
     actObj.wfAt = wf.root.position.clone(); actObj.wfYaw = wf.root.rotation.y; actObj.wfVis = wf.root.visible; actObj.wfIn = true;
     actScene.add(wf.root); wf.root.visible = true; wf.root.position.set(W[0], 0, W[1]); wf.root.rotation.y = Math.atan2(-W[0], -W[1]);
     wf.walk.stop(); wf.idle.reset().setEffectiveWeight(1).play();
-    if (tradeOn() && wf.slapClip) {
-      const T = actObj.tr || (actObj.tr = { slap: wf.mixer.clipAction(wf.slapClip), cur: null, hit: -1, at: 0, slapOn: false, ts0: 1 });
+    const mode = partnerMode();
+    if (mode && wf.slapClip) {
+      const T = actObj.tr || (actObj.tr = { slap: wf.mixer.clipAction(wf.slapClip), cur: null, hit: -1, at: 0, slapOn: false, ts0: 1, mode: '' });
       T.slap.setLoop(THREE.LoopOnce, 1); T.slap.clampWhenFinished = true; T.slap.stop();
-      T.cur = wf.idle; T.hit = -1; T.slapOn = false; T.ts0 = wf.walk.timeScale; T.on = true;
+      T.cur = wf.idle; T.hit = -1; T.slapOn = false; T.ts0 = wf.walk.timeScale; T.on = true; T.mode = mode;
     }
   }
 }
 // session 54: tit-for-tat's partner. He keeps tradeReach beside the clown on the side he is already on (so he never walks through him); on Hit back he
 // stands, faces him and swipes, the blow landing at fallStagger
-function tradeOn() { return N1.tradeWhite && NS.act === 'trade' && fallOn(); }
+// batch 2: in the drill he stands upstage of each light facing him (stepping back when the clown comes too near) and barks it (fallUi)
+function partnerMode() {
+  if (!fallOn()) return '';
+  if (N1.tradeWhite && NS.act === 'trade') return 'trade';
+  return N1.drillWhite && NS.act === 'drill' ? 'drill' : '';
+}
 function trSet(T, a, fade) { if (T.cur === a) return; a.reset().setEffectiveWeight(1).play(); T.cur.crossFadeTo(a, fade, false); T.cur = a; }
 function tradeStep(A, dt) {
   const T = actObj.tr, wf = chars.whiteface, p = wf.root.position, F = A.F;
@@ -3729,7 +3743,15 @@ function tradeStep(A, dt) {
     if (T.slapOn && T.hit - T.at >= T.slap.getClip().duration) { T.hit = -1; T.slapOn = false; trSet(T, wf.idle, 0.2); }
   } else if (F.on || F.up > 0) trSet(T, wf.idle, 0.2);
   else {
-    const m = N1.tradeMaxX, side = p.x >= A.x ? 1 : -1, tx = Math.max(-m, Math.min(m, A.x + side * N1.tradeReach)), dx = tx - p.x, dz = A.z - p.z, d = Math.hypot(dx, dz);
+    const m = N1.tradeMaxX, side = p.x >= A.x ? 1 : -1;
+    let tx = Math.max(-m, Math.min(m, A.x + side * N1.tradeReach)), tz = A.z;
+    if (T.mode === 'drill') {
+      const cx = p.x - A.x, cz = p.z - A.z, cd = Math.hypot(cx, cz);
+      if (cd < N1.drillMin) { tx = A.x + (cd > 1e-3 ? cx / cd : 0) * N1.drillMin; tz = A.z + (cd > 1e-3 ? cz / cd : -1) * N1.drillMin; }
+      else if (cd < N1.drillMin + 0.3 && T.cur !== wf.walk) { tx = p.x; tz = p.z; }
+      else { tx = Math.max(-m, Math.min(m, F.px)); tz = Math.max(-N1.fallArea[1] - 0.4, F.pz - F.N.pool - N1.drillGap); }
+    }
+    const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
     if (d > (T.cur === wf.walk ? 0.03 : 0.12)) {
       const s = Math.min(d, N1.tradeWalk * dt);
       p.x += dx / d * s; p.z += dz / d * s; yaw = Math.atan2(dx, dz);
@@ -4088,7 +4110,7 @@ function fallPress(ts) {
   const lag = ts > 0 ? Math.max(0, Math.min(N1.fallLagMax, (performance.now() - ts) / 1000)) : 0;
   F.on = true; F.t = lag; F.x0 = A.x; F.landed = false; F.falls++;
   F.dir = A.x <= F.px ? 1 : -1;
-  if (actObj.tr && actObj.tr.on) tradePress(A, F, lag);
+  if (actObj.tr && actObj.tr.on && actObj.tr.mode === 'trade') tradePress(A, F, lag);
   F.press = F.stage === 'roll' ? fallRollNow(F) - lag : -1;
   F.inPool = fallInPool(A);
   // session 50 batch 2: the act's own move (the fall's trip when it has none)
@@ -4191,8 +4213,10 @@ function fallUi(A) {
   fallSet(el.fallGoal, 'goal', live ? T.goal + '  ·  ' + F.count : '');
   fallSet(el.fallCap, 'cap', F && (live || A.phase === 'hold') ? F.cap : '');
   const call = live && F.fakeShown && F.stage === 'roll' && fallRollNow(F) - F.fakeAt < N1.fallFakeShow;
-  fallSet(el.fallCall, 'call', call ? T.call : '');
-  if (call) {
+  const drill = live && actObj.tr && actObj.tr.on && actObj.tr.mode === 'drill' && !F.on && F.stage !== 'result' && F.stage !== 'done';
+  const bark = !drill || call ? '' : F.stage === 'roll' ? (F.fakeShown ? '' : N1.drillBarks.roll) : N1.drillBarks.settle;
+  fallSet(el.fallCall, 'call', call ? T.call : bark);
+  if (call || bark) {
     const wp = actObj.wfIn ? chars.whiteface.root.position : null;
     const v = (wp ? actObj.v.set(wp.x, 2.3, wp.z) : actObj.v.set(N1.fallWhite[0], 2.3, N1.fallWhite[1])).project(actCam), x = Math.round((v.x + 1) / 2 * S.w), y = Math.round((1 - v.y) / 2 * S.h);
     if (x !== fallShown.x || y !== fallShown.y) { fallShown.x = x; fallShown.y = y; el.fallCall.style.setProperty('--x', x); el.fallCall.style.setProperty('--y', y); }

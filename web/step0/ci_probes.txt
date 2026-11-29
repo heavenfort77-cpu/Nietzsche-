@@ -36,3 +36,6 @@ pass	step0/dry_gpu_n7.cjs
 pass	step0/probe_s53_cast.cjs
 pass	step0/probe_s54_trade.cjs
 fail	MUT=off step0/probe_s54_trade.cjs
+# session 54 batch 2: the drill's whiteface (MUT=off: the partner steps FAIL)
+pass	step0/probe_s54_drill.cjs
+fail	MUT=off step0/probe_s54_drill.cjs
