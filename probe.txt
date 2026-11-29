@@ -1,0 +1,6 @@
+entry 5: step0/probe_s55_hud.cjs sha f1833a2
+FAIL night 1: the act played, Walk back, he reaches the room | {"walkBack":true,"mode":"","room":false,"frames":7200}
+FAIL night 1: room HUD written only on change (0 writes, 0 repeats ) | {"laughs":"0"}
+PASS no page errors | []
+RESULT s55 hud 1 of 3 pass
+exit 1, 110 s
