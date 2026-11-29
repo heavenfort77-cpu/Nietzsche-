@@ -1,0 +1,73 @@
+entry 5: step0/probe_s56_b2.cjs sha 6ca7248
+PASS night 1 played through the board to the corridor walk | {"started":true}
+TIME night1->2 ms 458
+    night1->2: freed 0, buffers not put back []
+PASS night1->2: every buffer the night rewrote is put back | []
+PASS Go on to night 2: the same page (no load, boot id and mark kept) | {"ok":true,"loads":1,"mark":"kept","boot":true}
+    night 2 start: memory {"geo":299,"tex":113,"prog":47} hash #n=2&m=0&s=0&b=&t=&lo=0&sp=
+PASS night 2: Start plays (loop runs, frames drawn) | {"st":true,"ran":true,"after":{"scene":"paint","running":true,"music":"cold:cold","curtain":"open hidden","prompt":"His face is half painted. Press any key to paint the smile on."}}
+PASS night 2: the Mirror World entered and played 1.5 s of game time before the end card | {"mw":true}
+TIME night2->3 ms 326
+    night2->3: freed 0, buffers not put back []
+PASS night2->3: every buffer the night rewrote is put back | []
+PASS Go on to night 3: the same page (no load, boot id and mark kept) | {"ok":true,"loads":1,"mark":"kept","boot":true}
+    night 3 start: memory {"geo":299,"tex":113,"prog":47} hash #n=3&m=0&s=0&b=&t=sweep&lo=0&sp=void.photo
+PASS night 3: Start plays (loop runs, frames drawn) | {"st":true,"ran":true,"after":{"scene":"paint","running":true,"music":"cold:cold","curtain":"open hidden","prompt":"His face is half painted. Press any key to paint the smile on."}}
+TIME night3->4 ms 375
+    night3->4: freed 0, buffers not put back []
+PASS night3->4: every buffer the night rewrote is put back | []
+PASS Go on to night 4: the same page (no load, boot id and mark kept) | {"ok":true,"loads":1,"mark":"kept","boot":true}
+    night 4 start: memory {"geo":299,"tex":113,"prog":47} hash #n=4&m=0&s=0&b=&t=sweep.scale&lo=0&sp=void.photo
+PASS night 4: Start plays (loop runs, frames drawn) | {"st":true,"ran":true,"after":{"scene":"paint","running":true,"music":"cold:cold","curtain":"open hidden","prompt":"His face is half painted. Press any key to paint the smile on."}}
+TIME night4->5 ms 533
+    night4->5: freed 0, buffers not put back []
+PASS night4->5: every buffer the night rewrote is put back | []
+PASS Go on to night 5: the same page (no load, boot id and mark kept) | {"ok":true,"loads":1,"mark":"kept","boot":true}
+    night 5 start: memory {"geo":299,"tex":113,"prog":47} hash #n=5&m=0&s=0&b=&t=sweep.scale.drill&lo=0&sp=void.photo
+PASS night 5: Start plays (loop runs, frames drawn) | {"st":true,"ran":true,"after":{"scene":"paint","running":true,"music":"cold:cold","curtain":"open hidden","prompt":"His face is half painted. Press any key to paint the smile on."}}
+TIME night5->6 ms 389
+    night5->6: freed 0, buffers not put back []
+PASS night5->6: every buffer the night rewrote is put back | []
+PASS Go on to night 6: the same page (no load, boot id and mark kept) | {"ok":true,"loads":1,"mark":"kept","boot":true}
+    night 6 start: memory {"geo":299,"tex":113,"prog":47} hash #n=6&m=0&s=0&b=&t=sweep.scale.drill.trade&lo=0&sp=void.photo
+PASS night 6: Start plays (loop runs, frames drawn) | {"st":true,"ran":true,"after":{"scene":"paint","running":true,"music":"cold:cold","curtain":"open hidden","prompt":"His face is half painted. Press any key to paint the smile on."}}
+TIME night6->7 ms 550
+    night6->7: freed 0, buffers not put back []
+PASS night6->7: every buffer the night rewrote is put back | []
+PASS Go on to night 7: the same page (no load, boot id and mark kept) | {"ok":true,"loads":1,"mark":"kept","boot":true}
+    night 7 start: memory {"geo":302,"tex":117,"prog":47} hash #n=7&m=0&s=0&b=&t=sweep.scale.drill.trade&lo=0&sp=void.photo
+PASS night 7: Start plays (loop runs, frames drawn) | {"st":true,"ran":true,"after":{"scene":"paint","running":true,"music":"cold:cold","curtain":"open hidden","prompt":"His face is half painted. Press any key to paint the smile on."}}
+TIME retry7 ms 306
+    retry7: freed 0, buffers not put back []
+PASS retry7: every buffer the night rewrote is put back | []
+PASS Try the last night again: the same page | {"okR":true,"loads":1,"mark":"kept"}
+PASS Try the last night again equals the night-7 entry state | []
+TIME restart ms 212
+    restart: freed 0, buffers not put back []
+PASS restart: every buffer the night rewrote is put back | []
+PASS Start again from night 1: the same page | {"okS":true,"loads":1,"mark":"kept"}
+PASS Start again clears the run (no hash, nothing stored) | {"hash":"","stored":null}
+PASS memory flat: geometries, textures, programs equal at each night start, nights 2-6 | {"1":{"geo":299,"tex":109,"prog":47},"2":{"geo":299,"tex":113,"prog":47},"3":{"geo":299,"tex":113,"prog":47},"4":{"geo":299,"tex":113,"prog":47},"5":{"geo":299,"tex":113,"prog":47},"6":{"geo":299,"tex":113,"prog":47},"7":{"geo":302,"tex":117,"prog":47}}
+PASS memory flat: night 7 again and night 1 again equal night 7 (the Performer loaded once) | {"n7":{"geo":302,"tex":117,"prog":47},"retry":{"geo":302,"tex":117,"prog":47},"restart":{"geo":302,"tex":117,"prog":47}}
+TIME ctx night3->4 ms 708
+    ctx night3->4: freed 0, buffers not put back []
+PASS ctx night3->4: every buffer the night rewrote is put back | []
+PASS graphics context lost and restored at night 3 end card: night 4 begins in the page, equals a fresh page of its hash and plays | {"lr":{"lost":true,"after":false},"ok4":true,"ran4":true,"d":[]}
+TIME hidden night4->5 ms 362
+    hidden night4->5: freed 0, buffers not put back []
+PASS hidden night4->5: every buffer the night rewrote is put back | []
+PASS tab hidden during the change from night 4 to 5: no loop while hidden, night 5 equals a fresh page of its hash and plays when shown | {"ok5":true,"hid":{"raf":0,"running":false},"ran5":true,"d":[]}
+PASS night 1 (in the same page) equals a fresh page of its hash (none): night, run, board, lines, quotes, route, state, scene, DOM | []
+PASS Start again from night 1 equals a fresh night 1 | []
+PASS night 2 (in the same page) equals a fresh page of its hash #n=2&m=0&s=0&b=&t=&lo=0&sp=: night, run, board, lines, quotes, route, state, scene, DOM | []
+PASS night 2 after Start equals a fresh page after Start | []
+PASS night 3 (in the same page) equals a fresh page of its hash #n=3&m=0&s=0&b=&t=sweep&lo=0&sp=void.photo: night, run, board, lines, quotes, route, state, scene, DOM | []
+PASS night 4 (in the same page) equals a fresh page of its hash #n=4&m=0&s=0&b=&t=sweep.scale&lo=0&sp=void.photo: night, run, board, lines, quotes, route, state, scene, DOM | []
+PASS night 5 (in the same page) equals a fresh page of its hash #n=5&m=0&s=0&b=&t=sweep.scale.drill&lo=0&sp=void.photo: night, run, board, lines, quotes, route, state, scene, DOM | []
+PASS night 6 (in the same page) equals a fresh page of its hash #n=6&m=0&s=0&b=&t=sweep.scale.drill.trade&lo=0&sp=void.photo: night, run, board, lines, quotes, route, state, scene, DOM | []
+PASS night 7 (in the same page) equals a fresh page of its hash #n=7&m=0&s=0&b=&t=sweep.scale.drill.trade&lo=0&sp=void.photo: night, run, board, lines, quotes, route, state, scene, DOM | []
+PASS night 7 after Start equals a fresh page after Start | []
+PASS a run stored by the last build (sessionStorage, no hash) loads night 3 with its Mask, shards, bought acts and Light | {"night":3,"mask":2,"shards":5,"bought":"sweep","lo":1}
+PASS no page errors | []
+RESULT s56 b2 44 of 44 pass
+exit 0, 193 s
