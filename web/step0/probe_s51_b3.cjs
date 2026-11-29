@@ -50,20 +50,25 @@ const shot = async (pg, name) => { shots.push([name, (await pg.screenshot({ type
   {
     const { ctx, pg, errs } = await open(b, '');
     await pg.evaluate(into, [null, 'corridor', false]);
+    // session 55 (owner 29 Nov 16:43 "hall reflection should be same as him not 2 stupid paper cut out"; game changed on purpose, rule 18): each side's
+    // reflection is a copy of his own model, mirrored about that side's glass, drawn only inside the panes (stencil), a beat behind him
     const h = await pg.evaluate(() => {
-      const N = window.__night, NS = N.NS, M = NS.mw, R = NS.hallRefl;
+      const N = window.__night, NS = N.NS, M = NS.mw, R = NS.hallRefl, c = N.chars.clown;
       if (!R) return { none: true };
-      const out = { shown: R.map((g) => g.visible), parts: [] };
-      R[0].traverse((c) => { if (c.name && c.name.startsWith('card:')) out.parts.push(c.name.slice(5)); });
+      const gl = document.getElementById('gl').getContext('webgl2');
+      const out = { shown: R.map((r) => r.g.visible), stencil: !!(gl && gl.getContextAttributes().stencil), cards: 0, own: 0, masked: 0, meshes: 0 };
+      for (const r of R) r.g.traverse((o) => { if (o.name && o.name.startsWith('card:')) out.cards++; if (o.isMesh) { out.meshes++; if (o.geometry === c.body.geometry || o.geometry === c.face.geometry) out.own++; if (o.material.stencilWrite && o.material.stencilFunc === 514) out.masked++; } });
       const z0 = M.z;
       for (let i = 0; i < 60; i++) { M.z -= 1.6 / 60; M.moving = true; N.stepFrame(1 / 60); }
-      out.him = +(M.z).toFixed(3); out.refl = +R[0].position.z.toFixed(3); out.lag = NS.hallH.lag; out.want = +(M.z + 1.6 * NS.hallH.lag).toFixed(3); out.moved = +(z0 - M.z).toFixed(2);
+      const w = new (c.root.position.constructor)(); R[1].dst[0].getWorldPosition(w);
+      out.him = [+M.x.toFixed(3), +M.z.toFixed(3)]; out.refl = +R[0].dst[0].position.z.toFixed(3); out.lag = NS.hallH.lag; out.want = +(M.z + 1.6 * NS.hallH.lag).toFixed(3); out.moved = +(z0 - M.z).toFixed(2);
+      out.mirrorX = +w.x.toFixed(3); out.wantX = +(2 * (N.N1.mwCorX + 0.26) - c.root.position.x).toFixed(3);
       return out;
     });
-    report(!h.none && h.shown.every(Boolean) && h.parts.indexOf('RUST_HAIR') >= 0 && h.parts.indexOf('M_PALE') < 0, 'night 1, the hall: his reflection on each side, in his own look', h);
-    report(!h.none && Math.abs(h.refl - h.want) < 0.06, 'night 1, the hall: the reflection is a beat behind him (where he was the night\'s lag ago)', h);
+    report(!h.none && h.shown.every(Boolean) && h.cards === 0 && h.own === 4 && h.masked === h.meshes && h.stencil, 'night 1, the hall: his own model in the glass on each side, drawn only inside the panes', h);
+    report(!h.none && Math.abs(h.refl - h.want) < 0.06 && Math.abs(h.mirrorX - h.wantX) < 0.2, 'night 1, the hall: the reflection is mirrored in the glass, a beat behind him (where he was the night\'s lag ago)', h);
     await shot(pg, 's51-hall-night1.jpg');
-    const hid = await pg.evaluate(() => { const N = window.__night, M = N.NS.mw; N.mwLeaveLeg(); M.leg = M.route.length - 1; N.mwEnterLeg(M); return N.NS.hallRefl ? N.NS.hallRefl.map((g) => g.visible) : null; });
+    const hid = await pg.evaluate(() => { const N = window.__night, M = N.NS.mw; N.mwLeaveLeg(); M.leg = M.route.length - 1; N.mwEnterLeg(M); return N.NS.hallRefl ? N.NS.hallRefl.map((r) => r.g.visible) : null; });
     report(hid && hid.every((v) => !v), 'night 1: the reflections are not drawn outside the hall', { hid });
     report(!errs.length, 'night 1: no page errors', errs.slice(0, 3));
     await ctx.close();
@@ -73,8 +78,8 @@ const shot = async (pg, name) => { shots.push([name, (await pg.screenshot({ type
     const { ctx, pg, errs } = await open(b, '#n=7&m=1&s=0&sp=photo.void.parade.tilt.house.theatre');
     const ORDER = ['photo', 'void', 'parade', 'tilt', 'house', 'theatre'];
     await pg.evaluate(into, [ORDER, 'corridor', false]);
-    const h7 = await pg.evaluate(() => { const R = window.__night.NS.hallRefl; if (!R) return { none: true }; const p = []; R[0].traverse((c) => { if (c.name && c.name.startsWith('card:')) p.push(c.name.slice(5)); }); return { parts: p, grin: window.__night.NS.hallH.grin, lag: window.__night.NS.hallH.lag }; });
-    report(!h7.none && h7.parts.indexOf('M_PALE') >= 0 && h7.parts.indexOf('BLACK') >= 0 && h7.parts.indexOf('RUST_HAIR') < 0 && h7.grin, 'night 7, the hall: the reflection wears the Performer\'s look and grin', h7);
+    const h7 = await pg.evaluate(() => { const N = window.__night, R = N.NS.hallRefl, c = N.chars.clown; if (!R) return { none: true }; let own = 0; R[0].g.traverse((o) => { if (o.isMesh && o.geometry === c.body.geometry) own++; }); return { own, lag: N.NS.hallH.lag, want: N.N1.hallLag[6] }; });
+    report(!h7.none && h7.own === 1 && h7.lag === h7.want, 'night 7, the hall: the reflection is still him, the night\'s lag later', h7);
     await pg.evaluate(() => { const N = window.__night, M = N.NS.mw; for (let i = 0; i < 40; i++) { M.z -= 1.6 / 60; M.moving = true; N.stepFrame(1 / 60); } });
     await shot(pg, 's51-hall-night7.jpg');
     // P1

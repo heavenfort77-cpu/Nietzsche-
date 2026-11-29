@@ -1199,17 +1199,14 @@ const N1 = Object.freeze({
   neighbourLook: { legs: 'M_DARK', body: 'WOOL', collar: 'PAINT', head: 'SKIN', glasses: 'BLACK', handle: 'OCHRE', iron: 'SILVER' },
   doubleLook: { card: 'CANVAS', suit: 'M_PALE', face: 'PAINT', nose: 'RED', hat: 'BLACK', stand: 'OCHRE' },
   // ----- session 51 batch 3: the panel's room changes (owner 29 Nov 09:32 "do the rest", design/PANEL-mirror-rooms-29nov.md), each a switch -----
-  // his own look on a flat cut-out (clownCard): trousers, blouse, ruff, curls, face, nose, mouth, small bowler; the Performer's pale look for the same parts
+  // his own look on a flat cut-out (clownCard, the Double's card): trousers, blouse, ruff, curls, face, nose, mouth, small bowler
   himLook: { legs: 'WOOL', blouse: 'WARM_WHITE', ruff: 'PAINT', hair: 'RUST_HAIR', face: 'PAINT', nose: 'RED', mouth: 'RED', hat: 'HAT' },
-  perfLook: { legs: 'M_MID', blouse: 'M_PALE', ruff: 'M_PALE', hair: 'M_PALE', face: 'PAINT', nose: 'RED', mouth: 'RED', hat: 'BLACK' },
   // T1 (12 of 13): the Double's card is cut in his own outline and paint (bare card on its back); false = the earlier pale card
   doubleHim: true,
-  // H1 (12 of 13): in the mirror hall the glass on each side holds his reflection (a flat cut-out in front of the panes), a beat behind him: the lag by night (s),
-  // and the parts that wear the Performer's look by night ('grin' = the Performer's wide grin), so by night 7 the glass shows the Performer
+  // H1 (12 of 13), owner 29 Nov 16:43 ("hall reflection should be same as him not 2 stupid paper cut out", session 55): switch; in the mirror hall the
+  // glass on each side shows him: a copy of his own model and rig, mirrored in that side's panes and drawn only inside them, a beat behind him: the
+  // lag by night, s (0 = in step with him). Was: a flat cut-out of him at the glass, the Performer's look on more parts each night
   hallRefl: true, hallLag: [0.15, 0.22, 0.3, 0.38, 0.46, 0.54, 0.62],
-  // where each reflection stands: this far in from the glass (m), turned this far from facing down the hall toward the middle (radians), so the camera sees it
-  hallReflIn: 0, hallReflTurn: 0.45,
-  hallPerf: [[], ['hat'], ['hat', 'legs'], ['hat', 'legs', 'blouse'], ['hat', 'legs', 'blouse', 'hair'], ['hat', 'legs', 'blouse', 'hair', 'ruff'], ['hat', 'legs', 'blouse', 'hair', 'ruff', 'grin']],
   // P1 (12 of 13): the three photographs show him at three ages (child, youth, man), the smile more forced each time, the last with no expression
   photoFaces: true,
   // owner 29 Nov 12:40 "the photographs room should show his pic when he left": switch; at the open door he turns round, the flash goes and his picture
@@ -1771,7 +1768,8 @@ const el = {
   padSlap: document.getElementById('padSlap'), padPie: document.getElementById('padPie'), padFall: document.getElementById('padFall'),
   fallGoal: document.getElementById('fallGoal'), fallCap: document.getElementById('fallCap'), fallCall: document.getElementById('fallCall'), fallBtn: document.getElementById('fallBtn'),
 };
-const renderer = new THREE.WebGLRenderer({ canvas: el.canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
+// session 55: stencil on, for the hall's reflections (H1): drawn only inside the glass
+const renderer = new THREE.WebGLRenderer({ canvas: el.canvas, antialias: true, powerPreference: 'high-performance', stencil: true });
 renderer.autoClear = false;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, CONFIG.aspect, CONFIG.near, CONFIG.far);
@@ -5957,13 +5955,7 @@ function buildUnworld() {
   door.position.set(0, 1.2, cz[1] - 0.48);
   mwScene.add(sky, glass, cfloor, panels, endWall, door);
   NS.corMesh = panels;
-  // H1: his reflection on each side, built once for tonight (the parts that wear the Performer's look by night), shown only in the hall
-  if (N1.hallRefl) {
-    const n = Math.min(NS.night || 1, N1.hallPerf.length) - 1, P = N1.hallPerf[n], look = {};
-    for (const k in N1.himLook) look[k] = (P.indexOf(k) >= 0 ? N1.perfLook : N1.himLook)[k];
-    NS.hallRefl = [-1, 1].map((side) => { const g = new THREE.Group(); clownCard(g, look, 0.03, P.indexOf('grin') >= 0); g.rotation.y = -side * N1.hallReflTurn; g.position.set(side * (X - N1.hallReflIn), 0, cz[0]); g.visible = false; mwScene.add(g); return g; });
-    NS.hallH = { buf: new Float32Array(64), mv: new Uint8Array(64), i: 0, slotT: 0, lag: N1.hallLag[n], grin: P.indexOf('grin') >= 0 };
-  }
+  if (N1.hallRefl) hallReflBuild(X, panels);
   for (const o of [sky, glass, cfloor, panels, endWall, door]) { o.updateMatrix(); o.matrixAutoUpdate = false; }
 }
 // A4: the Light's beam starts wider for each night it was put out
@@ -6129,18 +6121,69 @@ function voidSmileSpots(M) {
   return out;
 }
 // each frame in the void with the smile: the door is rubbed out once he comes within reach of it and drawn again at the next spot after a short gap
-// H1: the reflections in the hall's glass follow where he was a beat ago (a ring of his z every 0.02 s; no allocation)
+// H1 (session 55, owner 16:43): his reflection in each side's glass is his own model. The panes write 1 into the stencil; a depth-only copy of the
+// panes then puts the depth there at the far plane; each side's copy of his rig, mirrored about that side's glass, is drawn only where the stencil is
+// 1; a second depth-only copy puts the panes' depth back, so nothing behind the glass shows through it. Built once at load, shown only in the hall.
+// Its pose is his, a beat late: every 0.02 s his root and bones are written into a ring (no allocation), and the copies read the slot hallLag ago
+function hallReflBuild(X, panels) {
+  const c = chars.clown, pm = panels.material, n = Math.min(NS.night || 1, N1.hallLag.length) - 1;
+  pm.stencilWrite = true; pm.stencilRef = 1; pm.stencilFunc = THREE.AlwaysStencilFunc; pm.stencilZPass = THREE.ReplaceStencilOp;
+  panels.renderOrder = -0.6;
+  const depthCopy = (far, order) => {
+    const m = unworldMat('#000000', 1.2, false);
+    m.colorWrite = false; m.depthWrite = true; m.depthFunc = far ? THREE.AlwaysDepth : THREE.LessEqualDepth; m.fog = false;
+    if (far) {
+      const base = m.onBeforeCompile;
+      m.onBeforeCompile = (sh) => { base(sh); sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  gl_Position.z = gl_Position.w;'); };
+      m.customProgramCacheKey = () => 'unworld1.2far';
+    }
+    const o = new THREE.InstancedMesh(panels.geometry, m, panels.count);
+    o.instanceMatrix = panels.instanceMatrix; o.boundingSphere = panels.boundingSphere; o.renderOrder = order;
+    o.updateMatrix(); o.matrixAutoUpdate = false; mwScene.add(o);
+  };
+  depthCopy(true, -0.55); depthCopy(false, -0.45);
+  const src = [c.root]; c.root.traverse((o) => { if (o.isBone) src.push(o); });
+  NS.hallRefl = [-1, 1].map((side) => {
+    const g = new THREE.Group(), r = skelClone(c.root), dst = [r];
+    r.traverse((o) => {
+      if (o.isBone) dst.push(o);
+      if (!o.isMesh) return;
+      const m0 = o.material, m = m0.clone();
+      if (m0.uniforms) m.uniforms = m0.uniforms;
+      m.onBeforeCompile = m0.onBeforeCompile; m.customProgramCacheKey = m0.customProgramCacheKey;
+      m.stencilWrite = true; m.stencilRef = 1; m.stencilFunc = THREE.EqualStencilFunc;
+      m.stencilFail = m.stencilZFail = m.stencilZPass = THREE.KeepStencilOp;
+      o.material = m; o.renderOrder = -0.5;
+    });
+    // mirrored about the inner face of this side's panes (panels at x = side * (X + 0.3), 0.08 m thick)
+    g.position.x = 2 * side * (X + 0.26); g.scale.x = -1; g.add(r); g.visible = false; mwScene.add(g);
+    return { g, dst };
+  });
+  const st = src.length * 7, slots = 64;
+  NS.hallH = { src, st, slots, buf: new Float32Array(st * slots), i: 0, slotT: 0, lag: N1.hallLag[n] };
+}
+// his root and bones (position, quaternion) into the ring at slot k
+function hallRec(H, k) {
+  let o = k * H.st;
+  for (const b of H.src) { const p = b.position, q = b.quaternion, B = H.buf; B[o] = p.x; B[o + 1] = p.y; B[o + 2] = p.z; B[o + 3] = q.x; B[o + 4] = q.y; B[o + 5] = q.z; B[o + 6] = q.w; o += 7; }
+}
+// slot k of the ring onto one copy's root and bones
+function hallPose(H, k, dst) {
+  let o = k * H.st;
+  const B = H.buf;
+  for (const b of dst) { b.position.set(B[o], B[o + 1], B[o + 2]); b.quaternion.set(B[o + 3], B[o + 4], B[o + 5], B[o + 6]); o += 7; }
+}
 function hallReflShow(M, on) {
   if (!NS.hallRefl) return;
-  for (const g of NS.hallRefl) g.visible = on;
-  if (on) { NS.hallH.buf.fill(M.z); NS.hallH.mv.fill(0); NS.hallH.slotT = 0; }
+  for (const R of NS.hallRefl) R.g.visible = on;
+  if (on) { const H = NS.hallH; hallRec(H, 0); for (let k = 1; k < H.slots; k++) H.buf.copyWithin(k * H.st, 0, H.st); H.i = 0; H.slotT = 0; }
 }
 function hallReflStep(M, dt) {
-  const H = NS.hallH, n = H.buf.length;
+  const H = NS.hallH, n = H.slots;
   H.slotT += dt;
-  while (H.slotT >= 0.02) { H.slotT -= 0.02; H.buf[H.i] = M.z; H.mv[H.i] = M.moving ? 1 : 0; H.i = (H.i + 1) % n; }
-  const j = (H.i - 1 - Math.round(H.lag / 0.02) + 2 * n) % n, y = H.mv[j] ? 0.03 * Math.abs(Math.sin((M.t - H.lag) * 9)) : 0;
-  for (const g of NS.hallRefl) { g.position.z = H.buf[j]; g.position.y = y; }
+  while (H.slotT >= 0.02) { H.slotT -= 0.02; hallRec(H, H.i); H.i = (H.i + 1) % n; }
+  const j = (H.i - 1 - Math.round(H.lag / 0.02) + 2 * n) % n;
+  for (const R of NS.hallRefl) hallPose(H, j, R.dst);
 }
 function voidSmileStep(M, dt) {
   const S = M.smile, A = N1.voidSmileArc, V = N1.voidRoom;
