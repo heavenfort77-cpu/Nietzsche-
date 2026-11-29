@@ -67,6 +67,6 @@ cost	gags show what they cost
 unseen	crew on no pixel
 hideseen	crew on no pixel
 lodfar	LOD distance
-nofree	sets freed
-freeused	stay freed
+freeinpage	sets freed
+keepdisp	stay freed
 belong	his thought after the child

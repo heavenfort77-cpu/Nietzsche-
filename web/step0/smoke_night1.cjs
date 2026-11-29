@@ -62,9 +62,10 @@ const MUTS = {
   unseen: ['night1.html', "crewHide: { corridor: ['rigger'],", "crewHide: { corridor: [],"],
   hideseen: ['night1.html', "wings: ['child'],", "wings: ['child', 'rigger'],"],
   lodfar: ['night1.html', 'lodFar: 8,', 'lodFar: 99,'],
-  nofree: ['night1.html', 'freeAfterWalk: true,', 'freeAfterWalk: false,'],
-  // the keep filter bypassed for one resource still in use (the clown's body material, drawn in the room right after the free)
-  freeused: ['night1.html', '  for (const r of drop) r.dispose();', '  if (window.__keepFreed) drop.add(chars.clown.body.material);\n  for (const r of drop) r.dispose();'],
+  // session 56 batch 2 (owner 29 Nov 16:43, nights in one page): the walk sets freed after the walk back although the next night walks there again
+  freeinpage: ['night1.html', 'N1.freeAfterWalk && !N1.nightInPage && !NS.walkFreed', 'N1.freeAfterWalk && !NS.walkFreed'],
+  // one kept set disposed after the walk back (the walk plates)
+  keepdisp: ['night1.html', '!N1.nightInPage && !NS.walkFreed) freeWalk();', '!N1.nightInPage && !NS.walkFreed) freeWalk();\n  if (n1 && S.back) for (const k in plates) plates[k].color.dispose();'],
   falls: ['night1.html', "else if (once(A, 'fall')) { A.falls++; gpStart(c, 'prat');", "else if (once(A, 'fall')) { A.falls++;"],
   intense: ['night1.html', "  if (once(A, 'roll')) { drum(actObj.roll); A.fxN.roll++; }", ''],
   vanity: ['night1.html', "  const vanity = kind === 'paint';", '  const vanity = false;'],
@@ -542,11 +543,24 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       await sleep(800);
     });
     // owner 24 Nov 17:28 (dispose): after the walk back the walk and act sets are freed once; the GPU counts are kept to compare at the end
+    // session 56 batch 2 (owner 29 Nov 16:43, N1.nightInPage): the next night begins in this page and walks there again, so the walk and act sets are
+    // kept, not freed: every GPU resource of the corridor crew and the walk plates is listed here and must still be loaded at the end card
     let freed = null;
-    await step('walk back: walk and act sets freed (geometry, material, texture dispose) (owner 24 Nov)', async () => {
-      freed = await pg.evaluate(() => { const N = window.__night, R = window.__walkTest.renderer, m = R.info.memory; return { n: N.NS.freed || 0, geo: m.geometries, tex: m.textures, prog: R.info.programs.length }; });
-      console.log('    freed resources', freed.n, '| after: geometries', freed.geo, 'textures', freed.tex, 'programs', freed.prog);
-      if (!(freed.n > 0)) throw new Error('nothing freed after the walk back');
+    await step('walk back: walk and act sets freed (geometry, material, texture dispose) (owner 24 Nov), or kept for the next night in the page (owner 29 Nov 16:43)', async () => {
+      freed = await pg.evaluate(() => {
+        const N = window.__night, W = window.__walkTest, R = W.renderer, m = R.info.memory, inPage = !!N.N1.nightInPage;
+        if (inPage) {
+          const list = new Set(), add = (r) => { if (r) list.add(r); };
+          for (const c of N.N1.crew) if (N.cast[c.id]) N.cast[c.id].traverse((o) => { add(o.geometry); for (const x of [].concat(o.material || [])) { add(x); for (const k in x) if (x[k] && x[k].isTexture) add(x[k]); } });
+          // the walk plates (colour and depth of every shot, uploaded at load)
+          for (const k in N.plates || {}) { add(N.plates[k].color); add(N.plates[k].depth); }
+          window.__keptSets = [...list];
+        }
+        return { inPage, n: N.NS.freed || 0, walkFreed: !!N.NS.walkFreed, crew: N.N1.crew.filter((c) => !N.cast[c.id]).map((c) => c.id), kept: (window.__keptSets || []).length, geo: m.geometries, tex: m.textures, prog: R.info.programs.length };
+      });
+      console.log('    in the page', freed.inPage, '| freed resources', freed.n, '| kept', freed.kept, '| after: geometries', freed.geo, 'textures', freed.tex, 'programs', freed.prog);
+      if (freed.inPage && (freed.n > 0 || freed.walkFreed || freed.crew.length || !freed.kept)) throw new Error('walk sets freed although the next night walks there in this page ' + JSON.stringify(freed));
+      if (!freed.inPage && !(freed.n > 0)) throw new Error('nothing freed after the walk back');
     });
     await step('turn to the mirror wall, sit button', async () => { for (let i = 0; i < 4; i++) { const v = await pg.evaluate(() => window.__night.S.roomView); if (v === 'mirror') break; await pg.click('#roomR'); await sleep(500); } await pg.waitForSelector('#sit:not(.hidden)', { timeout: 3000 }); });
     await step('mirror entry: a pale form of him, hands meet on the glass, reflection late, cracks (22b-7)', async () => {
@@ -802,9 +816,20 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       console.log('    continue-only cards', e.n, 'of at most', e.max);
     });
     // a freed resource used again is uploaded again (three.js does it silently): the counts must not rise above those right after the free
-    await step('freed sets stay freed: no geometry, texture or program uploaded again by the end (owner 24 Nov)', async () => {
+    await step('freed sets stay freed: no geometry, texture or program uploaded again by the end (owner 24 Nov); in the page the kept sets stay loaded (owner 29 Nov 16:43)', async () => {
       // three.js adds its own 'dispose' listener to a geometry, texture or material when it uploads or compiles it, and removes it on dispose;
       // a skeleton gets a new bone texture when used again
+      const k = await pg.evaluate(() => {
+        if (!window.__night.N1.nightInPage) return null;
+        const R = window.__walkTest.renderer, gone = [];
+        for (const r of window.__keptSets || []) if (!(r._listeners && r._listeners.dispose && r._listeners.dispose.length)) gone.push((r.type || r.constructor.name) + ' ' + (r.name || r.uuid.slice(0, 8)));
+        return { kept: (window.__keptSets || []).length, gone, geo: R.info.memory.geometries, tex: R.info.memory.textures, prog: R.info.programs.length };
+      });
+      if (k) {
+        console.log('    end: geometries', k.geo, 'textures', k.tex, 'programs', k.prog, '| kept list', k.kept, '| disposed', k.gone.length);
+        if (!k.kept || k.gone.length) throw new Error('kept sets disposed by the end: ' + (k.gone.slice(0, 6).join(', ') || 'no kept list'));
+        return;
+      }
       const e = await pg.evaluate(() => {
         const R = window.__walkTest.renderer, m = R.info.memory, again = [];
         for (const r of window.__freed || []) {

@@ -54,9 +54,11 @@ const fp = () => {
   const scn = {};
   for (const [name, s] of Object.entries({ walk: W.scene, room: W.roomScene, mw: N.mwScene, act: N.actScene, end: N.endScene, press: N.pressScene })) {
     if (!s) continue;
-    let n = 0, vis = 0, h = 0;
-    s.traverse((o) => { n++; if (o.visible) vis++; const p = o.position; const str = o.type + (o.name || '') + p.x.toFixed(2) + p.y.toFixed(2) + p.z.toFixed(2) + (o.visible ? 1 : 0); for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; });
-    scn[name] = n + '/' + vis + '/' + h;
+    // one line per object (a set: the order children were added in is not compared), with its path of names, place, turn, scale and visibility
+    const lines = [];
+    const walk = (o, at) => { const p = o.position, q = o.quaternion, k = at + '/' + o.type + ':' + (o.name || ''); lines.push(k + ' ' + [p.x, p.y, p.z, q.x, q.y, q.z, q.w, o.scale.x].map((v) => v.toFixed(3)).join(',') + (o.visible ? '' : ' hidden') + (o.isInstancedMesh ? ' n' + o.count : '')); for (const c of o.children) walk(c, k); };
+    walk(s, '');
+    scn[name] = lines.sort().join('\n');
   }
   const dom = [];
   for (const e of document.body.querySelectorAll('*')) {
@@ -88,7 +90,7 @@ function diff(a, b) {
   const out = [];
   const cmp = (k, x, y) => {
     if (x && typeof x === 'object') { for (const j of new Set([...Object.keys(x), ...Object.keys(y || {})])) cmp(k + '.' + j, x[j], (y || {})[j]); return; }
-    if (k === 'dom') { const X = new Set(String(x).split('\n')), Y = new Set(String(y).split('\n')); for (const l of X) if (!Y.has(l)) out.push('dom only in-page: ' + l); for (const l of Y) if (!X.has(l)) out.push('dom only fresh: ' + l); return; }
+    if (k === 'dom' || k.startsWith('scenes.')) { const X = new Set(String(x).split('\n')), Y = new Set(String(y).split('\n')); for (const l of X) if (!Y.has(l)) out.push(k + ' only in-page: ' + l.slice(-160)); for (const l of Y) if (!X.has(l)) out.push(k + ' only fresh: ' + l.slice(-160)); return; }
     if (x !== y) out.push(`${k}: in-page ${JSON.stringify(x)} fresh ${JSON.stringify(y)}`);
   };
   for (const k of Object.keys(a)) cmp(k, a[k], b[k]);
