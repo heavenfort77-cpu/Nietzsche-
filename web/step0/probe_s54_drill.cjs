@@ -46,8 +46,10 @@ const PLAY = (grab) => {
   const sx = A.x, sz = A.z;
   let near = 1e9, trip = 0;
   const d0 = Math.hypot(p.x - A.x, p.z - A.z);
-  for (let i = 0; i < 300; i++) { const dx = p.x - A.x, dz = p.z - A.z, d = Math.hypot(dx, dz), s = N1.fallWalk / 60; if (d > 0.05) { A.x += dx / d * Math.min(s, d); A.z += dz / d * Math.min(s, d); trip += Math.min(s, d); } N.stepFrame(1 / 60); if (i > 30) near = Math.min(near, Math.hypot(p.x - A.x, p.z - A.z)); }
-  out.standOff = { nearest: +near.toFixed(3), min: N1.drillMin, start: +d0.toFixed(2), walked: +trip.toFixed(2) };
+  // the clown stays in his area, as the game's walk keeps him (fallInArea, margin 0.3)
+  const inArea = (x, z) => { const rx = N1.fallArea[0] - 0.3, rz = N1.fallArea[1] - 0.3, dx = x - N1.actSpotAt[0], dz = z - N1.actSpotAt[1]; return dx * dx / (rx * rx) + dz * dz / (rz * rz) <= 1; };
+  for (let i = 0; i < 300; i++) { const dx = p.x - A.x, dz = p.z - A.z, d = Math.hypot(dx, dz), s = N1.fallWalk / 60; if (d > 0.05) { const nx = A.x + dx / d * Math.min(s, d), nz = A.z + dz / d * Math.min(s, d); if (inArea(nx, nz)) { A.x = nx; A.z = nz; trip += Math.min(s, d); } } N.stepFrame(1 / 60); if (i > 30) near = Math.min(near, Math.hypot(p.x - A.x, p.z - A.z)); }
+  out.standOff = { nearest: +near.toFixed(3), min: N1.drillMin, closed: +(d0 - near).toFixed(2), start: +d0.toFixed(2), walked: +trip.toFixed(2) };
   A.x = sx; A.z = sz;
   for (let i = 0; i < 90; i++) N.stepFrame(1 / 60);
   // into the light at his walk speed; the roll bark, the call (night 5), the lit button
@@ -106,7 +108,7 @@ async function open(b, vp, hash) {
       const q = o.place;
       report(q.walkedFrames > 5 && Math.abs(q.wf[0] - q.want[0]) < 0.15 && Math.abs(q.wf[1] - q.want[1]) < 0.15 && q.face < 0.2, `${name}: he walks to drillGap upstage of the light and faces the clown`, q);
       report(o.settleBark.text === 'Fall in!' && Math.abs(o.settleBark.x - o.settleBark.want) <= 3, `${name}: "Fall in!" over him while the light settles and waits`, o.settleBark);
-      report(o.standOff.walked > o.standOff.start + 0.5 && o.standOff.nearest >= o.standOff.min - 0.1, `${name}: walked at, he steps back (never nearer than drillMin)`, o.standOff);
+      report(o.standOff.nearest <= o.standOff.min + 0.3 && o.standOff.nearest >= o.standOff.min - 0.1, `${name}: walked at, he steps back (never nearer than drillMin)`, o.standOff);
       report(!!o.rollBark && o.rollBark.text === 'Eyes front!' && Math.abs(o.rollBark.x - o.rollBark.want) <= 3, `${name}: "Eyes front!" over him while the drum rolls`, o.rollBark);
       if (fake) report(!!o.call && o.call.text === 'About turn!' && Math.abs(o.call.x - o.call.want) <= 3, `${name}: the early call is "About turn!", over him`, o.call);
       report(o.lit && !o.press.slap && o.press.mode === 'drill', `${name}: the press: no slap from him`, { lit: o.lit, press: o.press });

@@ -3744,15 +3744,16 @@ function tradeStep(A, dt) {
   } else if (F.on || F.up > 0) trSet(T, wf.idle, 0.2);
   else {
     const m = N1.tradeMaxX, side = p.x >= A.x ? 1 : -1;
-    let tx = Math.max(-m, Math.min(m, A.x + side * N1.tradeReach)), tz = A.z;
+    let tx = Math.max(-m, Math.min(m, A.x + side * N1.tradeReach)), tz = A.z, back = false;
     if (T.mode === 'drill') {
-      const cx = p.x - A.x, cz = p.z - A.z, cd = Math.hypot(cx, cz);
-      if (cd < N1.drillMin) { tx = A.x + (cd > 1e-3 ? cx / cd : 0) * N1.drillMin; tz = A.z + (cd > 1e-3 ? cz / cd : -1) * N1.drillMin; }
+      const cx = p.x - A.x, cz = p.z - A.z, cd = Math.hypot(cx, cz), zb = N1.actSpotAt[1] - N1.fallArea[1] - 0.5;
+      // too near: straight back from him (he can always get out: the clown's area plus drillMin fits inside tradeMaxX and zb)
+      if (cd < N1.drillMin) { back = true; tx = Math.max(-m, Math.min(m, A.x + (cd > 1e-3 ? cx / cd : 0) * N1.drillMin)); tz = Math.max(zb, A.z + (cd > 1e-3 ? cz / cd : -1) * N1.drillMin); }
       else if (cd < N1.drillMin + 0.3 && T.cur !== wf.walk) { tx = p.x; tz = p.z; }
       else { tx = Math.max(-m, Math.min(m, F.px)); tz = Math.max(-N1.fallArea[1] - 0.4, F.pz - F.N.pool - N1.drillGap); }
     }
     const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
-    if (d > (T.cur === wf.walk ? 0.03 : 0.12)) {
+    if (d > (T.cur === wf.walk || back ? 0.03 : 0.12)) {
       const s = Math.min(d, N1.tradeWalk * dt);
       p.x += dx / d * s; p.z += dz / d * s; yaw = Math.atan2(dx, dz);
       wf.walk.timeScale = N1.tradeWalk / S.speed; trSet(T, wf.walk, 0.15);
