@@ -1693,7 +1693,7 @@ const N1 = Object.freeze({
   // how far from him the whiteface stands at the blow, m (the slap's hand reaches his head from here: run 123, 0.95 m left it 0.54 m short)
   tradeReach: 0.7,
   // session 55 (probe_s55_acttouch, run 139): how far from him the whiteface keeps while following, m; their bodies touch when walking nearer than about
-  // 0.8 m (strides). When the drum rolls with the clown standing in the light he steps in to tradeReach for the blow
+  // 0.8 m (strides). When the clown stands in the light he steps in to tradeReach for the blow
   tradeKeep: 0.85,
   // the whiteface's walk speed in the ring, m/s (faster than his 1.6, so he keeps up)
   tradeWalk: 2.4,
@@ -3762,9 +3762,9 @@ function tradeStep(A, dt) {
   } else if (F.on || F.up > 0) trSet(T, wf.idle, 0.2);
   else {
     const m = N1.tradeMaxX, side = p.x >= A.x ? 1 : -1;
-    // he keeps tradeKeep while the clown walks; once the drum rolls with the clown standing in the light he steps in to tradeReach for the blow (run 140:
-    // stepping in at the press itself left the slap 0.36 m short)
-    const keep = T.mode === 'trade' && F.stage === 'roll' && A.clip !== 'walk' ? N1.tradeReach : N1.tradeKeep;
+    // he keeps tradeKeep while the clown walks; once the clown stands in the light he steps in to tradeReach for the blow (run 140: stepping in at the
+    // press left the slap 0.36 m short; run 141: stepping in only when the drum rolls still left it 0.357 m on night 5, he was still walking)
+    const keep = T.mode === 'trade' && fallInPool(A) && A.clip !== 'walk' ? N1.tradeReach : N1.tradeKeep;
     let tx = Math.max(-m, Math.min(m, A.x + side * keep)), tz = A.z, back = false;
     // session 55 (probe_s55_acttouch, run 137: bodies passing into each other at roots 0.59 m): when the clown comes nearer than tradeKeep the whiteface
     // steps away at once, not after the idle start threshold (the drill's `back`, session 54)
