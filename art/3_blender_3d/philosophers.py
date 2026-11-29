@@ -10,13 +10,13 @@ clown_front.png (the approved clown, same frame), lineup_front.png (clown and th
 clown is CONFIG play_h px, his height in the true ending on a 1280x720 desk screen), lineup_play_x4.png (4x nearest).
 Prints FIG / CLOWN / PLAY / RATIO lines read by web/step0/art/s57_true_samples_ci.cjs. Run: python3 -I philosophers.py [OUT]"""
 import math, os, sys
+import numpy as np
 import bpy
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build
 from build import ell, cone, cyl, torus, capsule, arc, on_surface
 from palette import RAMPS, FLATS
 
-def toon(n): return build.toon(n)
 def flat(h): return build.flat(h)
 
 CONFIG = dict(
@@ -32,7 +32,48 @@ CONFIG = dict(
     h_range=(0.85, 1.2),
     # the ending's black backdrop under the play-size lineup
     bg=(0, 0, 0),
+    # owner 30 Nov 00:06 ("Dazai and Kierkegaard are dark against the ending's black ... solve these before yes"): a warm rim from his light on
+    # every figure's outline (the game's ramp shader rims the clown from behind; the clown here is untouched). Rim colour (OCHRE's light tone,
+    # in the palette), where it starts on the Layer Weight facing value (0 faces the camera, 1 grazes), its blend
+    rim_col='#D7B06A', rim_from=0.62, rim_blend=0.5,
+    # the outline share at 3:1 on the backdrop each figure must reach: the approved clown's own, run 169
+    edge_min=65.7,
 )
+
+def toon(name):
+    """build.toon's four-band ramp (same light, bands and colours) with the warm rim mixed over it at the outline; built here, build.py unchanged."""
+    key = name + '_RIM'
+    if key in build._mats: return build._mats[key]
+    base = build.toon(name).node_tree
+    m = bpy.data.materials.new(key); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    geo = nt.nodes.new('ShaderNodeNewGeometry'); vec = nt.nodes.new('ShaderNodeCombineXYZ')
+    L = build.Vector(build.CONFIG['light']).normalized()
+    vec.inputs[0].default_value, vec.inputs[1].default_value, vec.inputs[2].default_value = L
+    dot = nt.nodes.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'
+    nt.links.new(geo.outputs['Normal'], dot.inputs[0]); nt.links.new(vec.outputs[0], dot.inputs[1])
+    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -1; mr.inputs['From Max'].default_value = 1
+    nt.links.new(dot.outputs['Value'], mr.inputs['Value'])
+    cr = nt.nodes.new('ShaderNodeValToRGB'); cr.color_ramp.interpolation = 'CONSTANT'
+    src = [n for n in base.nodes if n.type == 'VALTORGB'][0].color_ramp.elements
+    els = cr.color_ramp.elements
+    while len(els) < len(src): els.new(0.5)
+    for el, se in zip(els, src): el.position = se.position; el.color = tuple(se.color)
+    nt.links.new(mr.outputs['Result'], cr.inputs['Fac'])
+    lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = CONFIG['rim_blend']
+    st = nt.nodes.new('ShaderNodeMath'); st.operation = 'GREATER_THAN'; st.inputs[1].default_value = CONFIG['rim_from']
+    nt.links.new(lw.outputs['Facing'], st.inputs[0])
+    mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'
+    nt.links.new(st.outputs['Value'], mix.inputs['Factor']); nt.links.new(cr.outputs['Color'], mix.inputs[6])
+    mix.inputs[7].default_value = build.hex_lin(CONFIG['rim_col'])
+    em = nt.nodes.new('ShaderNodeEmission'); nt.links.new(mix.outputs[2], em.inputs['Color'])
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], out.inputs['Surface'])
+    build._mats[key] = m
+    return m
+
+def line(mat, pts, r):
+    """A solid drawn line through points (mouths, closed eyes, a thin moustache): capsules end to end, not a row of dots."""
+    for p, q in zip(pts, pts[1:]): capsule(mat, p, q, r)
 
 # ---------------------------------------------------------------- shared parts
 def clap_arms(coat, cuff, hand='SKIN', sleeve=None):
@@ -119,9 +160,9 @@ def dazai():
     for s in (-1, 1): ell(toon('BLACK'), (s * 6.6, 1.0, 46.4), (1.8, 3.6, 3.8))
     for k, x in enumerate((-4.6, -3.0, -1.4, 0.2, 1.8)):                                                      # fringe swept to his left
         z = 50.4 - k * 0.5
-        ell(toon('BLACK'), (x, front(HC, HR, x, z, -0.3), z), (2.0, 1.1, 2.2), rot=(0, -20, 0))
+        ell(build.toon('BLACK'), (x, front(HC, HR, x, z, -0.3), z), (2.0, 1.1, 2.2), rot=(0, -20, 0))     # no rim inside the hair (round 4: gold specks)
     face(HC, HR, (1.25, 0.4, 0.7), 45.6, (2.2, 0.8, 0.55), 47.9, 18, lids='SKIN_LID')
-    arc(flat('#7A2E26'), [(x, front(HC, HR, x, z, 0.2), z) for x, z in ((-1.6, 41.6), (-0.6, 41.3), (0.6, 41.3), (1.6, 41.6))], (0.55, 0.4, 0.4))
+    line(flat('#7A2E26'), [(x, front(HC, HR, x, z, 0.2), z) for x, z in ((-1.6, 41.6), (-0.6, 41.3), (0.6, 41.3), (1.6, 41.6))], 0.32)
 
 def camus():
     """Albert Camus: the pale trench coat, belted, its collar turned up; slicked-back black hair with a side part; a cigarette at the corner
@@ -142,9 +183,9 @@ def camus():
     head(HC, HR)
     ell(toon('BLACK'), (0, 2.2, 50.0), (7.5, 6.2, 4.8))                                                       # hair slicked back
     for s in (-1, 1): ell(toon('BLACK'), (s * 6.4, 1.8, 47.4), (1.6, 3.4, 3.0))
-    ell(toon('BLACK'), (-2.4, front(HC, HR, -2.4, 51.6, -0.4), 51.6), (3.8, 1.2, 1.4), rot=(0, 10, 0))        # the side part's wave
+    ell(build.toon('BLACK'), (-2.4, front(HC, HR, -2.4, 51.6, -0.4), 51.6), (3.8, 1.2, 1.4), rot=(0, 10, 0))  # the side part's wave (no rim inside the hair)
     face(HC, HR, (1.0, 0.4, 0.75), 46.0, (2.4, 0.8, 0.6), 48.0, -4)
-    arc(flat('#7A2E26'), [(x, front(HC, HR, x, z, 0.2), z) for x, z in ((-2.2, 41.9), (-1.0, 41.8), (0.2, 41.9), (1.4, 42.3))], (0.55, 0.4, 0.4))
+    line(flat('#7A2E26'), [(x, front(HC, HR, x, z, 0.2), z) for x, z in ((-2.2, 41.9), (-1.0, 41.8), (0.2, 41.9), (1.4, 42.3))], 0.32)
     m = (1.9, front(HC, HR, 1.9, 42.2, 0.1), 42.2)
     capsule(toon('WARM_WHITE'), m, (5.0, m[1] - 2.6, 41.4), 0.42)                                             # the cigarette
     ell(toon('RED'), (5.2, m[1] - 2.8, 41.35), (0.5, 0.5, 0.5))                                               # its ember
@@ -170,7 +211,7 @@ def kierkegaard():
         for k, z in enumerate((48.6, 46.2)):
             ell(toon('HAT'), (s * (6.9 + k * 0.5), -0.6, z), (2.4, 3.0, 2.6))                                 # the shock of hair at the sides
     face(HC, HR, (1.05, 0.4, 1.25), 45.8, (2.0, 0.8, 0.55), 49.0, 22)
-    arc(flat('#7A2E26'), [(x, front(HC, HR, x, z, 0.2), z) for x, z in ((-1.8, 41.7), (-0.6, 41.2), (0.6, 41.2), (1.8, 41.7), (2.6, 42.3))], (0.5, 0.4, 0.4))
+    line(flat('#7A2E26'), [(x, front(HC, HR, x, z, 0.2), z) for x, z in ((-1.8, 41.7), (-0.6, 41.2), (0.6, 41.2), (1.8, 41.7), (2.6, 42.3))], 0.32)
     cyl(toon('BLACK'), (0, -1.2, 52.4), 8.4, 0.9)                                                             # top hat: brim
     cyl(toon('BLACK'), (0, -1.2, 58.2), 5.6, 11.4)                                                            # crown
     cyl(toon('HAT_BAND'), (0, -1.2, 53.8), 5.7, 1.6)                                                          # band
@@ -194,9 +235,9 @@ def zhuangzi():
     ell(toon('BLACK'), (0, 0.8, 55.0), (2.6, 2.6, 2.6))                                                       # topknot
     capsule(toon('GOLD'), (-4.0, 0.8, 55.0), (4.0, 0.8, 55.0), 0.4)                                           # its pin
     for s in (-1, 1):                                                                                         # eyes shut, smiling crescents
-        arc(flat('#1E1714'), [(s * xx, front(HC, HR, s * xx, zz, 0.25), zz) for xx, zz in ((1.8, 45.6), (2.6, 46.2), (3.4, 46.3), (4.2, 45.8))], (0.45, 0.35, 0.4))
+        line(flat('#1E1714'), [(s * xx, front(HC, HR, s * xx, zz, 0.25), zz) for xx, zz in ((1.8, 45.6), (2.6, 46.2), (3.4, 46.3), (4.2, 45.8))], 0.3)
         ell(toon('PAINT_DIM'), (s * 3.2, front(HC, HR, s * 3.2, 48.6, 0.25), 48.6), (2.2, 0.7, 0.6), rot=(0, s * 10, 0))   # grey brows
-        arc(toon('PAINT_DIM'), [(s * xx, front(HC, HR, s * xx, zz, 0.4), zz) for xx, zz in ((0.8, 42.8), (2.0, 42.2), (2.9, 40.8), (3.3, 39.2))], (0.55, 0.45, 0.6))
+        line(toon('PAINT_DIM'), [(s * xx, front(HC, HR, s * xx, zz, 0.4), zz) for xx, zz in ((0.8, 42.8), (2.0, 42.2), (2.9, 40.8), (3.3, 39.2))], 0.42)
     cone(toon('PAINT_DIM'), (0, front(HC, HR, 0, 39.4, 0.2), 39.4), (0, -7.4, 30.6), 1.7, 0.35)              # long thin beard
     for s in (-1, 1): ell(toon('GOLD'), (8.6 + s * 1.2, -1.6, 41.2), (1.5, 0.3, 1.1), rot=(0, s * 30, 0))     # the butterfly's wings
     ell(toon('BLACK'), (8.6, -1.6, 41.0), (0.3, 0.3, 0.9))                                                    # its body
@@ -287,6 +328,7 @@ def lineup(out, names):
     small.save(os.path.join(out, 'lineup_play.png'))
     small.resize((small.width * 4, small.height * 4), Image.NEAREST).save(os.path.join(out, 'lineup_play_x4.png'))
     S = np.asarray(small).astype(np.int32); A = np.asarray(small_a)
+    contrast(np.asarray(im.resize(size, Image.BOX).convert('RGB')).astype(np.float64), A, bb, k, names)
     for name in names:
         x0, y0, x1, y1 = bb[name]
         X0, Y0, X1, Y1 = int(x0 * k), int(y0 * k), int(math.ceil(x1 * k)), int(math.ceil(y1 * k))
@@ -294,6 +336,25 @@ def lineup(out, names):
         rows = np.where(m.any(axis=1))[0]; ph = int(rows[-1] - rows[0] + 1) if len(rows) else 0
         if name == 'clown': print(f'PLAY clown {ph} px (play_h {C["play_h"]}); lineup {ch} px')
         else: print(f'RATIO {name} {(y1 - y0) / ch:.3f} range {C["h_range"][0]}..{C["h_range"][1]} height {(y1 - y0) / ppu:.1f} units; play {ph} px')
+
+def lum(rgb):
+    """WCAG relative luminance of an sRGB array (..., 3) in 0..255."""
+    c = rgb / 255.0
+    c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return c[..., 0] * 0.2126 + c[..., 1] * 0.7152 + c[..., 2] * 0.0722
+
+def contrast(fig, A, bb, k, names):
+    """Owner 30 Nov 00:06 ("Dazai and Kierkegaard are dark against the ending's black ... solve these"): at play size on CONFIG bg, the share of
+    each figure's outline pixels (opaque, touching the clear) and of all its pixels at 3:1 or more against the backdrop (cocolito: ink >= 3:1)."""
+    Lb = lum(np.array(CONFIG['bg'], dtype=np.float64))
+    for name in names:
+        x0, y0, x1, y1 = bb[name]
+        X0, Y0, X1, Y1 = int(x0 * k), int(y0 * k), int(math.ceil(x1 * k)), int(math.ceil(y1 * k))
+        m = A[Y0:Y1, X0:X1] >= 200
+        pad = np.pad(m, 1, constant_values=False)
+        edge = m & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
+        L = lum(fig[Y0:Y1, X0:X1]); cr = (np.maximum(L, Lb) + 0.05) / (np.minimum(L, Lb) + 0.05)
+        print(f'CONTRAST {name} edge {100.0 * (cr[edge] >= 3).mean():.1f}% all {100.0 * (cr[m] >= 3).mean():.1f}% at 3:1 on bg')
 
 def main(out):
     os.makedirs(out, exist_ok=True)
