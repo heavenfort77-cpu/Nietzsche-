@@ -1740,7 +1740,7 @@ const S = {
   hold: false, holdAng: 0, basisX: 0, basisZ: -1,
   dprI: 0, slowT: 0, lastT: 0, raf: 0, w: 0, h: 0, cuts: 0, walkStarts: 0,
   back: false, room: false, roomView: '', roomT: 0, turning: false, gloom: -1, mood: CONFIG.moodOut, prepOn: false, countFrom: 0, countNow: 0,
-  result: 'good', laughs: 0, mask: 0, shownLaughs: -1, shownMask: -1, gainT: 0, paintFrom: 0, paintNow: 0, bought: {}, carry: [],
+  result: 'good', laughs: 0, mask: 0, shownLaughs: 0, shownMask: 0, gainT: 0, paintFrom: 0, paintNow: 0, bought: {}, carry: [],
 };
 // test hook: read by the headless checks
 window.__walk = S;
@@ -2196,8 +2196,9 @@ function enterRoom() {
   const r = S.actPay || CONFIG.actResults[S.result];
   S.laughs = r.laughs; S.mask = r.mask; S.bought = {}; S.carry = [];
   S.paintFrom = paintFor(NS.maskStart); S.paintNow = S.paintFrom; S.countFrom = 0; S.countNow = 0; S.gainT = 0;
-  S.shownLaughs = -1; S.shownMask = -1;
-  for (const p of el.prepBtns) p.off = null;
+  // F23 (session 55): the shown-value caches mirror what the HUD shows, so the count-up never writes the text already there
+  S.shownLaughs = Number(el.laughsN.textContent); S.shownMask = Number(el.maskN.textContent);
+  for (const p of el.prepBtns) p.off = p.b.disabled;
   showCarry();
   el.gains.classList.remove('hidden');
 }
@@ -3485,7 +3486,26 @@ const actObj = { lit: [], spot: null, beam: null, hat: null, dent: null, broom: 
   look: new THREE.Vector3(), v: new THREE.Vector3(), v2: new THREE.Vector3(), childAt: new THREE.Vector3(), childYaw: 0, srcs: [] };
 function actRand(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function actLitMat(color) { const m = new THREE.MeshBasicMaterial({ color }); actObj.lit.push({ m, base: m.color.clone() }); return m; }
+// merges [geometry, x, y, z, rotX, rotZ] parts into one geometry (the act's box-and-shape props)
+function actMerged(parts) { return mergeGeometries(parts.map(([g, x, y, z, rx, rz]) => { if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return g; }), false); }
+// session 55 (static check: buildAct was 72 lines, max 60): the act's set is built in four parts, in the same order as before
 function buildAct() {
+  const set = buildActRing();
+  buildActCrowd();
+  buildActProps();
+  for (const o of [...set, actObj.crowd, actObj.bar, actObj.rug, actObj.pan, actObj.leader, actObj.white, actObj.whiteHead]) { o.updateMatrix(); o.matrixAutoUpdate = false; }
+  actObj.broom = new THREE.Mesh(actMerged([[new THREE.CylinderGeometry(0.022, 0.022, 1.25, 8), 0, -0.25, 0], [new THREE.BoxGeometry(0.34, 0.13, 0.07), 0, -0.9, 0]]), rampMat('WOOL'));
+  // the bowler: brim and crown from clown.py (style units), clean and dented
+  const u = NS.unit;
+  const crown = (sy, tilt) => { const g = new THREE.SphereGeometry(1, 16, 10); g.scale(6.1 * u, 3.3 * u * sy, 5.6 * u); if (tilt) g.rotateZ(tilt); g.translate(0, 2.4 * u * sy, 0); return g; };
+  const brim = () => new THREE.CylinderGeometry(9.4 * u, 9.4 * u, 1.0 * u, 24);
+  actObj.hat = new THREE.Mesh(mergeGeometries([brim(), crown(1, 0)], false), rampMat('HAT'));
+  actObj.dent = new THREE.Mesh(mergeGeometries([brim(), crown(0.55, 0.32)], false), rampMat('HAT'));
+  actObj.hat.visible = actObj.dent.visible = actObj.broom.visible = false;
+  buildActFx();
+}
+// the ring, its banks and wall, and the spotlight's disc and cone; returns the static meshes (frozen by buildAct)
+function buildActRing() {
   const R = N1.actRingR, bg = new THREE.Color('#140b0d');
   actScene.background = bg;
   actScene.fog = new THREE.Fog(bg, 20, 42);
@@ -3506,6 +3526,10 @@ function buildAct() {
   const cone = new THREE.ConeGeometry(1, 1, 28, 1, true); cone.translate(0, -0.5, 0);
   actObj.beam = new THREE.Mesh(cone, new THREE.MeshBasicMaterial({ color: '#FFE9C4', transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
   actScene.add(actObj.spot, actObj.beam);
+  return [floor, curb, bank, wall];
+}
+function buildActCrowd() {
+  const R = N1.actRingR;
   // crowd: ONE instanced draw of alpha-cut head-and-shoulders cards that face the camera and bob from one excitement value (vertex shader)
   const cw = N1.actCardW, ch = N1.actCardH, rnd = actRand(1795), pos = [], seed = [], shade = [];
   const gap = deg(N1.actGapDeg), r0 = R + 1.6, r1 = N1.actBankR - 0.4;
@@ -3525,37 +3549,28 @@ function buildAct() {
   for (let i = 0; i < N1.actCrowd; i++) { const k = 0.9 + 0.2 * seed[i]; p.fromArray(pos, i * 3); sc.set(k, k, k); actObj.crowd.setMatrixAt(i, m4.compose(p, q, sc)); }
   actObj.crowd.computeBoundingSphere(); actObj.crowd.boundingSphere.radius += 1;
   actScene.add(actObj.crowd);
+}
+function buildActProps() {
   // props as boxes (box-and-shape): the bar, the rug, the dustpan; the broom and the hat ride on his bones
-  const merged = (parts) => mergeGeometries(parts.map(([g, x, y, z, rx, rz]) => { if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return g; }), false);
-  actObj.bar = new THREE.Mesh(merged([[new THREE.BoxGeometry(0.08, 1.2, 0.08), 0, 0.6, -0.7], [new THREE.BoxGeometry(0.08, 1.2, 0.08), 0, 0.6, 0.7], [new THREE.CylinderGeometry(0.035, 0.035, 1.5, 10), 0, 1.15, 0, Math.PI / 2]]), rampMat('SILVER'));
+  actObj.bar = new THREE.Mesh(actMerged([[new THREE.BoxGeometry(0.08, 1.2, 0.08), 0, 0.6, -0.7], [new THREE.BoxGeometry(0.08, 1.2, 0.08), 0, 0.6, 0.7], [new THREE.CylinderGeometry(0.035, 0.035, 1.5, 10), 0, 1.15, 0, Math.PI / 2]]), rampMat('SILVER'));
   actObj.bar.position.set(N1.actBar[0], 0, N1.actBar[1]);
   actObj.rug = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.04, 0.85), rampMat('CRIMSON'));
   actObj.rug.position.set(N1.actRug[0], 0.02, N1.actRug[1]);
-  actObj.pan = new THREE.Mesh(merged([[new THREE.BoxGeometry(0.4, 0.05, 0.32), 0, 0.03, 0], [new THREE.BoxGeometry(0.05, 0.05, 0.4), 0, 0.12, -0.3, -0.5]]), rampMat('HAT'));
+  actObj.pan = new THREE.Mesh(actMerged([[new THREE.BoxGeometry(0.4, 0.05, 0.32), 0, 0.03, 0], [new THREE.BoxGeometry(0.05, 0.05, 0.4), 0, 0.12, -0.3, -0.5]]), rampMat('HAT'));
   actObj.pan.position.set(N1.actPan[0], 0, N1.actPan[1]);
   actScene.add(actObj.bar, actObj.rug, actObj.pan);
   // session 36: the live fall act's band leader (his stick rises before the crash: the time tell) and the whiteface (the early call), boxes and shapes until the art pass
   const L = N1.fallLeader, W = N1.fallWhite, sl = N1.fallStickLen;
-  actObj.leader = new THREE.Mesh(merged([[new THREE.BoxGeometry(0.46, 1.45, 0.34), 0, 0.725, 0], [new THREE.SphereGeometry(0.15, 12, 8), 0, 1.62, 0]]), rampMat('BLACK'));
+  actObj.leader = new THREE.Mesh(actMerged([[new THREE.BoxGeometry(0.46, 1.45, 0.34), 0, 0.725, 0], [new THREE.SphereGeometry(0.15, 12, 8), 0, 1.62, 0]]), rampMat('BLACK'));
   actObj.leader.position.set(L[0], 0, L[1]);
-  actObj.stick = new THREE.Mesh(merged([[new THREE.BoxGeometry(sl, 0.05, 0.05), sl / 2, 0, 0]]), rampMat('GOLD'));
+  actObj.stick = new THREE.Mesh(actMerged([[new THREE.BoxGeometry(sl, 0.05, 0.05), sl / 2, 0, 0]]), rampMat('GOLD'));
   actObj.stick.position.set(L[0] + 0.24, 1.2, L[1] + 0.1);
-  actObj.white = new THREE.Mesh(merged([[new THREE.BoxGeometry(0.46, 1.45, 0.34), 0, 0.725, 0]]), rampMat('CRIMSON'));
+  actObj.white = new THREE.Mesh(actMerged([[new THREE.BoxGeometry(0.46, 1.45, 0.34), 0, 0.725, 0]]), rampMat('CRIMSON'));
   actObj.white.position.set(W[0], 0, W[1]);
-  actObj.whiteHead = new THREE.Mesh(merged([[new THREE.SphereGeometry(0.15, 12, 8), 0, 1.62, 0], [new THREE.ConeGeometry(0.12, 0.38, 12), 0, 1.95, 0]]), rampMat('SILVER'));
+  actObj.whiteHead = new THREE.Mesh(actMerged([[new THREE.SphereGeometry(0.15, 12, 8), 0, 1.62, 0], [new THREE.ConeGeometry(0.12, 0.38, 12), 0, 1.95, 0]]), rampMat('SILVER'));
   actObj.whiteHead.position.set(W[0], 0, W[1]);
   actScene.add(actObj.leader, actObj.stick, actObj.white, actObj.whiteHead);
   actObj.leader.visible = actObj.stick.visible = actObj.white.visible = actObj.whiteHead.visible = false;
-  for (const o of [floor, curb, bank, wall, actObj.crowd, actObj.bar, actObj.rug, actObj.pan, actObj.leader, actObj.white, actObj.whiteHead]) { o.updateMatrix(); o.matrixAutoUpdate = false; }
-  actObj.broom = new THREE.Mesh(merged([[new THREE.CylinderGeometry(0.022, 0.022, 1.25, 8), 0, -0.25, 0], [new THREE.BoxGeometry(0.34, 0.13, 0.07), 0, -0.9, 0]]), rampMat('WOOL'));
-  // the bowler: brim and crown from clown.py (style units), clean and dented
-  const u = NS.unit;
-  const crown = (sy, tilt) => { const g = new THREE.SphereGeometry(1, 16, 10); g.scale(6.1 * u, 3.3 * u * sy, 5.6 * u); if (tilt) g.rotateZ(tilt); g.translate(0, 2.4 * u * sy, 0); return g; };
-  const brim = () => new THREE.CylinderGeometry(9.4 * u, 9.4 * u, 1.0 * u, 24);
-  actObj.hat = new THREE.Mesh(mergeGeometries([brim(), crown(1, 0)], false), rampMat('HAT'));
-  actObj.dent = new THREE.Mesh(mergeGeometries([brim(), crown(0.55, 0.32)], false), rampMat('HAT'));
-  actObj.hat.visible = actObj.dent.visible = actObj.broom.visible = false;
-  buildActFx();
 }
 // popcorn and drums for the act's accents (panel 22 Nov b item 5)
 function buildActFx() {
@@ -3745,6 +3760,9 @@ function tradeStep(A, dt) {
   else {
     const m = N1.tradeMaxX, side = p.x >= A.x ? 1 : -1;
     let tx = Math.max(-m, Math.min(m, A.x + side * N1.tradeReach)), tz = A.z, back = false;
+    // session 55 (probe_s55_acttouch, run 137: bodies passing into each other at roots 0.59 m): when the clown comes nearer than tradeReach the whiteface
+    // steps away at once, not after the idle start threshold (the drill's `back`, session 54)
+    if (T.mode === 'trade' && Math.hypot(p.x - A.x, p.z - A.z) < N1.tradeReach - 0.03) back = true;
     if (T.mode === 'drill') {
       const cx = p.x - A.x, cz = p.z - A.z, cd = Math.hypot(cx, cz), zb = N1.actSpotAt[1] - N1.fallArea[1] - 0.5;
       // too near: straight back from him (he can always get out: the clown's area plus drillMin fits inside tradeMaxX and zb)
