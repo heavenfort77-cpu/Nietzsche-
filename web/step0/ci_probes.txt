@@ -32,3 +32,7 @@ fail	MUT=off step0/probe_s51_b3.cjs
 # session 52 batch 3: the bot sweep (numbers logged, correctness gated) and the night-7 GPU scenes dry run (software GL, counts only)
 pass	step0/probe_s52_toll.cjs
 pass	step0/dry_gpu_n7.cjs
+# session 53 batch 3 and session 54 batch 1: the ring's cast (stagehand and whiteface), tit-for-tat's partner (MUT=off: the partner steps FAIL)
+pass	step0/probe_s53_cast.cjs
+pass	step0/probe_s54_trade.cjs
+fail	MUT=off step0/probe_s54_trade.cjs

@@ -1,5 +1,5 @@
 // Session 53 batch 3 probe (owner 29 Nov 12:40 item 5: "use /cocolito to fill the blank place holder with correct art character"). CI, software GL, game time.
-// Night 5 (a night with the whiteface's early call), the act tit-for-tat (trade), then the fall: in the ring the band leader's black box is hidden and the
+// Night 5 (a night with the whiteface's early call), the act the scale (session 54: tit-for-tat brings him into the play area, probe_s54_trade.cjs), then the fall: in the ring the band leader's black box is hidden and the
 // approved stagehand stands at the leader's place facing the play area with the gold stick by his hand; the crimson box and silver cone are hidden and the
 // approved whiteface stands at its place facing the play area, its idle running; after the act and Walk back both stand where they stood in the corridor
 // and wings. Night 1 (no early call): the stagehand leads, no whiteface in the ring. Prints the ring at play size (desk 1280x720 and phone portrait
@@ -71,8 +71,8 @@ async function open(b, vp, hash) {
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const errs = [];
   const runs = [
-    ['night 5 tit-for-tat, desk', { viewport: { width: 1280, height: 720 } }, '#n=5&m=1&s=0', 'trade', true],
-    ['night 5 tit-for-tat, phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, '#n=5&m=1&s=0', 'trade', true],
+    ['night 5 the scale, desk', { viewport: { width: 1280, height: 720 } }, '#n=5&m=1&s=0', 'scale', true],
+    ['night 5 the scale, phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, '#n=5&m=1&s=0', 'scale', true],
     ['night 1 fall, desk', { viewport: { width: 1280, height: 720 } }, '', 'fall', false],
   ];
   for (const [name, vp, hash, id, white] of runs) {
