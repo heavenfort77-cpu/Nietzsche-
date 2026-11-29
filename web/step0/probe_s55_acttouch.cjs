@@ -12,7 +12,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
-  r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
+  let body = fs.readFileSync(f);
+  // REACH=<m> and DMIN=<m> serve the page with tradeReach / drillMin changed (to measure a value before it goes into the game)
+  if (path.basename(f) === PAGE && (process.env.REACH || process.env.DMIN)) { let s = body.toString(); for (const [k, v] of [['tradeReach', process.env.REACH], ['drillMin', process.env.DMIN]]) if (v) { const re = new RegExp('\\b' + k + ': [0-9.]+'); if (!re.test(s)) throw new Error('anchor ' + k); s = s.replace(re, k + ': ' + v); } body = s; }
+  r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(body);
 });
 let pass = 0, all = 0;
 const report = (ok, name, info) => { all++; if (ok) pass++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name} | ${JSON.stringify(info)}`); };
@@ -63,7 +66,8 @@ const RUN = async (id) => {
   N.input.tx = 0; N.input.ty = 0;
   // 3. the press and the blow, every frame
   N.fallPress(0);
-  for (let i = 0; i < 90; i++) { N.stepFrame(1 / 60); if (partner) sample('press', wf.root, 'whiteface'); }
+  const hand = wf.root.getObjectByName('hand_R'), head = c.root.getObjectByName('head'), hv = new THREE.Vector3(), qv = new THREE.Vector3(); let blow = 9;
+  for (let i = 0; i < 90; i++) { N.stepFrame(1 / 60); if (partner) { sample('press', wf.root, 'whiteface'); if (id === 'trade' && hand && head) { hand.getWorldPosition(hv); head.getWorldPosition(qv); blow = Math.min(blow, hv.distanceTo(qv)); } } }
   for (let i = 0; i < 60; i++) N.stepFrame(1 / 60);
   // 4. he walks straight at the partner for 2 s (a player testing him)
   walk(120, () => [wf.root.position.x, wf.root.position.z], 'walk at him', partner ? wf.root : null, 'whiteface', 3);
@@ -86,7 +90,7 @@ const RUN = async (id) => {
     }
     o.position.copy(keep[0]); o.rotation.y = keep[1]; c.root.position.copy(keep[2]); c.root.rotation.y = keep[3];
   }
-  return { partner, rows, need, reach: N1.tradeReach, drillMin: N1.drillMin };
+  return { partner, rows, need, blow: +blow.toFixed(3), reach: N1.tradeReach, drillMin: N1.drillMin };
 };
 (async () => {
   await new Promise((r) => srv.listen(0, r));
@@ -100,7 +104,7 @@ const RUN = async (id) => {
       await pg.waitForFunction(() => window.__night && window.__night.S.ready, null, { timeout: 180000 });
       const r = await pg.evaluate(RUN, id);
       if (!Object.keys(r.rows).length) report(false, `${name}: something sampled`, r);
-      for (const [k, row] of Object.entries(r.rows)) report(row.hits === 0, `${name}, ${k}: the clown does not pass into him`, { ...row, reach: r.reach, drillMin: r.drillMin, apartNeeded: r.need });
+      for (const [k, row] of Object.entries(r.rows)) report(row.hits === 0, `${name}, ${k}: the clown does not pass into him`, { ...row, reach: r.reach, drillMin: r.drillMin, apartNeeded: r.need, blowHandToHead: r.blow });
     } catch (x) { report(false, `${name}: run`, String(x).slice(0, 300)); }
     await ctx.close();
   }

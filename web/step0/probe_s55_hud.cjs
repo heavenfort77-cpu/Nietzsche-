@@ -38,9 +38,10 @@ const VISIT = async (id) => {
   S.running = false; if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
   const mode = S.mode || '';
   S.x = 0; S.y = 8.7;
-  let i = 0; for (; i < 60 * 120 && !S.room; i++) { N.input.ty = -1; N.stepFrame(1 / 60); }
+  // in chunks with a real-time pause between them, so the page's own timers (the cut into the room) can run
+  let i = 0; for (; i < 60 * 120 && !S.room; i++) { N.input.ty = -1; N.stepFrame(1 / 60); if (i % 30 === 29) await new Promise((r) => setTimeout(r, 30)); }
   N.input.ty = 0;
-  for (let k = 0; k < 240; k++) N.stepFrame(1 / 60);
+  for (let k = 0; k < 240; k++) { N.stepFrame(1 / 60); if (k % 30 === 29) await new Promise((r) => setTimeout(r, 30)); }
   return { walkBack: true, mode, room: !!S.room, frames: i, laughs: document.getElementById('laughsN').textContent, watch: window.__hudWatch };
 };
 (async () => {
