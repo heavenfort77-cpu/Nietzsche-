@@ -39,7 +39,9 @@ const readyNight = ([k, scene, c0]) => { const N = window.__night; return !!(N &
 // the night's fingerprint: everything a fresh page of that hash decides
 const fp = () => {
   const N = window.__night, W = window.__walkTest, NS = N.NS, S = N.S, R = W.renderer;
-  const SKIP_S = ['lastT', 'raf', 'dprI', 'slowT', 'w', 'h'], SKIP_NS = ['touch', 'nightBegun'];
+  // not compared: frame timing, the measured pixel-ratio tier and size (S); the device's touch flag, and the audio context and music elements, which
+  // a page makes on its first Start tap and a night in the page keeps (after Start the music state is compared)
+  const SKIP_S = ['lastT', 'raf', 'dprI', 'slowT', 'w', 'h'], SKIP_NS = ['touch', 'audio', 'music'];
   const prim = (o, skip) => {
     const r = {};
     for (const k of Object.keys(o).sort()) {
@@ -126,15 +128,18 @@ async function playToCorridor(pg) {
   await pg.evaluate(() => { window.__probeMark = 'kept'; });
   const boot0 = await pg.evaluate(() => window.__bootId || null);
   const inPage = {}, mems = {}, times = {};
-  // the button press to the next night's first frame (ready, drawn at the title)
-  const change = async (sel, k, label) => {
-    const c0 = await pg.evaluate(() => { window.__probeStale = true; return window.__nightCount || 0; });
+  // the button press to the next night's first frame (ready, drawn at the title); what the change freed, and buffers it could not put back
+  const change = async (sel, k, label, page) => {
+    const P = page || pg;
+    const c0 = await P.evaluate(() => { window.__probeStale = true; return window.__nightCount || 0; });
     const t0 = Date.now();
-    await press(pg, sel);
-    const ok = await until(pg, readyNight, [k, '', c0], 300000);
+    await press(P, sel);
+    const ok = await until(P, readyNight, [k, '', c0], 300000);
     times[label] = Date.now() - t0;
     console.log(`TIME ${label} ms ${times[label]}`);
-    await until(pg, readyNight, [k, 'title', c0], 60000);
+    await until(P, readyNight, [k, 'title', c0], 60000);
+    const fd = await P.evaluate(() => ({ freed: window.__nightFreed, dirty: window.__nightDirty })).catch(() => ({}));
+    if (fd.dirty !== undefined) { console.log(`    ${label}: freed ${fd.freed}, buffers not put back ${JSON.stringify(fd.dirty)}`); report(!fd.dirty.length, `${label}: every buffer the night rewrote is put back`, fd.dirty.slice(0, 8)); }
     return ok;
   };
   const kept = async () => pg.evaluate(() => ({ mark: window.__probeMark || null, boot: window.__bootId || null })).catch(() => ({ mark: null, boot: null }));
@@ -146,18 +151,7 @@ async function playToCorridor(pg) {
   report(!!c1, 'night 1 played through the board to the corridor walk', { started: s1 });
   await pg.evaluate(() => window.__night.endCard());
   for (let k = 1; k < 7; k++) {
-    // 4: graphics context lost at night 3's end card and restored before the change
-    if (k === 3) {
-      const lr = await pg.evaluate(async () => { const gl = window.__walkTest.renderer.getContext(), x = gl.getExtension('WEBGL_lose_context'); if (!x) return 'no extension'; x.loseContext(); await new Promise((r) => setTimeout(r, 300)); const lost = window.__night.S.lost; x.restoreContext(); await new Promise((r) => setTimeout(r, 500)); return { lost, after: window.__night.S.lost }; });
-      console.log('    context lost and restored at night 3 end card:', JSON.stringify(lr));
-    }
-    // 8: the tab hidden during the change from night 4 to night 5
-    if (k === 4) await pg.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
     const ok = await change('#nextNight', k + 1, `night${k}->${k + 1}`);
-    if (k === 4) {
-      await sleep(300);
-      await pg.evaluate(() => { delete document.hidden; delete document.visibilityState; document.dispatchEvent(new Event('visibilitychange')); });
-    }
     const kp = await kept();
     report(ok && kp.mark === 'kept' && kp.boot === boot0 && loads === 1, `Go on to night ${k + 1}: the same page (no load, boot id and mark kept)`, { ok, loads, mark: kp.mark, boot: kp.boot === boot0 });
     if (!ok) break;
@@ -170,7 +164,7 @@ async function playToCorridor(pg) {
     const st = await startNight(pg);
     const ran = st && await until(pg, (f) => window.__walkTest.renderer.info.render.frame > f + 20, f0, 60000);
     inPage[n].after = await pg.evaluate(() => { const N = window.__night; return { scene: N.NS.scene, running: N.S.running, music: N.NS.music ? N.NS.music.key + ':' + N.NS.music.trail.join(' ') : null, curtain: document.getElementById('curtain').className, prompt: document.getElementById('prompt').textContent }; });
-    report(!!ran, `night ${n}: Start plays (loop runs, ${n === 4 ? 'after context loss, ' : ''}${n === 5 ? 'after the tab was hidden mid-change, ' : ''}frames drawn)`, { st, ran, after: inPage[n].after });
+    report(!!ran, `night ${n}: Start plays (loop runs, frames drawn)`, { st, ran, after: inPage[n].after });
     // night 2: into the Mirror World for a while (route, figures, constructs) before the end card
     if (n === 2) {
       await pg.evaluate(() => { const N = window.__night, NS = N.NS; NS.act = 'fall'; NS.actInfo = { scene: 'results', perfects: 1, goods: 2, misses: 1, actLaughs: 40, mask: 1 }; NS.hurt = { falls: 1, total: 0, rows: [], best: '', bestN: 0 }; N.enterMW(); });
@@ -203,12 +197,42 @@ async function playToCorridor(pg) {
   // 1: each night equals a fresh page of its hash, at the title
   const fresh = await ctx.newPage();
   fresh.on('pageerror', (e) => errs.push('fresh: ' + String(e).slice(0, 200)));
+  const freshFp = async (hash, k) => {
+    await fresh.goto('about:blank');
+    await fresh.goto(base + hash); if (hash) await fresh.reload();
+    return (await until(fresh, readyNight, [k, 'title'], 240000)) ? fresh.evaluate(fp) : null;
+  };
+  // 4 and 8 in a second page (a context restore re-uploads lazily, so its counts are not those of the memory run): night 3 opened fresh and played,
+  // the context lost and restored at its end card, Go on; then the tab hidden during the change from night 4 to 5
+  {
+    const p2 = await ctx.newPage();
+    p2.on('pageerror', (e) => errs.push('p2: ' + String(e).slice(0, 200)));
+    await p2.goto(base + '#n=3&m=1&s=4&b=&t=sweep&lo=0&sp=photo'); await p2.reload();
+    await until(p2, readyNight, [3, 'title'], 240000);
+    await startNight(p2);
+    await p2.evaluate(() => window.__night.endCard());
+    const lr = await p2.evaluate(async () => { const gl = window.__walkTest.renderer.getContext(), x = gl.getExtension('WEBGL_lose_context'); if (!x) return 'no extension'; x.loseContext(); await new Promise((r) => setTimeout(r, 300)); const lost = window.__night.S.lost; x.restoreContext(); await new Promise((r) => setTimeout(r, 500)); return { lost, after: window.__night.S.lost }; });
+    const ok4 = await change('#nextNight', 4, 'ctx night3->4', p2);
+    const h4 = await p2.evaluate(() => location.hash), f4 = await p2.evaluate(fp);
+    const fr0 = await p2.evaluate(() => window.__walkTest.renderer.info.render.frame);
+    const ran4 = (await startNight(p2)) && await until(p2, (f) => window.__walkTest.renderer.info.render.frame > f + 20, fr0, 60000);
+    const g4 = await freshFp(h4, 4), d4 = g4 ? diff(f4, g4) : ['no fresh page'];
+    report(ok4 && lr && lr.lost === true && lr.after === false && ran4 && !d4.length, 'graphics context lost and restored at night 3 end card: night 4 begins in the page, equals a fresh page of its hash and plays', { lr, ok4, ran4, d: d4.slice(0, 8) });
+    await p2.evaluate(() => window.__night.endCard());
+    await p2.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    const ok5 = await change('#nextNight', 5, 'hidden night4->5', p2);
+    const hid = await p2.evaluate(() => ({ raf: window.__night.S.raf, running: window.__night.S.running }));
+    await p2.evaluate(() => { delete document.hidden; delete document.visibilityState; document.dispatchEvent(new Event('visibilitychange')); });
+    const h5 = await p2.evaluate(() => location.hash), f5 = await p2.evaluate(fp);
+    const fr1 = await p2.evaluate(() => window.__walkTest.renderer.info.render.frame);
+    const ran5 = (await startNight(p2)) && await until(p2, (f) => window.__walkTest.renderer.info.render.frame > f + 20, fr1, 60000);
+    const g5 = await freshFp(h5, 5), d5 = g5 ? diff(f5, g5) : ['no fresh page'];
+    report(ok5 && !hid.raf && !hid.running && ran5 && !d5.length, 'tab hidden during the change from night 4 to 5: no loop while hidden, night 5 equals a fresh page of its hash and plays when shown', { ok5, hid, ran5, d: d5.slice(0, 8) });
+    await p2.close();
+  }
   for (let k = 1; k <= 7; k++) {
     if (!inPage[k]) { report(false, `night ${k} equals a fresh page of its hash`, 'night not reached'); continue; }
-    await fresh.goto('about:blank');
-    await fresh.goto(base + inPage[k].hash); if (inPage[k].hash) await fresh.reload();
-    const ok = await until(fresh, readyNight, [k, 'title'], 240000);
-    const f = ok ? await fresh.evaluate(fp) : {};
+    const f0 = await freshFp(inPage[k].hash, k), ok = !!f0, f = f0 || {};
     const d = diff(inPage[k].fp, f);
     report(ok && !d.length, `night ${k} (in the same page) equals a fresh page of its hash ${inPage[k].hash || '(none)'}: night, run, board, lines, quotes, route, state, scene, DOM`, d.slice(0, 12));
     if (k === 1) {
