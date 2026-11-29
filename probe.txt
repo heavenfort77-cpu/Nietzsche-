@@ -1,0 +1,6 @@
+entry 10: step0/probe_s55_hud.cjs sha 7def69c
+PASS night 1: the act played, Walk back, he reaches the room | {"walkBack":true,"mode":"","room":true,"frames":60}
+PASS night 1: room HUD written only on change (5 writes, 0 repeats ) | {"laughs":"30"}
+PASS no page errors | []
+RESULT s55 hud 3 of 3 pass
+exit 0, 105 s
