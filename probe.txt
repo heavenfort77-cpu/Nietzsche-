@@ -1,0 +1,24 @@
+entry 4: step0/probe_s55_acttouch.cjs sha f1833a2
+PASS night 5 tit-for-tat, follow whiteface: the clown does not pass into him | {"frames":70,"hits":0,"worst":0,"at":null,"minRoots":0.7,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.55,"stagehand":0.6}}
+FAIL night 5 tit-for-tat, walk in whiteface: the clown does not pass into him | {"frames":13,"hits":10,"worst":57,"at":{"t":0,"stage":"roll","roots":0.59,"y":0.71},"minRoots":0.59,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.55,"stagehand":0.6}}
+FAIL night 5 tit-for-tat, press whiteface: the clown does not pass into him | {"frames":90,"hits":29,"worst":156,"at":{"t":0.1,"stage":"roll","roots":0.62,"y":0.98},"minRoots":0.62,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.55,"stagehand":0.6}}
+FAIL night 5 tit-for-tat, walk at him whiteface: the clown does not pass into him | {"frames":40,"hits":7,"worst":57,"at":{"t":1.42,"stage":"result","roots":0.61,"y":0.69},"minRoots":0.61,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.55,"stagehand":0.6}}
+PASS night 5 tit-for-tat, edge stagehand: the clown does not pass into him | {"frames":60,"hits":0,"worst":0,"at":null,"minRoots":3.53,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.55,"stagehand":0.6}}
+PASS night 2 tit-for-tat, follow whiteface: the clown does not pass into him | {"frames":70,"hits":0,"worst":0,"at":null,"minRoots":0.7,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+FAIL night 2 tit-for-tat, walk in whiteface: the clown does not pass into him | {"frames":19,"hits":11,"worst":59,"at":{"t":0,"stage":"roll","roots":0.59,"y":0.71},"minRoots":0.59,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+FAIL night 2 tit-for-tat, press whiteface: the clown does not pass into him | {"frames":90,"hits":28,"worst":229,"at":{"t":0.13,"stage":"roll","roots":0.63,"y":1.15},"minRoots":0.63,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+FAIL night 2 tit-for-tat, walk at him whiteface: the clown does not pass into him | {"frames":40,"hits":11,"worst":66,"at":{"t":1.45,"stage":"settle","roots":0.59,"y":0.71},"minRoots":0.59,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+PASS night 2 tit-for-tat, edge stagehand: the clown does not pass into him | {"frames":60,"hits":0,"worst":0,"at":null,"minRoots":3.69,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+PASS night 5 drill, follow whiteface: the clown does not pass into him | {"frames":70,"hits":0,"worst":0,"at":null,"minRoots":2.39,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+PASS night 5 drill, walk in whiteface: the clown does not pass into him | {"frames":13,"hits":0,"worst":0,"at":null,"minRoots":1.74,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+PASS night 5 drill, press whiteface: the clown does not pass into him | {"frames":90,"hits":0,"worst":0,"at":null,"minRoots":1.69,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+FAIL night 5 drill, walk at him whiteface: the clown does not pass into him | {"frames":40,"hits":3,"worst":5,"at":{"t":1.42,"stage":"wait","roots":0.7,"y":0.63},"minRoots":0.67,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+PASS night 5 drill, edge stagehand: the clown does not pass into him | {"frames":60,"hits":0,"worst":0,"at":null,"minRoots":2.27,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+PASS night 5 the fall, follow whiteface: the clown does not pass into him | {"frames":70,"hits":0,"worst":0,"at":null,"minRoots":4.67,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+PASS night 5 the fall, walk in whiteface: the clown does not pass into him | {"frames":13,"hits":0,"worst":0,"at":null,"minRoots":3.88,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+PASS night 5 the fall, press whiteface: the clown does not pass into him | {"frames":90,"hits":0,"worst":0,"at":null,"minRoots":3.25,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+PASS night 5 the fall, walk at him whiteface: the clown does not pass into him | {"frames":40,"hits":0,"worst":0,"at":null,"minRoots":0.96,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+PASS night 5 the fall, edge stagehand: the clown does not pass into him | {"frames":60,"hits":0,"worst":0,"at":null,"minRoots":3.35,"reach":0.7,"drillMin":0.7,"apartNeeded":{"whiteface":0.5,"stagehand":0.6}}
+PASS no page errors | []
+RESULT s55 acttouch 14 of 21 pass
+exit 1, 307 s
