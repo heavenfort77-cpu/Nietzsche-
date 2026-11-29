@@ -1108,14 +1108,14 @@ const N1 = Object.freeze({
   // endPaintOffSecs); then the figures step into the light round him one by one, each says congratulations in his own language and claps; all
   // clap; he smiles and says thanks; black, and the clapping cuts to silence; then Start again (endHoldSecs)
   trueBlackSecs: 1.2, trueQuitLine: 'I quit.', trueThanks: 'Thank you.',
-  // the figures in the order they speak: name under the word, the word, where he stands round the clown (degrees, 0 = behind him), his outline
+  // the figures in the order they speak: name under the word, the word, where he stands round the clown (degrees, 0 = behind him; none within 25 of 0, where the clown hides him from trueCam), his outline
   // (kimono, stache, coat, hat, robe: drawn in code, trueDraw); a first sample for the owner's yes or no
   trueSay: [
-    ['Dazai Osamu', 'おめでとう', 30, 'kimono'],
-    ['Friedrich Nietzsche', 'Glückwunsch!', -10, 'stache'],
-    ['Albert Camus', 'Félicitations !', -46, 'coat'],
-    ['Søren Kierkegaard', 'Tillykke!', 66, 'hat'],
-    ['Zhuangzi', '恭喜', -78, 'robe'],
+    ['Dazai Osamu', 'おめでとう', 26, 'kimono'],
+    ['Friedrich Nietzsche', 'Glückwunsch!', -26, 'stache'],
+    ['Albert Camus', 'Félicitations !', -56, 'coat'],
+    ['Søren Kierkegaard', 'Tillykke!', 62, 'hat'],
+    ['Zhuangzi', '恭喜', -84, 'robe'],
   ],
   // s between one figure stepping in and the next; his distance from the clown, m; the card's width and height, m; s held after the last
   // before the thanks; the thanks shown for s; the clapping: s per clap of each figure's hands
