@@ -37,7 +37,8 @@ const start = (order) => {
 };
 const leg = (i) => {
   const N = window.__night, M = N.NS.mw;
-  if (i > 0) { N.mwLeaveLeg(); M.leg = i; N.mwEnterLeg(M); }
+  // the earlier space's queued tips are dropped, so the picture shows this space's own lines (a jump between spaces skips the time they take)
+  if (i > 0) { N.mwLeaveLeg(); M.leg = i; M.tips.length = 0; M.tip = ''; M.tipT = 0; N.mwEnterLeg(M); }
   M.t = 0; M.laughs = 60;
   N.input.tx = 0; N.input.ty = 0; N.input.kx = 0; N.input.ky = 0;
   return M.space;
@@ -47,13 +48,15 @@ const text = () => {
   const out = [];
   for (const id of ['mwHud', 'mwTip', 'hint', 'thought', 'goal', 'prompt', 'verb', 'gains', 'shotName']) {
     const e = document.getElementById(id);
-    if (e && e.offsetParent !== null && !e.classList.contains('hidden')) { const t = (e.innerText || '').replace(/\s+/g, ' ').trim(); if (t) out.push(`${id}: ${t}`); }
+    if (e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none' && !e.classList.contains('hidden')) { const t = (e.innerText || '').replace(/\s+/g, ' ').trim(); if (t) out.push(`${id}: ${t}`); }
   }
   const N = window.__night, M = N.NS.mw;
   out.push(`figures: ${N.foes.filter((f) => f.alive).map((f) => f.kind).join(', ')}`);
   return out;
 };
-const killRing = () => { const N = window.__night, M = N.NS.mw; M.queue.length = 0; for (const f of N.foes) if (f.alive) N.killFoe(f); return M.space; };
+// the last night: he walks through the ring's door, which leads back into the ring where the Performer waits (the fade between runs on the page clock)
+const toDoor = () => { const N = window.__night, NS = N.NS, M = NS.mw; M.x = NS.escDoorX; M.z = NS.escDoorZ + 0.3; N.stepFrame(1 / 60); return M.cutting; };
+const perfIn = () => { const N = window.__night, M = N.NS.mw; for (let i = 0; i < 15; i++) N.stepFrame(1 / 60); return !M.cutting && N.foes.some((f) => f.kind === 'performer'); };
 const shots = [];
 async function snap(pg, name, errs) {
   const jpg = await pg.screenshot({ type: 'jpeg', quality: 80 });
@@ -74,7 +77,12 @@ async function snap(pg, name, errs) {
       const tag = `n${n}-${String(i).padStart(2, '0')}-${sp}`;
       await pg.evaluate(run, 1.0); await snap(pg, `${tag}-a.jpg`, errs);
       await pg.evaluate(run, 2.5); await snap(pg, `${tag}-b.jpg`, errs);
-      if (n === 7 && sp === 'ring') { await pg.evaluate(killRing); await pg.evaluate(run, 4.0); await snap(pg, `${tag}-c-performer.jpg`, errs); }
+      if (n === 7 && sp === 'ring') {
+        await pg.evaluate(toDoor); let met = false;
+        for (let k = 0; k < 40 && !met; k++) { met = await pg.evaluate(perfIn); if (!met) await pg.waitForTimeout(250); }
+        report(met, 'night 7: through the ring door, back into the ring with the Performer', { met });
+        await pg.evaluate(run, 2.0); await snap(pg, `${tag}-c-performer.jpg`, errs);
+      }
     }
     await ctx.close();
   }
