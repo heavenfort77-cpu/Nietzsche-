@@ -1,0 +1,45 @@
+entry 11: step0/probe_cover.cjs sha a6e54e2
+  desk title: 2 buttons checked
+  desk dazai card: 2 buttons checked
+  desk board: 2 buttons checked
+  desk note: 4 buttons checked
+  desk note: no rehearse page (live act)
+  desk shop: 3 buttons checked
+  desk end card: 4 buttons checked
+  desk title#n=3: 2 buttons checked
+  desk dazai card#n=3: 2 buttons checked
+  desk board#n=3: 5 buttons checked
+  desk note#n=3: 7 buttons checked
+  desk note#n=3: no rehearse page (live act)
+  desk shop#n=3: 9 buttons checked
+  desk end card#n=3: 7 buttons checked
+  phone title: 2 buttons checked
+  phone dazai card: 2 buttons checked
+  phone board: 2 buttons checked
+  phone note: 4 buttons checked
+  phone note: no rehearse page (live act)
+  phone shop: 3 buttons checked
+  phone end card: 4 buttons checked
+  phone title#n=3: 2 buttons checked
+  phone dazai card#n=3: 2 buttons checked
+  phone board#n=3: 5 buttons checked
+  phone note#n=3: 7 buttons checked
+  phone note#n=3: no rehearse page (live act)
+  phone shop#n=3: 9 buttons checked
+  phone end card#n=3: 7 buttons checked
+  land title: 2 buttons checked
+  land dazai card: 2 buttons checked
+  land board: 2 buttons checked
+  land note: 4 buttons checked
+  land note: no rehearse page (live act)
+  land shop: 3 buttons checked
+  land end card: 4 buttons checked
+  land title#n=3: 2 buttons checked
+  land dazai card#n=3: 2 buttons checked
+  land board#n=3: 5 buttons checked
+  land note#n=3: 7 buttons checked
+  land note#n=3: no rehearse page (live act)
+  land shop#n=3: 9 buttons checked
+  land end card#n=3: 7 buttons checked
+RESULT cover probe 147 of 147 buttons reachable
+exit 0, 109 s
