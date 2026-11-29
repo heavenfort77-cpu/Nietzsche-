@@ -39,3 +39,6 @@ fail	MUT=off step0/probe_s54_trade.cjs
 # session 54 batch 2: the drill's whiteface (MUT=off: the partner steps FAIL)
 pass	step0/probe_s54_drill.cjs
 fail	MUT=off step0/probe_s54_drill.cjs
+# session 55 batch 2: body touch in the ring (F59), the room HUD writes (F23 sweep)
+pass	step0/probe_s55_acttouch.cjs
+pass	step0/probe_s55_hud.cjs
