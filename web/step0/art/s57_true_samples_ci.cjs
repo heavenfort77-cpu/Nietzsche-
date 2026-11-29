@@ -13,7 +13,7 @@ const report = (ok, name, info) => { all++; if (ok) pass++; console.log(`${ok ? 
 const FIGS = ['dazai', 'nietzsche', 'camus', 'kierkegaard', 'zhuangzi'], PLAY_H = 250;
 sh('python3 -m pip install -q bpy==5.3.0 numpy pillow');
 const log = sh(`python3 -I ${path.join(REPO, 'art', '3_blender_3d', 'philosophers.py')} ${OUT}`);
-const lines = log.split('\n').filter((l) => /^(FIG|CLOWN|PLAY|RATIO|TOUCH|RENDERED)/.test(l));
+const lines = log.split('\n').filter((l) => /^(FIG|CLOWN|PLAY|RATIO|TOUCH|RENDERED|CONTRAST)/.test(l));
 for (const l of lines) console.log(l);
 report(lines.some((l) => l === 'RENDERED all'), 'the script ran to the end', '');
 const clown = (lines.find((l) => /^CLOWN /.test(l)) || '').match(/tris (\d+) colours (\d+) palette_colours (\d+) offpal (\d+) of (\d+)/);

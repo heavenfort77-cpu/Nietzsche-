@@ -10,6 +10,7 @@ clown_front.png (the approved clown, same frame), lineup_front.png (clown and th
 clown is CONFIG play_h px, his height in the true ending on a 1280x720 desk screen), lineup_play_x4.png (4x nearest).
 Prints FIG / CLOWN / PLAY / RATIO lines read by web/step0/art/s57_true_samples_ci.cjs. Run: python3 -I philosophers.py [OUT]"""
 import math, os, sys
+import numpy as np
 import bpy
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build
@@ -287,6 +288,7 @@ def lineup(out, names):
     small.save(os.path.join(out, 'lineup_play.png'))
     small.resize((small.width * 4, small.height * 4), Image.NEAREST).save(os.path.join(out, 'lineup_play_x4.png'))
     S = np.asarray(small).astype(np.int32); A = np.asarray(small_a)
+    contrast(np.asarray(im.resize(size, Image.BOX).convert('RGB')).astype(np.float64), A, bb, k, names)
     for name in names:
         x0, y0, x1, y1 = bb[name]
         X0, Y0, X1, Y1 = int(x0 * k), int(y0 * k), int(math.ceil(x1 * k)), int(math.ceil(y1 * k))
@@ -294,6 +296,25 @@ def lineup(out, names):
         rows = np.where(m.any(axis=1))[0]; ph = int(rows[-1] - rows[0] + 1) if len(rows) else 0
         if name == 'clown': print(f'PLAY clown {ph} px (play_h {C["play_h"]}); lineup {ch} px')
         else: print(f'RATIO {name} {(y1 - y0) / ch:.3f} range {C["h_range"][0]}..{C["h_range"][1]} height {(y1 - y0) / ppu:.1f} units; play {ph} px')
+
+def lum(rgb):
+    """WCAG relative luminance of an sRGB array (..., 3) in 0..255."""
+    c = rgb / 255.0
+    c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return c[..., 0] * 0.2126 + c[..., 1] * 0.7152 + c[..., 2] * 0.0722
+
+def contrast(fig, A, bb, k, names):
+    """Owner 30 Nov 00:06 ("Dazai and Kierkegaard are dark against the ending's black ... solve these"): at play size on CONFIG bg, the share of
+    each figure's outline pixels (opaque, touching the clear) and of all its pixels at 3:1 or more against the backdrop (cocolito: ink >= 3:1)."""
+    Lb = lum(np.array(CONFIG['bg'], dtype=np.float64))
+    for name in names:
+        x0, y0, x1, y1 = bb[name]
+        X0, Y0, X1, Y1 = int(x0 * k), int(y0 * k), int(math.ceil(x1 * k)), int(math.ceil(y1 * k))
+        m = A[Y0:Y1, X0:X1] >= 200
+        pad = np.pad(m, 1, constant_values=False)
+        edge = m & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
+        L = lum(fig[Y0:Y1, X0:X1]); cr = (np.maximum(L, Lb) + 0.05) / (np.minimum(L, Lb) + 0.05)
+        print(f'CONTRAST {name} edge {100.0 * (cr[edge] >= 3).mean():.1f}% all {100.0 * (cr[m] >= 3).mean():.1f}% at 3:1 on bg')
 
 def main(out):
     os.makedirs(out, exist_ok=True)
