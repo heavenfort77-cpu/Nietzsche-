@@ -42,7 +42,7 @@ const PLAY = (grab) => {
   for (let i = 0; i < 180; i++) { N.stepFrame(1 / 60); if (wf.walk.isRunning() && wf.walk.getEffectiveWeight() > 0.5) walked++; }
   const p = wf.root.position;
   out.follow = { stage: F.stage, clown: [+A.x.toFixed(2), +A.z.toFixed(2)], wf: [+p.x.toFixed(2), +p.z.toFixed(2)], gap: +Math.abs(p.x - A.x).toFixed(3), dz: +Math.abs(p.z - A.z).toFixed(3),
-    face: +ang(wf.root.rotation.y, Math.atan2(A.x - p.x, A.z - p.z)).toFixed(3), walkedFrames: walked, reach: N1.tradeReach };
+    face: +ang(wf.root.rotation.y, Math.atan2(A.x - p.x, A.z - p.z)).toFixed(3), walkedFrames: walked, reach: N1.tradeKeep };
   // into the light at his walk speed (as a player walks in), then the call (night 5) and the lit button
   let call = null;
   for (let i = 0; i < 600 && !(F.stage === 'roll' && !F.on && btn.classList.contains('lit')); i++) {
@@ -114,7 +114,7 @@ async function open(b, vp, hash) {
       report(r.phase === 'fall' && r.wfIn, `${name}: the whiteface is in the ring`, r);
       const o = await pg.evaluate(PLAY, grab);
       const f = o.follow;
-      report(f.walkedFrames > 5 && Math.abs(f.gap - f.reach) < 0.15 && f.dz < 0.15 && f.face < 0.2, `${name}: he walks over and stands tradeReach beside him, facing him`, f);
+      report(f.walkedFrames > 5 && Math.abs(f.gap - f.reach) < 0.15 && f.dz < 0.15 && f.face < 0.2, `${name}: he walks over and stands tradeKeep beside him, facing him`, f);
       if (fake) report(!!o.call && Math.abs(o.call.x - o.call.want) <= 3, `${name}: the early call shows over the whiteface where he stands`, o.call);
       report(o.lit, `${name}: the gold button lit for the press`, { lit: o.lit });
       const w = o.blow;
