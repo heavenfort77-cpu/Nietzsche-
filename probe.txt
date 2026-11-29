@@ -1,0 +1,13 @@
+entry 5: SHEET_FIT=0 probe_s55_sheet.cjs light sha deba741
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:81: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:88: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:239: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mag = bpy.data.materials.new('magenta'); mag.use_nodes = True
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:287: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(nm); m.use_nodes = True
+light SHEET_DIAG scale x1.000 shift 0.0000 | side 0.3033 (idle frame 0 body) | top 0.6656 (flare frame 4 body) | bottom 0.4889 (flare frame 0 body)
+light FAIL pose sheets: figure inside the frame on every sampled frame | extent 0.666 of 0.480, scale x1.000 of the approved, frame shift 0.0000
+RESULT light sheet fit FAIL
+exit 0, 98 s
