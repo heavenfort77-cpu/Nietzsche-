@@ -636,6 +636,15 @@ import { clone as skelClone } from 'three/addons/utils/SkeletonUtils.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
+// ===== NIGHT TIMERS (session 56 batch 2) =====
+// The next night runs in the same page (N1.nightInPage, nightBegin): a timer set by an earlier night must not fire into the new one, as a reload
+// dropped it. Every setTimeout in this module carries the night it was set in (NIGHT_T.gen) and does nothing once nightBegin has moved on.
+const NIGHT_T = { gen: 0 };
+const setTimeout = (f, ms, ...a) => { const g = NIGHT_T.gen; return window.setTimeout(() => { if (g === NIGHT_T.gen) f(...a); }, ms); };
+// test hook: this page's boot (unchanged while the nights run in it); nights begun in it (probe_s56_b2.cjs)
+window.__bootId = Math.random().toString(36).slice(2);
+window.__nightCount = 0;
+
 // ===== HOST (F54, session 48) =====
 // The single file (tools/bundle_single.py) opened from a phone's storage (content://) or a disk (file://) cannot be loaded again by the browser:
 // the next night's reload showed "Your file couldn't be accessed" (owner 28 Nov 22:20). There the page becomes a host and each night runs in
@@ -672,7 +681,8 @@ function hostStart() {
       document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* no orientation lock */ } }).catch(() => {});
     } catch (e) { /* full screen refused */ }
   };
-  window.__nightHost = { run: () => run, go: (h) => { run = h; open(); }, fsToggle, fsOn: () => !!document.fullscreenEnabled, fsIs: () => !!document.fullscreenElement };
+  // session 56 batch 2: set keeps the run when the night changes inside the frame (N1.nightInPage), so the frame is never replaced
+  window.__nightHost = { run: () => run, go: (h) => { run = h; open(); }, set: (h) => { run = h; }, fsToggle, fsOn: () => !!document.fullscreenEnabled, fsIs: () => !!document.fullscreenElement };
   // the current night's button label follows (the host holds the only listener, so a removed night leaves none behind)
   document.addEventListener('fullscreenchange', () => { try { if (fr && fr.contentWindow && fr.contentWindow.__nightFs) fr.contentWindow.__nightFs(); } catch (e) { /* night loading */ } });
   open();
@@ -867,10 +877,12 @@ function runHash() {
   if (/(^|&)n=/.test(h)) return h;
   try { return sessionStorage.getItem(RUN_KEY) || ''; } catch (e) { return ''; }
 }
-function runLoad() {
+function runLoad() { return runParse(runHash()); }
+// session 56 batch 2: the run from a hash string (the page's own at load; nightBegin's for a night begun in the page)
+function runParse(h) {
   const r = { n: 1, m: 0, s: 0, b: [], t: [], lo: 0, sp: [] };
   try {
-    const q = new URLSearchParams(runHash());
+    const q = new URLSearchParams(h);
     const int = (k, lo, hi) => { const v = parseInt(q.get(k), 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : r[k]; };
     r.n = int('n', 1, 7); r.m = int('m', 0, 99); r.s = int('s', 0, 999); r.lo = int('lo', 0, 7);
     const ids = (k) => (q.get(k) || '').split('.').filter((x) => /^[a-z]+$/.test(x));
@@ -879,6 +891,8 @@ function runLoad() {
   return r;
 }
 const RUN = runLoad();
+// the run this night began with (Try the last night again begins it again)
+let runNow = runHash();
 
 // ===== CONFIG, night 1 (owner, 22 Nov: night-1 prototype in GDD order) =====
 const N1 = Object.freeze({
@@ -905,6 +919,12 @@ const N1 = Object.freeze({
   crewCut: { entrance: ['strongman'] },
   // owner 24 Nov 17:28 (dispose): after the walk back the walk and act sets are freed (geometry, material, texture dispose); figures used later are kept
   freeAfterWalk: true,
+  // session 56 batch 2: the loading line while the last night's Performer loads, the first time a night in the page needs him
+  perfLoading: 'Loading the last night...',
+  // owner 29 Nov 16:43 ("all night should be the same not to rebuild everything"): the next night, the last night again and a new run begin in this
+  // page (nightBegin): models, textures, plates and compiled shaders kept, only the night's own state reset; false = the reload of session 24
+  // (with it on, the walk sets are kept after the walk back instead of freed: the next night walks there again)
+  nightInPage: true,
   // clown height in the Blender style units (build.py clown, bowler top); sets metres per unit for the whole cast
   clownUnits: 59.7,
   // palette ramps [light, base, shadow, deep] (art/3_blender_3d/palette.py plus build_cast2.py extras)
@@ -2200,7 +2220,7 @@ function enterRoom() {
   if (n1) hatHome();
   c.walk.stop(); c.idle.reset().setEffectiveWeight(1).play();
   roomScene.add(c.root, c.blob);
-  if (n1 && S.back && N1.freeAfterWalk && !NS.walkFreed) freeWalk();
+  if (n1 && S.back && N1.freeAfterWalk && !N1.nightInPage && !NS.walkFreed) freeWalk();
   setFace(c, CONFIG.faceBack);
   setGloom(1);
   setRoomView(CONFIG.roomStart);
@@ -2598,6 +2618,8 @@ async function boot() {
   for (const t of room.textures) renderer.initTexture(t);
   n1Warm();
   renderFrame();
+  // session 56 batch 2: the page as it is now is what every later night in this page begins from (nightBegin)
+  if (n1 && N1.nightInPage) nightSnap();
   S.ready = true;
   el.state.textContent = 'Ready.';
   if (n1) { n1Ready(); return; }
@@ -2650,27 +2672,39 @@ function boardActs() {
 }
 // from night 2 tonight's notes are paper planes in the room at the board (built once at load, so the room warm-up compiles them), covering the baked
 // night-1 cards; drawn behind the clown, so his head in front of the board is never covered. The HTML buttons over them stay transparent
+// session 56 batch 2: the notes are the night's own (userData.nightOwn: the night snapshot leaves them alone); a night begun in the page takes the
+// last night's notes away and frees their plane; the two materials are made once and kept, so their programs stay compiled. True when it built notes
+const boardPaper = { meshes: [], geo: null, paper: null, tryM: null };
 function buildBoardPaper() {
-  if (N1.night < 2 && !N1.boardOnlyFall1) return;
+  for (const m of boardPaper.meshes) roomScene.remove(m);
+  boardPaper.meshes.length = 0;
+  if (boardPaper.geo) { boardPaper.geo.dispose(); boardPaper.geo = null; }
+  if (N1.night < 2 && !N1.boardOnlyFall1) return false;
   const n = NS.acts.length, slot = N1.boardSpan / Math.max(1, n), w = slot - N1.boardGap;
-  const paper = new THREE.MeshBasicMaterial({ color: N1.paperCol, fog: false, toneMapped: false }), tryM = new THREE.MeshBasicMaterial({ color: N1.paperTryCol, fog: false, toneMapped: false });
-  const geo = new THREE.PlaneGeometry(w, N1.boardNoteH);
+  if (!boardPaper.paper) {
+    boardPaper.paper = new THREE.MeshBasicMaterial({ color: N1.paperCol, fog: false, toneMapped: false });
+    boardPaper.tryM = new THREE.MeshBasicMaterial({ color: N1.paperTryCol, fog: false, toneMapped: false });
+  }
+  const geo = boardPaper.geo = new THREE.PlaneGeometry(w, N1.boardNoteH);
   NS.acts.forEach((a, i) => {
-    const m = new THREE.Mesh(geo, a.tryout ? tryM : paper);
+    const m = new THREE.Mesh(geo, a.tryout ? boardPaper.tryM : boardPaper.paper);
     m.position.set(-N1.boardSpan / 2 + slot * (i + 0.5), N1.boardCardZ, -N1.boardPaperY);
-    m.matrixAutoUpdate = false; m.updateMatrix();
-    roomScene.add(m);
+    m.matrixAutoUpdate = false; m.updateMatrix(); m.userData.nightOwn = true;
+    roomScene.add(m); boardPaper.meshes.push(m);
   });
+  return true;
 }
 // the night's quote: N1.dazaiNights / nietzscheNights for tonight, else the night-1 line
 function quoteFor(k) { const a = N1[k + 'Nights']; return (a && a[N1.night - 1]) || N1[k]; }
 function actTitle(id) { const a = N1.acts.find((x) => x.id === id); return a ? a.title : id; }
-// the next night is a fresh page with the run in the address hash (RUN); start over clears it
+// the next night carries the run in the address hash and sessionStorage (RUN); start over clears it. Session 56 batch 2 (N1.nightInPage): the night
+// begins in this page (nightBegin); the run is still written, without a navigation, so a reload or the single file from storage resumes it
 function runNext() {
   // F50: the Mirror World rooms of this night and the nights before go on (sp), so the next night's route can choose rooms not seen yet
   const sp = RUN.sp.concat((NS.routeStyles || []).filter((s) => RUN.sp.indexOf(s) < 0));
   const h = `n=${N1.night + 1}&m=${NS.mask}&s=${NS.shards}&b=${NS.bought.join('.')}&t=${NS.tried.join('.')}&lo=${NS.lightOuts}&sp=${sp.join('.')}`;
   try { sessionStorage.setItem(RUN_KEY, h); } catch (e) { /* no storage: the hash alone carries the run */ }
+  if (N1.nightInPage) { runWrite(h); nightGo(h); return; }
   // F54: in the host's frame the host opens the next night; the file is never loaded again
   if (HOSTED) { window.parent.__nightHost.go(h); return; }
   try { location.hash = h; } catch (e) { /* hash refused: the stored run carries it */ }
@@ -2678,14 +2712,23 @@ function runNext() {
 }
 // the last night again, with what the run carried into it (the address hash, or the host's run, is unchanged)
 function runRetry() {
+  if (N1.nightInPage) { nightGo(runNow); return; }
   if (HOSTED) { window.parent.__nightHost.go(window.parent.__nightHost.run()); return; }
   location.reload();
 }
 function runRestart() {
   try { sessionStorage.removeItem(RUN_KEY); } catch (e) { /* no storage */ }
+  if (N1.nightInPage) { runWrite(''); nightGo(''); return; }
   if (HOSTED) { window.parent.__nightHost.go(''); return; }
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { try { location.hash = ''; } catch (e2) { /* keep */ } }
   location.reload();
+}
+// a night begun in the page (nightBegin, below); a failed load shows on the curtain as at boot
+function nightGo(h) { nightBegin(h).catch((e) => { S.error = String(e && e.message || e); el.loadState.textContent = 'Failed to load: ' + S.error; console.error(e); }); }
+// the run on the address (no navigation, no hashchange) or in the host's keeping (F54); '' = no run
+function runWrite(h) {
+  if (HOSTED) { try { window.parent.__nightHost.set(h); } catch (e) { /* host gone */ } return; }
+  try { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch (e) { /* address refused: the stored run carries it */ }
 }
 const crew = [];
 const cast = {};
@@ -3002,6 +3045,14 @@ function makeLabel() {
   el.frame.appendChild(d);
   return d;
 }
+// a crew member's label strings for tonight, made once a night (no per-frame string building)
+function crewText(m) {
+  const cd = m.cd, who = cd.title ? cd.title + ': ' : '';
+  const said = nightLine(cd.lines, N1.night) || cd.line;
+  m.lineText = cd.title && said ? who + said : '';
+  m.doneText = cd.done ? who + cd.done : '';
+  m.afterText = cd.title && cd.done ? who + cd.done : m.lineText;
+}
 async function n1Load() {
   NS.touch = window.matchMedia('(pointer: coarse)').matches;
   el.hint.textContent = NS.touch ? '' : `Walk: ${moveLabel()}. ${keyLabel('pause')}: pause and controls.`;
@@ -3021,12 +3072,7 @@ async function n1Load() {
   for (const cd of N1.crew) {
     const root = cast[cd.id];
     const m = { cd, root, x: cd.at[0], y: cd.at[1], restYaw: deg(cd.yaw), lab: makeLabel(), text: '', lx: -1, ly: -1, done: false, saidT: 0, labelH: root.userData.h + 0.3 };
-    // label strings made once (no per-frame string building)
-    const who = cd.title ? cd.title + ': ' : '';
-    const said = nightLine(cd.lines, N1.night) || cd.line;
-    m.lineText = cd.title && said ? who + said : '';
-    m.doneText = cd.done ? who + cd.done : '';
-    m.afterText = cd.title && cd.done ? who + cd.done : m.lineText;
+    crewText(m);
     root.position.set(m.x, 0, -m.y); root.rotation.order = 'YXZ'; root.rotation.y = m.restYaw;
     scene.add(root);
     crew.push(m);
@@ -3215,11 +3261,18 @@ function logoOut() {
   setTimeout(() => el.logo.classList.add('hidden'), 500);
 }
 // owner 28 Nov (item 1): the logo shows on night 1 only; later nights go straight to the title
-if (N1.logoFirstOnly && N1.night > 1) { el.logo.classList.add('hidden'); setTimeout(logoOut, 0); } else setTimeout(logoOut, 2800);
+// session 56 batch 2: also when a night begins in the page (nightBegin), after the logo is put back as it was at load
+function logoStart() { if (N1.logoFirstOnly && N1.night > 1) { el.logo.classList.add('hidden'); setTimeout(logoOut, 0); } else setTimeout(logoOut, 2800); }
+// the logo's classes at load (nightBegin puts them back before logoStart)
+const LOGO_CLASS = el.logo.className;
+logoStart();
 el.logo.addEventListener('click', logoOut);
 // session 24: tonight on the curtain and the tab
-document.getElementById('nightLabel').textContent = `Night ${N1.night}${N1.night === N1.nights ? ' (the last)' : ''}`;
-document.title = `The Clown and the Mirror: night ${N1.night} (prototype)`;
+function nightLabels() {
+  document.getElementById('nightLabel').textContent = `Night ${N1.night}${N1.night === N1.nights ? ' (the last)' : ''}`;
+  document.title = `The Clown and the Mirror: night ${N1.night} (prototype)`;
+}
+nightLabels();
 function n1Ready() {
   el.start.disabled = false; el.start.textContent = 'Start'; el.loadState.textContent = '';
 }
@@ -4582,13 +4635,18 @@ el.fs.addEventListener('click', toggleFs);
 el.resume.addEventListener('click', resumeGame);
 function fsLabel() { el.fs.textContent = (HOSTED ? window.parent.__nightHost.fsIs() : document.fullscreenElement) ? 'Exit full screen' : 'Full screen'; }
 if (HOSTED) { window.__nightFs = fsLabel; fsLabel(); } else document.addEventListener('fullscreenchange', fsLabel);
-// the notes are made once from tonight's board, NS.acts (projected onto the board when shown); from night 2 they are paper notes over the baked cards
-for (const a of NS.acts) {
-  const b = document.createElement('button');
-  b.className = 'note' + (N1.night > 1 || N1.boardOnlyFall1 ? ' paper' + (a.tryout ? ' try' : '') : ''); b.dataset.act = a.id; b.textContent = a.short; b.setAttribute('aria-label', a.title);
-  b.addEventListener('click', () => pickAct(a.id));
-  el.boardActs.appendChild(b); el.boardActBtns.push(b);
+// the notes are made once a night from tonight's board, NS.acts (projected onto the board when shown); from night 2 they are paper notes over the baked cards
+function buildBoardNotes() {
+  for (const b of el.boardActBtns) b.remove();
+  el.boardActBtns.length = 0;
+  for (const a of NS.acts) {
+    const b = document.createElement('button');
+    b.className = 'note' + (N1.night > 1 || N1.boardOnlyFall1 ? ' paper' + (a.tryout ? ' try' : '') : ''); b.dataset.act = a.id; b.textContent = a.short; b.setAttribute('aria-label', a.title);
+    b.addEventListener('click', () => pickAct(a.id));
+    el.boardActs.appendChild(b); el.boardActBtns.push(b);
+  }
 }
+buildBoardNotes();
 // panel 22 Nov c 3d: the trip for the child is played across the camera, as near profile as the floor allows, on the side away from the child
 // (so he does not land on her): the widest angle off the camera's line in tripAngles whose whole fall line (step plus lying length) is walkable
 function tripAcross(m) {
@@ -7249,8 +7307,311 @@ function endCard() {
   d.querySelector('#again1').addEventListener('click', runRestart);
 }
 
+// ===== NIGHTS IN ONE PAGE (session 56 batch 2, owner 29 Nov 16:43: "all night should be the same not to rebuild everything") =====
+// A reload used to reset every piece of night state. Now a night begun in the page (nightBegin) puts the page back as it was at the end of boot
+// (nightSnap), in place: the same objects, arrays, scene nodes and DOM nodes, so every reference held to them stays good. Then tonight is set
+// from the run, as boot and the module start did (board, notes, paper, crew lines, hall lag, logo, labels, the Performer on the last night).
+// Kept across nights: loaded models, textures, plates, compiled programs, the audio context, music elements and laugh buffers, the measured pixel
+// ratio tier (rule 31), the graphics context state. The night's own GPU objects (made after the snapshot) are freed. Audit list: work log s56 b2.
+const NIGHT_SNAP = { plain: null, objs: null, geos: null, mats: null, texs: null, mixers: null, scenes: null, dom: null };
+// containers of night state (restored in place); per container, the keys kept across nights instead
+const NIGHT_KEEP = { S: ['dprI', 'slowT', 'lost', 'w', 'h'], NS: ['audio', 'music', 'laughBuf', 'touch'], chars: ['performer'] };
+function nightPlain() {
+  return { S, NS, input, el, room, refl, crew, performers, foes, pool, castAnimList, actObj, endObj, fallShown, pressSet, WF_R, shared, gloomU, rampU, actU, voidU, paradeU, theatreU, mwU, chars, cast };
+}
+const nightMath = (v) => v.isVector2 || v.isVector3 || v.isVector4 || v.isQuaternion || v.isColor || v.isEuler || v.isMatrix3 || v.isMatrix4 || v.isBox3 || v.isSphere;
+// a value's snapshot: plain objects and arrays by their contents (restored into the same object), maths objects by copy, anything else by reference
+function plainSnap(v, seen) {
+  if (v === null || typeof v !== 'object') return { p: v };
+  if (seen.has(v) || Object.isFrozen(v)) return { r: v };
+  seen.add(v);
+  if (ArrayBuffer.isView(v)) return { t: v, c: v.slice() };
+  if (Array.isArray(v)) return { a: v, items: v.map((x) => plainSnap(x, seen)) };
+  if (nightMath(v)) return { m: v, c: v.clone() };
+  if (v instanceof Set) return { set: v, items: [...v] };
+  if (v instanceof Map) return { map: v, items: [...v] };
+  const pr = Object.getPrototypeOf(v);
+  if (pr !== Object.prototype && pr !== null) return { r: v };
+  const keys = {};
+  for (const k of Object.keys(v)) keys[k] = plainSnap(v[k], seen);
+  return { o: v, keys };
+}
+function plainRestore(rec, keep) {
+  if ('p' in rec) return rec.p;
+  if ('r' in rec) return rec.r;
+  if (rec.t) { if (rec.t.length === rec.c.length) rec.t.set(rec.c); return rec.t; }
+  if (rec.a) { const a = rec.a; a.length = rec.items.length; for (let i = 0; i < rec.items.length; i++) a[i] = plainRestore(rec.items[i]); return a; }
+  if (rec.m) { rec.m.copy(rec.c); return rec.m; }
+  if (rec.set) { rec.set.clear(); for (const x of rec.items) rec.set.add(x); return rec.set; }
+  if (rec.map) { rec.map.clear(); for (const [k, x] of rec.items) rec.map.set(k, x); return rec.map; }
+  const o = rec.o, kp = keep || NO_HIDE;
+  for (const k of Object.keys(o)) if (!(k in rec.keys) && kp.indexOf(k) < 0) delete o[k];
+  for (const k in rec.keys) if (kp.indexOf(k) < 0) o[k] = plainRestore(rec.keys[k]);
+  return o;
+}
+// every scene node of the page: the scenes and cameras, and the nodes the containers hold while out of every scene (cast, pool, MW figures);
+// the night's own nodes (userData.nightOwn: board paper) are left out; also every animation mixer found on the way
+function nightNodes(mixers) {
+  const set = new Set();
+  const add = (o) => { if (!o || !o.isObject3D || set.has(o) || (o.userData && o.userData.nightOwn)) return; set.add(o); if (o.userData && o.userData.mixer instanceof THREE.AnimationMixer) mixers.add(o.userData.mixer); for (const c of o.children) add(c); };
+  for (const o of [scene, plateScene, roomScene, vigScene, mwScene, actScene, pressScene, endScene, camera, plateCam, roomCam, mwCam, actCam, pressCam]) add(o);
+  const seen = new Set();
+  const walk = (v, d) => {
+    if (!v || typeof v !== 'object' || seen.has(v) || d > 5) return;
+    seen.add(v);
+    if (v.isObject3D) { add(v); return; }
+    if (v instanceof THREE.AnimationMixer) { mixers.add(v); return; }
+    if (Array.isArray(v)) { for (const x of v) walk(x, d + 1); return; }
+    const pr = Object.getPrototypeOf(v);
+    if (pr === Object.prototype || pr === null) for (const k of Object.keys(v)) walk(v[k], d + 1);
+  };
+  const P = nightPlain();
+  for (const k in P) walk(P[k], 0);
+  return set;
+}
+// small geometry buffers are copied whole (lines, rings, cards the night rewrites); large ones (the models) are only watched (version)
+const NIGHT_ATTR_COPY = 65536;
+function nightSnap() {
+  const N = NIGHT_SNAP, mixers = new Set();
+  const P = nightPlain(), seen = new Set();
+  N.plain = {};
+  for (const k in P) N.plain[k] = plainSnap(P[k], seen);
+  N.objs = new Map(); N.geos = new Map(); N.mats = new Map(); N.texs = new Map(); N.mixers = [];
+  nightSnapNodes(nightNodes(mixers), mixers);
+  // the page's DOM: each node's children in order, and its class, style, hidden and disabled; text nodes by their text
+  N.dom = [];
+  const dw = (n) => {
+    const r = { n, kids: [...n.childNodes] };
+    if (n.nodeType === 1) { r.cls = n.getAttribute('class'); r.st = n.getAttribute('style'); r.hid = n.hidden; r.dis = n.disabled; } else r.data = n.data;
+    N.dom.push(r);
+    if (n.nodeType === 1 && n.tagName !== 'SCRIPT') for (const k of r.kids) dw(k);
+  };
+  dw(document.body);
+}
+// scene nodes, their geometry and materials, and mixers into the snapshot (boot; the Performer when he is first loaded in the page)
+function nightSnapNodes(nodes, mixers) {
+  const N = NIGHT_SNAP;
+  const tex = (t) => { if (t && t.isTexture && !N.texs.has(t)) N.texs.set(t, { o: t.offset.clone(), r: t.repeat.clone(), c: t.center.clone(), rot: t.rotation }); };
+  for (const o of nodes) {
+    const r = { parent: o.parent, kids: o.children.filter((c) => !(c.userData && c.userData.nightOwn)), p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone(), vis: o.visible,
+      mau: o.matrixAutoUpdate, mwau: o.matrixWorldAutoUpdate, m: o.matrix.clone(), mw: o.matrixWorld.clone(), ro: o.renderOrder, fc: o.frustumCulled, lay: o.layers.mask,
+      ud: plainSnap(o.userData, new Set()), mat: o.material, geo: o.geometry };
+    if (o.isInstancedMesh) { r.count = o.count; r.im = o.instanceMatrix.array.slice(); r.ic = o.instanceColor ? o.instanceColor.array.slice() : null; r.bs = o.boundingSphere ? o.boundingSphere.clone() : null; r.bb = o.boundingBox ? o.boundingBox.clone() : null; }
+    if (o.morphTargetInfluences) r.mti = o.morphTargetInfluences.slice();
+    if (o.isLight) { r.li = o.intensity; r.lc = o.color.clone(); }
+    if (o.isCamera) r.cam = { fov: o.fov, near: o.near, far: o.far, zoom: o.zoom, aspect: o.aspect, left: o.left, right: o.right, top: o.top, bottom: o.bottom };
+    if (o.isScene) r.scn = { bg: o.background && o.background.isColor ? o.background.clone() : o.background, fog: o.fog, fogC: o.fog ? o.fog.color.clone() : null, fogN: o.fog && o.fog.near, fogF: o.fog && o.fog.far, fogD: o.fog && o.fog.density };
+    N.objs.set(o, r);
+    const g = o.geometry;
+    if (g && g.isBufferGeometry && !N.geos.has(g)) {
+      const at = [];
+      for (const k in g.attributes) { const a = g.attributes[k]; if (a.array) at.push({ a, v: a.version, c: a.array.length <= NIGHT_ATTR_COPY ? a.array.slice() : null }); }
+      N.geos.set(g, { ds: g.drawRange.start, dc: g.drawRange.count, at });
+    }
+    const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : NO_HIDE;
+    for (const m of ms) {
+      if (N.mats.has(m)) continue;
+      const u = {};
+      if (m.uniforms) for (const k in m.uniforms) { u[k] = plainSnap(m.uniforms[k], new Set()); tex(m.uniforms[k].value); }
+      tex(m.map);
+      N.mats.set(m, { op: m.opacity, tr: m.transparent, vis: m.visible, dw: m.depthWrite, dt: m.depthTest, cw: m.colorWrite, side: m.side, at: m.alphaTest, map: m.map,
+        col: m.color ? m.color.clone() : null, em: m.emissive ? m.emissive.clone() : null, ei: m.emissiveIntensity, u });
+    }
+  }
+  for (const mx of mixers) N.mixers.push({ mx, time: mx.time, ts: mx.timeScale, acts: mx._actions.map((a) => ({ a, en: a.enabled, w: a.weight, t: a.time, ts: a.timeScale, pa: a.paused, sch: mx._isActiveAction(a), loop: a.loop, rep: a.repetitions, cwf: a.clampWhenFinished })) });
+}
+function nightSetAttr(n, k, v) { if (v === null) { if (n.hasAttribute(k)) n.removeAttribute(k); } else if (n.getAttribute(k) !== v) n.setAttribute(k, v); }
+// the scene graph back to the snapshot; the night's own nodes (made after it) are taken off and their GPU resources freed, shared ones kept
+function nightObjRestore() {
+  const N = NIGHT_SNAP, gone = new Set(), extra = [];
+  for (const [o] of N.objs) for (const c of o.children) if (!N.objs.has(c) && !(c.userData && c.userData.nightOwn)) gone.add(c);
+  for (const [o, r] of N.objs) nightNodeRestore(o, r, extra);
+  const dirty = [];
+  for (const [g, r] of N.geos) {
+    g.setDrawRange(r.ds, r.dc);
+    for (const x of r.at) if (x.a.version !== x.v) { if (x.c && x.a.array.length === x.c.length) { x.a.array.set(x.c); x.a.needsUpdate = true; } else dirty.push(g.name || g.uuid.slice(0, 8)); }
+  }
+  for (const [m, r] of N.mats) {
+    const prog = (!!m.map !== !!r.map) || (m.alphaTest > 0) !== (r.at > 0) || m.side !== r.side;
+    m.opacity = r.op; m.transparent = r.tr; m.visible = r.vis; m.depthWrite = r.dw; m.depthTest = r.dt; m.colorWrite = r.cw; m.side = r.side; m.alphaTest = r.at; m.map = r.map;
+    if (r.col) m.color.copy(r.col);
+    if (r.em) { m.emissive.copy(r.em); m.emissiveIntensity = r.ei; }
+    for (const k in r.u) m.uniforms[k] = plainRestore(r.u[k]);
+    if (prog) m.needsUpdate = true;
+  }
+  for (const [t, r] of N.texs) { t.offset.copy(r.o); t.repeat.copy(r.r); t.center.copy(r.c); t.rotation = r.rot; }
+  // test hook (probe_s56_b2.cjs): large buffers the night rewrote that the snapshot could not put back (should stay empty)
+  window.__nightDirty = dirty;
+  nightFreeOwn(gone, extra);
+}
+// one scene node back to its snapshot (children, place, flags, buffers, light, camera, fog); a material or geometry swapped in is listed to free
+function nightNodeRestore(o, r, extra) {
+  const N = NIGHT_SNAP;
+  {
+    const own = o.children.filter((c) => c.userData && c.userData.nightOwn);
+    o.children.length = 0;
+    for (const k of r.kids) { o.children.push(k); k.parent = o; }
+    for (const k of own) o.children.push(k);
+    if (!r.parent) o.parent = null;
+    else if (!N.objs.has(r.parent) && o.parent !== r.parent) { if (o.parent) o.parent.remove(o); r.parent.add(o); }
+    o.position.copy(r.p); o.quaternion.copy(r.q); o.scale.copy(r.s); o.visible = r.vis; o.matrixAutoUpdate = r.mau; o.matrixWorldAutoUpdate = r.mwau;
+    o.matrix.copy(r.m); o.matrixWorld.copy(r.mw); o.matrixWorldNeedsUpdate = false; o.renderOrder = r.ro; o.frustumCulled = r.fc; o.layers.mask = r.lay;
+    plainRestore(r.ud);
+    if (o.material !== r.mat) { if (o.material) extra.push(...[].concat(o.material)); o.material = r.mat; }
+    if (o.geometry !== r.geo) { if (o.geometry) extra.push(o.geometry); o.geometry = r.geo; }
+    if (r.im) {
+      o.count = r.count; o.instanceMatrix.array.set(r.im); o.instanceMatrix.needsUpdate = true;
+      if (r.ic && o.instanceColor) { o.instanceColor.array.set(r.ic); o.instanceColor.needsUpdate = true; }
+      o.boundingSphere = r.bs ? r.bs.clone() : null; o.boundingBox = r.bb ? r.bb.clone() : null;
+    }
+    if (r.mti) for (let i = 0; i < r.mti.length; i++) o.morphTargetInfluences[i] = r.mti[i];
+    if (r.lc) { o.intensity = r.li; o.color.copy(r.lc); }
+    if (r.cam) { for (const k in r.cam) if (r.cam[k] !== undefined) o[k] = r.cam[k]; o.updateProjectionMatrix(); }
+    if (r.scn) {
+      if (r.scn.bg && r.scn.bg.isColor) { if (o.background && o.background.isColor) o.background.copy(r.scn.bg); else o.background = r.scn.bg.clone(); } else o.background = r.scn.bg;
+      o.fog = r.scn.fog;
+      if (o.fog) { o.fog.color.copy(r.scn.fogC); if (r.scn.fogN !== undefined) { o.fog.near = r.scn.fogN; o.fog.far = r.scn.fogF; } if (r.scn.fogD !== undefined) o.fog.density = r.scn.fogD; }
+    }
+  }
+}
+// the night's own nodes: off the graph and their GPU resources freed (shared ones kept); the Performer (loaded once, kept) only taken off
+function nightFreeOwn(gone, extra) {
+  const N = NIGHT_SNAP, free = [];
+  for (const g of gone) { if (g.parent) g.parent = null; if (g.userData && g.userData.nightKeep) continue; free.push(g); }
+  const kept = [...N.objs.keys()].filter((o) => !o.parent);
+  if (chars.performer) kept.push(chars.performer.root, chars.performer.blob);
+  // textures held only by the containers (plates, room layers, the cast's) are kept too
+  const held = [];
+  for (const k in plates) held.push(plates[k].color, plates[k].depth);
+  held.push(...room.textures);
+  for (const c of Object.values(chars)) if (c) held.push(...c.textures);
+  for (const u of castAnimList) held.push(...u.textures);
+  kept.push({ traverse: (f) => { for (const t of held) f({ material: { map: t } }); } });
+  for (const m of Object.values(rampMats)) kept.push({ traverse: (f) => f({ material: m }) });
+  if (boardPaper.paper) kept.push({ traverse: (f) => { f({ material: boardPaper.paper }); f({ material: boardPaper.tryM }); } });
+  // nodes taken off the graph keep their children list for the free; children that are kept nodes are not theirs to free
+  for (const g of free) g.traverse((x) => { if (x.children.some((c) => N.objs.has(c))) x.children = x.children.filter((c) => !N.objs.has(c)); });
+  // test hook: resources freed at this night change
+  window.__nightFreed = free.length || extra.length ? freeRoots(free, kept, extra) : 0;
+}
+function nightMixRestore() {
+  for (const r of NIGHT_SNAP.mixers) {
+    r.mx.stopAllAction();
+    for (const x of r.acts) {
+      const a = x.a;
+      a.enabled = x.en; a.setLoop(x.loop, x.rep); a.clampWhenFinished = x.cwf; a.setEffectiveTimeScale(x.ts); a.setEffectiveWeight(x.w);
+      if (x.sch) a.play();
+      a.time = x.t; a.paused = x.pa;
+    }
+    r.mx.time = r.time; r.mx.timeScale = r.ts;
+  }
+}
+// a DOM node's children back to the snapshot's, in order; nodes made since are taken out (a frame blanked first)
+function nightKids(n, kids) {
+  const want = new Set(kids);
+  for (const c of [...n.childNodes]) if (!want.has(c)) { if (c.tagName === 'IFRAME') c.src = 'about:blank'; c.remove(); }
+  let prev = null;
+  for (const k of kids) { const at = prev ? prev.nextSibling : n.firstChild; if (at !== k) n.insertBefore(k, at); prev = k; }
+}
+function nightDomRestore() {
+  for (const r of NIGHT_SNAP.dom) {
+    const n = r.n;
+    if (n.nodeType !== 1) { if (n.data !== r.data) n.data = r.data; continue; }
+    if (n.tagName !== 'SCRIPT') nightKids(n, r.kids);
+    nightSetAttr(n, 'class', r.cls); nightSetAttr(n, 'style', r.st);
+    if (n.hidden !== r.hid) n.hidden = r.hid;
+    if (r.dis !== undefined && n.disabled !== r.dis) n.disabled = r.dis;
+  }
+}
+// begins the night of run hash h in this page: as a fresh page of that hash at its title (Start not yet pressed)
+async function nightBegin(h) {
+  window.__nightCount++;
+  nightStop();
+  // the title and its curtain as at load (Start waits for the night); the full-screen label follows the screen as it is now
+  nightDomRestore();
+  fsLabel();
+  NS.scene = 'loading';
+  // tonight's run (N1.night reads RUN.n)
+  Object.assign(RUN, runParse(h));
+  runNow = h;
+  const perfNew = await nightPerformer();
+  // every piece of night state back to the end of boot, in place
+  const P = nightPlain();
+  for (const k in P) plainRestore(NIGHT_SNAP.plain[k], NIGHT_KEEP[k]);
+  if (NIGHT_SNAP.perf) plainRestore(NIGHT_SNAP.perf);
+  keys.clear();
+  nightMixRestore();
+  nightObjRestore();
+  if (perfNew) {
+    const pm = new Set([chars.performer.mixer]), pn = new Set();
+    for (const r of [chars.performer.root, chars.performer.blob]) r.traverse((o) => pn.add(o));
+    nightSnapNodes(pn, pm);
+    NIGHT_SNAP.perf = plainSnap(chars.performer, new Set());
+  }
+  nightTonight();
+}
+// the old night stops: its timers do nothing from here (NIGHT_T), its polls, frame, act and tryout frames and music end
+function nightStop() {
+  NIGHT_T.gen++;
+  S.ready = false; S.running = false;
+  if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
+  if (NS.poll) clearInterval(NS.poll);
+  if (NS.tryPoll) clearInterval(NS.tryPoll);
+  if (NS.tryTimer) window.clearTimeout(NS.tryTimer);
+  for (const f of [NS.cue, NS.tryFrame]) if (f) { f.src = 'about:blank'; f.remove(); }
+  const M = NS.music;
+  if (M) {
+    for (const k in M.el) { M.el[k].pause(); if (M.g[k]) { M.g[k].gain.cancelScheduledValues(0); M.g[k].gain.value = 0; } else M.el[k].volume = 0; }
+    M.key = ''; M.duck = 1; M.held = false; M.trail.length = 0;
+  }
+  keys.clear();
+}
+// the Performer: only the last night meets him; loaded once, the first time it is needed, under the loading curtain, and warmed with the scenes
+// (as boot does for a page opened on the last night); his own state joins the snapshot once the rest is back (nightBegin)
+async function nightPerformer() {
+  if (!lastNightFightFor(RUN.n) || chars.performer) return false;
+  {
+    el.loadState.textContent = N1.perfLoading;
+    chars.performer = await loadChar('performer', new THREE.TextureLoader());
+    scene.remove(chars.performer.root, chars.performer.blob);
+    chars.performer.root.userData.nightKeep = true; chars.performer.blob.userData.nightKeep = true;
+    for (const t of chars.performer.textures) renderer.initTexture(t);
+    n1Warm();
+  }
+  return true;
+}
+// tonight, as boot and the module start set it from the run, then the title is ready
+function nightTonight() {
+  // tonight, as boot and the module start set it from the run
+  NS.night = N1.night; NS.tried = RUN.t.slice();
+  NS.mask = NS.maskStart = RUN.m; NS.shards = RUN.s; NS.bought = RUN.b.slice(); NS.lightOuts = RUN.lo;
+  NS.acts = boardActs();
+  try { NS.actSeen = localStorage.getItem('n1ActSeen') === '1'; } catch (e) { NS.actSeen = false; }
+  for (const m of crew) crewText(m);
+  if (NS.hallH) NS.hallH.lag = N1.hallLag[Math.min(NS.night || 1, N1.hallLag.length) - 1];
+  buildBoardNotes();
+  if (buildBoardPaper()) warmDraw(roomScene, roomCam);
+  nightLabels();
+  // canvases the night drew on: the cracks, the photograph room's print
+  drawCracks();
+  if (NS.photoRT) { renderer.setRenderTarget(NS.photoRT); renderer.clear(); renderer.setRenderTarget(null); }
+  // the logo as at load (night 1 only), then the title
+  NS.scene = 'logo';
+  el.logo.className = LOGO_CLASS;
+  logoStart();
+  S.w = 0; fit();
+  if (!S.lost) renderFrame();
+  S.ready = true;
+  el.state.textContent = 'Ready.';
+  n1Ready();
+}
+// lastNightFight for a night number (nightBegin asks before NS.night is set)
+function lastNightFightFor(n) { return N1.performerFight && Math.min(n, N1.nights) === N1.nights; }
+
 // test hook for night-1 checks (read-mostly; session 25: killFoe for smoke_nights.cjs, which puts each space's figures down directly; stepFrame for gpu_night1.mjs)
 window.__night = { voidU, fallPay, chaseV, mwParSecs, addFoe, perfEnter, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, mwTmp, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
+// session 56 batch 2: nightBegin and the scenes, for probe_s56_b2.cjs
+Object.assign(window.__night, { nightBegin, mwScene, actScene, endScene, pressScene, roomScene, plates });
 // test hook for smoke_walk.cjs (read-only use outside the checks)
 window.__walkTest = { CONFIG, renderer, scene, camera, chars, performers, input, renderFrame, cutTo, free, roomScene, roomCam, room, begin, turnRoom, get plateMat() { return plateMat; } };
 boot().catch((e) => { S.error = String(e && e.message || e); el.state.textContent = 'Failed to load: ' + S.error; if (n1) el.loadState.textContent = 'Failed to load: ' + S.error; console.error(e); });

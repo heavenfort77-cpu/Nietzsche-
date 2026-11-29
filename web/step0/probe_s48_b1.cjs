@@ -6,6 +6,8 @@
 //   night 1 -> Go on (runNext) -> night 2 with Mask and shards carried; -> night 3; Try the last night again (runRetry) -> night 3;
 //   Start again (runRestart) -> night 1. A marker on the top window must survive each; one game frame at a time; Full screen offered.
 // Guard: the same file over http without ?frame=1 runs at the top as before (itch.io path unchanged).
+// Session 56 batch 2 (owner 29 Nov 16:43, N1.nightInPage): the next night begins inside the same game frame (no new frame); a night counts as begun when
+// the frame is new, or the frame's own count of nights begun (window.__nightCount) went up.
 // Ends with RESULT s48 b1 n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs'), cp = require('child_process');
 const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
@@ -31,16 +33,17 @@ async function gameFrame(pg, ms) {
   return null;
 }
 async function frameCount(pg) { let n = 0; for (const f of pg.frames()) { try { if (await f.evaluate(() => !!window.__night)) n++; } catch (e) { /* gone */ } } return n; }
-const state = (f) => f.evaluate(() => ({ night: window.__night.N1.night, m: window.__night.RUN.m, s: window.__night.RUN.s, top: window === window.top }));
+// count: nights begun in this game page (session 56 batch 2, N1.nightInPage: the next night begins in the same frame, not a new one)
+const state = (f) => f.evaluate(() => ({ night: window.__night.N1.night, m: window.__night.RUN.m, s: window.__night.RUN.s, top: window === window.top, count: window.__nightCount || 0, ready: !!window.__night.S.ready }));
 const mark = (pg) => pg.evaluate(() => window.__s48mark || null);
 // calls a run hook in the game frame; a reload of the top page during the call is not an error
 async function call(f, name) { try { await f.evaluate((n) => { const h = window.__night[n]; if (!h) throw new Error('no hook ' + n); setTimeout(h, 0); }, name); return ''; } catch (e) { return String(e.message || e).slice(0, 120); } }
 // after a call: the game frame that is not the old one, with the night wanted
-async function next(pg, old, night) {
+async function next(pg, old, night, c0) {
   const t0 = Date.now();
   while (Date.now() - t0 < 300000) {
     const f = await gameFrame(pg, 5000);
-    if (f) { try { const st = await state(f); if (st.night === night && (f !== old || st.top)) return f; } catch (e) { /* booting */ } }
+    if (f) { try { const st = await state(f); if (st.night === night && st.ready && (f !== old || st.top || st.count > c0)) return f; } catch (e) { /* booting */ } }
     await pg.waitForTimeout(1000);
   }
   return null;
@@ -72,8 +75,9 @@ async function next(pg, old, night) {
   await f.evaluate(() => { const N = window.__night.NS; N.mask = 2; N.shards = 5; });
   const steps = [['runNext', 2, 'Go on to night 2', { m: 2, s: 5 }], ['runNext', 3, 'Go on to night 3', { m: 2, s: 5 }], ['runRetry', 3, 'Try the last night again', { m: 2, s: 5 }], ['runRestart', 1, 'Start again from night 1', { m: 0, s: 0 }]];
   for (const [hook, night, name, want] of steps) {
+    const c0 = await f.evaluate(() => window.__nightCount || 0).catch(() => 0);
     const e = await call(f, hook);
-    const g = e ? null : await next(pg, f, night);
+    const g = e ? null : await next(pg, f, night, c0);
     const st = g ? await state(g) : null, mk = await mark(pg).catch(() => null), n = await frameCount(pg);
     report(!e && !!g && mk === 'kept' && st && st.m === want.m && st.s === want.s && n === 1,
       `${name}: night ${night} starts without loading the file again, the run carried, one game at a time`, { err: e, st, mark: mk, games: n });
