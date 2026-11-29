@@ -1,0 +1,12 @@
+entry 6: step0/probe_s48_b1.cjs sha 6ca7248
+wrote /home/runner/work/Nietzsche-/Nietzsche-/web/step0/_s48_bundle.html 34669 KB, 59 files packed
+PASS over http the game runs at the top (itch.io path unchanged) | {"found":true,"top":true}
+PASS night 1 boots from the single file opened as a local file | {"found":true}
+PASS Full screen is offered | {"fsOn":true}
+PASS Go on to night 2: night 2 starts without loading the file again, the run carried, one game at a time | {"err":"","st":{"night":2,"m":2,"s":5,"top":false,"count":1,"ready":true},"mark":"kept","games":1}
+PASS Go on to night 3: night 3 starts without loading the file again, the run carried, one game at a time | {"err":"","st":{"night":3,"m":2,"s":5,"top":false,"count":2,"ready":true},"mark":"kept","games":1}
+PASS Try the last night again: night 3 starts without loading the file again, the run carried, one game at a time | {"err":"","st":{"night":3,"m":2,"s":5,"top":false,"count":3,"ready":true},"mark":"kept","games":1}
+PASS Start again from night 1: night 1 starts without loading the file again, the run carried, one game at a time | {"err":"","st":{"night":1,"m":0,"s":0,"top":false,"count":4,"ready":true},"mark":"kept","games":1}
+PASS no page errors | []
+RESULT s48 b1 8 of 8 pass
+exit 0, 27 s
