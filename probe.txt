@@ -1,0 +1,35 @@
+entry 4: MUTATE=triplabel UNTIL=H2 ONLY=desk step0/smoke_night1.cjs sha c72dad3
+desk OK   loads | scene logo
+    lowest point per pose prat -0.010, prat/moodOut -0.010, prat/moodBack -0.010, trip -0.022, trip/moodOut -0.022, trip/moodBack -0.022, dive -0.012, dive/moodOut -0.012, dive/moodBack -0.012, kneel -0.020, kneel/moodOut -0.020, kneel/moodBack -0.020
+desk OK   falls: same pose every time, nothing under the floor (F27, 22c-3) | scene title
+    bindings: missing 0 | clashes 0 | key literals outside the table 0
+desk OK   controls: one bindings table, every action bound, no clash in a scene (chart) | scene title
+desk OK   logo then title | scene title
+desk OK   start: at the mirror | scene paint
+    vanity: reflection in the glass true | heads apart 11% of the height | clear of his head 3 px
+desk OK   opening at the dressing table, his reflection facing him (22b-6) | scene paint
+desk OK   first input finishes the paint | scene paint
+    bravado {"chest":0,"sit":0,"sitEnd":0,"face":"smile","peak":1,"t":2.083400000000006,"skipped":false}
+desk OK   false bravado after the Dazai line, the vanity copies him exactly, no tap skip (22c-2) | scene boardwall
+desk OK   act board on the room wall, no board card (F) | scene walk
+desk OK   go out: corridor | scene walk
+    corridor crew pixels {"stagehand":7263,"rigger":0,"props_girl":477,"strongman":2368,"child":372} | hidden rigger
+    wings crew pixels {"stagehand":0,"rigger":12313,"props_girl":12052,"strongman":11621,"child":0} | hidden stagehand,child
+    entrance crew pixels {"stagehand":0,"rigger":0,"props_girl":0,"strongman":1474,"child":4648} | hidden stagehand,rigger,props_girl,strongman
+desk OK   walk: crew on no pixel of a shot are not drawn, every crew member seen is drawn (owner 24 Nov) | scene walk
+    LOD levels: far 3 near 5 | crew pass triangles {"corridor":140856,"wings":151644,"entrance":50764}
+desk OK   walk: crew past the LOD distance draw the far body, nearer crew the near body (owner 24 Nov) | scene walk
+desk OK   take the pie | scene walk
+    music: before waltz | paused 0 playing | after waltz
+    pause: rows 7 of 7 | held W let go true | moved while paused 0 m
+desk OK   Esc pauses with the controls list, Esc resumes (chart) | scene walk
+desk OK   cable: blocks before the pratfall (D) | scene walk
+    pratfall: shot wings | screen travel 115 px of 720 | landed y 12.00 | pitch 0.98
+desk OK   cable: Space pratfall over it, seen side-on in the wings (D) | scene walk
+desk OK   honk the horn | scene walk
+desk OK   corridor: one physical joke per verb (item 5) | scene walk
+desk FAIL trip button does not say "on purpose" (H2) verb reads "Press FALL (on purpose)  (E)"
+    desk: N1.fallLive off (test side) so the cue page path is checked
+desk no page errors
+RESULT night1 smoke 18 of 19 pass (MUTATE=triplabel)
+exit 1, 70 s
