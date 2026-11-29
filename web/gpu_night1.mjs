@@ -22,6 +22,8 @@ const CONFIG = {
   walkAt: { corridor: [0, 3.4], wings: [0.2, 9.8], entrance: [-0.6, 15.4] },
   // frames timed per scene and setup
   frames: 240,
+  // session 52: the run hash that opens the last night (night 7, tryouts sweep, scale, drill done; rooms seen before), as probe_s49_b3.cjs
+  n7Hash: '#n=7&m=2&s=0&b=&t=sweep.scale.drill&lo=0&sp=photo.void.parade.tilt',
   // owner requirement 2 (22 Nov): 60 fps on desktop and phone, frame p95 at most this (ms)
   budgetMs: 16.7,
   // draw-call and triangle budgets for the heaviest scene (rules 32, 24)
@@ -110,18 +112,45 @@ const SCENES = {
     N.NS.actSeen = false; N.actAfter();
   },
   'mirror shop': () => { const N = window.__night; document.getElementById('curtain').classList.add('hidden'); N.NS.learn = null; N.shopCard(); },
+  // session 52 (open item since session 49): the last night's Mirror World, opened with CONFIG.n7Hash. The ring with every kind of figure up
+  // (the escape lets the whole group follow him in; the Performer is not added: it needs perfEnter, not on the test hook), and the two rooms added in
+  // session 50 with their own group plus every other kind standing near him (followers)
+  'n7 ring full group': () => {
+    const N = window.__night, NS = N.NS;
+    NS.act = 'trade'; NS.actInfo = { scene: 'results', perfects: 3, goods: 0, misses: 0, actLaughs: 50, mask: 2 }; NS.hurt = { falls: 0, total: 0, rows: [], best: '', bestN: 0 }; NS.routeOrder = null; NS.mwPaged = 2;
+    N.enterMW(); const M = NS.mw; M.laughs = 1e6;
+    M.bag.length = 0; M.brk = null; N.mwLeaveLeg(); M.leg = M.route.length - 1; N.mwEnterLeg(M);
+    const kinds = ['whisper', 'stare', 'shame', 'sergeant', 'weigher', 'neighbour', 'double', 'light'];
+    kinds.forEach((k, i) => { if (!N.foes.some((f) => f.kind === k && f.alive)) { N.addFoe(k); const f = N.foes[N.foes.length - 1]; if (k !== 'light') { const a = i / kinds.length * Math.PI * 2; f.x = Math.sin(a) * 3.2; f.z = Math.cos(a) * 3.2; } } });
+  },
+  'n7 house': () => window.__n7Room('house'),
+  'n7 theatre': () => window.__n7Room('theatre'),
   'walk corridor': walkAt(CONFIG.walkAt.corridor),
   'walk wings': walkAt(CONFIG.walkAt.wings),
   'walk entrance': walkAt(CONFIG.walkAt.entrance),
 };
-const want = { 'mirror world ring': 'mw', 'act': 'act', 'mirror shop': 'room', 'walk corridor': 'shot corridor', 'walk wings': 'shot wings', 'walk entrance': 'shot entrance' };
+const want = { 'n7 ring full group': 'mw', 'n7 house': 'mw', 'n7 theatre': 'mw', 'mirror world ring': 'mw', 'act': 'act', 'mirror shop': 'room', 'walk corridor': 'shot corridor', 'walk wings': 'shot wings', 'walk entrance': 'shot entrance' };
 const rows = [];
 let routeOk = null, capsLine = null;
 for (const [w, h, sf, label] of CONFIG.setups) for (const [scene, setup] of [['control before', null], ...Object.entries(SCENES), ['control after', null]]) {
   await p.setViewport({ width: w, height: h, deviceScaleFactor: sf, isMobile: /phone/.test(label), hasTouch: /phone/.test(label) });
   if (!setup) { const c = await control(label); c.scene = scene; rows.push(c); continue; }
-  await p.goto(`http://localhost:${srv.address().port}/night1.html`, { waitUntil: 'load' });
+  const n7 = /^n7 /.test(scene);
+  await p.goto(`http://localhost:${srv.address().port}/night1.html${n7 ? CONFIG.n7Hash : ''}`, { waitUntil: 'load' });
+  if (n7) await p.reload({ waitUntil: 'load' });
   await p.waitForFunction(() => window.__night && window.__night.S.ready && window.__night.stepFrame);
+  if (n7) {
+    const night = await p.evaluate(() => window.__night.NS.night);
+    gate(`${label} ${scene}: the page is on night 7`, night === 7, { night });
+    // a room of the route with its group up and every other kind standing near him (the escape's followers)
+    await p.evaluate(() => { window.__n7Room = (st) => {
+      const N = window.__night, NS = N.NS;
+      NS.act = 'trade'; NS.actInfo = { scene: 'results', perfects: 3, goods: 0, misses: 0, actLaughs: 50, mask: 2 }; NS.hurt = { falls: 0, total: 0, rows: [], best: '', bestN: 0 }; NS.routeOrder = ['house', 'theatre']; NS.mwPaged = 2;
+      N.enterMW(); const M = NS.mw; M.laughs = 1e6; M.bag.length = 0; M.brk = null;
+      const i = M.route.findIndex((r) => r.style === st); N.mwLeaveLeg(); M.leg = i; N.mwEnterLeg(M);
+      ['whisper', 'stare', 'shame', 'sergeant', 'weigher', 'neighbour', 'double'].forEach((k, j) => { if (!N.foes.some((f) => f.kind === k && f.alive)) { N.addFoe(k); const f = N.foes[N.foes.length - 1]; f.x = M.x + (j - 3) * 0.7; f.z = M.z - 1.4; } });
+    }; });
+  }
   if (routeOk === null) {
     const gl = await p.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), x = g && g.getExtension('WEBGL_debug_renderer_info'); return x ? { renderer: g.getParameter(x.UNMASKED_RENDERER_WEBGL) } : { renderer: 'none' }; });
     routeOk = !/SwiftShader|llvmpipe|software|none/i.test(gl.renderer);

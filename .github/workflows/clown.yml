@@ -128,6 +128,73 @@ jobs:
             gamemut) MUTATE=all node smoke_games.cjs ;;
             nightmut) MUTATE=all node smoke_nights.cjs /tmp/nightsm ;;
           esac
+  # session 52: the session 47-51 probes and their mutations (web/step0/ci_probes.txt), one runner per line, logs on ci-out/run-<n>-p<index>
+  sprobeplan:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[checks]')
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.m.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1, sparse-checkout: web/step0/ci_probes.txt, sparse-checkout-cone-mode: false }
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, re
+          ok = re.compile(r"^([A-Z_]+=[A-Za-z0-9_.,=/-]* )*[A-Za-z0-9_./-]+\.cjs( [A-Za-z0-9_./-]+)*$")
+          rows = []
+          for line in open("web/step0/ci_probes.txt"):
+              line = line.rstrip("\n")
+              if not line.strip() or line.startswith("#"): continue
+              want, entry = line.split("\t", 1)
+              if want not in ("pass", "fail") or not ok.match(entry): raise SystemExit("bad line: " + line)
+              rows.append({"i": len(rows), "w": want, "e": entry})
+          print("list=" + json.dumps(rows))
+          PY
+  sprobes:
+    needs: sprobeplan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        p: ${{ fromJson(needs.sprobeplan.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Probe (want ${{ matrix.p.w }})
+        env: { ENTRY: '${{ matrix.p.e }}', IDX: '${{ matrix.p.i }}', WANT: '${{ matrix.p.w }}' }
+        run: |
+          npm i --prefix /tmp/n --no-save acorn acorn-walk playwright-core > /dev/null
+          mkdir -p web/node_modules && ln -sfn /tmp/n/node_modules/playwright-core web/node_modules/playwright-core
+          export NODE_PATH=/tmp/n/node_modules
+          git fetch -q --depth=1 origin ci-out/run-32
+          bash web/step0/cube25d/setup.sh > /dev/null
+          cd web
+          read -ra W <<< "$ENTRY"
+          vars=(); args=(); for w in "${W[@]}"; do if [ ${#args[@]} -eq 0 ] && [[ "$w" == *=* ]]; then vars+=("$w"); else args+=("$w"); fi; done
+          echo "entry $IDX ($WANT): $ENTRY sha $(git rev-parse --short HEAD)" > ../probe.txt
+          rc=0; env "${vars[@]}" node "${args[@]}" >> ../probe.txt 2>&1 || rc=$?
+          echo "exit $rc" >> ../probe.txt
+          if [ "$WANT" = pass ]; then
+            if [ "$rc" = 0 ] && ! grep -qE '^FAIL|^[a-z]+ FAIL' ../probe.txt; then echo "PASS probe: $ENTRY" >> ../probe.txt; else echo "VERDICT FAIL probe: $ENTRY" >> ../probe.txt; fi
+          else
+            if [ "$rc" != 0 ] && grep -q '^RESULT' ../probe.txt && grep -qE '^FAIL|^[a-z]+ FAIL' ../probe.txt && ! grep -q 'probe crashed' ../probe.txt; then echo "PASS mutation caught: $ENTRY" >> ../probe.txt; else echo "VERDICT FAIL mutation not caught (or crashed): $ENTRY" >> ../probe.txt; fi
+          fi
+          grep -E '^(RESULT|PASS probe|PASS mutation|VERDICT)' ../probe.txt
+          ! grep -q '^VERDICT FAIL' ../probe.txt
+      - name: Commit the log to ci-out/run-<n>-p<index>
+        if: always()
+        env: { IDX: '${{ matrix.p.i }}' }
+        run: |
+          mkdir out && cp probe.txt out/ && cd out
+          git init -q -b results && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "run ${GITHUB_RUN_NUMBER} probe ${IDX}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "results:ci-out/run-${GITHUB_RUN_NUMBER}-p${IDX}"
   build:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[checks]') || startsWith(github.event.head_commit.message, '[gpu]')
     runs-on: ubuntu-latest
