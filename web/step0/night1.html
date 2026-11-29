@@ -1236,11 +1236,11 @@ const N1 = Object.freeze({
   // session 58 batch 3 (owner 30 Nov 07:28: "balance the speed ... i want him to barely make not out for game over every turn"): the route grows from 3
   // spaces to 9 while the Laughs he brings stay about the same, so every figure's hit and drain is taken at this share tonight (index 0 = night 1).
   // Set from the bot sweep (web/step0/probe_s58_fair.cjs): the mid player gets out with a few Laughs left on every night. The toll and his own gags keep their cost
-  mwHitNights: [0.25, 0.25, 0.2, 0.2, 0.15, 0.1, 0.1],
+  mwHitNights: [0.25, 0.25, 0.25, 0.25, 0.12, 0.1, 0.1],
   // item 6 ("the amount of laugh earn should barely get the player out of Mirror world"): switch, the Mirror drinks his Laughs as he goes. Over a par run of
   // tonight's route (the straight walk from each space's start to its door at his speed, times mwParSlack) it drinks this share of the Laughs he brought
-  // (index 0 = night 1); what is left is all he has for gags and hits. A straight run with no stops pays share / slack. It stops once the Performer is met
-  mwToll: true, mwTollShare: [0.45, 0.45, 0.45, 0.4, 0.3, 0.27, 0.27], mwParSlack: 1.5,
+  // (index 0 = night 1; session 58 batch 3: was 0.5 rising to 0.8, now falling with the longer routes, see mwHitNights); what is left is all he has for gags and hits. A straight run with no stops pays share / slack. It stops once the Performer is met
+  mwToll: true, mwTollShare: [0.45, 0.45, 0.45, 0.4, 0.27, 0.27, 0.27], mwParSlack: 1.5,
   // its line on entry (lead's wording)
   mwTollTip: 'The Mirror drinks your Laughs. Every second costs.',
   // ----- session 50 batch 3 (owner 28 Nov 21:32 item 6: "the first mirror world is ok for first night but the subsequent night the mirror world must shake
