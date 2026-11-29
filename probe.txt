@@ -1,0 +1,25 @@
+entry 1: NIGHTS=2 step0/probe_s58_fair.cjs sha f5410b5
+PASS night 2 good seed 0: on night 2, the route ends inside 300 s of game time (lost at 20.1 s) | {"night":2,"end":"lost"}
+PASS night 2 good seed 1: on night 2, the route ends inside 300 s of game time (lost at 18.6 s) | {"night":2,"end":"lost"}
+PASS night 2 good seed 2: on night 2, the route ends inside 300 s of game time (lost at 15.4 s) | {"night":2,"end":"lost"}
+PASS night 2 mid seed 0: on night 2, the route ends inside 300 s of game time (lost at 13 s) | {"night":2,"end":"lost"}
+PASS night 2 mid seed 1: on night 2, the route ends inside 300 s of game time (lost at 15.7 s) | {"night":2,"end":"lost"}
+PASS night 2 mid seed 2: on night 2, the route ends inside 300 s of game time (lost at 20.4 s) | {"night":2,"end":"lost"}
+PASS night 2 poor seed 0: on night 2, the route ends inside 300 s of game time (lost at 19.3 s) | {"night":2,"end":"lost"}
+PASS night 2 poor seed 1: on night 2, the route ends inside 300 s of game time (lost at 18.6 s) | {"night":2,"end":"lost"}
+PASS night 2 poor seed 2: on night 2, the route ends inside 300 s of game time (lost at 17.8 s) | {"night":2,"end":"lost"}
+PASS no page errors | []
+RESULT s58 fair 10 of 10 pass
+TABLE night 2 good seed 0: brought 51, end lost with 0 at 20.1s (0% left), rooms passed 3 of 4, slaps 0, drops 5, toll 14.4, own 5, by cause {"whisper":28.7,"stare":0,"shame":2.8}, hits whisper:4@0.65s whisper:8@0.4s whisper:4@1.3s whisper:4@7.2s whisper:4@0.1s whisper:4@0.05s, route corridor.parade.void.ring
+TABLE night 2 good seed 1: brought 51, end lost with 0 at 18.6s (0% left), rooms passed 2 of 4, slaps 1, drops 3, toll 13.3, own 5, by cause {"whisper":32.7,"stare":0.1}, hits whisper:4@0.45s whisper:4@0.45s whisper:4@2.45s whisper:4@0.05s whisper:4@0.1s whisper:4@0.1s whisper:8@0.4s, route corridor.void.parade.ring
+TABLE night 2 good seed 2: brought 51, end lost with 0 at 15.4s (0% left), rooms passed 2 of 4, slaps 1, drops 4, toll 12.6, own 6, by cause {"whisper":14,"stare":14.3,"sergeant":4}, hits whisper:4@-1s whisper:8@0.4s sergeant:4@0.1s stare:4@1.45s stare:6.3@2.3s stare:4@2.45s whisper:1.3@0.4s, route corridor.parade.tilt.ring
+TABLE night 2 mid seed 0: brought 39, end lost with 0 at 13s (0% left), rooms passed 1 of 4, slaps 0, drops 0, toll 8.1, own 0, by cause {"whisper":30.5,"weigher":0.4}, hits whisper:8.4@1.25s whisper:4@1.4s whisper:4@0.05s whisper:6.1@0.15s whisper:4@0.6s whisper:4@0.25s, route corridor.tilt.void.ring
+TABLE night 2 mid seed 1: brought 39, end lost with 0 at 15.7s (0% left), rooms passed 2 of 4, slaps 2, drops 7, toll 9.8, own 11, by cause {"stare":12.4,"whisper":5.9}, hits stare:8.4@2.25s stare:4@3.15s whisper:5.8@0.4s, route corridor.tilt.void.ring
+TABLE night 2 mid seed 2: brought 39, end lost with 0 at 20.4s (0% left), rooms passed 3 of 4, slaps 0, drops 4, toll 11.6, own 4, by cause {"shame":12.4,"whisper":10.9,"weigher":0.1}, hits shame:4@0.05s shame:4@0.2s whisper:6.6@1.8s whisper:4@1.9s, route corridor.void.tilt.ring
+TABLE night 2 poor seed 0: brought 27, end lost with 0 at 19.3s (0% left), rooms passed 2 of 4, slaps 0, drops 0, toll 7.3, own 0, by cause {"whisper":13.9,"shame":5.8}, hits whisper:4@-1s whisper:4@4.2s whisper:4.1@4.85s shame:4@0.25s, route corridor.void.parade.ring
+TABLE night 2 poor seed 1: brought 27, end lost with 0 at 18.6s (0% left), rooms passed 2 of 4, slaps 0, drops 0, toll 7, own 0, by cause {"stare":12,"whisper":5,"shame":2.9}, hits stare:4@3.5s stare:4@4.5s stare:4@5.5s whisper:4@4.8s shame:1.9@0.1s, route corridor.void.parade.ring
+TABLE night 2 poor seed 2: brought 27, end lost with 0 at 17.8s (0% left), rooms passed 2 of 4, slaps 0, drops 0, toll 6.9, own 0, by cause {"whisper":16,"shame":4.1}, hits whisper:4@3.3s whisper:4@0.25s whisper:4@1.4s whisper:4@0.1s shame:4@0.15s, route corridor.void.tilt.ring
+FAIR night 2 good: out 0 of 3, left % 0 0 0 (median 0), hits 20, under 0.4 s warning 7
+FAIR night 2 mid: out 0 of 3, left % 0 0 0 (median 0), hits 13, under 0.4 s warning 5
+FAIR night 2 poor: out 0 of 3, left % 0 0 0 (median 0), hits 14, under 0.4 s warning 6
+exit 0, 50 s
