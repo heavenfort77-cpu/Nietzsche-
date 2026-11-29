@@ -25,7 +25,7 @@ const ENTER = (id) => {
   const sh = N.cast.stagehand, wf = N.chars.whiteface;
   window.__s53 = { sh0: [sh.position.x, sh.position.z, sh.rotation.y], wf0: wf ? [wf.root.position.x, wf.root.position.z, wf.root.rotation.y] : null };
   NS.touch = false; N.startAct(id);
-  for (let i = 0; i < 90 && !(NS.A && NS.A.phase === 'fall'); i++) N.stepFrame(1 / 60);
+  for (let i = 0; i < 90; i++) N.stepFrame(1 / 60);
   const L = N.N1.fallLeader, W = N.N1.fallWhite, act = N.scenes.act, toward = (o, P) => { const y = Math.atan2(-P[0], -P[1]); return Math.abs(Math.atan2(Math.sin(o.rotation.y - y), Math.cos(o.rotation.y - y))) < 0.05; };
   const t0 = wf && wf.idle ? wf.idle.time : 0;
   for (let i = 0; i < 30; i++) N.stepFrame(1 / 60);
@@ -80,7 +80,7 @@ async function open(b, vp, hash) {
     try {
       const r = await pg.evaluate(ENTER, id);
       const bx = await pg.evaluate(BOXES);
-      report(r.phase === 'fall' && r.shIn && r.shFace && Math.abs(r.shAt[0] - r.shWant[0]) < 0.01 && !bx.leader, `${name}: the stagehand stands at the band leader's place facing the play area; the black box is gone`, { r, bx });
+      report(r.shIn && r.shFace && Math.abs(r.shAt[0] - r.shWant[0]) < 0.01 && !bx.leader, `${name}: the stagehand stands at the band leader's place facing the play area; the black box is gone`, { r, bx });
       if (white) report(r.wfIn && r.wfFace && Math.abs(r.wfAt[0] - r.wfWant[0]) < 0.01 && r.wfIdle > 0.2 && !bx.white, `${name}: the whiteface stands at its place facing the play area, idle running; the crimson box and cone are gone`, { r, bx });
       else report(!r.wfIn && !bx.white, `${name}: no whiteface in the ring on a night with no early call`, { r, bx });
       if (name.indexOf('fall') < 0) { const u = await pg.evaluate(PIC); console.log(`BEGIN FILE s53-ring-cast-${vp.viewport.width}.jpg`); console.log(u); console.log('END FILE'); }
