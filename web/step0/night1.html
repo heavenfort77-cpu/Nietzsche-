@@ -1693,7 +1693,7 @@ const N1 = Object.freeze({
   // how far from him the whiteface stands at the blow, m (the slap's hand reaches his head from here: run 123, 0.95 m left it 0.54 m short)
   tradeReach: 0.7,
   // session 55 (probe_s55_acttouch, run 139): how far from him the whiteface keeps while following, m; their bodies touch when walking nearer than about
-  // 0.8 m (strides). On Hit back he steps in to tradeReach for the blow
+  // 0.8 m (strides). When the drum rolls with the clown standing in the light he steps in to tradeReach for the blow
   tradeKeep: 0.85,
   // the whiteface's walk speed in the ring, m/s (faster than his 1.6, so he keeps up)
   tradeWalk: 2.4,
@@ -3757,17 +3757,18 @@ function tradeStep(A, dt) {
   let yaw = Math.atan2(A.x - p.x, A.z - p.z);
   if (T.hit >= 0) {
     T.hit += dt;
-    // the blow: he steps in from tradeKeep to tradeReach from where the clown stood at the press (T.tx), at his walk speed (0.15 m: under 0.07 s)
-    if (T.mode === 'trade') { const dx = T.tx - p.x; if (Math.abs(dx) > 0.005) p.x += Math.sign(dx) * Math.min(Math.abs(dx), N1.tradeWalk * dt); }
     if (!T.slapOn && T.hit >= T.at) { T.slapOn = true; trSet(T, T.slap, 0.06); T.slap.time = T.hit - T.at; }
     if (T.slapOn && T.hit - T.at >= T.slap.getClip().duration) { T.hit = -1; T.slapOn = false; trSet(T, wf.idle, 0.2); }
   } else if (F.on || F.up > 0) trSet(T, wf.idle, 0.2);
   else {
     const m = N1.tradeMaxX, side = p.x >= A.x ? 1 : -1;
-    let tx = Math.max(-m, Math.min(m, A.x + side * N1.tradeKeep)), tz = A.z, back = false;
+    // he keeps tradeKeep while the clown walks; once the drum rolls with the clown standing in the light he steps in to tradeReach for the blow (run 140:
+    // stepping in at the press itself left the slap 0.36 m short)
+    const keep = T.mode === 'trade' && F.stage === 'roll' && A.clip !== 'walk' ? N1.tradeReach : N1.tradeKeep;
+    let tx = Math.max(-m, Math.min(m, A.x + side * keep)), tz = A.z, back = false;
     // session 55 (probe_s55_acttouch, run 137: bodies passing into each other at roots 0.59 m): when the clown comes nearer than tradeKeep the whiteface
     // steps away at once, not after the idle start threshold (the drill's `back`, session 54)
-    if (T.mode === 'trade' && Math.hypot(p.x - A.x, p.z - A.z) < N1.tradeKeep - 0.03) back = true;
+    if (T.mode === 'trade' && Math.hypot(p.x - A.x, p.z - A.z) < keep - 0.03) back = true;
     if (T.mode === 'drill') {
       const cx = p.x - A.x, cz = p.z - A.z, cd = Math.hypot(cx, cz), zb = N1.actSpotAt[1] - N1.fallArea[1] - 0.5;
       // too near: straight back from him (he can always get out: the clown's area plus drillMin fits inside tradeMaxX and zb)
@@ -3788,7 +3789,7 @@ function tradeStep(A, dt) {
 function tradePress(A, F, lag) {
   const T = actObj.tr, p = chars.whiteface.root.position;
   F.dir = p.x >= A.x ? 1 : -1;
-  T.hit = lag; T.at = N1.fallStagger - N1.tradeSlapHit; T.slapOn = false; T.tx = A.x + F.dir * N1.tradeReach;
+  T.hit = lag; T.at = N1.fallStagger - N1.tradeSlapHit; T.slapOn = false;
 }
 function actCastOut() {
   if (actObj.shIn) { const sh = cast.stagehand; scene.add(sh); sh.position.copy(actObj.shAt); sh.rotation.y = actObj.shYaw; sh.visible = actObj.shVis; actObj.shIn = false; }

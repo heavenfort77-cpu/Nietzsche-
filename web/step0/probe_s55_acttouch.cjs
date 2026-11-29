@@ -5,7 +5,7 @@
 // Phases: the partner follows him outside the light; he walks into the light; the press and the blow (or the bark); he walks at the partner for 2 s.
 // Also the band leader (the stagehand) and the whiteface's own place: the clown at the play area's edge nearest each, facing it.
 // Every 3rd frame (every frame in the blow) the shared cells are counted. FAIL when any frame shares a cell, except at tit-for-tat's blow the cells within
-// 0.2 m of the whiteface's slapping hand (the slap landing: counted as slapCells, not a FAIL). Ends with RESULT s55 acttouch n of m pass.
+// 0.2 m of the whiteface's slapping hand or of the clown's hands (the two blows landing: counted as slapCells, not a FAIL). Ends with RESULT s55 acttouch n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs');
 const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
 const ROOT = __dirname, PAGE = 'night1.html';
@@ -41,12 +41,13 @@ const RUN = async (id) => {
           set.add(Math.floor(q.x / CELL) + ',' + Math.floor(q.y / CELL) + ',' + Math.floor(q.z / CELL)); } } });
     return set; };
   const rows = {};
-  // hand: the whiteface's slapping hand at the press: cells within 0.2 m of it are the slap landing (the contact the act wants), counted apart
+  // hand: at tit-for-tat's press, the whiteface's slapping hand and the clown's hands: cells within 0.2 m of them are the blows landing (the contact
+  // the act wants), counted apart
   const sample = (phase, other, who, hand) => {
     if (!shown(other)) return;
     const a = cells(c.root), b = cells(other); let shared = 0, cy = 0, slap = 0;
     for (const k of a) if (b.has(k)) { const [i, j, l] = k.split(',').map(Number);
-      if (hand && Math.hypot((i + 0.5) * CELL - hand.x, (j + 0.5) * CELL - hand.y, (l + 0.5) * CELL - hand.z) < 0.2) { slap++; continue; }
+      if (hand && hand.some((h) => Math.hypot((i + 0.5) * CELL - h.x, (j + 0.5) * CELL - h.y, (l + 0.5) * CELL - h.z) < 0.2)) { slap++; continue; }
       shared++; cy += j; }
     if (hand) { const r0 = rows[phase + ' ' + who] || (rows[phase + ' ' + who] = { frames: 0, hits: 0, worst: 0, at: null }); r0.slapCells = (r0.slapCells || 0) + slap; }
     const r = rows[phase + ' ' + who] || (rows[phase + ' ' + who] = { frames: 0, hits: 0, worst: 0, at: null });
@@ -72,7 +73,8 @@ const RUN = async (id) => {
   // 3. the press and the blow, every frame
   N.fallPress(0);
   const hand = wf.root.getObjectByName('hand_R'), head = c.root.getObjectByName('head'), hv = new THREE.Vector3(), qv = new THREE.Vector3(); let blow = 9;
-  for (let i = 0; i < 90; i++) { N.stepFrame(1 / 60); if (partner) { if (hand) { wf.root.updateMatrixWorld(true); hand.getWorldPosition(hv); } sample('press', wf.root, 'whiteface', id === 'trade' && hand ? hv : null); if (id === 'trade' && hand && head) { head.getWorldPosition(qv); blow = Math.min(blow, hv.distanceTo(qv)); } } }
+  const cHands = ['hand_L', 'hand_R'].map((nm) => c.root.getObjectByName(nm)).filter(Boolean), cv = cHands.map(() => new THREE.Vector3());
+  for (let i = 0; i < 90; i++) { N.stepFrame(1 / 60); if (partner) { if (hand) { wf.root.updateMatrixWorld(true); c.root.updateMatrixWorld(true); hand.getWorldPosition(hv); cHands.forEach((h, k) => h.getWorldPosition(cv[k])); } sample('press', wf.root, 'whiteface', id === 'trade' && hand ? [hv, ...cv] : null); if (id === 'trade' && hand && head) { head.getWorldPosition(qv); blow = Math.min(blow, hv.distanceTo(qv)); } } }
   for (let i = 0; i < 60; i++) N.stepFrame(1 / 60);
   // 4. he walks straight at the partner for 2 s (a player testing him)
   walk(120, () => [wf.root.position.x, wf.root.position.z], 'walk at him', partner ? wf.root : null, 'whiteface', 3);
