@@ -1,0 +1,14 @@
+entry 2: probe_s55_sheet.cjs strongman sha f1833a2
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:81: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:88: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:239: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mag = bpy.data.materials.new('magenta'); mag.use_nodes = True
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:287: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(nm); m.use_nodes = True
+strongman SHEET_DIAG scale x1.000 | side 0.4339 (slap frame 1 body) | top 0.4844 (walk frame 0 head) | bottom 0.4771 (slap frame 2 body)
+strongman SHEET_DIAG scale x0.971 | side 0.4219 (slap frame 1 body) | top 0.4568 (walk frame 0 head) | bottom 0.4761 (slap frame 2 body)
+strongman PASS pose sheets: figure inside the frame on every sampled frame | extent 0.476 of 0.480, scale x0.971 of the approved
+RESULT strongman sheet fit PASS
+exit 0, 101 s
