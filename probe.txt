@@ -1,0 +1,16 @@
+entry 0: step0/probe_s58_lod.cjs sha 84bfe0a
+DIAG {"id":"stagehand","sameSkeleton":true,"near":{"skinned":true,"bones":21,"wAvg":1,"wMax":1,"iMax":20,"wNorm":true,"wType":"Uint8Array","iType":"Uint8Array","posType":"Int16Array","posNorm":true,"movedMax":0.997,"scale":[1,1,1],"bindMode":"attached"},"far":{"skinned":true,"bones":21,"wAvg":1,"wMax":1,"iMax":1,"wNorm":true,"wType":"Uint8Array","iType":"Uint8Array","posType":"Int16Array","posNorm":true,"movedMax":0.997,"scale":[1,1,1],"bindMode":"attached"}}
+DIAG {"id":"rigger","sameSkeleton":true,"near":{"skinned":true,"bones":21,"wAvg":1,"wMax":1,"iMax":20,"wNorm":true,"wType":"Uint8Array","iType":"Uint8Array","posType":"Int16Array","posNorm":true,"movedMax":1.167,"scale":[1,1,1],"bindMode":"attached"},"far":{"skinned":true,"bones":21,"wAvg":1,"wMax":1,"iMax":1,"wNorm":true,"wType":"Uint8Array","iType":"Uint8Array","posType":"Int16Array","posNorm":true,"movedMax":0.805,"scale":[1,1,1],"bindMode":"attached"}}
+DIAG {"id":"props_girl","sameSkeleton":true,"near":{"skinned":true,"bones":21,"wAvg":1,"wMax":1,"iMax":20,"wNorm":true,"wType":"Uint8Array","iType":"Uint8Array","posType":"Int16Array","posNorm":true,"movedMax":1.376,"scale":[1,1,1],"bindMode":"attached"},"far":{"skinned":true,"bones":21,"wAvg":1,"wMax":1,"iMax":1,"wNorm":true,"wType":"Uint8Array","iType":"Uint8Array","posType":"Int16Array","posNorm":true,"movedMax":0.999,"scale":[1,1,1],"bindMode":"attached"}}
+DIAG {"id":"strongman","sameSkeleton":true,"near":{"skinned":true,"bones":21,"wAvg":1,"wMax":1,"iMax":20,"wNorm":true,"wType":"Uint8Array","iType":"Uint8Array","posType":"Int16Array","posNorm":true,"movedMax":1.983,"scale":[1,1,1],"bindMode":"attached"},"far":{"skinned":true,"bones":21,"wAvg":1,"wMax":1,"iMax":1,"wNorm":true,"wType":"Uint8Array","iType":"Uint8Array","posType":"Int16Array","posNorm":true,"movedMax":1,"scale":[1,1,1],"bindMode":"attached"}}
+DIAG {"id":"child","sameSkeleton":true,"near":{"skinned":true,"bones":21,"wAvg":1,"wMax":1,"iMax":20,"wNorm":true,"wType":"Uint8Array","iType":"Uint8Array","posType":"Int16Array","posNorm":true,"movedMax":1.163,"scale":[1,1,1],"bindMode":"attached"},"far":{"skinned":true,"bones":21,"wAvg":1,"wMax":1,"iMax":1,"wNorm":true,"wType":"Uint8Array","iType":"Uint8Array","posType":"Int16Array","posNorm":true,"movedMax":1.001,"scale":[1,1,1],"bindMode":"attached"}}
+DIAG {"id":"light","lod":false}
+DIAG {"id":"whisper","lod":false}
+DIAG {"id":"stare","lod":false}
+DIAG {"id":"shame","lod":false}
+DIAG {"id":"sergeant","lod":false}
+DIAG {"id":"weigher","lod":false}
+DIAG {"id":"neighbour","lod":false}
+DIAG {"id":"double","lod":false}
+RESULT s58 lod diag done
+exit 0, 18 s
