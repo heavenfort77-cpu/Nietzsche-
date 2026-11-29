@@ -116,8 +116,8 @@
   /* session 53 (owner 29 Nov 12:40: "make white face dialogue box same as them"): the whiteface's lines use the crew's label box (.label, .label.wrap):
      dark box, cream text, square corners, no tail, "Name: line"; his thought (.think) keeps the cream thought bubble */
   /* session 56 (owner 29 Nov 19:09: "the dialogue and the thought bubble between white face and him is way too large and block view"): smaller
-     boxes (width, type, padding), set beside the one speaking when over him they would cover the other (wfBubPlace); 44 px button on touch only */
-  #wfBub { position: absolute; left: 0; top: 0; z-index: 3; transform: translate(calc(var(--x, 0) * 1px - 50%), calc(var(--y, 0) * 1px - 100%)); width: max-content; max-width: min(46vw, 190px); box-sizing: border-box; background: #1e1714f0; color: #f3ead9; padding: 2px 7px; border-radius: 4px; font-size: 12px; line-height: 1.25; text-align: center; }
+     boxes (width, padding; the whiteface's type stays the crew label's 14 px, session 53), set beside the one speaking when over him they would cover the other (wfBubPlace); 44 px button on touch only */
+  #wfBub { position: absolute; left: 0; top: 0; z-index: 3; transform: translate(calc(var(--x, 0) * 1px - 50%), calc(var(--y, 0) * 1px - 100%)); width: max-content; max-width: min(46vw, 190px); box-sizing: border-box; background: #1e1714f0; color: #f3ead9; padding: 2px 7px; border-radius: 4px; font-size: 14px; line-height: 1.2; text-align: center; }
   #wfBub p { margin: 0; }
   #wfBub button { display: block; margin: 3px auto 2px; font: inherit; font-weight: 600; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 0; background: #cfaa4e; color: #1e1714; }
   @media (pointer: fine) { #wfBub button { min-height: 26px; } }

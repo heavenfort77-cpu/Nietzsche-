@@ -37,7 +37,7 @@ const MUTS = {
     ["{ id: 'stagehand', title: 'Stagehand', at: [-1.7, 10.6], yaw: -60,", "{ id: 'stagehand', title: 'Stagehand', at: [0.62, 4.9], yaw: -90,"]],
   oldbub: [],
 };
-const BUB = [["max-width: min(46vw, 190px); box-sizing: border-box; background: #1e1714f0; color: #f3ead9; padding: 2px 7px; border-radius: 4px; font-size: 12px; line-height: 1.25;", "max-width: min(64vw, 260px); box-sizing: border-box; background: #1e1714f0; color: #f3ead9; padding: 3px 9px; border-radius: 4px; font-size: 14px; line-height: 1.3;"],
+const BUB = [["max-width: min(46vw, 190px); box-sizing: border-box; background: #1e1714f0; color: #f3ead9; padding: 2px 7px; border-radius: 4px; font-size: 14px; line-height: 1.2;", "max-width: min(64vw, 260px); box-sizing: border-box; background: #1e1714f0; color: #f3ead9; padding: 3px 9px; border-radius: 4px; font-size: 14px; line-height: 1.3;"],
   ["max-width: min(52vw, 200px); background: #f3ead9; color: #1e1714; padding: 5px 10px 6px; font-size: 12px; line-height: 1.3;", "max-width: min(82%, 340px); background: #f3ead9; color: #1e1714; padding: 9px 14px 10px; font-size: 15px; line-height: 1.4;"],
   ["@media (pointer: fine) { #wfBub button { min-height: 26px; } }", ""], ["if (W.side !== 2) x = W.side", "if (false) x = W.side"], ["W.under = (window.innerHeight", "W.under = false && (window.innerHeight"]];
 MUTS.off.push(...BUB); MUTS.oldbub.push(...BUB);
