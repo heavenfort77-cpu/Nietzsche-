@@ -1,0 +1,28 @@
+entry 0: step0/probe_s51_text.cjs sha 8123ac5
+PASS corridor: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"The mirror hall. The way to the photogra"}
+PASS corridor: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS corridor: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":10.37,"fg":"rgb(201, 213, 215)","bg":"rgba(0, 0, 0, 0)","text":"Laughs 59 · Pies 0 · Glass ◆×0"}
+PASS photo: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Get out: the pale door."}
+PASS photo: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+FAIL photo: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":3.6,"fg":"rgb(201, 213, 215)","bg":"rgba(0, 0, 0, 0)","text":"Laughs 58 · Pies 0 · Glass ◆×0"}
+FAIL void: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":1.1,"fg":"rgb(42, 38, 34)","bg":"rgba(12, 8, 9, 0.85)","text":"Get out: the pale door."}
+FAIL void: hint readable (contrast at least 4.5) | {"id":"hint","ratio":1.1,"fg":"rgb(42, 38, 34)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS void: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":13.18,"fg":"rgb(42, 38, 34)","bg":"rgba(0, 0, 0, 0)","text":"Laughs 54 · Pies 0 · Glass ◆×0"}
+PASS parade: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Get out: the pale door."}
+PASS parade: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS parade: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":10.37,"fg":"rgb(201, 213, 215)","bg":"rgba(0, 0, 0, 0)","text":"Laughs 58 · Pies 0 · Glass ◆×0"}
+PASS tilt: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Get out: the pale door."}
+PASS tilt: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS tilt: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":10.37,"fg":"rgb(201, 213, 215)","bg":"rgba(0, 0, 0, 0)","text":"Laughs 50 · Pies 0 · Glass ◆×0"}
+PASS house: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Get out: the pale door."}
+PASS house: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS house: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":6.32,"fg":"rgb(201, 213, 215)","bg":"rgba(0, 0, 0, 0)","text":"Laughs 54 · Pies 0 · Glass ◆×0"}
+PASS theatre: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Get out: the pale door."}
+PASS theatre: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS theatre: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":7.68,"fg":"rgb(201, 213, 215)","bg":"rgba(0, 0, 0, 0)","text":"Laughs 38 · Pies 0 · Glass ◆×0"}
+PASS ring: mwTip readable (contrast at least 4.5) | {"id":"mwTip","ratio":9.06,"fg":"rgb(201, 213, 215)","bg":"rgba(12, 8, 9, 0.85)","text":"Get out: the pale door."}
+PASS ring: hint readable (contrast at least 4.5) | {"id":"hint","ratio":11.39,"fg":"rgb(243, 234, 217)","bg":"rgba(12, 8, 9, 0.85)","text":"WASD or arrows: move. J / Click: slap -2"}
+PASS ring: mwHud readable (contrast at least 4.5) | {"id":"mwHud","ratio":7.74,"fg":"rgb(201, 213, 215)","bg":"rgba(0, 0, 0, 0)","text":"Laughs 54 · Pies 0 · Glass ◆×0"}
+PASS no page errors | []
+RESULT s51 text 22 of 25 pass
+exit 1, 97 s
