@@ -1,0 +1,14 @@
+entry 2: step0/probe_s53_b1.cjs sha 6ad8cde
+PASS old man (stagehand) in the hall says "You can do it." on night 1 | {"night":1,"text":"Stagehand: You can do it."}
+PASS old man (stagehand) in the hall says "You can do it." on night 2 | {"night":2,"text":"Stagehand: You can do it."}
+PASS old man (stagehand) in the hall says "You can do it." on night 3 | {"night":3,"text":"Stagehand: You can do it."}
+PASS old man (stagehand) in the hall says "You can do it." on night 4 | {"night":4,"text":"Stagehand: You can do it."}
+PASS old man (stagehand) in the hall says "You can do it." on night 5 | {"night":5,"text":"Stagehand: You can do it."}
+PASS old man (stagehand) in the hall says "You can do it." on night 6 | {"night":6,"text":"Stagehand: You can do it."}
+PASS old man (stagehand) in the hall says "You can do it." on night 7 | {"night":7,"text":"Stagehand: You can do it."}
+PASS whiteface: its speech box has the crew label look (background, text, corners, font, no tail) | {"wf":{"bg":"rgba(30, 23, 20, 0.94)","color":"rgb(243, 234, 217)","radius":"4px","font":"14px","tail":false,"text":"Whiteface: Hey. Stop.\n\nYou are a clown. A clown has one job.\n\nMake them laugh. That is all you are for.\n\nNext"},"crew":{"bg":"rgba(30, 23, 20, 0.94)","color":"rgb(243, 234, 217)","radius":"4px","font":"14px","tail":false,"text":""},"think":false}
+PASS whiteface: its line reads "Whiteface: ..." like "Strongman: ..." | "Whiteface: Hey. Stop.\n\nYou are a clown. A clown has one job."
+PASS his thought keeps the cream thought bubble with its dots | {"look":{"bg":"rgb(243, 234, 217)","color":"rgb(30, 23, 20)","radius":"18px","font":"12px","tail":true,"text":"Putting on a mask to be a clown for others?\n\nTo kill my \"self\"?\n\nKeep walking"},"think":true}
+PASS no page errors | []
+RESULT s53 b1 11 of 11 pass
+exit 0, 60 s
