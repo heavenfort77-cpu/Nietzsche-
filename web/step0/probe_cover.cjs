@@ -36,10 +36,13 @@ let fails = 0, probes = 0;
       await probe('board' + hash.slice(0, 4));
       await pg.evaluate(() => window.__night.pickAct(window.__night.NS.acts[window.__night.NS.acts.length - 1].id)); await sleep(300);
       await probe('note' + hash.slice(0, 4));
-      await pg.evaluate(() => document.getElementById('tryAct').click());
-      await pg.waitForFunction(() => document.getElementById('tryBack'), null, { timeout: 20000 }); await sleep(800);
-      await probe('rehearse' + hash.slice(0, 4));
-      await pg.evaluate(() => document.getElementById('tryBack').click()); await sleep(300);
+      // session 56 (F61): a live act (every act on the fall's timing since session 50, fallLiveFor) has no rehearse page, so its note has no Try button
+      if (await pg.evaluate(() => !!document.getElementById('tryAct'))) {
+        await pg.evaluate(() => document.getElementById('tryAct').click());
+        await pg.waitForFunction(() => document.getElementById('tryBack'), null, { timeout: 20000 }); await sleep(800);
+        await probe('rehearse' + hash.slice(0, 4));
+        await pg.evaluate(() => document.getElementById('tryBack').click()); await sleep(300);
+      } else console.log(`  ${sc.n} note${hash.slice(0, 4)}: no rehearse page (live act)`);
       await pg.evaluate(() => { const N = window.__night; N.NS.learn = null; N.shopCard(); }); await sleep(300);
       await probe('shop' + hash.slice(0, 4));
       await pg.evaluate(() => { const N = window.__night, NS = N.NS; NS.actInfo = { perfects: 3, goods: 1, misses: 1, actLaughs: 40 }; NS.act = 'fall'; NS.result = 'win'; NS.met = []; NS.beaten = []; N.endCard(); }); await sleep(300);
