@@ -1,0 +1,15 @@
+entry 11: probe_s55_sheet.cjs rigger sha 7def69c
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:81: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:88: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:239: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mag = bpy.data.materials.new('magenta'); mag.use_nodes = True
+/home/runner/work/Nietzsche-/Nietzsche-/clown_v2/s2_shell.py:287: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(nm); m.use_nodes = True
+rigger SHEET_DIAG scale x1.000 shift 0.0000 | side 0.3983 (slap frame 1 body) | top 0.4698 (walk frame 0 body) | bottom 0.4905 (idle frame 2 body)
+rigger SHEET_DIAG scale x1.000 shift -0.0125 | side 0.3983 (slap frame 1 body) | top 0.4823 (walk frame 0 body) | bottom 0.4780 (idle frame 2 body)
+rigger SHEET_DIAG scale x0.975 shift -0.0125 | side 0.3888 (slap frame 1 body) | top 0.4592 (walk frame 0 body) | bottom 0.4767 (idle frame 2 body)
+rigger PASS pose sheets: figure inside the frame on every sampled frame | extent 0.477 of 0.480, scale x0.975 of the approved, frame shift -0.0125
+RESULT rigger sheet fit PASS
+exit 0, 142 s
