@@ -1,0 +1,31 @@
+entry 0: MEASURE=1 SEEDS=4 TUNE=m1 NIGHTS=1 step0/probe_s58_fair.cjs sha 6fdc059
+PASS night 1 good seed 0: on night 1, the route ends inside 300 s of game time (out at 22.7 s) | {"night":1,"end":"out"}
+PASS night 1 good seed 1: on night 1, the route ends inside 300 s of game time (out at 22.7 s) | {"night":1,"end":"out"}
+PASS night 1 good seed 2: on night 1, the route ends inside 300 s of game time (out at 22.7 s) | {"night":1,"end":"out"}
+PASS night 1 good seed 3: on night 1, the route ends inside 300 s of game time (out at 22.7 s) | {"night":1,"end":"out"}
+PASS night 1 mid seed 0: on night 1, the route ends inside 300 s of game time (out at 20 s) | {"night":1,"end":"out"}
+PASS night 1 mid seed 1: on night 1, the route ends inside 300 s of game time (out at 19.5 s) | {"night":1,"end":"out"}
+PASS night 1 mid seed 2: on night 1, the route ends inside 300 s of game time (out at 19.4 s) | {"night":1,"end":"out"}
+PASS night 1 mid seed 3: on night 1, the route ends inside 300 s of game time (out at 19.6 s) | {"night":1,"end":"out"}
+PASS night 1 poor seed 0: on night 1, the route ends inside 300 s of game time (out at 21.8 s) | {"night":1,"end":"out"}
+PASS night 1 poor seed 1: on night 1, the route ends inside 300 s of game time (out at 23.4 s) | {"night":1,"end":"out"}
+PASS night 1 poor seed 2: on night 1, the route ends inside 300 s of game time (out at 21.8 s) | {"night":1,"end":"out"}
+PASS night 1 poor seed 3: on night 1, the route ends inside 300 s of game time (out at 21.8 s) | {"night":1,"end":"out"}
+PASS no page errors | []
+RESULT s58 fair 13 of 13 pass (TUNE=m1)
+TABLE night 1 good seed 0: brought 45, end out with 44.2 at 22.7s (98% left), whole cost 80.8 (180% of brought, topped 80), rooms passed 2 of 3, slaps 5, drops 3, toll 15.5, own 13, by cause {"whisper":36.4,"shame":15.9}, hits whisper:8@2.2s whisper:8.4@6.1s whisper:4.5@6.15s whisper:4.8@0.8s, route corridor.photo.ring
+TABLE night 1 good seed 1: brought 45, end out with 44.2 at 22.7s (98% left), whole cost 80.8 (180% of brought, topped 80), rooms passed 2 of 3, slaps 5, drops 3, toll 15.5, own 13, by cause {"whisper":36.4,"shame":15.9}, hits whisper:8@2.2s whisper:8.4@6.1s whisper:4.5@6.15s whisper:4.8@0.8s, route corridor.photo.ring
+TABLE night 1 good seed 2: brought 45, end out with 44.2 at 22.7s (98% left), whole cost 80.8 (180% of brought, topped 80), rooms passed 2 of 3, slaps 5, drops 3, toll 15.5, own 13, by cause {"whisper":36.4,"shame":15.9}, hits whisper:8@2.2s whisper:8.4@6.1s whisper:4.5@6.15s whisper:4.8@0.8s, route corridor.photo.ring
+TABLE night 1 good seed 3: brought 45, end out with 44.2 at 22.7s (98% left), whole cost 80.8 (180% of brought, topped 80), rooms passed 2 of 3, slaps 5, drops 3, toll 15.5, own 13, by cause {"whisper":36.4,"shame":15.9}, hits whisper:8@2.2s whisper:8.4@6.1s whisper:4.5@6.15s whisper:4.8@0.8s, route corridor.photo.ring
+TABLE night 1 mid seed 0: brought 35, end out with 24.2 at 20s (69% left), whole cost 50.8 (145% of brought, topped 40), rooms passed 2 of 3, slaps 1, drops 2, toll 10.4, own 4, by cause {"whisper":16.3,"shame":15.7,"stare":4.4}, hits whisper:8@2.25s shame:4@10.6s stare:4@5.6s whisper:8@5.95s, route corridor.photo.ring
+TABLE night 1 mid seed 1: brought 35, end out with 27.5 at 19.5s (79% left), whole cost 47.5 (136% of brought, topped 40), rooms passed 2 of 3, slaps 1, drops 2, toll 10.2, own 4, by cause {"whisper":16.2,"stare":0.6,"shame":16.6}, hits whisper:8@2.3s shame:4@10.1s whisper:8@5.8s, route corridor.photo.ring
+TABLE night 1 mid seed 2: brought 35, end out with 36 at 19.4s (103% left), whole cost 39 (111% of brought, topped 40), rooms passed 2 of 3, slaps 1, drops 2, toll 10, own 4, by cause {"whisper":8.2,"stare":0.2,"shame":16.5}, hits whisper:8@2.2s shame:4@10.35s, route corridor.photo.ring
+TABLE night 1 mid seed 3: brought 35, end out with 18 at 19.6s (51% left), whole cost 57 (163% of brought, topped 40), rooms passed 2 of 3, slaps 3, drops 2, toll 10.2, own 8, by cause {"whisper":16.1,"stare":0.3,"shame":22.4}, hits whisper:8@2.4s shame:4@9.7s shame:4@10.7s whisper:8@6.3s, route corridor.photo.ring
+TABLE night 1 poor seed 0: brought 25, end out with 26.1 at 21.8s (104% left), whole cost 38.9 (156% of brought, topped 40), rooms passed 2 of 3, slaps 0, drops 1, toll 7.9, own 1, by cause {"whisper":10.7,"shame":19.3}, hits whisper:4@8s whisper:4@9s shame:4.3@2.6s shame:4@3.6s shame:4@4.6s shame:4@5.6s, route corridor.void.ring
+TABLE night 1 poor seed 1: brought 25, end out with 25.5 at 23.4s (102% left), whole cost 39.5 (158% of brought, topped 40), rooms passed 2 of 3, slaps 0, drops 1, toll 8.6, own 1, by cause {"whisper":18.5,"shame":11.5}, hits whisper:4@-1s whisper:4@3.7s whisper:4@4.7s whisper:4@5.7s shame:4@4.45s shame:4@5.45s, route corridor.void.ring
+TABLE night 1 poor seed 2: brought 25, end out with 26.4 at 21.8s (106% left), whole cost 38.6 (154% of brought, topped 40), rooms passed 2 of 3, slaps 0, drops 1, toll 7.9, own 1, by cause {"whisper":9.8,"shame":19.9}, hits whisper:4@8.1s whisper:4@9.1s shame:4.3@2.6s shame:4@3.6s shame:4@4.6s shame:4@5.6s, route corridor.void.ring
+TABLE night 1 poor seed 3: brought 25, end out with 33.4 at 21.8s (134% left), whole cost 31.6 (126% of brought, topped 40), rooms passed 2 of 3, slaps 0, drops 1, toll 7.9, own 1, by cause {"whisper":10.6,"shame":12.1}, hits whisper:4@3.65s whisper:4@4.65s shame:4@4.6s shame:4@5.6s, route corridor.void.ring
+FAIR night 1 good: out 4 of 4, left % 98 98 98 98 (median 98), hits 16, under 0.4 s warning 0
+FAIR night 1 mid: out 4 of 4, left % 69 79 103 51 (median 69), hits 13, under 0.4 s warning 0
+FAIR night 1 poor: out 4 of 4, left % 104 102 106 134 (median 104), hits 22, under 0.4 s warning 1
+exit 0, 69 s
