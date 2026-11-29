@@ -8,7 +8,7 @@
 // D  at the thanks: all five drawn, draw calls under 150 and triangles under 500,000 (rule 32), and at least the five figures' triangles;
 // E  on desk every figure's middle inside the frame; on the phones the count in frame is printed (INFO, the camera is the owner's call).
 // Pictures (base64 jpeg between BEGIN FILE and END FILE) at the thanks on each screen. MUT=cards sets trueGlbOn false (A must fail);
-// MUT=norim turns the rim off (A must fail). Ends with RESULT s58 b1 n of m pass.
+// MUT=norim turns the rim off (A must fail); MUT=gloom drops the ending's setGloom(0) (the colour gate must fail); MUT=beamback is pictures only. Ends with RESULT s58 b1 n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs');
 const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
 const ROOT = __dirname, PAGE = 'night1.html';
@@ -16,6 +16,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const MUTS = {
   cards: [['  trueGlbOn: true,', '  trueGlbOn: false,']],
   norim: [['uRimOn: { value: rim ? 1 : 0 }', 'uRimOn: { value: 0 }']],
+  gloom: [['  setGloom(0);\n  shared.uGradeAmt.value = 0; rampU.uGradeAmt.value = 0; mwPaper(false); mwCam.up.set(0, 1, 0);\n  c.walk.stop(); c.idle.reset().setEffectiveWeight(1).play(); setFace(c, \'sad\');', '  shared.uGradeAmt.value = 0; rampU.uGradeAmt.value = 0; mwPaper(false); mwCam.up.set(0, 1, 0);\n  c.walk.stop(); c.idle.reset().setEffectiveWeight(1).play(); setFace(c, \'sad\');']],
+  // pictures only (an option for the owner, not a gate): the beam drawn first, behind the figures and the clown
+  beamback: [['endObj.cone.position.y = 4.5;', 'endObj.cone.position.y = 4.5; endObj.cone.renderOrder = -1; cone.transparent = false;']],
 };
 const MUT = process.env.MUT || '';
 if (MUT && !MUTS[MUT]) { console.log('FAIL unknown MUT ' + MUT); process.exit(1); }
@@ -55,7 +58,8 @@ const sample = () => {
     const ndc = (p) => { const v = [0, 1, 2].map((r) => ve[r] * p[0] + ve[4 + r] * p[1] + ve[8 + r] * p[2] + ve[12 + r]); const x = pe[0] * v[0] + pe[8] * v[2], y = pe[5] * v[1] + pe[9] * v[2], w = -v[2]; return [x / w, y / w]; };
     let tris = 0;
     const figInfo = figs.map((F) => { let t = 0; for (const m of F.meshes || []) t += m.geometry.index.count / 3; tris += t; const b = box(F.m), mid = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, (b.lo[2] + b.hi[2]) / 2], n = ndc(mid); return { vis: F.m.visible, low: +b.lo[1].toFixed(3), ratio: +((b.hi[1] - b.lo[1]) / cH).toFixed(3), tris: t, inFrame: Math.abs(n[0]) <= 1 && Math.abs(n[1]) <= 1, ndc: n.map((v) => +v.toFixed(2)) }; });
-    window.__s58 = { calls: R.info.render.calls, triangles: R.info.render.triangles, figTris: tris, figs: figInfo };
+    const u = (figs[0] && figs[0].meshes[0].material.uniforms) || {};
+    window.__s58 = { tone: { gloom: u.uGloomAmt ? u.uGloomAmt.value : -1, grade: u.uGradeAmt ? u.uGradeAmt.value : -1, paper: u.uPaper ? u.uPaper.value : -1 }, calls: R.info.render.calls, triangles: R.info.render.triangles, figTris: tris, figs: figInfo };
   }
   s.thanks = window.__s58 || null;
   return s;
@@ -92,7 +96,7 @@ async function open(b, hash, vp) {
         if (steps[steps.length - 1] !== s.step) steps.push(s.step);
         if (s.step === 'tsay' || s.step === 'tthank') s.apart.forEach((a, i) => { if (a === null) return; if (a <= 0.01) seen[i].lo = true; if (a >= 0.99) seen[i].hi = true; });
         if (s.thanks && !th) th = s.thanks;
-        if (s.step === 'tthank' && !shotT) { shotT = true; shots.push([`s58-true-thanks-${tag}.jpg`, (await pg.screenshot({ type: 'jpeg', quality: 82 })).toString('base64')]); }
+        if (s.step === 'tthank' && !shotT) { shotT = true; shots.push([`s58-true-thanks-${tag}${MUT ? '-' + MUT : ''}.jpg`, (await pg.screenshot({ type: 'jpeg', quality: 82 })).toString('base64')]); }
         if (s.restart) break;
         await sleep(150);
       }
@@ -100,6 +104,7 @@ async function open(b, hash, vp) {
       if (!th) throw new Error('no thanks step seen: ' + steps.join(','));
       report(th.figs.every((f) => f.vis && Math.abs(f.low) <= 0.02 && f.ratio >= 0.85 && f.ratio <= 1.2), `${tag}: all five in the light, feet on the floor, heights over the clown's inside 0.85..1.2`, th.figs.map((f) => [f.low, f.ratio]));
       report(th.calls > 0 && th.calls < 150 && th.triangles < 500000 && th.triangles >= th.figTris, `${tag}: at the thanks draw calls under 150, triangles under 500,000 and at least the figures' own`, { calls: th.calls, triangles: th.triangles, figures: th.figTris });
+      report(th.tone.gloom === 0 && th.tone.grade === 0 && th.tone.paper === 0, `${tag}: the figures in their own ramp colours (gloom, grade and paper 0 at the thanks)`, th.tone);
       const inF = th.figs.filter((f) => f.inFrame).length;
       if (tag === 'desk') report(inF === 5, 'desk: every figure in the frame at the thanks', th.figs.map((f) => f.ndc));
       else console.log(`INFO ${tag}: ${inF} of 5 figures in the frame at the thanks | ${JSON.stringify(th.figs.map((f) => f.ndc))}`);
