@@ -1681,6 +1681,12 @@ const N1 = Object.freeze({
   actPayLine: 'It earns more Laughs than the fall.',
   // the band leader (left) and the whiteface (right, nights with the early call) beside the play area, inside a phone portrait picture (half width about 5.6 m) (x, z m); the stick's length m and its angle down and up, radians
   fallLeader: [-4.5, 1.2], fallWhite: [4.5, 1.2], fallStickLen: 0.7, fallStickDown: -0.35, fallStickUp: 1.65,
+  // owner 29 Nov 12:40 item 5 ("fill the blank place holder with correct art character"): switch; the ring's two stand-ins become approved models:
+  // the band leader's black box is the old stagehand (cast2 v2, approved) holding the gold stick, the crimson box with the silver cone is the whiteface
+  // (approved rigged model); each faces the play area. false = the boxes as before
+  actCast: true,
+  // where the stick sits on the stagehand: offset from his feet toward the ring (x), up (y) and toward the house (z), m
+  actStickAt: [0.3, 1.0, 0.12],
   // owner 25 Nov 09:12 (kid-reader record, item 1): a fall pressed in the light before the drum starts is graded 'wait' with its own words, not 'dark'; false = dark as before
   fallWaitGrade: true,
   // owner 25 Nov 09:12 (item 2, the crash seen without sound): the gold Fall button is dim until the drum starts, fills while it rolls and lights up (words fallText.btnNow) when to press, so he lands on the crash; false = the plain button
@@ -3675,6 +3681,28 @@ function actFit() {
   shared.uFillDir.value.fromArray(CONFIG.fillDir).normalize().transformDirection(actCam.matrixWorldInverse);
   shared.uRimDir.value.fromArray(CONFIG.rimDir).normalize().transformDirection(actCam.matrixWorldInverse);
 }
+// owner 29 Nov 12:40 item 5: the stand-ins in the ring are the approved stagehand (band leader, with the stick) and the whiteface; each is lent to the
+// ring for the act and put back where it stood when he leaves (as the child)
+function actCastIn(live) {
+  const L = N1.fallLeader, W = N1.fallWhite, sh = cast.stagehand, wf = chars.whiteface, k = N1.actStickAt;
+  const lead = live && !!sh, white = live && fallNight().fake && !!wf;
+  if (lead) {
+    actObj.leader.visible = false;
+    actObj.shAt = sh.position.clone(); actObj.shYaw = sh.rotation.y; actObj.shVis = sh.visible; actObj.shIn = true;
+    actScene.add(sh); sh.visible = true; sh.position.set(L[0], 0, L[1]); sh.rotation.y = Math.atan2(-L[0], -L[1]);
+    actObj.stick.position.set(L[0] + k[0], k[1], L[1] + k[2]);
+  }
+  if (white) {
+    actObj.white.visible = actObj.whiteHead.visible = false;
+    actObj.wfAt = wf.root.position.clone(); actObj.wfYaw = wf.root.rotation.y; actObj.wfVis = wf.root.visible; actObj.wfIn = true;
+    actScene.add(wf.root); wf.root.visible = true; wf.root.position.set(W[0], 0, W[1]); wf.root.rotation.y = Math.atan2(-W[0], -W[1]);
+    wf.walk.stop(); wf.idle.reset().setEffectiveWeight(1).play();
+  }
+}
+function actCastOut() {
+  if (actObj.shIn) { const sh = cast.stagehand; scene.add(sh); sh.position.copy(actObj.shAt); sh.rotation.y = actObj.shYaw; sh.visible = actObj.shVis; actObj.shIn = false; }
+  if (actObj.wfIn) { const wf = chars.whiteface; scene.add(wf.root); wf.root.position.copy(actObj.wfAt); wf.root.rotation.y = actObj.wfYaw; wf.root.visible = actObj.wfVis; actObj.wfIn = false; }
+}
 // board -> the walk-on (he steps into the spot, the house quiets), then the cue page
 function actEnter() {
   const c = chars.clown, ch = cast.child;
@@ -3694,6 +3722,7 @@ function actEnter() {
   actObj.bar.visible = !sweep && !live; actObj.rug.visible = actObj.pan.visible = actObj.broom.visible = sweep;
   actObj.leader.visible = actObj.stick.visible = live;
   actObj.white.visible = actObj.whiteHead.visible = live && fallNight().fake;
+  if (N1.actCast) actCastIn(live);
   // the child from the corridor watches from the ring entrance: the one figure who does not laugh
   actObj.childAt.copy(ch.position); actObj.childYaw = ch.rotation.y;
   actScene.add(ch); ch.visible = true; ch.position.set(N1.actChild[0], 0, N1.actChild[1]); ch.rotation.y = Math.atan2(-N1.actChild[0], -N1.actChild[1]);
@@ -3921,6 +3950,7 @@ function updateAct(dt) {
   const A = NS.A, c = chars.clown;
   dt *= NS.actRate;
   A.dt = dt; A.t += dt; actU.uTime.value += dt;
+  if (actObj.wfIn) chars.whiteface.mixer.update(dt);
   actStep(A, dt);
   actU.uExcite.value += (A.excite - actU.uExcite.value) * (1 - Math.exp(-N1.exciteRate * dt));
   actLit(A.lit);
@@ -4176,6 +4206,7 @@ function actLeave() {
   c.root.rotation.set(0, 0, 0); c.root.position.y = 0; gpStop(c);
   actObj.slap.stop(); actObj.slap.setLoop(THREE.LoopOnce, 1); c.walk.timeScale = 1;
   actObj.broom.visible = false;
+  if (N1.actCast) actCastOut();
   if (A && A.hat !== 'dent') hatTo('dent');
   NS.hatDent = true;
 }
