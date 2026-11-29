@@ -113,15 +113,12 @@ const SCENES = {
   },
   'mirror shop': () => { const N = window.__night; document.getElementById('curtain').classList.add('hidden'); N.NS.learn = null; N.shopCard(); },
   // session 52 (open item since session 49): the last night's Mirror World, opened with CONFIG.n7Hash. The ring with every kind of figure up
-  // (the escape lets the whole group follow him in; the Performer is not added: it needs perfEnter, not on the test hook), and the two rooms added in
+  // (the escape lets the whole group follow him in; the Performer in its own scene below), and the two rooms added in
   // session 50 with their own group plus every other kind standing near him (followers)
-  'n7 ring full group': () => {
-    const N = window.__night, NS = N.NS;
-    NS.act = 'trade'; NS.actInfo = { scene: 'results', perfects: 3, goods: 0, misses: 0, actLaughs: 50, mask: 2 }; NS.hurt = { falls: 0, total: 0, rows: [], best: '', bestN: 0 }; NS.routeOrder = null; NS.mwPaged = 2;
-    N.enterMW(); const M = NS.mw; M.laughs = 1e6;
-    M.bag.length = 0; M.brk = null; N.mwLeaveLeg(); M.leg = M.route.length - 1; N.mwEnterLeg(M);
-    const kinds = ['whisper', 'stare', 'shame', 'sergeant', 'weigher', 'neighbour', 'double', 'light'];
-    kinds.forEach((k, i) => { if (!N.foes.some((f) => f.kind === k && f.alive)) { N.addFoe(k); const f = N.foes[N.foes.length - 1]; if (k !== 'light') { const a = i / kinds.length * Math.PI * 2; f.x = Math.sin(a) * 3.2; f.z = Math.cos(a) * 3.2; } } });
+  'n7 ring full group': () => window.__n7Ring(),
+  // session 55 (open item since session 52): the same ring with the Performer stepped in as well (perfEnter, now on the test hook)
+  'n7 ring with the Performer': () => {
+    window.__n7Ring(); const N = window.__night; N.perfEnter(N.NS.mw);
   },
   'n7 house': () => window.__n7Room('house'),
   'n7 theatre': () => window.__n7Room('theatre'),
@@ -129,7 +126,7 @@ const SCENES = {
   'walk wings': walkAt(CONFIG.walkAt.wings),
   'walk entrance': walkAt(CONFIG.walkAt.entrance),
 };
-const want = { 'n7 ring full group': 'mw', 'n7 house': 'mw', 'n7 theatre': 'mw', 'mirror world ring': 'mw', 'act': 'act', 'mirror shop': 'room', 'walk corridor': 'shot corridor', 'walk wings': 'shot wings', 'walk entrance': 'shot entrance' };
+const want = { 'n7 ring full group': 'mw', 'n7 ring with the Performer': 'mw', 'n7 house': 'mw', 'n7 theatre': 'mw', 'mirror world ring': 'mw', 'act': 'act', 'mirror shop': 'room', 'walk corridor': 'shot corridor', 'walk wings': 'shot wings', 'walk entrance': 'shot entrance' };
 const rows = [];
 let routeOk = null, capsLine = null;
 // session 52: DRY_N7=1 (with EXTRA_ARGS for software GL, on a Linux runner via step0/dry_gpu_n7.cjs) times only the night-7 scenes, one small setup,
@@ -146,6 +143,15 @@ for (const [w, h, sf, label] of CONFIG.setups) for (const [scene, setup] of [...
   if (n7) {
     const night = await p.evaluate(() => window.__night.NS.night);
     gate(`${label} ${scene}: the page is on night 7`, night === 7, { night });
+    // the ring with every kind of figure up (session 52's scene body, shared by the two ring scenes since session 55)
+    await p.evaluate(() => { window.__n7Ring = () => {
+    const N = window.__night, NS = N.NS;
+    NS.act = 'trade'; NS.actInfo = { scene: 'results', perfects: 3, goods: 0, misses: 0, actLaughs: 50, mask: 2 }; NS.hurt = { falls: 0, total: 0, rows: [], best: '', bestN: 0 }; NS.routeOrder = null; NS.mwPaged = 2;
+    N.enterMW(); const M = NS.mw; M.laughs = 1e6;
+    M.bag.length = 0; M.brk = null; N.mwLeaveLeg(); M.leg = M.route.length - 1; N.mwEnterLeg(M);
+    const kinds = ['whisper', 'stare', 'shame', 'sergeant', 'weigher', 'neighbour', 'double', 'light'];
+    kinds.forEach((k, i) => { if (!N.foes.some((f) => f.kind === k && f.alive)) { N.addFoe(k); const f = N.foes[N.foes.length - 1]; if (k !== 'light') { const a = i / kinds.length * Math.PI * 2; f.x = Math.sin(a) * 3.2; f.z = Math.cos(a) * 3.2; } } });
+    }; });
     // a room of the route with its group up and every other kind standing near him (the escape's followers)
     await p.evaluate(() => { window.__n7Room = (st) => {
       const N = window.__night, NS = N.NS;

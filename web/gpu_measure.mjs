@@ -19,7 +19,8 @@ const CONFIG = {
   // frames timed per setup
   frames: 240,
   // developer rule: frames must stay under this on the default tier, ms (95th percentile)
-  budgetMs: 20,
+  // owner requirement 2 (22 Nov: 60 fps or higher on desktop): 16.7 ms (was 20, the 50 fps start value; session 55)
+  budgetMs: 16.7,
   // page vs control: p95 may exceed the worse control run by this fraction plus the control noise band
   controlSlack: 0.10,
 };

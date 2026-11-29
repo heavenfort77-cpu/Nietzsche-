@@ -23,7 +23,7 @@ actexcite	act: the crowd rocks
 acthold	act: the beat after
 actskip	only the Skip button
 actslump	walk back: slump
-mwtempo	(B)
+mwtempo	Light: running from it at 100% stick
 lightgrow	(B)
 lighttell	(B)
 oneb	(C)
