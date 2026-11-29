@@ -1,0 +1,4 @@
+1. Rebuttal of C: a cap makes failing three times the way off the stage, and the verdict "he kept the mask" is passed by the game, not by him; the GDD says "the game itself is what keeps him on stage" and "at the end the choice is his: quit, or go on", so a no-choice third ending contradicts the owner's intent and turns life-out-to-get-you into a judge who finally lets him go. C's real strength (a loop that reads as a bug, a run that may be unclearable) is a clarity argument, and naming the loop answers it while keeping the theme.
+2. FINAL VOTE: B.
+3. APPROVE: B; B in seat 03's form (named once as the demon's question, his yes or his refusal is the ending); B with a visible count of falls (seats 05, 08). Not C, D, E, F or A.
+4. Dissent if C carries: the mask kept is then a sentence handed down from outside, where the absurd, Nietzsche's test and the owner's "the choice is his" all ask that he be the one who answers.
