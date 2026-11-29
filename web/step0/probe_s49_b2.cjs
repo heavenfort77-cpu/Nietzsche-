@@ -103,7 +103,9 @@ const SEEN = { 1: [], 2: ['photo'], 3: ['photo', 'void', 'parade'], 4: ['photo',
             M.x = V.at[0] + e[0]; M.z = V.at[1] + e[1] + 0.3;
           }
           for (const f of N.foes) f.alive = false;
-          for (let k = 0; k < 3; k++) N.stepFrame(1 / 60);
+          // session 51 batch 2: the void's way on first shows the smile for a beat (N1.voidSmileShow), then cuts
+          const steps = M.smile ? 3 + Math.ceil(N1.voidSmileShow.secs * 60) + 3 : 3;
+          for (let k = 0; k < steps; k++) N.stepFrame(1 / 60);
           out.cut = M.cutting;
           return out;
         }, i);
