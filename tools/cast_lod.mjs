@@ -36,26 +36,30 @@ for (const sem of prim.listSemantics()) {
   kept[sem] = { type: a.getArray().constructor, norm: a.getNormalized() };
   a.setArray(f).setNormalized(false);
 }
+// F65: the textures go, the uv set stays (keepAttributes below): the page draws this body with the near body's textured material
 for (const t of root.listTextures()) t.dispose();
 for (const a of root.listAnimations()) a.dispose();
-await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: RATIO, error: ERROR }), prune({ keepLeaves: true }));
+await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: RATIO, error: ERROR }), prune({ keepLeaves: true, keepAttributes: true }));
 const after = prim.getIndices().getCount() / 3;
 
 const LIM = { Int8Array: 127, Uint8Array: 255, Int16Array: 32767, Uint16Array: 65535 };
 for (const sem of prim.listSemantics()) {
   const a = prim.getAttribute(sem), q = kept[sem];
   if (!q || q.type === Float32Array) continue;
-  const src = a.getArray(), k = a.getElementSize(), dst = new q.type(src.length), s = q.norm ? LIM[q.type.name] : 1;
+  // F65: a normalized type scales by its limit; a plain integer type (the joint indices) keeps its values, clamped to the type's range
+  const src = a.getArray(), k = a.getElementSize(), dst = new q.type(src.length), lim = LIM[q.type.name], s = q.norm ? lim : 1, top = q.norm ? s : lim;
   for (let i = 0; i < src.length; i += k) {
     let sum = 0;
     if (sem.startsWith('WEIGHTS')) { for (let j = 0; j < k; j++) sum += src[i + j]; }
     for (let j = 0; j < k; j++) {
       const v = sem.startsWith('WEIGHTS') && sum > 0 ? src[i + j] / sum : src[i + j];
-      dst[i + j] = Math.max(-s, Math.min(s, Math.round(v * s)));
+      dst[i + j] = Math.max(-top, Math.min(top, Math.round(v * s)));
     }
   }
   a.setArray(dst).setNormalized(q.norm);
 }
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+{ const J = prim.getAttribute('JOINTS_0').getArray(); let mx = 0; for (let i = 0; i < J.length; i++) if (J[i] > mx) mx = J[i]; if (mx < 2) throw new Error('F65: the far body is bound to the first bones only (joint max ' + mx + '): ' + outPath); }
+if (!prim.getAttribute('TEXCOORD_0')) throw new Error('F65: the far body lost its uv set: ' + outPath);
 await io.write(outPath, doc);
 console.log(`${outPath}: body ${before} -> ${after} triangles (ratio ${RATIO})`);
