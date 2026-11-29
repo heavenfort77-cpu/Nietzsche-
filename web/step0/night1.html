@@ -148,7 +148,9 @@
   #flash { position: fixed; inset: 0; background: #FFF8EA; opacity: 0; pointer-events: none; z-index: 13; transition: opacity 0.45s ease-out; }
   #flash.on { opacity: 1; transition: none; }
   /* Shame's pencil void (session 23 batch 3): text over white paper is pencil-dark */
-  body.paper #mwTip, body.paper #mwHud, body.paper #hint { color: #2A2622; text-shadow: none; }
+  /* F55 (session 51): over the paper the lines keep a backing, paper-coloured with pencil text (the dark backing of session 47 left pencil text on near-black) */
+  body.paper #mwTip, body.paper #mwHud, body.paper #hint { color: #2A2622; text-shadow: none; background: #F3F0E8e6; box-shadow: 0 0 0 1px #2A262266; }
+  body.paper #mwHud.low { color: #9C2A1A; }
   #mwHud.low { color: #e8735c; }
   #mwHud { position: absolute; right: 120px; top: 8px; font-weight: 600; text-shadow: 0 1px 2px #000; pointer-events: none; color: #c9d5d7; }
   #mwTip { position: fixed; left: 0; right: 0; top: 40px; text-align: center; color: #c9d5d7; text-shadow: 0 1px 3px #000; pointer-events: none; z-index: 5; }
@@ -185,6 +187,10 @@
   .shardx { font: 600 15px sans-serif; color: #cfe0e3; margin-left: 4px; }
   #shards { align-items: center; }
   .sum { text-align: left; font-size: 14px; line-height: 1.6; }
+  /* F55 (session 51): every text line over the picture has the same dark backing as the goal and the tips, so no scene or grade (the photographs' sepia) can wash it out */
+  #gains, #prompt, #mwHud, #fallGoal, #fallCap, #fallCall, .hud { background: #0c0809d9; padding: 4px 10px; border-radius: 8px; box-sizing: border-box; }
+  #prompt, #fallGoal, #fallCap { width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; }
+  #gains:empty, #prompt:empty, #mwHud:empty, #fallGoal:empty, #fallCap:empty, #fallCall:empty, .hud:empty { display: none; }
 </style>
 </head>
 <body>
