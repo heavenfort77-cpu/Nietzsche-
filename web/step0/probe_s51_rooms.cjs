@@ -51,6 +51,7 @@ const text = () => {
     if (e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none' && !e.classList.contains('hidden')) { const t = (e.innerText || '').replace(/\s+/g, ' ').trim(); if (t) out.push(`${id}: ${t}`); }
   }
   const N = window.__night, M = N.NS.mw;
+  if (M.tips.length) out.push(`tips queued next: ${M.tips.join(' / ')}`);
   out.push(`figures: ${N.foes.filter((f) => f.alive).map((f) => f.kind).join(', ')}`);
   return out;
 };
@@ -59,7 +60,7 @@ const toDoor = () => { const N = window.__night, NS = N.NS, M = NS.mw; M.x = NS.
 const perfIn = () => { const N = window.__night, M = N.NS.mw; for (let i = 0; i < 15; i++) N.stepFrame(1 / 60); return !M.cutting && N.foes.some((f) => f.kind === 'performer'); };
 const shots = [];
 async function snap(pg, name, errs) {
-  const jpg = await pg.screenshot({ type: 'jpeg', quality: 80 });
+  const jpg = await pg.screenshot({ type: 'jpeg', quality: 80, timeout: 150000 });
   const t = await pg.evaluate(text);
   shots.push([name, jpg.toString('base64')]);
   console.log(`TEXT ${name} | ${t.join(' || ')}`);
