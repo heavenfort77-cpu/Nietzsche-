@@ -1,0 +1,6 @@
+entry 5: MUTATE=weighlean step0/smoke_nights.cjs sha c72dad3
+    Weigher 1.15 m/s at 90 Laughs, 1.15 at 6 | roll -8.3 deg | tell 0.63
+FAIL scale room: the Weigher is faster the more Laughs he holds, rises 0.6 s before it drops, the room leans by his Laughs: {"hi":1.150000000000117,"lo":1.1500000000001172,"roll":-8.295787711886296,"tells":[[1.7158999999999998,0.6334000000000006]]}
+PASS nights mutation weighlean: caught (scale room)
+RESULT nights mutations 1 of 1 caught
+exit 0, 21 s
