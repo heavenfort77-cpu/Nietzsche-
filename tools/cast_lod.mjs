@@ -46,18 +46,20 @@ const LIM = { Int8Array: 127, Uint8Array: 255, Int16Array: 32767, Uint16Array: 6
 for (const sem of prim.listSemantics()) {
   const a = prim.getAttribute(sem), q = kept[sem];
   if (!q || q.type === Float32Array) continue;
-  const src = a.getArray(), k = a.getElementSize(), dst = new q.type(src.length), s = q.norm ? LIM[q.type.name] : 1;
+  // F65: a normalized type scales by its limit; a plain integer type (the joint indices) keeps its values, clamped to the type's range
+  const src = a.getArray(), k = a.getElementSize(), dst = new q.type(src.length), lim = LIM[q.type.name], s = q.norm ? lim : 1, top = q.norm ? s : lim;
   for (let i = 0; i < src.length; i += k) {
     let sum = 0;
     if (sem.startsWith('WEIGHTS')) { for (let j = 0; j < k; j++) sum += src[i + j]; }
     for (let j = 0; j < k; j++) {
       const v = sem.startsWith('WEIGHTS') && sum > 0 ? src[i + j] / sum : src[i + j];
-      dst[i + j] = Math.max(-s, Math.min(s, Math.round(v * s)));
+      dst[i + j] = Math.max(-top, Math.min(top, Math.round(v * s)));
     }
   }
   a.setArray(dst).setNormalized(q.norm);
 }
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+{ const J = prim.getAttribute('JOINTS_0').getArray(); let mx = 0; for (let i = 0; i < J.length; i++) if (J[i] > mx) mx = J[i]; if (mx < 2) throw new Error('F65: the far body is bound to the first bones only (joint max ' + mx + '): ' + outPath); }
 if (!prim.getAttribute('TEXCOORD_0')) throw new Error('F65: the far body lost its uv set: ' + outPath);
 await io.write(outPath, doc);
 console.log(`${outPath}: body ${before} -> ${after} triangles (ratio ${RATIO})`);

@@ -3,7 +3,8 @@
 // F64 the true ending reached the way play reaches it (a lost Mirror on night 7, the mirror shop, the end card, "Quit the job."): at the thanks
 //     the figures' shader has gloom, grade and paper 0 (probe_s58_b1 jumped past the shop, where the gloom is set to 1). Same for the old ending.
 // F65 every mesh in the game's scenes and cast whose material samples a texture by uv (a uMap or map uniform) has a uv attribute, every LOD level
-//     included (the crew's far bodies had none: one texel's colour over the whole body past N1.lodFar).
+//     included (the crew's far bodies had none: one texel's colour over the whole body past N1.lodFar), and each far body uses the near body's bones
+//     (the tool had clamped the joint indices to 0 and 1: the far body stood unposed while the face followed the clip, the rigger's hair off his head).
 // F66 the shop's "Dash (Mirror)": with it bought, the Mirror has a dash (Shift, and a DASH pad on touch) that carries him N1.dash.dist; not bought,
 //     no pad and Shift does nothing. Also the pad the owner may have meant: the Drop pad moves him N1.fall.dist.
 // MUT=nogloom, MUT=nodash put each fault back (must fail). Ends with RESULT s58 b2 n of m pass.
@@ -100,8 +101,12 @@ const tone = () => { const N = window.__night, E = N.NS.end || {}, F = (N.endObj
         for (const [k, s] of Object.entries(N.scenes)) visit(s, 'scene ' + k);
         for (const [k, o] of Object.entries(N.cast)) visit(o, 'cast ' + k);
         for (const [k, c] of Object.entries(N.chars)) if (c && c.root) visit(c.root, 'char ' + k);
-        return { n, lods, bad };
+        // each far body is bound to the same bones as its near body (the highest joint index used is the same)
+        const jmax = (m) => { const a = m.geometry.attributes.skinIndex.array; let x = 0; for (let i = 0; i < a.length; i++) if (a[i] > x) x = a[i]; return x; }, joints = {};
+        for (const [k, o] of Object.entries(N.cast)) o.traverse((m) => { if (!m.isLOD) return; const sk = [[], []]; m.levels.forEach((L, i) => L.object.traverse((q) => { if (q.isSkinnedMesh && q.geometry.index.count > 3000) sk[i].push(q); })); joints[k] = [jmax(sk[0][0]), jmax(sk[1][0])]; });
+        return { n, lods, bad, joints };
       });
+      report(Object.keys(r.joints).length >= 5 && Object.values(r.joints).every(([a, b]) => a === b && a > 10), 'F65: each far body is bound to the same bones as its near body', r.joints);
       report(r.n > 50 && r.lods >= 5 && r.bad.length === 0, 'F65: every textured mesh in the scenes and cast has a uv attribute, each LOD level included', { meshes: r.n, lods: r.lods, bad: r.bad.slice(0, 8), badN: r.bad.length });
       // pictures (owner 07:33 "rigger hair is also lost"): the five crew in a row, the far bodies forced, then the near ones, same camera
       for (const lvl of ['far', 'near']) {
