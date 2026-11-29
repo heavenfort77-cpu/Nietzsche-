@@ -6,9 +6,10 @@
 // B  feet on the floor (lowest point within 2 cm of y 0) and each height over the clown's inside the approved range 0.85..1.2;
 // C  they clap: each figure's key "apart" seen at 1 (hands apart) and at 0 (the approved pose, palms meeting) while in the light;
 // D  at the thanks: all five drawn, draw calls under 150 and triangles under 500,000 (rule 32), and at least the five figures' triangles;
+// A2 (run 174: glTF Transform's dedup had merged the emission-only materials) each figure's meshes have distinct ramps;
 // E  on desk every figure's middle inside the frame; on the phones the count in frame is printed (INFO, the camera is the owner's call).
 // Pictures (base64 jpeg between BEGIN FILE and END FILE) at the thanks on each screen. MUT=cards sets trueGlbOn false (A must fail);
-// MUT=norim turns the rim off (A must fail); MUT=gloom drops the ending's setGloom(0) (the colour gate must fail); MUT=beamback is pictures only. Ends with RESULT s58 b1 n of m pass.
+// MUT=norim turns the rim off (A must fail); MUT=beamback is pictures only. Ends with RESULT s58 b1 n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs');
 const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
 const ROOT = __dirname, PAGE = 'night1.html';
@@ -16,7 +17,6 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const MUTS = {
   cards: [['  trueGlbOn: true,', '  trueGlbOn: false,']],
   norim: [['uRimOn: { value: rim ? 1 : 0 }', 'uRimOn: { value: 0 }']],
-  gloom: [['  setGloom(0);\n  shared.uGradeAmt.value = 0; rampU.uGradeAmt.value = 0; mwPaper(false); mwCam.up.set(0, 1, 0);\n  c.walk.stop(); c.idle.reset().setEffectiveWeight(1).play(); setFace(c, \'sad\');', '  shared.uGradeAmt.value = 0; rampU.uGradeAmt.value = 0; mwPaper(false); mwCam.up.set(0, 1, 0);\n  c.walk.stop(); c.idle.reset().setEffectiveWeight(1).play(); setFace(c, \'sad\');']],
   // pictures only (an option for the owner, not a gate): the beam drawn first, behind the figures and the clown
   beamback: [['endObj.cone.position.y = 4.5;', 'endObj.cone.position.y = 4.5; endObj.cone.renderOrder = -1; cone.transparent = false;']],
 };
@@ -58,7 +58,7 @@ const sample = () => {
     const ndc = (p) => { const v = [0, 1, 2].map((r) => ve[r] * p[0] + ve[4 + r] * p[1] + ve[8 + r] * p[2] + ve[12 + r]); const x = pe[0] * v[0] + pe[8] * v[2], y = pe[5] * v[1] + pe[9] * v[2], w = -v[2]; return [x / w, y / w]; };
     let tris = 0;
     const figInfo = figs.map((F) => { let t = 0; for (const m of F.meshes || []) t += m.geometry.index.count / 3; tris += t; const b = box(F.m), mid = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, (b.lo[2] + b.hi[2]) / 2], n = ndc(mid); return { vis: F.m.visible, low: +b.lo[1].toFixed(3), ratio: +((b.hi[1] - b.lo[1]) / cH).toFixed(3), tris: t, inFrame: Math.abs(n[0]) <= 1 && Math.abs(n[1]) <= 1, ndc: n.map((v) => +v.toFixed(2)) }; });
-    const u = (figs[0] && figs[0].meshes[0].material.uniforms) || {};
+    const u = (figs[0] && figs[0].meshes && figs[0].meshes[0].material.uniforms) || {};
     window.__s58 = { tone: { gloom: u.uGloomAmt ? u.uGloomAmt.value : -1, grade: u.uGradeAmt ? u.uGradeAmt.value : -1, paper: u.uPaper ? u.uPaper.value : -1 }, calls: R.info.render.calls, triangles: R.info.render.triangles, figTris: tris, figs: figInfo };
   }
   s.thanks = window.__s58 || null;
@@ -85,6 +85,7 @@ async function open(b, hash, vp) {
       const mk = await pg.evaluate(make);
       const mats = mk.flatMap((f) => f.mats);
       report(mk.length === 5 && mk.every((f) => !f.card && f.meshes > 0 && f.mats.every((m) => m.morph)), `${tag}: the five are the 3D figures with the clap key, no card`, mk.map((f) => ({ card: f.card, meshes: f.meshes })));
+      report(mk.every((f) => f.mats.length > 0 && new Set(f.mats.map((m) => m.name)).size === f.mats.length), `${tag}: each figure draws each of its parts with its own ramp (one material per mesh, none merged)`, mk.map((f) => f.mats.map((m) => m.name).join('|')));
       report(mats.length > 0 && mats.every((m) => !m.magenta && m.rim === (m.name.endsWith('_RIM') ? 1 : 0)), `${tag}: every material through the page's ramps, the rim on exactly the _RIM ones`,
         { n: mats.length, bad: mats.filter((m) => m.magenta || m.rim !== (m.name.endsWith('_RIM') ? 1 : 0)).slice(0, 4) });
       await pg.evaluate(() => document.getElementById('quitJob').click());

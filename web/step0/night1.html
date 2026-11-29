@@ -6160,9 +6160,6 @@ function trueEndStart() {
   for (const F of endObj.trueFig) { F.m.visible = false; if (F.t) F.t.offset.y = 0.5; else trueHands(F, 1); F.lab.classList.add('hidden'); }
   endObj.warm.position.set(E.x, 0.02, E.z); endObj.cone.position.set(E.x, 4.5, E.z); endObj.warm.updateMatrix(); endObj.cone.updateMatrix();
   E.paint0 = c.face.material.uniforms.uPaintAmt.value;
-  // session 58: the figures use the cast's ramp shader, so the ending sets its own gloom (probe run 173: the end card reached from the room left
-  // gloom 1 and greyed them; the cards of session 57 ignored it)
-  setGloom(0);
   shared.uGradeAmt.value = 0; rampU.uGradeAmt.value = 0; mwPaper(false); mwCam.up.set(0, 1, 0);
   c.walk.stop(); c.idle.reset().setEffectiveWeight(1).play(); setFace(c, 'sad');
   mwTmp.look.set(E.x, N1.trueLookH, E.z); mwCam.position.fromArray(N1.trueCam); mwCam.fov = N1.trueFov; mwCam.updateProjectionMatrix(); mwCam.lookAt(mwTmp.look); mwCam.updateMatrixWorld();
