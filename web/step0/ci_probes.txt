@@ -54,3 +54,4 @@ fail	MUT=noclear step0/probe_s61_b1.cjs
 pass	step0/probe_s62_b1.cjs
 fail	MUT=off step0/probe_s62_b1.cjs
 fail	MUT=notell step0/probe_s62_b1.cjs
+fail	MUT=far step0/probe_s62_b1.cjs

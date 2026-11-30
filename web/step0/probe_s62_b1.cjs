@@ -13,12 +13,15 @@
 //     Laughs is a win with N1.winWhy.
 // Words: the intro page's fourth line is the owner's pick; the old line and the old cost tip are gone from the page.
 // MUT=off serves the page with bareOn false (0 Laughs ends the night as before session 62): the B, D2 label and W2 lines must FAIL.
+//     Touch means near: a blow or a drain from a figure farther than bareReach takes nothing and ends nothing; real play: a Stare 5 m away
+//     looks at him for 6 s and the night goes on; a Stare 1 m away ends it after its tell.
 // MUT=notell serves it with bareTouchSecs 0: the steady-drain lines must FAIL.
+// MUT=far serves it with bareReach 99 (any blow from any distance): the far lines must FAIL.
 // Ends with RESULT s62 b1 n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs');
 const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
 const ROOT = __dirname, PAGE = 'night1.html', MUT = process.env.MUT || '';
-const MUTS = { off: ['  bareOn: true,', '  bareOn: false,'], notell: ['  bareTouchSecs: 0.4,', '  bareTouchSecs: 0,'] };
+const MUTS = { off: ['  bareOn: true,', '  bareOn: false,'], notell: ['  bareTouchSecs: 0.4,', '  bareTouchSecs: 0,'], far: ['  bareReach: 1.6,', '  bareReach: 99,'] };
 if (MUT && !MUTS[MUT]) { console.log('FAIL unknown MUT ' + MUT); process.exit(1); }
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm' };
 const srv = http.createServer((q, r) => {
@@ -53,6 +56,7 @@ const RULES = (KINDS) => {
   const empty = () => { for (const f of N.foes) { f.alive = false; f.root.visible = false; } N.foes.length = 0; M.queue.length = 0; };
   const fresh = (l) => { M.over = ''; M.by = ''; M.laughs = l; M.fall = null; M.dash = null; M.dashCd = 0; M.cd = 0; M.cutting = false; M.bareAt = -9; M.bareFrom = 0; };
   const steps = (s) => { for (let i = 0, n = Math.round(s * 20); i < n && !M.over; i++) N.stepFrame(0.05); };
+  const at = (kind, d) => ({ kind, x: M.x + d, z: M.z });
   empty();
   // B: entry with 0 Laughs, no figure about: 20 s of game time
   o.entry = { laughs: M.laughs, tollRate: M.tollRate };
@@ -65,7 +69,7 @@ const RULES = (KINDS) => {
   // B: the toll's and the gnaw's own drain at 0, and a drain that empties him
   fresh(0); N.mwDrain(5); o.drain0 = M.over;
   fresh(3); N.mwDrain(5); o.drainTo0 = { over: M.over, laughs: M.laughs };
-  fresh(3); N.mwHurt(50, true, { kind: 'stare' }); o.blowTo0 = { over: M.over, laughs: M.laughs };
+  fresh(3); N.mwHurt(50, true, at('stare', 0.5)); o.blowTo0 = { over: M.over, laughs: M.laughs };
   // D2: the tricks with empty hands, then with Laughs (control)
   const tricks = (l) => {
     const r = {};
@@ -79,14 +83,20 @@ const RULES = (KINDS) => {
   o.locked = tricks(0); o.free = tricks(40);
   fresh(40); N.stepFrame(0.05); o.padsFree = ['padSlap', 'padFall'].map((id) => { const b = document.getElementById(id); return { id, text: b.textContent, off: b.disabled }; });
   // B: a steady drain with empty hands: no end before bareTouchSecs, an end soon after; a gap starts the count again
-  const hold = (plan) => { fresh(0); M.t = 100; let t = 0; for (const [on, s] of plan) for (let i = 0, n = Math.round(s * 60); i < n && !M.over; i++) { M.t += 1 / 60; t += 1 / 60; if (on) N.mwDrain(0.1, { kind: 'shame' }); } return { over: M.over, by: M.by, t: +t.toFixed(3) }; };
+  const hold = (plan) => { fresh(0); M.t = 100; let t = 0; for (const [on, s] of plan) for (let i = 0, n = Math.round(s * 60); i < n && !M.over; i++) { M.t += 1 / 60; t += 1 / 60; if (on) N.mwDrain(0.1, at('shame', 0.4)); } return { over: M.over, by: M.by, t: +t.toFixed(3) }; };
   o.steady = hold([[1, 2]]); o.short = hold([[1, 0.3]]); o.gap = hold([[1, 0.3], [0, 0.3], [1, 0.3]]); o.touchSecs = N1.bareTouchSecs;
   // real play: a Shame on him with empty hands
   empty(); fresh(0); M.t = 200; N.addFoe('shame');
   { const f = N.foes[N.foes.length - 1]; f.x = M.x + 0.3; f.z = M.z; f.stun = 0; f.reach = 0; f.cling = false; let t = 0; while (t < 12 && !M.over) { N.stepFrame(0.05); t += 0.05; } o.shame = { over: M.over, by: M.by, t: +t.toFixed(2), tell: f.cfg.tell }; }
   // N1: a blow from each kind with empty hands, a Stare standing nearer than anything
   empty(); N.addFoe('stare'); { const f = N.foes[N.foes.length - 1]; f.x = M.x + 0.2; f.z = M.z; }
-  o.blows = KINDS.map((k) => { fresh(0); N.mwHurt(5, false, { kind: k }); return { k, over: M.over, by: M.by, name: N1.mwNames[k], line: N1.mwNames[k] ? N1.loseBy.replace('{who}', N1.mwNames[k]) : '' }; });
+  o.blows = KINDS.map((k) => { fresh(0); N.mwHurt(5, false, at(k, 1.2)); return { k, over: M.over, by: M.by, name: N1.mwNames[k], line: N1.mwNames[k] ? N1.loseBy.replace('{who}', N1.mwNames[k]) : '' }; });
+  // touch means near: a blow and a steady drain from 5 m, then a real Stare 5 m away for 6 s, then 1 m away
+  fresh(0); N.mwHurt(5, false, at('stare', 5)); o.farBlow = M.over;
+  fresh(0); M.t = 300; for (let i = 0; i < 120 && !M.over; i++) { M.t += 1 / 60; N.mwDrain(0.1, at('light', 5)); } o.farDrain = M.over;
+  o.reach = N1.bareReach;
+  const stare = (d) => { empty(); fresh(0); N.addFoe('stare'); const f = N.foes[N.foes.length - 1]; f.x = M.x + d; f.z = M.z; f.yaw = Math.atan2(M.x - f.x, M.z - f.z); f.gazeT = 0; f.judgeT = 0; let t = 0; while (t < 6 && !M.over) { N.stepFrame(0.05); t += 0.05; } return { over: M.over, by: M.by, t: +t.toFixed(2), gazed: +f.gazeT.toFixed(2), d: +Math.hypot(f.x - M.x, f.z - M.z).toFixed(2) }; };
+  o.stareFar = stare(5); o.stareNear = stare(1);
   o.page4 = N1.mwPageList[1][1][3]; o.costTip = N.TIPS.cost; o.costKey = N1.costTip;
   return o;
 };
@@ -151,6 +161,9 @@ async function cards(pg) {
     report(o.shame.over === 'lose' && o.shame.by === 'shame' && o.shame.t >= o.shame.tell + o.touchSecs - 0.06, 'B, real play: a Shame on him with empty hands ends the night, after its tell and the touch time', o.shame);
     const bad = o.blows.filter((x) => x.over !== 'lose' || x.by !== x.k);
     report(bad.length === 0, 'N1: a blow with empty hands ends the night and names its own figure, with a Stare standing nearer (9 kinds)', { bad, n: o.blows.length });
+    report(o.farBlow === '' && o.farDrain === '', `B: a blow and a drain from a figure 5 m away (past bareReach ${o.reach} m) end nothing with empty hands`, { blow: o.farBlow, drain: o.farDrain });
+    report(o.stareFar.over === '' && o.stareFar.gazed > 1, 'B, real play: a Stare 5 m away looks at him for 6 s with empty hands and the night goes on', o.stareFar);
+    report(o.stareNear.over === 'lose' && o.stareNear.by === 'stare' && o.stareNear.t >= 0.55, 'B, real play: a Stare 1 m away ends the night with its gaze, after its tell', o.stareNear);
     const noName = o.blows.filter((x) => !x.name || x.line !== `${x.name} got you this time.`);
     report(noName.length === 0, 'N1: every kind has a name and its card line', { noName });
     report(o.page4 === PICK, "words: the intro page's fourth line is the owner's pick", { line: o.page4 });
@@ -166,7 +179,7 @@ async function cards(pg) {
       const pg = await open();
       await pg.evaluate(ENTER, kase === 'win' ? 30 : 0);
       let d;
-      if (kase === 'touch') d = await pg.evaluate(() => { const N = window.__night, M = N.NS.mw; M.shards = 6; M.laughs = 0; N.mwHurt(5, false, { kind: 'stare' }); return { over: M.over, result: N.NS.result, kept: N.NS.mwKept, mask: N.NS.mask, paint: N.chars.clown.face.material.uniforms.uPaintAmt.value }; });
+      if (kase === 'touch') d = await pg.evaluate(() => { const N = window.__night, M = N.NS.mw; M.shards = 6; M.laughs = 0; N.mwHurt(5, false, { kind: 'stare', x: M.x + 1, z: M.z }); return { over: M.over, result: N.NS.result, kept: N.NS.mwKept, mask: N.NS.mask, paint: N.chars.clown.face.material.uniforms.uPaintAmt.value }; });
       else d = await pg.evaluate(DOOR, kase === 'win' ? 30 : 0);
       const c = await cards(pg);
       const info = { door: d, card: c.card, after: c.after };

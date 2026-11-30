@@ -1120,6 +1120,11 @@ const N1 = Object.freeze({
   bareTouchSecs: 0.4,
   // s without that drain after which the count starts again (more than one clamped frame, 0.05 s)
   bareTouchGap: 0.1,
+  // m: with empty hands a figure's blow or drain is a touch only when the figure itself stands this near him (his own slap's reach); a gaze or a
+  // beam from across the room finds nothing to take. Session 62, probe run 229: with every blow counted from any distance the empty-handed bots
+  // got out 0 of 112 times and all 16 night-1 runs ended on the Stare's gaze (range 10 m, avoided only by the drop, which D2 locks); the seats'
+  // condition is an escape that is rare but above 0. 99 = any blow from any distance
+  bareReach: 1.6,
   // the HUD's words and the pads' word while his hands are empty, and the tip shown once when they go empty
   bareHud: 'Empty hands: tricks locked', bareLock: 'LOCKED', bareTip: 'No Laughs. You can only run. One touch ends the night.',
   // the first trick's tip, shown once
@@ -6878,6 +6883,7 @@ function mwDrain(n, f, hit) {
   if (escStands(M)) escWalkUp(M); else if (!N1.bareOn) endMW('lose');
 }
 function mwTouch(M, f, hit) {
+  if (Math.hypot(f.x - M.x, f.z - M.z) > N1.bareReach) return;
   if (!hit) {
     if (M.t - M.bareAt > N1.bareTouchGap) M.bareFrom = M.t;
     M.bareAt = M.t;
