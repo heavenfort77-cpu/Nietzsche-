@@ -411,7 +411,7 @@ for (const [label, scene] of CONFIG.interleave) {
     const st = stats(lr.tot);
     res[k].push({ p95: st.p95, max: st.max, long: lr.tot.filter((v) => v > CONFIG.budgetMs).length, longGpu: lr.tot.filter((v, i) => v > CONFIG.budgetMs && lr.gpu[i] > lr.cpu[i]).length });
   }
-  const mode = await pa.evaluate(() => { const N = window.__night; return N.S.mode === 'mw' || N.S.mode === 'act' ? N.S.mode : N.S.room ? 'room' : N.S.mode; });
+  const mode = await pa.evaluate(() => { const N = window.__night; return N.S.mode === 'mw' || N.S.mode === 'act' ? N.S.mode : N.S.room ? 'room' : N.NS.scene === 'walk' && N.S.shot ? 'shot ' + N.S.shot : N.S.mode; });
   gate(`interleave ${label} ${scene}: every round ran in the scene`, mode === want[scene] && res.scene.length === CONFIG.ilRounds, { mode, rounds: res.scene.length });
   const sum = (a, f) => a.reduce((t, x) => t + x[f], 0), both = res.scene.filter((x, i) => x.long && res.control[i].long).length;
   console.log(`interleave ${label} ${scene} (${CONFIG.ilRounds} rounds x ${CONFIG.ilFrames} frames each page): frames over ${CONFIG.budgetMs} ms scene ${sum(res.scene, 'long')} (gpu-led ${sum(res.scene, 'longGpu')}), control ${sum(res.control, 'long')} (gpu-led ${sum(res.control, 'longGpu')}); rounds with long frames: scene ${res.scene.filter((x) => x.long).length}, control ${res.control.filter((x) => x.long).length}, both in the same round ${both}`);
