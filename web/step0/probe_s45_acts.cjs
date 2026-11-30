@@ -41,12 +41,19 @@ const ACTS = [{ n: 1, re: /^(The fall)$/, id: 'fall' }, { n: 2, re: /^(Light swe
 // one fall in the light: on the first lit frame the page presses the gold button; resolves with the grade when its result shows
 const oneFall = () => new Promise((res) => {
   const N = window.__night, A = N.NS.A, F = A.F, btn = document.getElementById('fallBtn'), n0 = F.grades.length;
-  let pressed = false;
+  let pressed = false, last = performance.now(), tr = null;
   const f = () => {
+    const now = performance.now(), gap = Math.round(now - last);
+    last = now;
     if (F.stage === 'done') return res({ grade: 'done', n: F.grades.length });
     if (!pressed && F.stage !== 'result' && !F.on && F.up <= 0) { A.x = F.px; A.z = F.pz; }
+    if (!pressed && F.stage === 'roll' && btn.classList.contains('lit')) {
+      // session 60: where in the lit window the press falls (s on the roll's clock), the frame before it (ms) and which clock the roll is on
+      const half = F.N.good * N.N1.fallBeatLitShare, at = F.N.roll - N.N1.fallLand - half, r = N.fallRollNow(F);
+      tr = { r: +r.toFixed(3), from: +at.toFixed(3), to: +(at + 2 * half).toFixed(3), gapMs: gap, audio: F.audio };
+    }
     if (!pressed && F.stage === 'roll' && btn.classList.contains('lit')) { pressed = true; btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); }
-    if (F.grades.length > n0) return res({ grade: F.grades[n0], cap: F.cap, n: F.grades.length });
+    if (F.grades.length > n0) return res({ grade: F.grades[n0], cap: F.cap, n: F.grades.length, tr });
     requestAnimationFrame(f);
   };
   f();
@@ -83,11 +90,14 @@ const oneFall = () => new Promise((res) => {
       await pg.waitForFunction(() => window.__night.S.mode === 'act', null, { timeout: 240000 }).catch(() => {});
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await pg.waitForFunction(() => { const A = window.__night.NS.A; return A && ((A.F && A.phase === 'fall') || window.__night.NS.scene === 'cue' || A.phase === 'seg'); }, null, { timeout: 180000 }).catch(() => {});
+      if (process.env.AUDIO !== '1') await pg.evaluate(async () => { const a = window.__night.NS.audio; if (a && a.state === 'running') await a.suspend(); });
       const live = await pg.evaluate(() => { const N = window.__night, A = N.NS.A; return { act: N.NS.act, live: !!(A && A.F && A.phase === 'fall'), scene: N.NS.scene, phase: A && A.phase }; });
       report(live.act === a.id && live.live, `night ${a.n}, ${a.id}: played as the live fall (walk into the light, Fall on the crash)`, live);
       if (live.live) {
         const g = [];
-        for (let i = 0; i < 4; i++) { const r = await pg.evaluate(oneFall); if (r.grade === 'done') break; g.push(r.grade); }
+        const trace = [];
+        for (let i = 0; i < 4; i++) { const r = await pg.evaluate(oneFall); if (r.grade === 'done') break; g.push(r.grade); trace.push(r.tr); }
+        console.log(`INFO night ${a.n}, ${a.id}: presses | ${JSON.stringify(trace)}`);
         report(g.length >= 1 && (g[0] === 'perfect' || g[0] === 'good'), `night ${a.n}, ${a.id}: a press on the lit button lands on the crash`, { grades: g });
         await pg.waitForFunction(() => window.__night.NS.actInfo && window.__night.NS.actInfo.game === 'fall', null, { timeout: 120000 }).catch(() => {});
         const info = await pg.evaluate(() => { const i = window.__night.NS.actInfo; return i && { game: i.game, beats: i.beatCount, perfects: i.perfects, goods: i.goods, misses: i.misses, act: window.__night.NS.act }; });

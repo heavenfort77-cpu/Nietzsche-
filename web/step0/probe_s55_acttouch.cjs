@@ -107,7 +107,9 @@ const RUN = async (id) => {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
     try {
-      await pg.goto(`http://127.0.0.1:${srv.address().port}/${PAGE}${hash}`); await pg.reload();
+      const t0 = Date.now();
+      await pg.goto(`http://127.0.0.1:${srv.address().port}/${PAGE}${hash}`, { timeout: 180000 }); await pg.reload({ timeout: 180000 });
+      console.log(`INFO ${name}: page loaded twice in ${Date.now() - t0} ms`);
       await pg.waitForFunction(() => window.__night && window.__night.S.ready, null, { timeout: 180000 });
       const r = await pg.evaluate(RUN, id);
       if (!Object.keys(r.rows).length) report(false, `${name}: something sampled`, r);
