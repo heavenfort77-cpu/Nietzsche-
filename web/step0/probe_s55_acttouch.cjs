@@ -102,6 +102,7 @@ const RUN = async (id) => {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const errs = [];
   for (const [name, hash, id] of [['night 5 tit-for-tat', '#n=5&m=1&s=0', 'trade'], ['night 2 tit-for-tat', '#n=2&m=1&s=0', 'trade'], ['night 5 drill', '#n=5&m=1&s=0', 'drill'], ['night 5 the fall', '#n=5&m=1&s=0', 'fall']]) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), pg = await ctx.newPage();

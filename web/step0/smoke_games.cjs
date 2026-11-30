@@ -146,6 +146,7 @@ async function suite(b, mut, only) {
 
 (async () => {
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   let code = 0;
   if (process.env.MUTATE) {
     const names = process.env.MUTATE === 'all' ? Object.keys(MUTS) : [process.env.MUTATE];

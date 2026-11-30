@@ -30,6 +30,7 @@ const waitGame = (pg, secs) => pg.evaluate((s) => new Promise((res) => { const A
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const pg = await ctx.newPage(), cdp = await ctx.newCDPSession(pg);
   const errs = []; pg.on('pageerror', (e) => errs.push(String(e)));

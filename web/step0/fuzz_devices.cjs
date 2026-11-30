@@ -115,6 +115,7 @@ const boxFits = () => {
   await new Promise((r) => srv.listen(0, r));
   const P = PROFILES[PROFILE];
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const ctx = await b.newContext({ viewport: { width: P.vp[0], height: P.vp[1] }, deviceScaleFactor: P.dsf, hasTouch: P.touch, isMobile: P.touch });
   const pg = await ctx.newPage(), cdp = await ctx.newCDPSession(pg);
   pg.on('pageerror', (e) => note('I1', String(e).slice(0, 200)));

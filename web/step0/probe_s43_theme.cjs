@@ -32,6 +32,9 @@ async function toCorridor(pg) {
 const fallOnce = (pg, perfect) => pg.evaluate((pw) => new Promise((res) => {
   const N = window.__night, A = N.NS.A, F = A.F, btn = document.getElementById('fallBtn'), T = N.N1.fallText, rows = [];
   let pressed = false, g = -1;
+  // session 60 (F71): the roll on game time, not the audio clock (real time): on a software renderer one frame can be longer than the lit window
+  const au = N.NS.audio;
+  if (au && !au.__quiet) { au.__quiet = true; au.suspend(); au.resume = async () => {}; }
   const go = () => {
     if (F.stage !== 'settle' && F.stage !== 'wait' && F.stage !== 'roll') return requestAnimationFrame(go);
     F.N.perfect = pw; A.x = F.px; A.z = F.pz;
@@ -51,6 +54,7 @@ const fallOnce = (pg, perfect) => pg.evaluate((pw) => new Promise((res) => {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const base = `http://127.0.0.1:${srv.address().port}/${PAGE}`;
   const errs = [];
   // ---- phone: C2 in the fall act, C11 on the end card ----

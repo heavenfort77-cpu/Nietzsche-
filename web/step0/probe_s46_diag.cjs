@@ -9,6 +9,7 @@ const report = (ok, name, info) => { all++; if (ok) pass++; console.log(`${ok ? 
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  require('./probe_nav.cjs')(b);
   const pg = await b.newPage({ viewport: { width: 866, height: 400 }, deviceScaleFactor: 2.7 });
   const errs = []; pg.on('pageerror', (e) => errs.push(String(e)));
   await pg.goto(`http://127.0.0.1:${srv.address().port}/`);

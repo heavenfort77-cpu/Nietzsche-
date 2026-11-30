@@ -69,6 +69,7 @@ async function toCorridor(pg) {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   // ---- night 1
   {
     const { ctx, pg, errs, gameWait } = await open(b, '');

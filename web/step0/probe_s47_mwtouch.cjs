@@ -92,6 +92,7 @@ const TOUCH = async (kinds) => {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const errs = [];
   // the Performer is loaded only on the last night (the run hash of probe_s44_escape.cjs)
   // session 49 (seven nights): the last night is night 7

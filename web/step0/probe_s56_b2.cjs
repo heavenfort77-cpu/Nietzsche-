@@ -117,6 +117,7 @@ async function playToCorridor(pg) {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const base = `http://127.0.0.1:${srv.address().port}/${PAGE}`;
   const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } });
   const pg = await ctx.newPage(), errs = [];

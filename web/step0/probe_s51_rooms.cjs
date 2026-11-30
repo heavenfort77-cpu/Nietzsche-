@@ -69,6 +69,7 @@ async function snap(pg, name, errs) {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   for (const [n, hash, order] of [[1, '', null], [7, '#n=7&m=1&s=0&sp=photo.void.parade.tilt.house.theatre', ['photo', 'void', 'parade', 'tilt', 'house', 'theatre']]]) {
     const { ctx, pg, errs } = await open(b, hash);
     const r = await pg.evaluate(start, order);
