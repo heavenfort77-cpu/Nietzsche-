@@ -40,7 +40,9 @@ const TOLL = (process.env.TOLL || '').split('/').join(', '), HIT = (process.env.
 const TUNE = process.env.TUNE || '', GATE = process.env.GATE === '1', SEEDS = Number(process.env.SEEDS || 3);
 // owner's panel 30 Nov (session 60, target T2, 9 of 13): a skilled player keeps LEFT_MIN-LEFT_MAX % on every night and gets out on all seeds but
 // one; an average player gets out on at least MID_OUT of 4 seeds on nights MID_FROM and later (was 1-40 % and the skilled player only)
-const LEFT_MIN = 10, LEFT_MAX = 20, MID_OUT = 2, MID_FROM = 3;
+// owner 30 Nov 14:43 and 14:46 (session 61): the losses come down until the average player gets out about 2 of 4; the skilled player then keeps up to
+// 24 % (night 7, probe run 226), so the upper bound is 25 (was 20), changed on purpose with the game's numbers; the lower bound and the out counts stay
+const LEFT_MIN = 10, LEFT_MAX = 25, MID_OUT = 2, MID_FROM = 3;
 // several presets together: TUNE=a+b
 if (TUNE.split('+').filter(Boolean).some((k) => !PRESETS[k])) { console.log('FAIL unknown TUNE ' + TUNE); process.exit(1); }
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm' };
