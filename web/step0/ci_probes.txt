@@ -57,3 +57,4 @@ fail	MUT=notell step0/probe_s62_b1.cjs
 fail	MUT=far step0/probe_s62_b1.cjs
 pass	step0/probe_s62_keys.cjs
 pass	step0/probe_s62_b3.cjs
+pass	step0/probe_s63_b1.cjs

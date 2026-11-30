@@ -1,9 +1,12 @@
 # Whisper crowd for the walk back (owner 1 Dec 00:52): five clips become a murmuring crowd, each copy with its own pitch, tone (formant and EQ),
-# pan, level and time; one clip ("worthless") is the one voice heard clearly, three times. Seeded, so the same file comes out every run.
+# pan, level and time; one voice is heard clearly at three moments, a different word each time. Seeded, so the same file comes out every run.
 import random, subprocess, sys, json
 import os
 U = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clips') + '/'
 CLIPS = {'serugi': 'serugi.m4a', 'a1': '_.m4a', 'a3': '___.m4a', 'a2': '__.m4a', 'worthless': 'worthless.m4a', 'baka': 'baka.m4a'}
+# the one voice's words in order, one per moment (owner 1 Dec 05:26: not "worthless" three times in a row); lead's pick of the two others
+DISTINCT_SEQ = ['worthless', 'baka', 'serugi']
+# the clip kept out of the crowd (as in the first sample, so the crowd bed is the same file)
 DISTINCT = 'worthless'
 LEN = 24.0                 # seconds, about the walk back (about 27 s computed); loops
 COPIES = 9                 # crowd copies per crowd clip
@@ -36,8 +39,9 @@ for ci, n in enumerate(crowd):
         semi = rnd.choice(CROWD_SEMI); db = round(rnd.uniform(*CROWD_DB), 1); pan = rnd.uniform(-0.9, 0.9); at = slots.pop()
         tone = dict(hp=rnd.choice([350, 450, 600]), lp=rnd.choice([3200, 4200, 5200]), eq=rnd.choice([900, 1600, 2600, 3400]), g=rnd.choice([-6, -3, 3, 5]))
         chain(n, k, semi, db, pan, at, tone, False)
+assert len(DISTINCT_SEQ) == len(DISTINCT_AT) and all(DISTINCT_SEQ[i] != DISTINCT_SEQ[i + 1] for i in range(len(DISTINCT_SEQ) - 1))
 for k, at in enumerate(DISTINCT_AT):
-    chain(DISTINCT, k, DISTINCT_SEMI, -6, 0.0, at, dict(hp=180, lp=7000, eq=2500, g=3), True)
+    chain(DISTINCT_SEQ[k], f'd{k}', DISTINCT_SEMI, -6, 0.0, at, dict(hp=180, lp=7000, eq=2500, g=3), True)
 mix = (';'.join(chains) + ';' + ''.join(labels) + f'amix=inputs={len(labels)}:normalize=0:duration=longest,'
        # the crowd in a room behind him, the one voice close: one short echo on the whole, then the loop's length and a level for the game
        'aecho=0.6:0.5:60|110:0.25|0.15,asetpts=N/SR/TB,apad,atrim=0:' + f'{LEN},afade=t=in:d=0.4,afade=t=out:st={LEN-0.6}:d=0.6,'

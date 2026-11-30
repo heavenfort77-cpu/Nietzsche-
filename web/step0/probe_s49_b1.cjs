@@ -2,7 +2,7 @@
 // Item 1 "complete till the 7th night": the build has 7 nights; each night 1-7 loads from the run hash as itself, only night 7 is the last
 //   (its label, the Performer's fight); each night has its own Dazai line, Nietzsche line, thought after the child and whiteface lines;
 //   the crew's polite night-3 lines hold on later nights; the fall act's windows never get wider night to night; the Light never starts wider than its cap.
-// Item 2 "from second night till last night the strongman talks about the mask": night 1 keeps his honk line; nights 2-7 each a different line about
+// Item 2 "from second night till last night the strongman talks about the mask": night 1 keeps his luck line (the horn removed 1 Dec); nights 2-7 each a different line about
 //   the mask or the act. LABEL=1: on nights 2 and 7, desk and phone portrait, walked up to him in the wings, the line shows whole, wrapped, inside the picture.
 // NIGHTS=1,2,... limits the nights (default all 7). Ends with RESULT s49 b1 n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs');
@@ -63,7 +63,7 @@ async function toCorridor(pg) {
       report(r.nights === 7 && r.night === n, `night ${n}: loads as night ${n} of 7`, { nights: r.nights, night: r.night });
       report((n === 7) === / \(the last\)/.test(r.label) && (n === 7) === !!r.last && (n === 7) === r.perf, `night ${n}: ${n === 7 ? 'is' : 'is not'} the last night (label, the Performer)`, { label: r.label, last: r.last, perf: r.perf });
       report(r.light <= r.cap + 1e-6, `night ${n}: the Light starts no wider than its cap after 7 put-outs`, { r: r.light, cap: r.cap });
-      if (n === 1) report(r.strong === 'Strongman: For luck! Give it a honk.', 'night 1: the strongman keeps his honk line', r.strong);
+      if (n === 1) report(r.strong === 'Strongman: For luck!', 'night 1: the strongman says "For luck!" (the horn removed, owner 1 Dec 00:45)', r.strong);
       else report(/mask|act/i.test(r.strong) && r.strong.length > 30, `night ${n}: the strongman talks about the mask`, r.strong);
       if (n >= 3) report(r.rigger === 'Rigger: Rope is down. You know what to do.', `night ${n}: the crew's polite night-3 lines hold`, r.rigger);
       if (n === 5) report(/trade\*/.test(r.board), 'night 5: tit-for-tat is the tryout', r.board);

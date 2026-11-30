@@ -977,7 +977,7 @@ const N1 = Object.freeze({
     { id: 'props_girl', title: 'Props', at: [1.5, 9.3], yaw: -13, line: "Your pies. Don't eat them this time.", lines: { 3: 'Your pies.' }, verb: 'take', verbText: 'Take the pies', done: 'Break a leg.' },
     // owner 29 Nov 05:50 item 2: from night 2 to the last night the strongman talks about the mask, a different line each night in the tone of the owner's
     // "I used to believe the act is what makes me, that I kept pushing till it injured me" (night 2 is close to his words; nights 3-7 the lead's wording, edit freely)
-    { id: 'strongman', title: 'Strongman', at: [1.3, 12.7], yaw: -150, line: 'For luck! Give it a honk.', verb: 'honk', verbText: 'Honk the horn', done: 'HA! Now go get them.', lines: {
+    { id: 'strongman', title: 'Strongman', at: [1.3, 12.7], yaw: -150, line: 'For luck!', lines: {
       2: 'I used to believe the act is what made me. I kept pushing till it hurt me.',
       3: 'I used to think the muscles were me. Under the mask, I lost a bit of me each night.',
       4: 'This grin is my mask, kid. I have worn it so long, I forget my own face.',
@@ -1007,7 +1007,7 @@ const N1 = Object.freeze({
   // cold players item 5: switch, a line saying what each gold button did, shown verbCapSecs (game time)
   verbCaps: true, verbCapSecs: 4,
   // that line per verb (lead's wording; the owner edits)
-  verbCap: { take: 'Three pies. Each throw in the Mirror costs 3 Laughs.', honk: 'HONK! The strong man laughs out loud.', fall: 'Over the rope he goes, and up again.', trip: 'He trips, and he meant to. The child saw.' },
+  verbCap: { take: 'Three pies. Each throw in the Mirror costs 3 Laughs.', fall: 'Over the rope he goes, and up again.', trip: 'He trips, and he meant to. The child saw.' },
   // session 38, owner 24 Nov 23:49 "marker only to be seen by tester. to be removed when ship": switch, a ring and an arrow on the clown,
   // shown only when the address has ?tester (cold-play runs); set false (or remove) before ship
   testMark: false,
@@ -1659,7 +1659,7 @@ const N1 = Object.freeze({
   musicFiles: { cold: 'music/cold_tea_and_morning_light.mp3', waltz: 'music/the_trapeze_waltz.mp3', weight: 'music/the_weight_of_remaining.mp3' },
   // the track each scene plays; a scene not listed keeps the track already playing (backstage: cold tea; walk to the ring and the act: the waltz; walk back, Mirror World, shop and end: the weight)
   musicScene: { paint: 'cold', bravado: 'cold', boardwall: 'cold', note: 'cold', rehearse: 'cold', walk: 'waltz', board: 'waltz', act: 'waltz', back: 'weight', mw: 'weight', out: 'weight', small: 'weight', kept: 'weight', shop: 'weight', end: 'weight', ending: '' },
-  // music volume, 0-1 (laughs, horn and the cue sit on top)
+  // music volume, 0-1 (laughs and the cue sit on top)
   musicVol: 0.55,
   // share of musicVol per scene, a scene not listed plays at 1 (owner 22 Nov 23:08: softer in the room and the Mirror World; read as the music level)
   musicSoft: { paint: 0.6, bravado: 0.6, boardwall: 0.6, note: 0.6, mw: 0.6, out: 0.6, small: 0.6, kept: 0.6, shop: 0.6, end: 0.6 },
@@ -1688,8 +1688,8 @@ const N1 = Object.freeze({
   // switch: end card = heading, purchases, the small win, three facts; the full log behind a Details button
   endBrief: true,
   // ----- owner's item 5 (harsh panel H7): one physical joke per corridor verb, no new lines -----
-  // switch; the horn honks back this many s late (the reflection's lag), quieter by this share
-  corridorJokes: true, echoSecs: 0.65, echoVol: 0.45,
+  // switch (owner 1 Dec 00:45: the horn, its button and its late honk back are removed; the strongman's night-1 line is now 'For luck!', lead's cut of the honk words)
+  corridorJokes: true,
   // he sniffs the pie he was told not to eat: time s, head dips degrees
   sniffSecs: 0.9, sniffHead: 16,
   // ----- owner's play 22 Nov 15:52 (panel C): one bubble at a time -----
@@ -1804,10 +1804,10 @@ const N1 = Object.freeze({
   actsAsFall: true,
   // the note's line for each act under that timing game, how this act ends on the floor (lead's wording, edit freely; missing = fallText.note)
   actFallNote: {
-    sweep: 'Sweep your way into the light. The drum starts. Tap Slip when the gold button lights up: he slips on his broom and lands on the crash. Three slips, then a bow.',
-    scale: 'Step into the light where the scale stands. The drum starts. Tap Weigh in when the gold button lights up: the verdict lays him flat on the crash. Three weigh-ins, then a bow.',
-    drill: 'March into the light. The drum starts. Tap About turn when the gold button lights up: he trips on his own about-turn on the crash. Three turns, then a bow.',
-    trade: 'Walk into the light. The drum starts. Tap Hit back when the gold button lights up: the swipe back sits him down on the crash. Three blows, then a bow.',
+    sweep: 'Sweep your way into the light. The drum starts. Tap Slip on the tick: he slips on his broom and lands on the crash. Three slips, then a bow.',
+    scale: 'Step into the light where the scale stands. The drum starts. Tap Weigh in on the tick: the verdict lays him flat on the crash. Three weigh-ins, then a bow.',
+    drill: 'March into the light. The drum starts. Tap About turn on the tick: he trips on his own about-turn on the crash. Three turns, then a bow.',
+    trade: 'Walk into the light. The drum starts. Tap Hit back on the tick: the swipe back sits him down on the crash. Three blows, then a bow.',
   },
   // session 50 batch 2 (owner 28 Nov 21:32 item 5: "the timing game for fall is perfect. other act use the same timing game but the act must be different:
   // replace the fall, word and action for respective act"). Switch: each act keeps the fall's timing game (pools, drum, windows, landing on the crash at
@@ -1843,6 +1843,10 @@ const N1 = Object.freeze({
   ],
   // seconds from the press to his belly on the floor (the trip clip's landing key, GPCLIP.trip 0.74) and of its stagger before the dive (0.42)
   fallLand: 0.74, fallStagger: 0.42,
+  // owner 1 Dec 00:45 "do it" (panel P4 F2, design/PANEL-s62-player-comment-4-points-1dec.md): at the right press moment (the crash minus fallLand) the drum roll stops and one rim click sounds, on the audio clock, every night; he falls through the silence onto the crash. false = the roll runs to the crash, no click
+  fallTick: true,
+  // the click's level on the drum bus, 0-1, and its two tones Hz (both inside 1-4 kHz, heard on laptop and phone speakers)
+  fallTickVol: 0.7, fallTickHz: [1750, 2900],
   // a press is timed at its event's time stamp, at most this far back from when the handler runs, s (a slow frame does not make a good press late)
   fallLagMax: 0.25,
   // walk speed in the ring, m/s; the play area's half widths (x across, z toward the camera) about the spot, m (inside every screen's picture)
@@ -1914,7 +1918,7 @@ const N1 = Object.freeze({
   // the words (prototype wording from fall_act.html, lead's; the owner edits): the board note, the goal line, the count, the hints, each result, the call, the act's end
   // owner 25 Nov 09:12 (items 1-3): note and goal name the lit button; dark says "Not in the light."; wait for a press before the drum; btn / btnNow on the button
   fallText: {
-    note: 'Walk into the light. The drum starts. Tap Fall when the gold button lights up, and he hits the floor on the crash. Three falls, then a bow.',
+    note: 'Walk into the light. The drum starts. Tap on the tick. He lands on the crash. Three falls, then a bow.',
     goal: 'Stand in the light. Fall when the gold button lights up.', count: 'Fall {f} of {t}',
     hintKeys: 'Walk: {m}. Fall: {k}.', hintTouch: 'Walk: drag anywhere. Fall: the gold button.',
     perfect: 'Perfect. He hits the floor with the crash.', good: 'Good. Close to the crash.', dark: 'Not in the light.', wait: 'Too early: wait for the drum.', btn: 'Fall', btnNow: 'Fall now!',
@@ -2797,7 +2801,7 @@ const NS = {
   tryFrame: null, tryBtn: null, tryPoll: 0, tryTimer: 0, tryLine: '', noteAct: '',
   // his thought after the child (N1.belongThought): 0 none, 1 waiting for her line to end, 2 on screen, 3 shown; time left on screen, s
   belong: 0, belongT: 0,
-  scene: 'logo', verbs: { fall: false, take: false, honk: false, trip: false }, pies: 0, lightOuts: 0, act: '', actInfo: null, crowd: '',
+  scene: 'logo', verbs: { fall: false, take: false, trip: false }, pies: 0, lightOuts: 0, act: '', actInfo: null, crowd: '',
   laughs: 0, mask: 0, shards: 0, bought: [], anim: null, audio: null, verbM: null, unit: 0.03, touch: false, mouse: new THREE.Vector2(),
   // where the Nietzsche line shows this run (from N1.nietzscheAt; checks may set it)
   nAt: N1.nietzscheAt,
@@ -2810,7 +2814,7 @@ const NS = {
   // small win: Mask at the start of the night (the wipe never goes below it), the wipe in progress, the end-card line, whether the laugh played
   maskStart: 0, wipe: null, smallDone: '', laughed: false, smallT: 0, smallFor: 0,
   // item 4: continue-only cards seen this night; item 5: the corridor jokes played, the rigger's trip clock (-1 = off), the sniff posture
-  contCount: 0, jokes: { echo: false, rigger: false, sniff: false }, riggerT: -1, sniffMood: { tempo: 1, chest: 0, neck: 0, head: 0 }, keptLine: '', by: '',
+  contCount: 0, jokes: { rigger: false, sniff: false }, riggerT: -1, sniffMood: { tempo: 1, chest: 0, neck: 0, head: 0 }, keptLine: '', by: '',
   // the act at the zoom-out: routine state, game-time rate (checks may raise it), seen once (tap skips after), slump for the walk back, dented hat carried, clown height m
   A: null, gpUsed: {}, fallAxes: [], brav: null, actRate: 1, actSeen: false, slump: null, hatDent: false, clownH: 1.79,
   // act by act: the last act whose segment was played between the cue's acts (-1 = none), the cue page waiting between acts, the result line showing
@@ -3352,8 +3356,6 @@ function laugh(delay, kind) {
   const L = N1.laugh;
   for (let i = 0; i < L.n; i++) { const f = L.f0 + (L.f1 - L.f0) * i / Math.max(1, L.n - 1); tone(f, f * 0.85, L.dur, 'triangle', L.vol, (delay || 0) + i * L.gap); }
 }
-// two-note horn on the audio clock; vol share and delay s (the corridor joke: it honks back late)
-function honk(vol, delay) { tone(520, 390, 0.12, 'square', 0.12 * vol, delay); tone(400, 300, 0.22, 'square', 0.12 * vol, delay + 0.12); }
 // ----- music: each track streams from an audio element through its own gain; fades on the audio clock, nothing per frame -----
 // made on the Start tap: every track is started once inside that tap so later scene changes may play it (iOS)
 function musicSetup() {
@@ -3855,16 +3857,20 @@ function buildActFx() {
   pop.frustumCulled = true; pop.computeBoundingSphere(); pop.boundingSphere.radius += 6; pop.visible = false;
   actObj.pop = pop; actScene.add(pop);
   // drum roll and cymbal crash, rendered once in code (noise shaped; no filters or graphs per hit)
-  actObj.roll = drumBuffer('roll'); actObj.crash = drumBuffer('crash'); actObj.breath = breathBuffer();
+  actObj.roll = drumBuffer('roll'); actObj.crash = drumBuffer('crash'); actObj.rim = drumBuffer('rim'); actObj.breath = breathBuffer();
   // session 36: the live fall act's roll, as long as the longest night's; a shorter roll starts into it so every roll ends on its loudest strokes
   actObj.fallRoll = drumBuffer('roll', Math.max(...N1.fallNights.map((n) => n.roll)));
 }
-// a 44.1 kHz buffer: 'roll' = snare strokes speeding up and growing louder over len s (default N1.rollSecs); 'crash' = a bright decaying wash
+// a 44.1 kHz buffer: 'roll' = snare strokes speeding up and growing louder over len s (default N1.rollSecs); 'crash' = a bright decaying wash;
+// 'rim' = one stick on the rim, two short tones (N1.fallTickHz) with a 2 ms stick noise
 function drumBuffer(kind, len) {
-  const sr = 44100, secs = kind === 'roll' ? len || N1.rollSecs : 1.3, n = Math.floor(sr * secs), buf = new AudioBuffer({ length: n, sampleRate: sr, numberOfChannels: 1 }), d = buf.getChannelData(0);
+  const sr = 44100, secs = kind === 'roll' ? len || N1.rollSecs : kind === 'rim' ? 0.06 : 1.3, n = Math.floor(sr * secs), buf = new AudioBuffer({ length: n, sampleRate: sr, numberOfChannels: 1 }), d = buf.getChannelData(0);
   let seed = kind === 'roll' ? 17 : 29, prev = 0;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 * 2 - 1; };
-  if (kind === 'roll') {
+  if (kind === 'rim') {
+    const w0 = 2 * Math.PI * N1.fallTickHz[0] / sr, w1 = 2 * Math.PI * N1.fallTickHz[1] / sr;
+    for (let i = 0; i < n; i++) { const x = rnd(), e = Math.exp(-i / (0.009 * sr)); d[i] = N1.fallTickVol * (0.6 * Math.sin(w0 * i) + 0.4 * Math.sin(w1 * i)) * e + (i < 0.002 * sr ? (x - prev) * 0.15 : 0); prev = x; }
+  } else if (kind === 'roll') {
     let tHit = 0, gap = 0.09;
     while (tHit < secs - 0.05) {
       const s0 = Math.floor(tHit * sr), vol = 0.12 + 0.28 * tHit / secs;
@@ -3888,6 +3894,7 @@ function drumAt(buf, when, offset) {
   const a = audio(); if (!a) return;
   if (!NS.drumBus) { NS.drumBus = a.createGain(); NS.drumBus.gain.value = N1.drumVol; NS.drumBus.connect(a.destination); }
   const s = a.createBufferSource(); s.buffer = buf; s.connect(NS.drumBus); s.start(when, offset); actObj.srcs.push(s);
+  return s;
 }
 // accents (panel 22 Nov b item 5): 'perfect' = spot flash + popcorn, 'good' = a smaller flash, 'crash' = cymbal, camera shake, popcorn, the crowd roars twice
 function actFx(A, kind) {
@@ -4389,8 +4396,15 @@ function fallPool(A, first) {
 function fallRoll(F) {
   F.stage = 'roll'; F.st = 0; F.rollT = 0; F.crashed = false;
   const a = NS.audio, R = F.N.roll;
+  // the tick: seconds into the roll of the right press moment (-1 = switched off); the roll's source stops there and the rim click starts there
+  F.tickAt = N1.fallTick ? Math.max(0, R - N1.fallLand) : -1; F.tickDone = false;
   F.audio = !!(a && a.state === 'running');
-  if (F.audio) { F.rollAt = a.currentTime + 0.03; drumAt(actObj.fallRoll, F.rollAt, actObj.fallRoll.duration - R); drumAt(actObj.crash, F.rollAt + R, 0); }
+  if (F.audio) {
+    F.rollAt = a.currentTime + 0.03;
+    const roll = drumAt(actObj.fallRoll, F.rollAt, actObj.fallRoll.duration - R);
+    if (F.tickAt >= 0) { roll.stop(F.rollAt + F.tickAt); drumAt(actObj.rim, F.rollAt + F.tickAt, 0); F.tickDone = true; }
+    drumAt(actObj.crash, F.rollAt + R, 0);
+  }
 }
 // the press (key or gold button, ts = the event's time stamp): the trip starts, timed on the roll clock at the moment of the press, not when a busy frame
 // got round to the handler (at most N1.fallLagMax s back); he dives side-on toward the middle of the light
@@ -4462,6 +4476,7 @@ function fallStep(A, dt) {
     if (N.drift > 0 && !F.crashed) { const nx = F.px + N.drift * dt * (F.px > 0 ? -1 : 1); if (fallInArea(nx, F.pz, N.pool)) F.px = nx; }
     F.stick = Math.max(0, Math.min(1, (r - (R - N1.fallStick)) / N1.fallStick));
     if (N.fake && !F.fakeShown && r >= R - N1.fallLand - N1.fallFakeLead) { F.fakeShown = true; F.fakeAt = r; }
+    if (F.tickAt >= 0 && !F.tickDone && r >= F.tickAt) { F.tickDone = true; drum(actObj.rim); }
     if (!F.crashed && r >= R) { F.crashed = true; F.stick = 0; A.flash = 0.6; A.shake = N1.shakeM * 0.5; if (!F.audio) drum(actObj.crash); }
     if (F.on && F.landed && F.crashed) {
       if (!F.inPool || (F.press < 0 && !N1.fallWaitGrade)) fallGrade(A, 'dark');
@@ -4810,13 +4825,12 @@ function doVerb() {
     NS.anim = { kind: 'prat', t: 0, x0: S.x, x1: landX(S.x, y1), y0: S.y, y1, peak: 0 };
     gpStart(chars.clown, 'trip');
   } else if (v === 'take') { NS.pies = N1.pies; if (N1.corridorJokes) NS.anim = { kind: 'sniff', t: 0 }; }
-  else if (v === 'honk') { honk(1, 0); if (N1.corridorJokes) { honk(N1.echoVol, N1.echoSecs); NS.jokes.echo = true; } }
   // F75: the trip counts as done before its fall line is chosen, so the hall past her (closed until he falls) is open to tripAcross's floor test
   // (run 242: closed, no line across the camera fitted and he fell along it, off 0 degrees)
   else if (v === 'trip') { NS.verbs.trip = true; NS.anim = tripAcross(m); gpStart(chars.clown, 'trip'); }
   m.done = true; NS.verbs[v] = true;
   if (v === 'trip') walkGoal();
-  if (v === 'take' || v === 'honk') verbCapShow(v);
+  if (v === 'take') verbCapShow(v);
   if (v !== 'trip' && !N1.oneBubble) m.saidT = N1.saidSecs;
   setVerb(null);
 }
@@ -7773,7 +7787,7 @@ function endCard() {
   const last = NS.night >= N1.nights, loop = N1.loopOn && last ? `<div class="loop">${loopCardLines(RUN.f + 1).map((l) => `<p>${l}</p>`).join('')}</div>` : '';
   const brief = N1.endBrief ? `<p class="facts">Laughs earned ${NS.laughs} &middot; They laughed hardest at ${best} &middot; Mask ${NS.mask}</p>${NS.smallDone ? `<p>${NS.smallDone}</p>` : ''}` : '';
   const d = show('end', `<h2>End of night ${NS.night}</h2>${loop}${knows}${brief}${N1.endBrief ? '<details id="endLog"><summary>Details</summary>' : ''}<div class="sum">
-    Corridor: jumped the cable ${v.jump ? 'yes' : 'no'}, took the pies ${v.take ? 'yes' : 'no'}, honked the horn ${v.honk ? 'yes' : 'no'}, tripped for the child ${v.trip ? 'yes' : 'no'}<br>
+    Corridor: jumped the cable ${v.jump ? 'yes' : 'no'}, took the pies ${v.take ? 'yes' : 'no'}, tripped for the child ${v.trip ? 'yes' : 'no'}<br>
     Act: ${actTitle(NS.act)}${NS.act === NS.tryId ? ' (tryout)' : ''}; Perfect ${i.perfects}, Good ${i.goods}, Miss ${i.misses}; Laughs +${NS.laughs}${NS.hurt && NS.hurt.total ? ` (${NS.hurt.rows.join(', ')})` : ''}<br>
     Crowd: ${NS.crowd}<br>
     Mirror: ${NS.result === 'win' ? (N1.mwEscape ? 'got out' : 'came out') : NS.result === 'bare' ? 'got out with empty hands' : 'lost, woke at the mirror'} in ${Math.round(NS.mwTime || 0)} s; met ${(NS.met || []).join(', ')}${N1.mwEscape ? '; they followed him out' : `; ${N1.mwDriveOff ? 'driven off' : 'beaten'} ${(NS.beaten || []).join(', ') || 'none'}`}${NS.putOut ? '; the Light put out' : ''}; Laughs left ${NS.mwLaughs}${NS.smallDone ? '; ' + NS.smallDone : ''}<br>

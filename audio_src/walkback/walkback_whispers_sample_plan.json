@@ -541,7 +541,7 @@
  },
  {
   "clip": "worthless",
-  "copy": 0,
+  "copy": "d0",
   "semitones": -1.5,
   "dB": -6,
   "pan": 0.0,
@@ -552,8 +552,8 @@
   "g": 3
  },
  {
-  "clip": "worthless",
-  "copy": 1,
+  "clip": "baka",
+  "copy": "d1",
   "semitones": -1.5,
   "dB": -6,
   "pan": 0.0,
@@ -564,8 +564,8 @@
   "g": 3
  },
  {
-  "clip": "worthless",
-  "copy": 2,
+  "clip": "serugi",
+  "copy": "d2",
   "semitones": -1.5,
   "dB": -6,
   "pan": 0.0,
