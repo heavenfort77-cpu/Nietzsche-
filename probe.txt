@@ -1,0 +1,35 @@
+entry 44 (fail): MUT=off step0/probe_s62_b1.cjs sha 7bb6de2
+INFO night 1 route corridor.void.ring, entry {"laughs":0,"tollRate":0,"over":"","after":0,"tollPaid":0}
+PASS B: 20 s in the Mirror World with 0 Laughs and no figure about: the night goes on, no toll is taken | {"laughs":0,"tollRate":0,"over":"","after":0,"tollPaid":0}
+FAIL B: the toll or the gnaw draining at 0 Laughs does not end the night | {"over":"lose"}
+FAIL B: a drain that takes his last Laughs leaves him with empty hands, the night goes on | {"over":"lose","laughs":0}
+FAIL B: a blow that takes his last Laughs leaves him with empty hands, the night goes on | {"over":"lose","laughs":0}
+FAIL D2: the HUD says his hands are empty | {"hud":"Laughs 0 · Pies 0 · Glass ◆×0"}
+FAIL D2: every pad is disabled and says the lock word | [{"id":"padSlap","text":"SLAP -2","off":false},{"id":"padPie","text":"PIE -3","off":true},{"id":"padFall","text":"DROP -1","off":false},{"id":"padDash","text":"DASH -1","off":false}]
+FAIL D2: the empty-hands tip is queued | {"tip":false}
+PASS D2: slap, pie, drop and dash do nothing with empty hands | {"slap":{"laughs":0,"cd":0},"pie":{"laughs":0,"cd":0},"drop":{"laughs":0,"fall":false},"dash":{"laughs":0,"dash":false}}
+PASS control: with 40 Laughs each trick works and costs | {"slap":{"laughs":38,"cd":0.45},"pie":{"laughs":37,"cd":0.5},"drop":{"laughs":39,"fall":true},"dash":{"laughs":39,"dash":true}}
+PASS control: with Laughs again the pads are free and show their cost | [{"id":"padSlap","text":"SLAP -2","off":false},{"id":"padFall","text":"DROP -1","off":false}]
+FAIL B: a figure's steady drain ends the night after 0.4 s on him, named | {"over":"lose","by":"","t":0.017}
+FAIL B: 0.3 s of a steady drain does not end the night | {"over":"lose","by":"","t":0.017}
+FAIL B: 0.3 s, a 0.3 s gap, 0.3 s: the count starts again, the night goes on | {"over":"lose","by":"","t":0.017}
+FAIL B, real play: a Shame on him with empty hands ends the night, after its tell and the touch time | {"over":"lose","by":"","t":0.65,"tell":0.6}
+FAIL N1: a blow with empty hands ends the night and names its own figure, with a Stare standing nearer (9 kinds) | {"bad":[{"k":"light","over":"lose","by":"","name":"The Light","line":"The Light got you this time."},{"k":"whisper","over":"lose","by":"","name":"The Whisper","line":"The Whisper got you this time."},{"k":"stare","over":"lose","by":"","name":"The Stare","line":"The Stare got you this time."},{"k":"shame","over":"lose","by":"","name":"The Shame","line":"The Shame got you this time."},{"k":"sergeant","over":"lose","by":"","name":"The Sergeant","line":"The Sergeant got you this time."},{"k":"weigher","over":"lose","by":"","name":"The Weigher","line":"The Weigher got you this time."},{"k":"neighbour","over":"lose","by":"","name":"The Neighbour","line":"The Neighbour got you this time."},{"k":"double","over":"lose","by":"","name":"The Double","line":"The Double got you this time."},{"k":"performer","over":"lose","by":"","name":"The Performer","line":"The Performer got you this time."}],"n":9}
+FAIL B: a blow and a drain from a figure 5 m away (past bareReach 1.6 m) end nothing with empty hands | {"blow":"lose","drain":"lose"}
+FAIL B, real play: a Stare 5 m away looks at him for 6 s with empty hands and the night goes on | {"over":"lose","by":"","t":0.6,"gazed":0.6,"d":5}
+FAIL B, real play: a Stare 1 m away ends the night with its gaze, after its tell | {"over":"lose","by":"","t":0.6,"gazed":0.6,"d":1.05}
+PASS N1: every kind has a name and its card line | {"noName":[]}
+PASS words: the intro page's fourth line is the owner's pick | {"line":"No Laughs left? The Mirror has nothing to drink. Run with empty hands. One touch ends the night."}
+PASS words: the cost tip comes from its config key and no longer says he wakes at the mirror | {"tip":"Every gag spends Laughs. With no Laughs you can only run."}
+PASS words: the two lines B makes untrue are gone from the page | {}
+FAIL W2: the ring door with empty hands: he is out, result bare | {"space":"ring","over":"win","result":"win","kept":10,"mask":0,"paint":0.4}
+FAIL W2: the card reads "You got out with nothing." "The paint stays." | {"lines":["You got out!","Now wipe off one line of paint.","Less paint = more of the real you.","And an easier Mirror World next time.","A new act from the mirror earns more Laughs."],"button":"Wipe away one line of paint","mask":0,"paint":0.4}
+FAIL W2: no paint comes off (Mask and the paint amount unchanged) | {"door":{"space":"ring","over":"win","result":"win","kept":10,"mask":0,"paint":0.4},"card":{"lines":["You got out!","Now wipe off one line of paint.","Less paint = more of the real you.","And an easier Mirror World next time.","A new act from the mirror earns more Laughs."],"button":"Wipe away one line of paint","mask":0,"paint":0.4},"after":{"done":"He wiped away one line.","mask":0,"paint":0.4,"kept":10,"shop":"He came out of the mirror with ◆×10."}}
+FAIL W2: the glass is kept whole and the shop line says he got out with empty hands | {"kept":10,"shop":"He came out of the mirror with ◆×10."}
+PASS control: the ring door with 30 Laughs is a win with the win card and the wipe | {"door":{"space":"ring","over":"win","result":"win","kept":10,"mask":0,"paint":0.4},"card":{"lines":["You got out!","Now wipe off one line of paint.","Less paint = more of the real you.","And an easier Mirror World next time.","A new act from the mirror earns more Laughs."],"button":"Wipe away one line of paint","mask":0,"paint":0.4},"after":{"done":"He wiped away one line.","mask":0,"paint":0.4,"kept":10,"shop":"He came out of the mirror with ◆×10."}}
+FAIL N1: the loss card names the figure: "The Stare got you this time." | {"lines":["They got you this time.","No paint comes off.","You keep half your glass.","A new act from the mirror earns more Laughs."],"button":"Stand up","mask":0,"paint":0.4}
+PASS N1: a loss keeps half the glass and no paint comes off, as before | {"kept":3,"mask":[0,0]}
+PASS no page errors | []
+RESULT s62 b1 11 of 30 pass (MUT=off)
+exit 1
+PASS mutation caught: MUT=off step0/probe_s62_b1.cjs
