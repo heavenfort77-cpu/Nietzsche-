@@ -119,6 +119,8 @@ const ENTER = ([laughs, leg]) => {
       report(r.status === 0, `the shipped file plays ${f}${env.ONLY ? ' (' + env.ONLY + ')' : ''} to the end`, { exit: r.status, result: lines.filter((l) => /^RESULT/.test(l)), err: String(r.stderr || '').slice(0, 200) });
     }
   }
+  // ZIPOUT=1: the zip itself comes back in the log, so the file that is uploaded is the one this run built and tested
+  if (process.env.ZIPOUT === '1') shots.push(['mirror_itch.zip', fs.readFileSync(ZIP)]);
   for (const [n, d] of shots) { console.log(`BEGIN FILE ${n} ${d.length}`); console.log(d.toString('base64').replace(/(.{1000})/g, '$1\n')); console.log('END FILE'); }
   console.log(`RESULT s62 release ${pass} of ${all} pass`);
   process.exit(pass === all ? 0 : 1);
