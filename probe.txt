@@ -1,0 +1,15 @@
+entry 3 (pass): step0/probe_s47_mwtouch.cjs sha 2b6483e
+PASS the clown walked into the whisper does not pass into it (8 directions) | {"hits":[],"apartNeeded":0.85}
+PASS the clown walked into the stare does not pass into it (8 directions) | {"hits":[],"apartNeeded":1.05}
+PASS the shame still grabs on a clown standing still 1.4 m away | {"hit":true,"secs":1.01,"minD":0.867,"ph":0,"grab":0.87,"apart":0.87}
+PASS the clown walked into the shame does not pass into it (8 directions) | {"hits":[],"apartNeeded":0.85}
+PASS the clown walked into the sergeant does not pass into it (8 directions) | {"hits":[],"apartNeeded":0.95}
+PASS the weigher still rises on a clown standing still 1.4 m away | {"hit":true,"secs":0.16,"minD":1.163,"ph":1,"reach":1.17,"apart":1.16}
+PASS the clown walked into the weigher does not pass into it (8 directions) | {"hits":[],"apartNeeded":1.15}
+PASS the clown walked into the neighbour does not pass into it (8 directions) | {"hits":[],"apartNeeded":1.05}
+PASS the clown walked into the double does not pass into it (8 directions) | {"hits":[],"apartNeeded":1.05}
+PASS the clown walked into the performer does not pass into it (8 directions) | {"hits":[],"apartNeeded":0.85}
+PASS no page errors | []
+RESULT s47 mwtouch 11 of 11 pass
+exit 0
+PASS probe: step0/probe_s47_mwtouch.cjs
