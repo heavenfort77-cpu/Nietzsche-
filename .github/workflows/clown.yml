@@ -73,6 +73,37 @@ jobs:
           node step0/check_anchors.cjs step0 | tee -a step0.txt || rc=1
           ! grep -q '^FAIL\|RESULT FAIL' step0.txt && [ "$rc" = 0 ]
   # session 25: the night1 mutations (web/step0/n1_mutations.txt) on 8 runners at once; each runs every 8th line (they ran one after another in step0 before)
+  fuzz:
+    # session 60 (owner 21 Nov): random input on six device profiles with eight invariants (web/step0/fuzz_devices.cjs); the phone shard also
+    # runs the ten mutations, each of which must FAIL its own invariant. Correctness only (software GL), no timings.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[checks]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { profile: [phone, land, tablet, laptop, desktop, ultrawide] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: fuzz ${{ matrix.profile }} (seeds 1 and 2), and on phone the mutations
+        run: |
+          npm i --prefix /tmp/n --no-save playwright-core > /dev/null
+          mkdir -p web/node_modules && ln -sfn /tmp/n/node_modules/playwright-core web/node_modules/playwright-core
+          export NODE_PATH=/tmp/n/node_modules
+          bash web/step0/cube25d/setup.sh
+          cd web
+          rc=0; : > fuzz.txt
+          for seed in 1 2; do PROFILE=${{ matrix.profile }} SEED=$seed STEPS=600 node step0/fuzz_devices.cjs 2>&1 | grep -E '^(FAIL|RESULT|fuzz )' | tee -a fuzz.txt; [ "${PIPESTATUS[0]}" = 0 ] || rc=1; done
+          if [ "${{ matrix.profile }}" = phone ]; then
+            for pair in dpr:I5 size:I5 blurkeys:I4 hidekeys:I4 loop:I2 ctx:I7 nan:I3 err:I1 text:I8 hud:I6; do
+              k=${pair%%:*}; want=${pair##*:}
+              if MUT=$k node step0/fuzz_devices.cjs > m_$k.txt 2>&1; then echo "FAIL fuzz mutation $k: not caught" | tee -a fuzz.txt; rc=1
+              elif grep '^FAIL' m_$k.txt | grep -q " $want: "; then echo "PASS fuzz mutation $k: caught by $want" | tee -a fuzz.txt
+              else echo "FAIL fuzz mutation $k: failed, but not on $want" | tee -a fuzz.txt; grep -E '^(FAIL|RESULT)' m_$k.txt | tee -a fuzz.txt; rc=1; fi
+            done
+          fi
+          [ "$rc" = 0 ]
   n1mut:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[checks]')
     runs-on: ubuntu-latest
