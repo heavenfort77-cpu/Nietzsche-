@@ -1,0 +1,13 @@
+entry 4: PROFILE=desktop step0/fuzz_devices.cjs sha e29d37d
+fuzz desktop 1920x1080 touch false seed 1 steps 300
+PASS desktop: the run reached its end (300 steps, 70 checks) | "ok"
+PASS desktop I1: no page error | "held"
+PASS desktop I2: the loop is asked for whenever the game runs | "held"
+PASS desktop I3: cameras, input and sizes finite | "held"
+PASS desktop I4: nothing held after blur, a hidden tab or release | "held"
+PASS desktop I5: canvas = box x pixel ratio, box follows the window, pixel ratio <= 1.25 | "held"
+PASS desktop I6: no text written again unchanged | "held"
+PASS desktop I7: runs again after context lost and restored | "held"
+PASS desktop I8: no undefined, NaN or null on screen | "held"
+RESULT fuzz desktop seed 1 9 of 9 pass
+exit 0, 37 s
