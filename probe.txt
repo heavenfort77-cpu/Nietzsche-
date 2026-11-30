@@ -1,0 +1,27 @@
+entry 2: MUT=noagain step0/probe_s60_b2.cjs sha 9cf14ce
+PASS D: a dash costs 1 Laugh and carries him | {"cost":1,"before":40,"after":39,"dashed":true,"hud":"Laughs 39 (-1) · Pies 0 · Glass ◆×0"}
+PASS D: the Laugh spent shows beside the Laughs | {"hud":"Laughs 39 (-1) · Pies 0 · Glass ◆×0"}
+PASS D: with less than its cost he does not dash and pays nothing | {"before":0.5,"after":0.5,"dashed":false}
+PASS D: the touch pad names the cost | {"pad":"DASH -1"}
+PASS L first fall: the card counts his falls (Falls: 1) and offers "Quit the job." | {"lines":["The last night will come again.","Falls: 1","The choice is his: find the strength to quit the job, or silently go on."],"quit":true}
+PASS L first fall: no "Again." yet | ["The last night will come again.","Falls: 1","The choice is his: find the strength to quit the job, or silently go on."]
+PASS L second fall: the card counts his falls (Falls: 2) and offers "Quit the job." | {"lines":["The last night will come again.","Falls: 2","The choice is his: find the strength to quit the job, or silently go on."],"quit":true}
+FAIL L second fall: "Again." on its own line right under the count | ["The last night will come again.","Falls: 2","The choice is his: find the strength to quit the job, or silently go on."]
+PASS L third fall: the card counts his falls (Falls: 3) and offers "Quit the job." | {"lines":["The last night will come again.","Falls: 3","The choice is his: find the strength to quit the job, or silently go on."],"quit":true}
+FAIL L third fall: "Again." on its own line right under the count | ["The last night will come again.","Falls: 3","The choice is his: find the strength to quit the job, or silently go on."]
+PASS T desk: they step in Nietzsche, Camus, Kierkegaard, Zhuangzi, Dazai, each with his own word | ["Glückwunsch!Friedrich Nietzsche","Félicitations !Albert Camus","Tillykke!Søren Kierkegaard","恭喜Zhuangzi","おめでとうDazai Osamu"]
+PASS T desk: the camera is 6.0 m back at 2.1 m, 40 degrees | {"cam":[0,2.1,6],"fov":40}
+PASS T desk: all five in the frame head to foot, him in the middle | {"figs":[{"head":[-0.22,0.31],"feet":[-0.21,-0.26]},{"head":[-0.47,0.29],"feet":[-0.45,-0.34]},{"head":[0.52,0.4],"feet":[0.49,-0.37]},{"head":[-0.67,0.3],"feet":[-0.64,-0.5]},{"head":[0.22,0.31],"feet":[0.21,-0.26]}],"him":[0,-0.54]}
+PASS T desk: "I quit." and "Thank you." sit just under the picture, or at their usual place when the picture fills the height | [{"what":"I quit.","text":"I quit.","under":true,"gap":-96,"top":624,"bottom":651,"winH":720,"picBottom":720},{"what":"Thank you.","text":"Thank you.","under":true,"gap":-96,"top":624,"bottom":651,"winH":720,"picBottom":720}]
+PASS T phone: they step in Nietzsche, Camus, Kierkegaard, Zhuangzi, Dazai, each with his own word | ["Glückwunsch!Friedrich Nietzsche","Félicitations !Albert Camus","Tillykke!Søren Kierkegaard","恭喜Zhuangzi","おめでとうDazai Osamu"]
+PASS T phone: the camera is 6.0 m back at 2.1 m, 40 degrees | {"cam":[0,2.1,6],"fov":40}
+INFO T phone: 5 of 5 figures in the frame head to foot | [{"head":[-0.22,0.31],"feet":[-0.21,-0.26]},{"head":[-0.47,0.29],"feet":[-0.45,-0.34]},{"head":[0.52,0.4],"feet":[0.49,-0.37]},{"head":[-0.67,0.3],"feet":[-0.64,-0.5]},{"head":[0.22,0.31],"feet":[0.21,-0.26]}]
+PASS T phone: "I quit." and "Thank you." sit just under the picture, or at their usual place when the picture fills the height | [{"what":"I quit.","text":"I quit.","under":true,"gap":9,"top":540,"bottom":567,"winH":844,"picBottom":532},{"what":"Thank you.","text":"Thank you.","under":true,"gap":9,"top":540,"bottom":567,"winH":844,"picBottom":532}]
+PASS T phone: on the tall screen the words are within 8 px of the picture | [{"what":"I quit.","gap":9,"picBottom":532,"top":540},{"what":"Thank you.","gap":9,"picBottom":532,"top":540}]
+PASS T land: they step in Nietzsche, Camus, Kierkegaard, Zhuangzi, Dazai, each with his own word | ["Glückwunsch!Friedrich Nietzsche","Félicitations !Albert Camus","Tillykke!Søren Kierkegaard","恭喜Zhuangzi","おめでとうDazai Osamu"]
+PASS T land: the camera is 6.0 m back at 2.1 m, 40 degrees | {"cam":[0,2.1,6],"fov":40}
+INFO T land: 5 of 5 figures in the frame head to foot | [{"head":[-0.22,0.31],"feet":[-0.21,-0.26]},{"head":[-0.47,0.29],"feet":[-0.45,-0.34]},{"head":[0.52,0.4],"feet":[0.49,-0.37]},{"head":[-0.67,0.3],"feet":[-0.64,-0.5]},{"head":[0.22,0.31],"feet":[0.21,-0.26]}]
+PASS T land: "I quit." and "Thank you." sit just under the picture, or at their usual place when the picture fills the height | [{"what":"I quit.","text":"I quit.","under":true,"gap":-95,"top":294,"bottom":321,"winH":390,"picBottom":390},{"what":"Thank you.","text":"Thank you.","under":true,"gap":-95,"top":294,"bottom":321,"winH":390,"picBottom":390}]
+PASS no page errors | []
+RESULT s60 b2 20 of 22 pass (MUT=noagain)
+exit 1, 38 s
