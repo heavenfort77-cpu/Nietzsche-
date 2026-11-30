@@ -34,6 +34,10 @@ New session after 3 batch commits, after any context summary, or when the owner 
 
 ## Now
 
+- Session 61, the two cold plays on 67561dd (owner 30 Nov 16:01; test record, no game change): `design/STRANGER-s61-coldplay.md` and the Project doc `claude/Stranger-s61-coldplay.md`. Tool: `tools/coldplay/server.cjs` anchor `window.__night = { ` (the old anchor no longer matched the page: "hook anchors not found"); `KID=1` needs `pip install textstat`; two new briefs in `tools/coldplay/BRIEFS.md`.
+  - Read from the logs: fresh player (Sonnet, desk) 102 commands, to the end of night 2, scores 3/2/2; pupil with ADHD persona (Haiku, phone, word filter) 79 commands, into night 2, scores 2/3/2; page errors 0 and 0. 4 of 4 acts ended on two misses ("Too late"); the fresh player's first press came 0.28 m from the pool's middle. Laughs brought into the Mirror World: 0, 0 and 15 (the rope trip); all three runs lost in 10-16 s, no trick used.
+  - So the session-61 cost numbers were NOT tested by either player (the bots bring 43-66 Laughs). What the plays show instead: a player who misses the act twice has nothing to cross the Mirror World with, from night 1. The tool freezes the game between commands, so the act's timing is harder than with hands: only a hands-on play settles whether that window is too short.
+  - Players' "looked broken" items, none probed: the dressing-room card with no button (phone), a silent 2 s and 8 s in the ring before and after the act, the HUD over the Full screen button (desk), "They got you" with nothing touching him at 0 Laughs, "Stand up" greyed for a moment.
 - Session 61, batch 2 (owner 30 Nov 14:43, 14:46 and 15:33 "do note theme of the game is out to get you so no need to be too easy"; backup /tmp/night1_before_s61b2.html). AT THE TARGET: gate 7 of 7 nights.
   - Tool first (commit before this one): with no headway twice running a fairness bot gags the figure in its way (mouse aim; one that parried is left 5 s). Proof, probe run 226 (costs unchanged, 8 seeds): nights 1-4 and every skilled line equal run 223; night 7 mid seed 0 no longer stands 66 s (longest room of any bot 28.6 s, was 75 s); average bot out 8, 5, 2, 4, 4, 4, 4 of 8 (run 223: 8, 5, 2, 4, 3, 4, 3). Not logged as a fault entry (a model's limit, shown by a trace, no FAIL line).
   - Sweep, probe run 227 (29 sets of 8 seeds, F74 page, corrected bots): night 3 average out 4 of 8 at toll 0.5 and 0.45 (hit 0.25), 6 of 8 from 0.4; night 4 skilled out 7 of 8 only with hit 0.1 at toll 0.6 or 0.55, or at toll 0.5; nights 5-7 one step lower give 4, 5, 6 of 8.
@@ -528,7 +532,7 @@ New session after 3 batch commits, after any context summary, or when the owner 
 ## Next step
 
 Session 61 (the goal is to SHIP, owner 30 Nov 12:54 and 13:38), after batch 2 (the Mirror World's cost is at the target, gate 7 of 7 nights, probe run 228):
-3. The two cold plays on main's build (`tools/coldplay/`: a fresh player; an elementary pupil with ADHD persona), reports to `design/STRANGER-<build>-coldplay.md` and the Project; he chose BEFORE shipping.
+3. DONE (see Now): the two cold plays. WAITING ON THE OWNER: whether anything from them changes before the release (the act window and the 0-Laughs Mirror World; see Waiting on the owner).
 4. Release batch: `N1.testMark` false, the zip (index.html), cover at itch's size, 3-5 screenshots from the exact build, store text and credits pasted in the chat (music made with Google Gemini named; no written commercial-use licence found for it), the shipped-thing test (unzip, serve, main path), one manual full run on the final code, verdict SHIP / SHIP WITH NOTES / NO-SHIP.
 - Session 61 is not a checks session by the count (60 was; next 65), but the owner asked for the release's full run: commits for it start with `[checks]` or use a manual run.
 - Seen, not in scope: `web/step0/ci_probes.txt` (the full run's probe list) holds probes s45-s56 and now s61; no s57-s60 line was found in it.
@@ -761,6 +765,7 @@ Owner, 22 Nov 10:13: "agree to all 3" (panel rounds 2, 3, 4) and hand over. All 
 
 ## Waiting on the owner
 
+- ASKED 30 Nov, session 61, after the cold plays: (1) play the fall act once by hand on the phone: is the press window fair? (both cold players missed 2 of 2 on both nights, through a tool that freezes between commands); (2) a player who misses the act enters the Mirror World with 0 Laughs and loses in about 10 s: keep as it is (theme) or give a floor? The panel split on "no floor" stays open; (3) release batch next, or changes first?
 - Session 42 theme panel: ANSWERED 25 Nov ~13:00 (session 43): yes to C2, C10, C1, C11 (C4, C5, C6 not offered this time, open).
 - OWNER 24 Nov 11:12: "approve" (Shame v2 APPROVED as built, `art/cast2/v2/shame_v2.glb`, source `clown_v2/chars/shame.py`; lead's reading). All 9 night-1 figures are now approved.
 - OWNER 23 Nov 23:43: "approve" (the Light v2 APPROVED as built, `art/cast2/v2/light_v2.glb`, source `clown_v2/chars/light.py`).

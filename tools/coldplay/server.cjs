@@ -12,7 +12,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const LOG = fs.createWriteStream(path.join(OUT, 'log.jsonl'), { flags: 'a' });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm', '.jpg': 'image/jpeg' };
 // serve-side only (the game file is not changed): a hold hook for the freeze, and a game-time counter for the log
-const HOOK_A = 'window.__night = { pressCam,';
+const HOOK_A = 'window.__night = { ';
 const HOOK_B = 'window.__hold = { frame, startLoop, gt: 0, frames: 0 };\n' + HOOK_A;
 const STEP_A = '  stepFrame(dt);\n  tierWatch(ms, dt);';
 const STEP_B = '  stepFrame(dt); window.__hold.gt += dt; window.__hold.frames++;\n  tierWatch(ms, dt);';
