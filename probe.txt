@@ -1,0 +1,75 @@
+entry 10 (fail): MUT=norep step0/probe_s49_b2.cjs sha 2b6483e
+PASS night 1, fall with a Perfect and a miss: every route has at most 3 spaces | {"lens":[3],"sample":["corridor","photo","ring"]}
+PASS night 1, fall with a Perfect and a miss: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 1, fall with a Perfect and a miss: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 1, fall with a Perfect and a miss: each space two different types, each middle room led by its own insecurity | []
+PASS night 1, the scale: every route has at most 3 spaces | {"lens":[3],"sample":["corridor","photo","ring"]}
+PASS night 1, the scale: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 1, the scale: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 1, the scale: each space two different types, each middle room led by its own insecurity | []
+PASS night 1: no page errors | []
+PASS night 2, fall with a Perfect and a miss: every route has 4 spaces | {"lens":[4],"sample":["corridor","void","parade","ring"]}
+PASS night 2, fall with a Perfect and a miss: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 2, fall with a Perfect and a miss: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 2, fall with a Perfect and a miss: each space two different types, each middle room led by its own insecurity | []
+PASS night 2, the scale: every route has 4 spaces | {"lens":[4],"sample":["corridor","tilt","void","ring"]}
+PASS night 2, the scale: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 2, the scale: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 2, the scale: each space two different types, each middle room led by its own insecurity | []
+PASS night 2: no page errors | []
+PASS night 3, fall with a Perfect and a miss: every route has 5 spaces | {"lens":[5],"sample":["corridor","theatre","house","tilt","ring"]}
+PASS night 3, fall with a Perfect and a miss: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 3, fall with a Perfect and a miss: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 3, fall with a Perfect and a miss: each space two different types, each middle room led by its own insecurity | []
+PASS night 3, the scale: every route has 5 spaces | {"lens":[5],"sample":["corridor","tilt","theatre","house","ring"]}
+PASS night 3, the scale: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 3, the scale: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 3, the scale: each space two different types, each middle room led by its own insecurity | []
+PASS night 3: no page errors | []
+PASS night 4, fall with a Perfect and a miss: every route has 6 spaces | {"lens":[6],"sample":["corridor","house","theatre","photo'","void'","ring"]}
+PASS night 4, fall with a Perfect and a miss: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 4, fall with a Perfect and a miss: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 4, fall with a Perfect and a miss: each space two different types, each middle room led by its own insecurity | []
+PASS night 4, the scale: every route has 6 spaces | {"lens":[6],"sample":["corridor","theatre","house","tilt'","photo'","ring"]}
+PASS night 4, the scale: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 4, the scale: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 4, the scale: each space two different types, each middle room led by its own insecurity | []
+PASS night 4: no page errors | []
+PASS night 5, fall with a Perfect and a miss: every route has 7 spaces | {"lens":[7],"sample":["corridor","theatre","house","void'","photo'","parade'","ring"]}
+PASS night 5, fall with a Perfect and a miss: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 5, fall with a Perfect and a miss: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 5, fall with a Perfect and a miss: each space two different types, each middle room led by its own insecurity | []
+PASS night 5, the scale: every route has 7 spaces | {"lens":[7],"sample":["corridor","house","theatre","photo'","tilt'","parade'","ring"]}
+PASS night 5, the scale: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 5, the scale: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 5, the scale: each space two different types, each middle room led by its own insecurity | []
+PASS night 5: no page errors | []
+PASS night 6, fall with a Perfect and a miss: every route has 8 spaces | {"lens":[8],"sample":["corridor","house","theatre","void'","photo'","tilt'","parade'","ring"]}
+PASS night 6, fall with a Perfect and a miss: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 6, fall with a Perfect and a miss: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 6, fall with a Perfect and a miss: each space two different types, each middle room led by its own insecurity | []
+PASS night 6, the scale: every route has 8 spaces | {"lens":[8],"sample":["corridor","theatre","house","tilt'","photo'","void'","parade'","ring"]}
+PASS night 6, the scale: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 6, the scale: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 6, the scale: each space two different types, each middle room led by its own insecurity | []
+PASS night 6: no page errors | []
+FAIL night 7, fall with a Perfect and a miss: every route has 9 spaces | {"lens":[8],"sample":["corridor","theatre","house","photo'","void'","tilt'","parade'","ring"]}
+PASS night 7, fall with a Perfect and a miss: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 7, fall with a Perfect and a miss: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 7, fall with a Perfect and a miss: each space two different types, each middle room led by its own insecurity | []
+FAIL night 7, the scale: every route has 9 spaces | {"lens":[8],"sample":["corridor","theatre","house","tilt'","photo'","void'","parade'","ring"]}
+PASS night 7, the scale: the hall first, the ring last and only last, never one room twice in a row | []
+PASS night 7, the scale: a room's layouts alternate, a room seen before starts mirrored | []
+PASS night 7, the scale: each space two different types, each middle room led by its own insecurity | []
+FAIL night 7: a real route of 9 spaces with both layouts | ["corridor","theatre","house","tilt'","photo'","parade'","void'","ring"]
+PASS night 7, space 2 of 8 (theatre, layout 0): start, figures and door on its layout's side; the door leads on | {"st":"theatre","v":0,"vs":1,"start":-2.4,"wantStart":-2.4,"door":2.9,"wantDoor":2.9,"figs":[["double",2.4,2.4]],"cut":true}
+PASS night 7, space 3 of 8 (house, layout 0): start, figures and door on its layout's side; the door leads on | {"st":"house","v":0,"vs":1,"start":-3.8,"wantStart":-3.8,"door":1.3,"wantDoor":1.3,"figs":[["whisper",-0.8,-0.8]],"cut":true}
+PASS night 7, space 4 of 8 (tilt, layout 1): start, figures and door on its layout's side; the door leads on | {"st":"tilt","v":1,"vs":-1,"start":0,"wantStart":0,"door":-2.6,"wantDoor":-2.6,"figs":[["whisper",2.6,2.6]],"cut":true}
+PASS night 7, space 5 of 8 (photo, layout 1): start, figures and door on its layout's side; the door leads on | {"st":"photo","v":1,"vs":-1,"start":1,"wantStart":1,"door":-3.1,"wantDoor":-3.1,"figs":[["whisper",3,3]],"cut":true}
+PASS night 7, space 6 of 8 (parade, layout 1): start, figures and door on its layout's side; the door leads on | {"st":"parade","v":1,"vs":-1,"start":3.6,"wantStart":3.6,"door":-4.3,"wantDoor":-4.3,"figs":[["stare",-0.6,-0.6]],"cut":true}
+PASS night 7, space 7 of 8 (void, layout 1): start, figures and door on its layout's side; the door leads on | {"st":"void","v":1,"vs":-1,"start":3.6,"wantStart":3.6,"door":[1.8,0.5],"wantDoor":[1.8,0.5],"figs":[],"cut":true}
+PASS night 7: no page errors | []
+PASS nights 1-7: one more space each night, 3 to 9 | [3,4,5,6,7,8,9]
+RESULT s49 b2 68 of 71 pass
+exit 1
+PASS mutation caught: MUT=norep step0/probe_s49_b2.cjs
