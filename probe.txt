@@ -1,0 +1,21 @@
+entry 0: step0/probe_s62_b3.cjs sha efbb80c
+FAIL F75 middle of the hall (x 0): walking on without the fall does not end the corridor | {"at":{"scene":"walk","x":0,"y":15.6,"endY":18.4},"ended":true,"yMax":18.41,"endY":18.4}
+FAIL F75 middle of the hall (x 0): her FALL prompt shows as he passes her | {"prompt":""}
+FAIL F75 middle of the hall (x 0): the goal line points to her until he falls | {"goals":["Walk into the light.",""],"goalTrip":""}
+FAIL F75 middle of the hall (x 0): after the fall his thought shows | {"skipped":"the corridor ended or no prompt"}
+FAIL F75 middle of the hall (x 0): after the thought the corridor ends as he walks on | {"skipped":"the corridor ended or no prompt"}
+FAIL F75 middle of the hall (x 0): after the fall the goal no longer points to her | {"skipped":"the corridor ended or no prompt"}
+PASS F75 far side (x 1.8): walking on without the fall does not end the corridor | {"at":{"scene":"walk","x":1.8,"y":15.6,"endY":18.4},"ended":false,"yMax":15.6,"endY":18.4}
+FAIL F75 far side (x 1.8): her FALL prompt shows as he passes her | {"prompt":""}
+FAIL F75 far side (x 1.8): the goal line points to her until he falls | {"goals":["Walk up the hall to the ring. Go round the people."],"goalTrip":""}
+FAIL F75 far side (x 1.8): after the fall his thought shows | {"skipped":"the corridor ended or no prompt"}
+FAIL F75 far side (x 1.8): after the thought the corridor ends as he walks on | {"skipped":"the corridor ended or no prompt"}
+FAIL F75 far side (x 1.8): after the fall the goal no longer points to her | {"skipped":"the corridor ended or no prompt"}
+FAIL F76 the take caption: the number of pies, the throw's cost in Laughs, nothing free, "in hand" only if drawn | {"pies":3,"cost":3,"hand":false,"take":"Pie in hand: one free pie throw in the Mirror.","prep":"One free Pie throw in the Mirror.","noPies":"","line":"Your pie. Don't eat it this time.","lines":{"3":"Your pie."},"verbText":"Take the pie"}
+FAIL F76 the dressing-table item (switched off): nothing free, the throw's cost in Laughs | {"note":"One free Pie throw in the Mirror."}
+FAIL F76 the no-pies tip comes from a config key and gives the number she had | {"tip":""}
+FAIL F76 the props girl's words: no single pie when she gives more than one | {"words":["Your pie. Don't eat it this time.","Take the pie","Your pie."],"pies":3}
+FAIL F76 no pie tip written as a literal in the code | {}
+PASS no page errors | []
+RESULT s62 b3 2 of 18 pass
+exit 1, 57 s
