@@ -1,0 +1,27 @@
+entry 33 (fail): MUT=off step0/probe_s54_drill.cjs sha f2f3af6
+PASS night 5 drill, desk: the whiteface is in the ring | {"phase":"fall","wfIn":true}
+FAIL night 5 drill, desk: he walks to drillGap upstage of the light and faces the clown | {"stage":"wait","pool":[1.6,0.2,0.85],"wf":[4.5,1.2],"want":[1.6,-1.35],"face":0.373,"walkedFrames":0}
+FAIL night 5 drill, desk: "Fall in!" over him while the light settles and waits | {"text":"","x":0,"want":817}
+FAIL night 5 drill, desk: walked at, he steps back (never nearer than drillMin) | {"nearest":1.361,"min":0.75,"closed":3.97,"start":5.33,"walked":3.97}
+FAIL night 5 drill, desk: "Eyes front!" over him while the drum rolls | null
+PASS night 5 drill, desk: the early call is "About turn!", over him | {"text":"About turn!","x":817,"want":817}
+FAIL night 5 drill, desk: the press: no slap from him | {"lit":true,"press":{"slap":false,"mode":null}}
+PASS night 5 drill, desk: after Walk back he stands where he stood before the act | {"walkBack":true,"wfBack":true,"walkScale":1,"slapRunning":false}
+PASS night 5 drill, phone: the whiteface is in the ring | {"phase":"fall","wfIn":true}
+FAIL night 5 drill, phone: he walks to drillGap upstage of the light and faces the clown | {"stage":"wait","pool":[1.6,0.2,0.85],"wf":[4.5,1.2],"want":[1.6,-1.35],"face":0.373,"walkedFrames":0}
+FAIL night 5 drill, phone: "Fall in!" over him while the light settles and waits | {"text":"","x":0,"want":372}
+FAIL night 5 drill, phone: walked at, he steps back (never nearer than drillMin) | {"nearest":1.361,"min":0.75,"closed":3.97,"start":5.33,"walked":3.97}
+FAIL night 5 drill, phone: "Eyes front!" over him while the drum rolls | null
+PASS night 5 drill, phone: the early call is "About turn!", over him | {"text":"About turn!","x":372,"want":372}
+FAIL night 5 drill, phone: the press: no slap from him | {"lit":true,"press":{"slap":false,"mode":null}}
+FAIL night 2 drill, desk: the whiteface is in the ring | {"phase":"fall","wfIn":false}
+FAIL night 2 drill, desk: he walks to drillGap upstage of the light and faces the clown | {"stage":"wait","pool":[1.6,0.2,1],"wf":[0.62,-4.9],"want":[1.6,-1.5],"face":1.362,"walkedFrames":0}
+FAIL night 2 drill, desk: "Fall in!" over him while the light settles and waits | {"text":"","x":0,"want":657}
+FAIL night 2 drill, desk: walked at, he steps back (never nearer than drillMin) | {"nearest":2.662,"min":0.75,"closed":4.19,"start":6.85,"walked":4.19}
+FAIL night 2 drill, desk: "Eyes front!" over him while the drum rolls | null
+FAIL night 2 drill, desk: the press: no slap from him | {"lit":true,"press":{"slap":false,"mode":null}}
+PASS night 2 drill, desk: after Walk back he stands where he stood before the act | {"walkBack":true,"wfBack":true,"walkScale":1,"slapRunning":false}
+PASS no page errors | []
+RESULT s54 drill 7 of 23 pass (MUT=off)
+exit 1
+PASS mutation caught: MUT=off step0/probe_s54_drill.cjs
