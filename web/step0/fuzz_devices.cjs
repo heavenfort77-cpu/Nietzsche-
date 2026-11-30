@@ -29,7 +29,9 @@ const MUTS = {
   // I5: the canvas no longer matches its box
   size: [['renderer.setSize(w, h, false);', 'renderer.setSize(w + 7, h, false);']],
   // I4: blur no longer lets the keys go
-  blurkeys: [["window.addEventListener('blur', () => { keys.clear(); readKeys(); });", "window.addEventListener('blur', () => {});"]],
+  blurkeys: [["window.addEventListener('blur', releaseHeld);", "window.addEventListener('blur', () => {});"]],
+  // I4: a hidden tab no longer lets go
+  hidekeys: [['if (document.hidden) { releaseHeld(); musicHold(true); }', 'if (document.hidden) { musicHold(true); }']],
   // I2: the frame no longer asks for the next one
   loop: [['  tierWatch(ms, dt);\n  S.raf = requestAnimationFrame(frame);', '  tierWatch(ms, dt);']],
   // I7: a restored context no longer starts the loop

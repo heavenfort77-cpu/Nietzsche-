@@ -1113,6 +1113,8 @@ const N1 = Object.freeze({
   // owner 29 Nov, session 57 (panel design/PANEL-ending-29nov.md, his pick B): the lost last night loops with no cap, named on the end card
   // with the count of his falls there (the run's f); switch; false = the end card as before
   loopOn: true,
+  // the status line while the graphics context is lost (session 60, F70)
+  lostLine: 'Graphics paused (context lost).',
   // the end card's lines after a lost last night; {n} = his falls on the last night in this run. The last line is the owner's sentence ("to" added
   // by the lead); the panel's options for it and for an added line: design/PANEL-loss-card-29nov.md
   // owner 29 Nov 22:48: "must read as quit job": the job is named (lead's wording of where it goes)
@@ -2361,7 +2363,8 @@ window.addEventListener('keydown', (e) => {
   keys.add(e.code); readKeys();
 });
 window.addEventListener('keyup', (e) => { keys.delete(e.code); readKeys(); });
-window.addEventListener('blur', () => { keys.clear(); readKeys(); });
+// F69: every way of leaving the page lets go of the keys and the touch stick (blur, a hidden tab; pause already did)
+window.addEventListener('blur', releaseHeld);
 function readKeys() {
   const k = (action) => { const ks = CONFIG.binds[action].keys; for (let i = 0; i < ks.length; i++) if (keys.has(ks[i])) return 1; return 0; };
   input.kx = k('right') - k('left');
@@ -2629,9 +2632,10 @@ function startLoop() {
   S.lastT = 0;
   S.raf = requestAnimationFrame(frame);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); musicHold(true); } else { if (!NS.paused) musicHold(false); startLoop(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseHeld(); musicHold(true); } else { if (!NS.paused) musicHold(false); startLoop(); } });
 window.addEventListener('resize', () => { fit(); if (S.running && !S.raf) renderFrame(); if (n1) placeBoardActs(); });
-el.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); S.lost = true; el.state.textContent = 'Graphics paused (context lost).'; });
+// F70: the line is written only when it changes (a context can be lost many times in one sitting)
+el.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); S.lost = true; if (el.state.textContent !== N1.lostLine) el.state.textContent = N1.lostLine; });
 el.canvas.addEventListener('webglcontextrestored', () => { S.lost = false; startLoop(); });
 
 // ===== BOOT =====
