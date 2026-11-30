@@ -1,0 +1,13 @@
+entry 3: PROFILE=laptop step0/fuzz_devices.cjs sha caf30b9
+fuzz laptop 1366x768 touch false seed 1 steps 300
+PASS laptop: the run reached its end (300 steps, 70 checks) | "ok"
+PASS laptop I1: no page error | "held"
+PASS laptop I2: the loop is asked for whenever the game runs | "held"
+PASS laptop I3: cameras, input and sizes finite | "held"
+PASS laptop I4: nothing held after blur, a hidden tab or release | "held"
+PASS laptop I5: canvas = box x pixel ratio, box follows the window, pixel ratio <= 1.25 | "held"
+FAIL laptop I6: no text written again unchanged | {"n":3,"first":"state: Graphics paused (context lost)."}
+PASS laptop I7: runs again after context lost and restored | "held"
+PASS laptop I8: no undefined, NaN or null on screen | "held"
+RESULT fuzz laptop seed 1 8 of 9 pass
+exit 1, 36 s
