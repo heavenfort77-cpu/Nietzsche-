@@ -1,0 +1,13 @@
+entry 5: PROFILE=ultrawide step0/fuzz_devices.cjs sha 6ca3b24
+fuzz ultrawide 2560x1080 touch false seed 1 steps 300
+PASS ultrawide: the run reached its end (300 steps, 70 checks) | "ok"
+PASS ultrawide I1: no page error | "held"
+PASS ultrawide I2: the loop is asked for whenever the game runs | "held"
+PASS ultrawide I3: cameras, input and sizes finite | "held"
+PASS ultrawide I4: nothing held after blur, a hidden tab or release | "held"
+PASS ultrawide I5: canvas = box x pixel ratio, box follows the window, pixel ratio <= 1.25 | "held"
+PASS ultrawide I6: no text written again unchanged | "held"
+PASS ultrawide I7: runs again after context lost and restored | "held"
+PASS ultrawide I8: no undefined, NaN or null on screen | "held"
+RESULT fuzz ultrawide seed 1 9 of 9 pass
+exit 0, 35 s
