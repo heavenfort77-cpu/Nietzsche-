@@ -1,0 +1,17 @@
+entry 37 (fail): MUT=off step0/probe_s56_b1.cjs sha bd73c42
+FAIL night 1 1280x720: whiteface stands in the corridor, the stagehand in the wings (places swapped) | {"wf":[-1.7,10.6],"wfCorr":false,"sh":[0.62,4.9],"shWings":false}
+FAIL night 1 1280x720: walking up the corridor (no fall yet) the whiteface stops him there | {"scene":"walk","stopped":0,"y":7.95,"fall":false,"cable":11.3}
+FAIL night 1 1280x720: run | "Error: not stopped in the corridor"
+FAIL night 2 1280x720: whiteface stands in the corridor, the stagehand in the wings (places swapped) | {"wf":[-1.7,10.6],"wfCorr":false,"sh":[0.62,4.9],"shWings":false}
+FAIL night 2 1280x720: walking up the corridor (no fall yet) the whiteface stops him there | {"scene":"walk","stopped":0,"y":7.95,"fall":false,"cable":11.3}
+FAIL night 2 1280x720: run | "Error: not stopped in the corridor"
+FAIL night 7 1280x720: whiteface stands in the corridor, the stagehand in the wings (places swapped) | {"wf":[-1.7,10.6],"wfCorr":false,"sh":[0.62,4.9],"shWings":false}
+FAIL night 7 1280x720: walking up the corridor (no fall yet) the whiteface stops him there | {"scene":"walk","stopped":0,"y":7.95,"fall":false,"cable":11.3}
+FAIL night 7 1280x720: run | "Error: not stopped in the corridor"
+FAIL night 1 390x844: whiteface stands in the corridor, the stagehand in the wings (places swapped) | {"wf":[-1.7,10.6],"wfCorr":false,"sh":[0.62,4.9],"shWings":false}
+FAIL night 1 390x844: walking up the corridor (no fall yet) the whiteface stops him there | {"scene":"walk","stopped":0,"y":7.95,"fall":false,"cable":11.3}
+FAIL night 1 390x844: run | "Error: not stopped in the corridor"
+PASS no page errors | []
+RESULT s56 b1 1 of 13 pass (MUT=off)
+exit 1
+PASS mutation caught: MUT=off step0/probe_s56_b1.cjs
