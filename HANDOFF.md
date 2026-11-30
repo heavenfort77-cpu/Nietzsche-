@@ -34,6 +34,7 @@ New session after 3 batch commits, after any context summary, or when the owner 
 
 ## Now
 
+- OWNER 30 Nov 11:20, to the lead's three open points (hip sway in the walk, how the 16.7 ms rule is judged on the Mac runner, the spotlight hold beats): "these are fine". Lead's reading, told back to him: (1) the approved walks stay as they are, no hip sway added; the weight-shift gate is built to report the number, not to fail the approved clips; (2) the real-GPU rule is judged as now, one 240-frame pass per scene; each run's FAIL lines are listed with the run before for comparison; (3) the spotlight hold beats (H12) are not built (his 25 Nov decision stands).
 - Session 60, motion gates (owner requirement 3; owner 30 Nov 10:59 order: spotlight hold beats, motion gates, plate sizes, then the theatre probe, the panel batch, the two cold plays). Measuring only so far, no gate built, no clip changed.
   - Spotlight hold beats (H12, `design/PANEL-harsh-review.md`: the sweep act with hold-and-release beats on cue_model.html): lead's reading, told to the owner 30 Nov: replaced by his 25 Nov decision "all acts use the same timing game as the fall"; not built unless he says so.
   - Already there (this file's Open items said none exist): the loop seam and pop gate `clown_v2/probe_clip_loop.py` (F17; in clown.yml with its mutation).
