@@ -1,0 +1,13 @@
+entry 11: MUT=blurkeys step0/fuzz_devices.cjs sha 6ca3b24
+fuzz phone 390x844 touch true seed 1 steps 300 MUT=blurkeys
+PASS phone: the run reached its end (300 steps, 67 checks) | "ok"
+PASS phone I1: no page error | "held"
+PASS phone I2: the loop is asked for whenever the game runs | "held"
+PASS phone I3: cameras, input and sizes finite | "held"
+FAIL phone I4: nothing held after blur, a hidden tab or release | {"n":1,"first":"still held: kx 1 ky 1 tx 0 ty 0 touchId -1 (keys down, then blur)"}
+PASS phone I5: canvas = box x pixel ratio, box follows the window, pixel ratio <= 1.25 | "held"
+PASS phone I6: no text written again unchanged | "held"
+PASS phone I7: runs again after context lost and restored | "held"
+PASS phone I8: no undefined, NaN or null on screen | "held"
+RESULT fuzz phone seed 1 8 of 9 pass (MUT=blurkeys)
+exit 1, 36 s
