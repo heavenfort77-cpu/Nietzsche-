@@ -30,8 +30,9 @@ const PRESETS = {
 };
 // MEASURE=1: the bot never runs dry (Laughs topped up, counted), so each run crosses the whole route and the tables give its full cost
 const MEASURE = process.env.MEASURE === '1';
-// TOLL=<7 numbers> and HIT=<7 numbers> serve the page with mwTollShare / mwHitNights replaced (to measure a set before it goes into the game)
-const TOLL = process.env.TOLL || '', HIT = process.env.HIT || '';
+// TOLL=<7 numbers> and HIT=<7 numbers> (e.g. TOLL=0.5/0.5/0.5/0.4/0.3/0.3/0.3) serve the page with mwTollShare / mwHitNights replaced (to measure a set before it goes into the game)
+// (numbers joined by / , since tools/probe_ci.sh splits its entries on commas)
+const TOLL = (process.env.TOLL || '').split('/').join(', '), HIT = (process.env.HIT || '').split('/').join(', ');
 const TUNE = process.env.TUNE || '', GATE = process.env.GATE === '1', SEEDS = Number(process.env.SEEDS || 3);
 // owner's panel 30 Nov (session 60, target T2, 9 of 13): a skilled player keeps LEFT_MIN-LEFT_MAX % on every night and gets out on all seeds but
 // one; an average player gets out on at least MID_OUT of 4 seeds on nights MID_FROM and later (was 1-40 % and the skilled player only)
