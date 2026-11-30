@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Clown and the Mirror: night 1 (prototype)</title>
+<title>Mirror: night 1 (prototype)</title>
 <link rel="icon" href="data:,">
 <style>
   html, body { margin: 0; height: 100%; background: #0c0809; color: #eadfcf; font: 14px/1.35 system-ui, sans-serif; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -244,7 +244,7 @@
 <div id="flash"></div>
 <div id="fog">The Mirror</div>
 <div id="curtain"><div class="half hl"></div><div class="half hr"></div><div class="val"></div>
-  <div class="plaque"><h1>The Clown and the Mirror</h1><div id="nightLabel">Night 1</div><button class="btn" id="start" disabled>Loading...</button><small id="loadState"></small></div></div>
+  <div class="plaque"><h1>Mirror</h1><div id="nightLabel">Night 1</div><button class="btn" id="start" disabled>Loading...</button><small id="loadState"></small></div></div>
 <div id="logo" class="card"><svg viewBox="0 0 200 200" aria-label="V">
   <defs><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBD190"/><stop offset="1" stop-color="#DA9F69"/></linearGradient>
   <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D5D7"/><stop offset=".55" stop-color="#9DB5BB"/><stop offset="1" stop-color="#234249"/></linearGradient></defs>
@@ -3400,7 +3400,8 @@ el.logo.addEventListener('click', logoOut);
 // session 24: tonight on the curtain and the tab
 function nightLabels() {
   document.getElementById('nightLabel').textContent = `Night ${N1.night}${N1.night === N1.nights ? ' (the last)' : ''}`;
-  document.title = `The Clown and the Mirror: night ${N1.night} (prototype)`;
+  // session 59 (owner 30 Nov 08:58: "rename the game mirror"): the title is Mirror (was The Clown and the Mirror)
+  document.title = `Mirror: night ${N1.night} (prototype)`;
 }
 nightLabels();
 function n1Ready() {

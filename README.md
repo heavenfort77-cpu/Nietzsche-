@@ -1,4 +1,6 @@
-# The Clown and the Mirror: build and checks
+# Mirror: build and checks
+
+The game's title is Mirror (owner 30 Nov 2026; was The Clown and the Mirror, the name in older docs and scripts).
 
 Private build repo for the jam game. GitHub Actions (`.github/workflows/clown.yml`) runs the clown v2 pipeline and every check on each push to `main`, then commits reports, renders and the GLB to branch `ci-out/run-<n>`.
 

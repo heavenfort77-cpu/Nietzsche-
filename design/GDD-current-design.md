@@ -1,4 +1,4 @@
-# The Clown and the Mirror: current design (jam build, 18 Nov 2026; owner decisions to 25 Nov 2026, session 45)
+# Mirror (was The Clown and the Mirror; renamed by the owner 30 Nov 2026): current design (jam build, 18 Nov 2026; owner decisions to 25 Nov 2026, session 45)
 
 Copy of the "Current design" part of the live design doc: https://claude.ai/artifact/Dg9iLQj6ZrECRh79T4vsow
 The live doc also keeps the earlier design (before 16 Nov 2026) for history; where they differ, this part wins. All features and graphics quality are required: nothing here is cut for scope.
