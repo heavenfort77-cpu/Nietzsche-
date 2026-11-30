@@ -34,6 +34,13 @@ New session after 3 batch commits, after any context summary, or when the owner 
 
 ## Now
 
+- Session 60, panel (owner 30 Nov 10:04 "get panel to debate and consent, above all is theme. once agreed that is the case"): `design/PANEL-s60-cost-dash-ending-figures-losscard-30nov.md`, stranger `design/STRANGER-s60-mirror-ending-cold-read.md` (cold read of a24a76d, stills: clarity 2, out to get you 4, want to play 3), seat files `design/panel-s60/`. 13 agents, blind round, round 2, red team on ten votes, final vote. `tools/check_panel.sh` PASS. OWNER DECISIONS by his rule (agreed = 9 of 13 or more; under that as built stays), 30 Nov, NOT BUILT yet:
+  1. Dash costs 1 Laugh a use (10 of 13); price 5 shards and the note kept (note split 7 to 6, as built stays).
+  2. Mirror World target T2 (9 of 13 after the red team; T1 was 11): a skilled player keeps 10-20% on every night and gets out at least 3 of 4; an average player gets out about 2 of 4 on nights 3-7. The fairness gate's numbers (`probe_s58_fair.cjs` LEFT_MIN/LEFT_MAX, out counts) move to this; game numbers only after the toy theatre cause is proven. No floor on a won night (7 to 6, not agreed).
+  3. Loss card: "Falls" stays (13), "Again." from the second fall (12), no door line (11); the retry button stays "Try the last night again" (R1 "Paint your face again" 7 to 5 and 1, not agreed).
+  4. Figures: approved models kept; a low-detail copy only if the real-GPU run misses 16.7 ms, then past 4 m (9), close-up models untouched (K1 7, phone-at-once K2 6: not agreed, as built stays until run 181's gpu job is read).
+  5. True ending camera 6.0 m back (9 of 13), on condition the beam and half ring stay in frame (picture) and the phone caption's place is corrected.
+  6. True ending words and order: owner 30 Nov 10:08 "true ending should only have dazai philosophers and chaplin. those that were never judge should not be in ." Lead's reading, asked back, NOT confirmed: only the Dazai, Nietzsche, Camus and Chaplin seats count on the true ending; by them: words stay, order Dazai last (Nietzsche, Camus, Kierkegaard, Zhuangzi, Dazai), camera 6.0 m 3 of 4. Other reading: Chaplin as a figure in the ending. Build nothing of the true ending until he says which.
 - Session 60 (checks session), tools only, no game change (76cd2d3 on wip/s60-b1, then main):
   - `probe_s58_fair.cjs` prints ROOM lines (per room: Laughs on entry, seconds, toll, slaps and at whom, drops, Laughs taken, sidesteps).
   - `gpu_night1.mjs` scene `n7 true thanks` (the true ending held at the thanks in the test only). Dry run on Linux: probe run 197 `RESULT gpu dry n7 18 of 18 pass`, `dry n7 true thanks: calls 52, triangles 315436`, mode `end` after the frames. Real-GPU p95 not measured yet (the manual full run below).
@@ -463,6 +470,7 @@ New session after 3 batch commits, after any context summary, or when the owner 
 Session 60, continued (a checks session, requirement 6):
 - Read the manual full run started 30 Nov on main (every job, `gpu` with `n7 hall`, `n7 house`, `n7 theatre`, `n7 true thanks`): `tools/status.sh`, count the FAIL lines in each log (a green tick is not a pass). Any failure: fault rule.
 - Then the theatre probe above (tool commit), and only with a named cause one batch for night 5.
+- Batch 1 (after run 181 is read): the panel's agreed items 1, 3 and the gate numbers of 2 (dash 1 Laugh, "Again." from fall 2, fairness gate to T2), each with its check; item 5 and 6 after the owner confirms the reading of his 10:08 message.
 - Owner still to say (asked 30 Nov, session 60): after playing `mirror_s59_a24a76d_itch.zip`: the Mirror World's cost, the dash, the true ending's words, order and camera, the four figures' triangles (35k-75k each against rule 36's 10-15k), L3-L6 of `design/PANEL-loss-card-29nov.md`, and whether the Project docs and live design doc take the name Mirror.
 
 Session 60 (a checks session, requirement 6):
