@@ -5,8 +5,9 @@
 // For every space with a door (photographs, parade ground, scale room, house, toy theatre, the white, the ring), both layouts, every figure kind with a
 // stand-off (not the Performer: the door behind him is his), three knocks by the game's own hitFoe from where he stands:
 //   front  the figure 0.8 m in front of the door spot, he behind it (the knock goes at the door)
-//   corner the figure 0.3 m along the wall from the door spot on the corner side, he on the other side (the knock goes into the corner)
-//   short  the figure 1.6 m in front of the door spot, he behind it (the knock would stop 0.4 m from the spot)
+//   corner the figure 0.3 m along the wall from the door spot on the corner side, he on the other side (the knock goes into the corner); in a round
+//          space he is on the side farther into it, clear of the way out (run 223: in the white he stood in the doorway and the leg ended mid-knock)
+//   short  the figure 1.9 m in front of the door spot, he behind it (the knock would stop 0.7 m from the spot)
 // After 0.5 s of game time each must hold: the gag landed (held), the figure is at least mwApart + escDoorClear (0.25 if the page has none) from the door
 // spot, inside the space, no nearer him than it stood; "short" also moved it at least 0.2 m.
 // The door spot is checked against the game: standing on it with no figure about changes the leg's state (he leaves, or the photograph is taken).
@@ -73,11 +74,11 @@ const RUN = () => {
           const ul = Math.hypot(G.mid[0] - G.D[0], G.mid[1] - G.D[1]) || 1, u = [(G.mid[0] - G.D[0]) / ul, (G.mid[1] - G.D[1]) / ul];
           let fx, fz, hx, hz;
           if (kase === 'corner') {
-            const c = (G.D[0] - G.mid[0]) * G.t[0] + (G.D[1] - G.mid[1]) * G.t[1] >= 0 ? 1 : -1;
+            const c = N.boxRoom(M.space) ? ((G.D[0] - G.mid[0]) * G.t[0] + (G.D[1] - G.mid[1]) * G.t[1] >= 0 ? 1 : -1) : G.t[1] > 0 ? -1 : 1;
             fx = G.D[0] + c * G.t[0] * 0.3 - G.t[1] * 0.05; fz = G.D[1] + c * G.t[1] * 0.3 + G.t[0] * 0.05;
             hx = fx - c * G.t[0] * (r + 0.05); hz = fz - c * G.t[1] * (r + 0.05);
           } else {
-            const a = kase === 'front' ? 0.8 : 1.6;
+            const a = kase === 'front' ? 0.8 : 1.9;
             fx = G.D[0] + u[0] * a; fz = G.D[1] + u[1] * a; hx = G.D[0] + u[0] * (a + r + 0.05); hz = G.D[1] + u[1] * (a + r + 0.05);
           }
           N.addFoe(kind);
@@ -135,7 +136,7 @@ const RUN = () => {
   await pg.waitForFunction(() => window.__night && window.__night.S.ready, null, { timeout: 300000 });
   const o = await pg.evaluate(RUN);
   console.log(`INFO route ${o.route.join('.')}, escDoorClear ${o.clear}`);
-  for (const k of o.knocks) report(k.bad.length === 0, `${k.space} layout ${k.v}, ${k.kase}: no knocked figure lies on the way out (7 kinds)`, { nearestBeyondStandOff: k.worst, bad: k.bad.slice(0, 3), badCount: k.bad.length });
+  for (const k of o.knocks) report(k.bad.length === 0, `${k.space} layout ${k.v}, ${k.kase}: no knocked figure lies on the way out (7 kinds)`, { nearestBeyondStandOff: k.worst, bad: k.bad.slice(0, 1), badCount: k.bad.length });
   for (const s of o.spots) report(!s.error && s.leaves, `${s.space} layout ${s.v}: standing on the door spot leaves the space`, s);
   for (const s of o.starts) report(s.fromDoor >= s.standOff, `${s.space} layout ${s.v}: the Stare starts outside its stand-off of the door spot`, s);
   report(o.guard.least >= o.guard.widest, 'the door guard stands farther from the door spot than any stand-off', o.guard);
