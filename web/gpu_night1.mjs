@@ -125,11 +125,27 @@ const SCENES = {
   'n7 hall': () => { window.__n7Room('corridor'); const N = window.__night, M = N.NS.mw; M.z = (M.z + N.N1.mwCorDoor) / 2; },
   'n7 house': () => window.__n7Room('house'),
   'n7 theatre': () => window.__n7Room('theatre'),
+  // session 60 (open since session 58): the true ending at the thanks, the five philosophers clapping round him under his beam (the heaviest
+  // triangle count in the game). Reached on game time with drawing off, then held at the thanks (trueThankSecs raised in the test only) so
+  // every timed frame draws the same step; the clapping goes on.
+  'n7 true thanks': async () => {
+    const N = window.__night, NS = N.NS, R = window.__walkTest.renderer, draw = R.render;
+    NS.result = 'lose'; NS.mwKept = 1; N.endCard();
+    document.getElementById('quitJob').click();
+    N.N1.trueThankSecs = 1e9;
+    N.S.running = false; if (N.S.raf) { cancelAnimationFrame(N.S.raf); N.S.raf = 0; }
+    R.render = () => {};
+    let k = 0;
+    while (!(NS.end && NS.end.step === 'tthank') && k < 6000) { N.stepFrame(0.05); if (++k % 20 === 0) await new Promise((ok) => setTimeout(ok, 10)); }
+    R.render = draw;
+    if (!(NS.end && NS.end.step === 'tthank')) throw new Error('the true ending did not reach the thanks in 300 s of game time: step ' + (NS.end && NS.end.step));
+    await new Promise((ok) => setTimeout(ok, 1500));
+  },
   'walk corridor': walkAt(CONFIG.walkAt.corridor),
   'walk wings': walkAt(CONFIG.walkAt.wings),
   'walk entrance': walkAt(CONFIG.walkAt.entrance),
 };
-const want = { 'n7 hall': 'mw', 'n7 ring full group': 'mw', 'n7 ring with the Performer': 'mw', 'n7 house': 'mw', 'n7 theatre': 'mw', 'mirror world ring': 'mw', 'act': 'act', 'mirror shop': 'room', 'walk corridor': 'shot corridor', 'walk wings': 'shot wings', 'walk entrance': 'shot entrance' };
+const want = { 'n7 hall': 'mw', 'n7 ring full group': 'mw', 'n7 ring with the Performer': 'mw', 'n7 house': 'mw', 'n7 theatre': 'mw', 'n7 true thanks': 'end', 'mirror world ring': 'mw', 'act': 'act', 'mirror shop': 'room', 'walk corridor': 'shot corridor', 'walk wings': 'shot wings', 'walk entrance': 'shot entrance' };
 const rows = [];
 let routeOk = null, capsLine = null;
 // session 52: DRY_N7=1 (with EXTRA_ARGS for software GL, on a Linux runner via step0/dry_gpu_n7.cjs) times only the night-7 scenes, one small setup,

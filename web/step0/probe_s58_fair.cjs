@@ -9,7 +9,7 @@
 // GATE=1 adds the balance gate: on every night the good bot gets out (the Performer on the last night) on all seeds but one at most, with
 // LEFT_MIN..LEFT_MAX % of the Laughs he brought left (median over seeds). The mid and poor bots do not use the figures' tricks (the hints) and are
 // printed, not gated. A hit is counted from 0.9 Laughs in one step, so with small mwHitNights the late nights' hit counts read low.
-// Ends with RESULT s58 fair n of m pass, then TABLE and FAIR lines.
+// Ends with RESULT s58 fair n of m pass, then TABLE, ROOM (session 60: per room his Laughs on entry, seconds, toll, slaps and at whom, drops, Laughs taken, sidesteps) and FAIR lines.
 // Bots (changed from probe_s52_toll.cjs after run 184 showed them stuck or spending without end): one drop per tell, a slap only at a figure in the way and at most one a second, a sidestep when blocked 1.2 s, a drop to shake the Shame off after `shake` s; good reacts
 // in 0.15 s, mid in 0.4 s (the skill's comfortable reaction), poor in 0.7 s with a slack stick and a wide wander.
 // Bots are the lead's model, not measured players (headless only: no human has played these numbers). The route's random picks are seeded.
@@ -83,6 +83,9 @@ async function botRun(arg) {
     return [NS.escDoorX, NS.escDoorZ];
   };
   let t = 0, leg = M.leg, wand = 0, wandT = 0, seenAt = {}, tellAt = {}, slaps = 0, drops = 0, hits0 = M.laughs, end = '';
+  // session 60: where the Laughs and the time go room by room (ROOM lines), to read where a bot gets stuck before any number moves
+  const per = [];
+  const room = () => per[leg] || (per[leg] = { room: M.space, in: +M.laughs.toFixed(1), t: 0, toll: 0, gags: 0, drops: 0, rest: 0, slaps: 0, dropN: 0, hits: 0, side: 0, slapped: {} });
   let topped = 0, clingT = 0, stuckT = 0, sideT = 0, side = 1, px = 0, pz = 0;
   let slapAt = -9;
   const dropFor = {};
@@ -109,7 +112,7 @@ async function botRun(arg) {
         const k = f.kind + N.foes.indexOf(f); if (fd < bot.avoid) { seenAt[k] = seenAt[k] === undefined ? t : seenAt[k]; } else delete seenAt[k];
         if (bot.avoid > 0 && fd < bot.avoid && t - seenAt[k] >= bot.late) { const w = (bot.avoid - fd) / bot.avoid * 1.6; vx += fx / fd * w; vz += fz / fd * w; }
         // slap one standing in the way to the door (ahead of him, within reach)
-        if (bot.slap > 0 && fd < bot.slap && ((f.x - M.x) * dx + (f.z - M.z) * dz) / (fd * d) > 0.5 && M.cd <= 0 && t - slapAt >= 1 && M.laughs > N1.slap.cost + 1) { const l0 = M.laughs; slapAt = t; N.gag('slap'); if (M.laughs < l0) { slaps++; spent.gags += l0 - M.laughs; } }
+        if (bot.slap > 0 && fd < bot.slap && ((f.x - M.x) * dx + (f.z - M.z) * dz) / (fd * d) > 0.5 && M.cd <= 0 && t - slapAt >= 1 && M.laughs > N1.slap.cost + 1) { const l0 = M.laughs; slapAt = t; N.gag('slap'); if (M.laughs < l0) { slaps++; spent.gags += l0 - M.laughs; const q = room(); q.slaps++; q.gags += l0 - M.laughs; q.slapped[f.kind] = (q.slapped[f.kind] || 0) + 1; } }
         // drop (dodge) when a figure near him shows its tell, after the bot's reaction time
         if (f.tell >= 0) { tellAt[k] = tellAt[k] === undefined ? t : tellAt[k]; lastTell[f.kind] = { start: tellAt[k], end: t }; } else delete tellAt[k];
         if (bot.dodge > 0 && f.tell >= 0 && fd < bot.dodge && t - tellAt[k] >= bot.late && !M.fall && M.laughs > N1.fall.cost + 1 && dropFor[k] !== tellAt[k]) { dodgeNow = true; dropFor[k] = tellAt[k]; }
@@ -118,24 +121,25 @@ async function botRun(arg) {
       }
       // no headway for 1.2 s (a figure in the way): step round it to one side for 1 s, as a player would
       if (Math.hypot(M.x - px, M.z - pz) > 0.5) { px = M.x; pz = M.z; stuckT = 0; } else stuckT += dt;
-      if (stuckT > 1.2 && sideT <= 0) { sideT = 1.0; side = rnd() < 0.5 ? -1 : 1; stuckT = 0; }
+      if (stuckT > 1.2 && sideT <= 0) { room().side++; sideT = 1.0; side = rnd() < 0.5 ? -1 : 1; stuckT = 0; }
       if (sideT > 0) { sideT -= dt; const ox = vx; vx = -vz * side * 0.9 + vx * 0.3; vz = ox * side * 0.9 + vz * 0.3; }
       const vl = Math.hypot(vx, vz) || 1;
       ix = vx / vl * bot.stick; iy = -vz / vl * bot.stick;
     }
     N.input.tx = ix; N.input.ty = iy;
-    if (dodgeNow) { const l0 = M.laughs; key('keydown'); key('keyup'); if (M.laughs < l0) { drops++; spent.drops += l0 - M.laughs; } }
+    if (dodgeNow) { const l0 = M.laughs; key('keydown'); key('keyup'); if (M.laughs < l0) { drops++; spent.drops += l0 - M.laughs; const q = room(); q.dropN++; q.drops += l0 - M.laughs; } }
     const l1 = M.laughs, toll = !M.cutting && !M.perfMet ? (M.tollRate || 0) * dt : 0;
-    N.stepFrame(dt); t += dt;
+    const q = room();
+    N.stepFrame(dt); t += dt; q.t += dt;
     const lost = l1 - M.laughs;
     if (lost > 0) {
-      const a = Math.min(lost, toll), rest = lost - a; spent.toll += a; spent.rest += rest;
+      const a = Math.min(lost, toll), rest = lost - a; spent.toll += a; spent.rest += rest; q.toll += a; q.rest += rest;
       if (rest > 1e-6) {
         let who = 'none', bd = 1e9;
         for (const f of N.foes) { if (!f.alive) continue; const fd = Math.hypot(f.x - M.x, f.z - M.z); if (fd < bd) { bd = fd; who = f.kind; } }
         const big = rest >= 0.9;
         if (!big && M.gnawLvl === 2) who = 'gnaw';
-        if (big) { let w = -1, wk = who; for (const k in lastTell) { const L = lastTell[k]; if (t - L.end <= 0.35 && (w < 0 || k === who)) { w = +(t - L.start).toFixed(2); wk = k; } } who = wk; hits.push({ kind: who, n: +rest.toFixed(1), warn: w, room: M.space }); }
+        if (big) { let w = -1, wk = who; for (const k in lastTell) { const L = lastTell[k]; if (t - L.end <= 0.35 && (w < 0 || k === who)) { w = +(t - L.start).toFixed(2); wk = k; } } who = wk; hits.push({ kind: who, n: +rest.toFixed(1), warn: w, room: M.space }); q.hits++; }
         cause[who] = (cause[who] || 0) + rest;
       }
     }
@@ -144,7 +148,8 @@ async function botRun(arg) {
   if (!end) end = 'timeout';
   for (const k in spent) spent[k] = +spent[k].toFixed(1);
   for (const k in cause) cause[k] = +cause[k].toFixed(1);
-  return { topped, cost: +(brought + topped - ((NS.mw && NS.mw.laughs) || 0)).toFixed(1), cause, hits, brought, route, doors, end, left: +((NS.mw && NS.mw.laughs) || 0).toFixed(1), t: +t.toFixed(1), slaps, drops, spent, start: hits0 };
+  for (const q of per) if (q) for (const k of ['t', 'toll', 'gags', 'drops', 'rest']) q[k] = +q[k].toFixed(1);
+  return { per: per.filter(Boolean), topped, cost: +(brought + topped - ((NS.mw && NS.mw.laughs) || 0)).toFixed(1), cause, hits, brought, route, doors, end, left: +((NS.mw && NS.mw.laughs) || 0).toFixed(1), t: +t.toFixed(1), slaps, drops, spent, start: hits0 };
 }
 (async () => {
   await new Promise((r) => srv.listen(0, r));
@@ -180,6 +185,7 @@ async function botRun(arg) {
   }
   console.log(`RESULT s58 fair ${pass} of ${all} pass${TUNE ? ' (TUNE=' + TUNE + ')' : ''}`);
   for (const r of rows) console.log(`TABLE night ${r.night} ${r.bot} seed ${r.seed}: brought ${r.brought}, end ${r.end} with ${r.left} at ${r.t}s (${pct(r)}% left), whole cost ${r.cost} (${Math.round(100 * r.cost / r.brought)}% of brought, topped ${r.topped}), rooms passed ${r.doors.length} of ${r.route.length}, slaps ${r.slaps}, drops ${r.drops}, toll ${r.spent.toll}, own ${+(r.spent.gags + r.spent.drops).toFixed(1)}, by cause ${JSON.stringify(r.cause)}, hits ${r.hits.map((h) => `${h.kind}:${h.n}@${h.warn}s`).join(' ') || '-'}, route ${r.route.join('.')}`);
+  for (const r of rows) console.log(`ROOM night ${r.night} ${r.bot} seed ${r.seed} (${r.end}, ${r.left} left): ` + r.per.map((q, i) => `${i + 1} ${q.room} in ${q.in} ${q.t}s toll ${q.toll} slaps ${q.slaps}=${q.gags}${q.slaps ? ' at ' + Object.entries(q.slapped).map(([k, n]) => k + ' ' + n).join(' ') : ''} drops ${q.dropN}=${q.drops} taken ${q.rest} (hits ${q.hits}) sidesteps ${q.side}`).join(' | '));
   for (const f of fair) console.log(`FAIR night ${f.night} ${f.bot}: out ${f.out} of ${f.of}, left % ${f.left.join(' ')} (median ${f.med}), hits ${f.hits}, under 0.4 s warning ${f.fast}`);
   await b.close(); srv.close(); process.exit(pass === all ? 0 : 1);
 })();
