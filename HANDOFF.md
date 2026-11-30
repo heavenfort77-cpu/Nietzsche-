@@ -501,6 +501,10 @@ New session after 3 batch commits, after any context summary, or when the owner 
 
 ## Next step
 
+Session 60, after the checks commit bd73c42 (30 Nov):
+- Read manual full run 184 (id 46353723937, bd73c42): the first whole-suite run on batch 1 with F71 and F72 in; `gpu` lines listed beside runs 181 and 183 (owner: judged as now); the interleave reader for walk shots is proven or not by its two `every round ran in the scene` lines.
+- Then, the owner's order of 10:59: motion gates (foot slide from the sole, joint limits, clip blend; weight shift reports only), plate sizes, the theatre probe, the panel batch, the two cold plays. Also open: `probe_s43_theme.cjs` (see Now).
+
 Session 60, after batch 1 (30 Nov):
 - Read manual full run 183 (id 46344011649, 2b6483e: batch 1, the new `fuzz` job's first run inside the workflow, the s48 b2 check, the gpu interleave on the two 1080p walk shots) with `tools/status.sh`; count FAIL lines per job. Batch 1 is not proven until this run is read.
 - Older open items still not started (owner 30 Nov 10:30: do them when no job waits): spotlight sweep hold beats (H12), motion gates (requirement 3), plates 1600x900 to tiers.
