@@ -327,14 +327,15 @@ async function suite(b, mut, only) {
     const q = await pg.textContent('#card_nietzsche .quote').catch(() => '');
     await press(pg, '#toLight');
     await pg.waitForSelector('#endQuit', { timeout: 180000 });
-    return { q, crowd: await pg.evaluate(() => ({ n: window.__night.endObj.crowd.count, want: window.__night.N1.endAudience, paint: window.__night.chars.clown.face.material.uniforms.uPaintAmt.value })) };
+    // session 59: the quit ending keeps the warm beam over him (additive, last), whatever N1.trueBeamBack does in the true ending
+    return { q, crowd: await pg.evaluate(() => ({ n: window.__night.endObj.crowd.count, want: window.__night.N1.endAudience, paint: window.__night.chars.clown.face.material.uniforms.uPaintAmt.value, beamOrder: window.__night.endObj.cone.renderOrder, beamTr: window.__night.endObj.cone.material.transparent })) };
   };
   await check('ending: quit: the line, his warm light with the paint off, the audience one by one, two buttons; he bows, says "I quit", walks out; only the restart button', async () => {
     const pg = await perfFight('n=7&m=2&s=0&b=&t=&lo=0');
     const c = await toChoice(pg);
     await pg.screenshot({ path: `${OUT}/ending_choice.png` });
     // session 43: changed on purpose in session 37 (owner "yes" to C1 of PANEL-theme-nihilism-24nov, N1.endPaintStays): the paint stays on in the warm light, only "I quit" takes it off
-    if (!c.q || c.crowd.n !== c.crowd.want || !(c.crowd.paint > 0)) throw new Error(JSON.stringify(c));
+    if (!c.q || c.crowd.n !== c.crowd.want || !(c.crowd.paint > 0) || c.crowd.beamOrder !== 0 || c.crowd.beamTr !== true) throw new Error(JSON.stringify(c));
     await press(pg, '#endQuit');
     await pg.waitForFunction(() => document.getElementById('prompt') && /I quit/.test(document.getElementById('prompt').textContent), null, { timeout: 60000 });
     await pg.waitForSelector('#again1', { timeout: 180000 });

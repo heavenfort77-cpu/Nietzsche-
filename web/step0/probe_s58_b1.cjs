@@ -9,13 +9,16 @@
 // A2 (run 174: glTF Transform's dedup had merged the emission-only materials) each figure's meshes have distinct ramps;
 // E  on desk every figure's middle inside the frame; on the phones the count in frame is printed (INFO, the camera is the owner's call).
 // Pictures (base64 jpeg between BEGIN FILE and END FILE) at the thanks on each screen. MUT=cards sets trueGlbOn false (A must fail);
-// MUT=norim turns the rim off (A must fail); MUT=beamback is pictures only. Ends with RESULT s58 b1 n of m pass.
+// MUT=norim turns the rim off (A must fail); MUT=beamback is pictures only (session 58's option); F (session 59) the beam drawn behind
+// them at the thanks, MUT=beamfront serves trueBeamBack false (F must fail). Ends with RESULT s58 b1 n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs');
 const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
 const ROOT = __dirname, PAGE = 'night1.html';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm', '.ktx2': 'image/ktx2' };
 const MUTS = {
   cards: [['  trueGlbOn: true,', '  trueGlbOn: false,']],
+  // session 59: the beam over them again (F must fail)
+  beamfront: [['  trueBeamBack: true,', '  trueBeamBack: false,']],
   norim: [['uRimOn: { value: rim ? 1 : 0 }', 'uRimOn: { value: 0 }']],
   // pictures only (an option for the owner, not a gate): the beam drawn first, behind the figures and the clown
   beamback: [['endObj.cone.position.y = 4.5;', 'endObj.cone.position.y = 4.5; endObj.cone.renderOrder = -1; cone.transparent = false;']],
@@ -59,7 +62,7 @@ const sample = () => {
     let tris = 0;
     const figInfo = figs.map((F) => { let t = 0; for (const m of F.meshes || []) t += m.geometry.index.count / 3; tris += t; const b = box(F.m), mid = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, (b.lo[2] + b.hi[2]) / 2], n = ndc(mid); return { vis: F.m.visible, low: +b.lo[1].toFixed(3), ratio: +((b.hi[1] - b.lo[1]) / cH).toFixed(3), tris: t, inFrame: Math.abs(n[0]) <= 1 && Math.abs(n[1]) <= 1, ndc: n.map((v) => +v.toFixed(2)) }; });
     const u = (figs[0] && figs[0].meshes && figs[0].meshes[0].material.uniforms) || {};
-    window.__s58 = { tone: { gloom: u.uGloomAmt ? u.uGloomAmt.value : -1, grade: u.uGradeAmt ? u.uGradeAmt.value : -1, paper: u.uPaper ? u.uPaper.value : -1 }, calls: R.info.render.calls, triangles: R.info.render.triangles, figTris: tris, figs: figInfo };
+    window.__s58 = { tone: { gloom: u.uGloomAmt ? u.uGloomAmt.value : -1, grade: u.uGradeAmt ? u.uGradeAmt.value : -1, paper: u.uPaper ? u.uPaper.value : -1 }, calls: R.info.render.calls, triangles: R.info.render.triangles, figTris: tris, figs: figInfo, beam: { order: O.cone.renderOrder, transparent: O.cone.material.transparent, want: !!N.N1.trueBeamBack } };
   }
   s.thanks = window.__s58 || null;
   return s;
@@ -106,6 +109,8 @@ async function open(b, hash, vp) {
       report(th.figs.every((f) => f.vis && Math.abs(f.low) <= 0.02 && f.ratio >= 0.85 && f.ratio <= 1.2), `${tag}: all five in the light, feet on the floor, heights over the clown's inside 0.85..1.2`, th.figs.map((f) => [f.low, f.ratio]));
       report(th.calls > 0 && th.calls < 150 && th.triangles < 500000 && th.triangles >= th.figTris, `${tag}: at the thanks draw calls under 150, triangles under 500,000 and at least the figures' own`, { calls: th.calls, triangles: th.triangles, figures: th.figTris });
       report(th.tone.gloom === 0 && th.tone.grade === 0 && th.tone.paper === 0, `${tag}: the figures in their own ramp colours (gloom, grade and paper 0 at the thanks)`, th.tone);
+      // session 59 (owner 30 Nov, "B: beam behind"): F the warm beam drawn first, behind everyone (opaque list, renderOrder -1)
+      report(th.beam.want && th.beam.order === -1 && th.beam.transparent === false, `${tag}: F at the thanks the warm beam is drawn first, behind the five and him`, th.beam);
       const inF = th.figs.filter((f) => f.inFrame).length;
       if (tag === 'desk') report(inF === 5, 'desk: every figure in the frame at the thanks', th.figs.map((f) => f.ndc));
       else console.log(`INFO ${tag}: ${inF} of 5 figures in the frame at the thanks | ${JSON.stringify(th.figs.map((f) => f.ndc))}`);
