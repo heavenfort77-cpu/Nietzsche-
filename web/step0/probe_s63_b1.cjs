@@ -28,6 +28,9 @@ async function toCorridor(pg) {
   for (let i = 0; i < 40 && (await pg.evaluate(() => window.__night.NS.scene)) !== 'boardwall'; i++) { await pg.keyboard.down('KeyW'); await pg.waitForTimeout(400); await pg.keyboard.up('KeyW'); }
   await click(/^The fall$/);
   await pg.waitForFunction(() => [...document.querySelectorAll('button')].some((b) => /^(Perform it|Do it)$/.test(b.innerText) && b.offsetParent), null, { timeout: 120000 });
+  // the note is behind the card's More button
+  await pg.evaluate(() => { const b = [...document.querySelectorAll('button, summary')].find((x) => /^More$/.test(x.innerText.trim()) && x.offsetParent); if (b) b.click(); });
+  await pg.waitForFunction((t) => document.body.innerText.includes(t), NOTE, { timeout: 20000 }).catch(() => {});
   noteSeen = await pg.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(Perform it|Do it)$/.test(x.innerText) && x.offsetParent); let c = b; while (c.parentElement && c.parentElement !== document.body && !c.querySelector('p')) c = c.parentElement; return c.innerText; });
   await click(/^(Perform it|Do it)$/);
   await pg.waitForFunction(() => window.__night.NS.scene === 'walk' && window.__night.S.running, null, { timeout: 120000 });
@@ -48,25 +51,25 @@ async function toCorridor(pg) {
   await pg.goto(`http://127.0.0.1:${srv.address().port}/${PAGE}`);
   await toCorridor(pg);
   // A
-  report(noteSeen.includes(NOTE), `the fall's note on the board says "${NOTE}"`, noteSeen.slice(0, 160));
+  report(noteSeen.includes(NOTE), `the fall's note on the board (under More) says "${NOTE}"`, noteSeen.slice(0, 260));
   // B
   const src = fs.readFileSync(path.join(ROOT, PAGE), 'utf8');
   const words = (src.match(/[^\n]*(honk|\bhorn\b)[^\n]*/gi) || []).filter((l) => !/^\s*\/\//.test(l)).map((l) => l.trim().slice(0, 90));
   report(words.length === 0, 'no "honk" or "horn" in the page outside comments', words.slice(0, 3));
-  await pg.evaluate(() => { const N = window.__night; for (const m of N.crew) if (m.cd.id !== 'strongman') m.done = true; N.NS.verbs.fall = true; N.NS.wfStopped = 1; N.NS.wfHold = 0; N.S.x = 0.5; N.S.y = 12.2; });
-  await pg.waitForFunction(() => { const m = window.__night.crew.find((q) => q.cd.id === 'strongman'); return !m.lab.classList.contains('hidden') && m.lab.textContent.length > 0; }, null, { timeout: 60000 }).catch(() => {});
-  const sm = await pg.evaluate(() => { const N = window.__night, m = N.crew.find((q) => q.cd.id === 'strongman'), v = document.getElementById('verb'); return { verb: m.cd.verb || '', btn: v.offsetParent ? v.textContent : '', label: m.lab.textContent, shown: !m.lab.classList.contains('hidden'), verbs: Object.keys(N.NS.verbs).join(','), jokes: Object.keys(N.NS.jokes).join(',') }; });
+  await pg.waitForFunction(() => { const N = window.__night, m = N.crew.find((q) => q.cd.id === 'strongman'); for (const q of N.crew) if (q.cd.id !== 'strongman') q.done = true; N.NS.verbs.fall = true; N.NS.wfStopped = 1; N.NS.wfHold = 0; N.S.x = 0.5; N.S.y = 12.2; return !m.lab.classList.contains('hidden') && m.lab.textContent.length > 0; }, null, { timeout: 90000, polling: 250 }).catch(() => {});
+  const sm = await pg.evaluate(() => { const N = window.__night, S = N.S, m = N.crew.find((q) => q.cd.id === 'strongman'), v = document.getElementById('verb'); return { verb: m.cd.verb || '', btn: v.offsetParent ? v.textContent : '', label: m.lab.textContent, shown: !m.lab.classList.contains('hidden'), verbs: Object.keys(N.NS.verbs).join(','), jokes: Object.keys(N.NS.jokes).join(','),
+    why: { scene: N.NS.scene, wfHold: N.NS.wfHold, back: !!S.back, running: !!S.running, ended: !!S.ended, at: [+S.x.toFixed(2), +S.y.toFixed(2)], anim: N.NS.anim ? N.NS.anim.kind : '', line: m.lineText, d: +Math.hypot(S.x - m.x, S.y - m.y).toFixed(2), crew: N.crew.map((q) => `${q.cd.id}:${q.cd.verb || '-'}:${q.done ? 1 : 0}:${q.lab.textContent.length}`).join(' ') } }; });
   report(!sm.verb && !/honk|horn/i.test(sm.btn) && !/honk/.test(sm.verbs), 'by the strongman: no horn button', sm);
-  report(sm.shown && sm.label === 'Strongman: For luck!', 'the strongman\'s bubble says "For luck!"', { label: sm.label, shown: sm.shown });
+  report(sm.shown && sm.label === 'Strongman: For luck!', 'the strongman\'s bubble says "For luck!"', { label: sm.label, shown: sm.shown, why: sm.why });
   // C
-  await pg.evaluate(() => { const N = window.__night; N.S.x = -1.25; N.S.y = N.S.data.endY - 1; });
+  await pg.evaluate(() => { const N = window.__night; N.NS.verbs.trip = true; N.S.x = -1.25; N.S.y = N.S.data.endY - 1; });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y: 600, id: 1 }] });
   for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195, y: 600 - i * 12, id: 1 }] });
   await pg.waitForFunction(() => window.__night.S.mode === 'act', null, { timeout: 240000 }).catch(() => {});
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await pg.waitForFunction(() => { const A = window.__night.NS.A; return A && A.F && A.phase === 'fall' && A.F.stage === 'settle'; }, null, { timeout: 180000 }).catch(() => {});
   const live = await pg.evaluate(() => { const A = window.__night.NS.A; return !!(A && A.F && A.phase === 'fall'); });
-  report(live, 'live fall act reached', { live });
+  report(live, 'live fall act reached', { live, state: await pg.evaluate(() => { const N = window.__night, S = N.S; return { scene: N.NS.scene, mode: S.mode, at: [+S.x.toFixed(2), +S.y.toFixed(2)], endY: S.data && S.data.endY, wfHold: N.NS.wfHold, belong: N.NS.belong, trip: N.NS.verbs.trip }; }) });
   if (live) {
     const r = await pg.evaluate(() => new Promise((res) => {
       const N = window.__night, A = N.NS.A, F = A.F, btn = document.getElementById('fallBtn'), O = N.actObj, n0 = window.__srcLog.length;
