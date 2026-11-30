@@ -120,8 +120,10 @@ const shot = async (pg, name) => { shots.push([name, (await pg.screenshot({ type
           const N = window.__night, M = N.NS.mw, f = N.foes.find((q) => q.kind === 'neighbour'), out = { min: 0, ring: false };
           if (!f.arm) return { none: true };
           let hammer = 0; f.arm.traverse((o) => { if (o.isMesh && o.material.name === 'SILVER') hammer++; }); out.hammer = hammer;
+          // run 192: the tell's last step raises the arm to -2.7 and turns the phase to the swing in the same step, so the tell phase is read on
+          // every step the arm is up, not only at its lowest
           f.ph = 0; f.phT = 0;
-          for (let i = 0; i < 120; i++) { M.x = f.x + 0.9; M.z = f.z + 0.4; N.stepFrame(1 / 60); if (f.arm.rotation.x < out.min) { out.min = +f.arm.rotation.x.toFixed(2); out.ring = f.ph === 1; } }
+          for (let i = 0; i < 120; i++) { M.x = f.x + 0.9; M.z = f.z + 0.4; N.stepFrame(1 / 60); if (f.arm.rotation.x < out.min) out.min = +f.arm.rotation.x.toFixed(2); if (f.ph === 1 && f.arm.rotation.x < -1) out.ring = true; }
           return out;
         });
         report(!a.none && a.min < -1 && a.ring && a.hammer >= 1, `${tag} house: E the hammer arm rises on its tell, in its tell phase, and carries the hammer`, a);
