@@ -4,7 +4,7 @@
 //        Space jump (the drop), mouse left the attack (slap), mouse right the other hand (pie), 1-5 hotkeys (the acts).
 // title  Enter starts.  paint: a key paints, Enter goes on.  board: 1 opens the first act's note, Esc goes back, 2 opens the second, Enter performs.
 // mw     W A S D and the four arrows move him (W against S, A against D, each arrow as its letter); J and the left mouse button slap; K and the
-//        right mouse button throw a pie; Space drops; ShiftLeft and ShiftRight dash (once bought); Esc pauses and Esc resumes.
+//        right mouse button throw a pie (the curtain opened first); Space drops; ShiftLeft and ShiftRight dash (once bought); Esc pauses and Esc resumes.
 // Ends with RESULT s62 keys n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs');
 const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
@@ -54,8 +54,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const until = (s) => pg.waitForFunction((x) => window.__night.NS.scene === x, s, { timeout: 60000 }).then(() => true, () => false);
     await pg.keyboard.press('Digit1'); const a1 = (await until('note')) && await sc();
     await pg.keyboard.press('Escape'); const back = await until('boardwall');
-    await pg.keyboard.press('Digit2'); const a2 = (await until('note')) && await sc();
-    report(a1 && a2 && a1.note === a1.acts[0] && a2.note === a2.acts[1], 'board: 1 opens the first act, 2 the second', { a1, a2 });
+    // night 1's board holds one act (probe run 239: acts ["fall"]); 2 is pressed only when a second act is there
+    let a2 = null; if (a1 && a1.acts.length > 1) { await pg.keyboard.press('Digit2'); a2 = (await until('note')) && await sc(); } else { await pg.keyboard.press('Digit1'); await until('note'); }
+    report(a1 && a1.note === a1.acts[0] && (a1.acts.length < 2 || (a2 && a2.note === a2.acts[1])), 'board: 1 opens the first act (2 the second, when the board has one)', { a1, a2 });
     report(back, 'note: Esc goes back to the board', {});
     await pg.keyboard.press('Enter');
     const gone = await pg.waitForFunction(() => window.__night.NS.scene !== 'note', null, { timeout: 60000 }).then(() => true, () => false);
@@ -65,6 +66,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // the Mirror World
   try {
     const pg = await open();
+    // the curtain is opened first (probe run 239: with it still closed the two mouse clicks never reached the picture)
+    await sleep(3400); await pg.keyboard.press('Enter');
+    await pg.waitForFunction(() => window.__night.NS.scene !== 'title' && window.__night.NS.scene !== 'logo', null, W); await sleep(2500);
     await pg.evaluate(() => {
       const N = window.__night, NS = N.NS;
       NS.act = 'fall'; NS.actInfo = { scene: 'results', perfects: 2, goods: 1, misses: 0, actLaughs: 200, mask: 1 };
