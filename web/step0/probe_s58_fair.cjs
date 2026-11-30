@@ -67,7 +67,18 @@ const report = (ok, name, info) => { all++; if (ok) pass++; console.log(`${ok ? 
 const ROOMS = ['photo', 'void', 'parade', 'tilt', 'house', 'theatre'], ACTS = ['fall', 'sweep', 'scale', 'drill', 'trade', 'trade', 'trade'], TRIED = ['sweep', 'scale', 'drill', 'trade'];
 const WANT = (process.env.NIGHTS || '1,2,3,4,5,6,7').split(',').map(Number);
 const NIGHTS = WANT.map((n) => ({ n, act: ACTS[n - 1], hash: n === 1 ? '' : `#n=${n}&m=2&s=0&b=&t=${TRIED.slice(0, Math.min(n - 1, 4)).join('.')}&lo=0&sp=${ROOMS.slice(0, n - 1).join('.')}` }));
-const BOTS = {
+// session 62 (panel design/PANEL-s61-no-laughs-mirror-30nov.md, the seats' conditions on "empty hands"): EMPTY=1 runs four bots instead of three:
+// mid (lands the act, as above), empty and emptyG (enter with 0 Laughs; the average and the skilled bot's steering), throw (every beat of the act
+// missed: he brings only the trip's Laughs). With GATE=1 it reports: on night 1 an empty-handed bot reaches the door on some seeds but not all;
+// over the nights run, the bot that throws the act gets out (with Laughs, or with empty hands) less often than the one that lands it.
+// A run that ends at the door with empty hands ends 'bare' (out, no paint off); the TABLE line gives the figure whose touch ended a lost night.
+const EMPTY = process.env.EMPTY === '1';
+const BOTS = EMPTY ? {
+  mid: { shake: 1.0, stick: 0.8, avoid: 1.2, late: 0.4, wander: 25, slap: 0.9, dodge: 1.8, grades: ['perfect', 'good', 'good'] },
+  empty: { shake: 1.0, stick: 0.8, avoid: 1.2, late: 0.4, wander: 25, slap: 0.9, dodge: 1.8, grades: ['miss', 'miss', 'miss'], bring: 0 },
+  emptyG: { shake: 0.3, stick: 1.0, avoid: 2.0, late: 0.15, wander: 0, slap: 1.1, dodge: 1.8, grades: ['miss', 'miss', 'miss'], bring: 0 },
+  throw: { shake: 1.0, stick: 0.8, avoid: 1.2, late: 0.4, wander: 25, slap: 0.9, dodge: 1.8, grades: ['miss', 'miss', 'miss'] },
+} : {
   good: { shake: 0.3, stick: 1.0, avoid: 2.0, late: 0.15, wander: 0, slap: 1.1, dodge: 1.8, grades: ['perfect', 'perfect', 'perfect'] },
   mid: { shake: 1.0, stick: 0.8, avoid: 1.2, late: 0.4, wander: 25, slap: 0.9, dodge: 1.8, grades: ['perfect', 'good', 'good'] },
   poor: { shake: 2.5, stick: 0.6, avoid: 0, late: 0.7, wander: 50, slap: 0, dodge: 1.2, grades: ['good', 'good', 'miss'] },
@@ -90,7 +101,7 @@ async function botRun(arg) {
   Math.random = rnd;
   NS.act = act;
   const g = { perfect: 0, good: 0, miss: 0 }; for (const k of bot.grades) g[k]++;
-  const actLaughs = N.fallPay('perfect') * g.perfect + N.fallPay('good') * g.good, brought = actLaughs + N1.hurtTrip;
+  const actLaughs = N.fallPay('perfect') * g.perfect + N.fallPay('good') * g.good, brought = bot.bring !== undefined ? bot.bring : actLaughs + N1.hurtTrip;
   NS.actInfo = { scene: 'results', perfects: g.perfect, goods: g.good, misses: g.miss, actLaughs, mask: 1 };
   NS.hurt = { falls: 0, total: 0, rows: [], best: '', bestN: 0 }; NS.routeOrder = null; NS.laughs = brought; NS.mwPaged = 2;
   N.enterMW();
@@ -222,7 +233,7 @@ async function botRun(arg) {
   for (const k in spent) spent[k] = +spent[k].toFixed(1);
   for (const k in cause) cause[k] = +cause[k].toFixed(1);
   for (const q of per) if (q) for (const k of ['t', 'toll', 'gags', 'drops', 'rest']) q[k] = +q[k].toFixed(1);
-  return { per: per.filter(Boolean), topped, cost: +(brought + topped - ((NS.mw && NS.mw.laughs) || 0)).toFixed(1), cause, hits, brought, route, doors, end, left: +((NS.mw && NS.mw.laughs) || 0).toFixed(1), t: +t.toFixed(1), slaps, drops, spent, start: hits0 };
+  return { by: (NS.mw && NS.mw.by) || '', per: per.filter(Boolean), topped, cost: +(brought + topped - ((NS.mw && NS.mw.laughs) || 0)).toFixed(1), cause, hits, brought, route, doors, end, left: +((NS.mw && NS.mw.laughs) || 0).toFixed(1), t: +t.toFixed(1), slaps, drops, spent, start: hits0 };
 }
 (async () => {
   await new Promise((r) => srv.listen(0, r));
@@ -246,24 +257,32 @@ async function botRun(arg) {
   }
   report(!errsAll.length, 'no page errors', errsAll.slice(0, 3));
   const pct = (r) => (r.end === 'lost' || !r.brought ? 0 : Math.round(100 * r.left / r.brought)), okEnd = (r) => r.end === 'out' || r.end === 'performer';
+  const outAny = (r) => okEnd(r) || r.end === 'bare';
   const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[(s.length - 1) >> 1] : 0; };
   const fair = [];
   for (const nt of NIGHTS) for (const name of Object.keys(BOTS)) {
     const rs = rows.filter((r) => r.night === nt.n && r.bot === name); if (!rs.length) continue;
     const hits = rs.flatMap((r) => r.hits), fast = hits.filter((h) => h.warn < 0.4).length;
-    fair.push({ night: nt.n, bot: name, out: rs.filter(okEnd).length, of: rs.length, left: rs.map(pct), med: med(rs.map(pct)), hits: hits.length, fast });
+    fair.push({ night: nt.n, bot: name, out: rs.filter(okEnd).length, bare: rs.filter((r) => r.end === 'bare').length, of: rs.length, left: rs.map(pct), med: med(rs.map(pct)), hits: hits.length, fast });
   }
-  if (GATE) for (const nt of NIGHTS) {
+  if (GATE && EMPTY) {
+    const e1 = rows.filter((r) => r.night === 1 && (r.bot === 'empty' || r.bot === 'emptyG'));
+    if (e1.length) report(e1.some(outAny) && !e1.every(outAny), 'night 1: with empty hands the door is reached on some seeds, not on all', { out: e1.filter(outAny).length, of: e1.length });
+    const th = rows.filter((r) => r.bot === 'throw'), md = rows.filter((r) => r.bot === 'mid');
+    report(th.filter(outAny).length < md.filter(outAny).length, 'the bot that throws the act gets out less often than the one that lands it (the nights run, summed)', { throwOut: th.filter(outAny).length, landOut: md.filter(outAny).length, of: md.length,
+      perNight: NIGHTS.map((nt) => `${nt.n}: ${th.filter((r) => r.night === nt.n && outAny(r)).length} v ${md.filter((r) => r.night === nt.n && outAny(r)).length}`) });
+  }
+  if (GATE && !EMPTY) for (const nt of NIGHTS) {
     const g = fair.find((f) => f.night === nt.n && f.bot === 'good');
     report(!!g && g.out >= g.of - 1 && g.med >= LEFT_MIN && g.med <= LEFT_MAX, `night ${nt.n}: the good player gets out on all seeds but one at most, with ${LEFT_MIN}-${LEFT_MAX}% of his Laughs left (median)`, g);
     const m = fair.find((f) => f.night === nt.n && f.bot === 'mid');
     if (nt.n >= MID_FROM) report(!!m && m.out * 4 >= MID_OUT * m.of, `night ${nt.n}: the average player gets out on at least ${MID_OUT} of 4 seeds`, m);
   }
-  console.log(`RESULT s58 fair ${pass} of ${all} pass${TUNE ? ' (TUNE=' + TUNE + ')' : ''}${TOLL ? ' TOLL=' + TOLL : ''}${HIT ? ' HIT=' + HIT : ''}`);
+  console.log(`RESULT s58 fair${EMPTY ? ' empty' : ''} ${pass} of ${all} pass${TUNE ? ' (TUNE=' + TUNE + ')' : ''}${TOLL ? ' TOLL=' + TOLL : ''}${HIT ? ' HIT=' + HIT : ''}`);
   console.log('SUMMARY good kept % ' + NIGHTS.map((nt) => { const g = fair.find((f) => f.night === nt.n && f.bot === 'good'); return g ? `${g.med}(${g.out}/${g.of})` : '-'; }).join(' ') + ' | mid out ' + NIGHTS.map((nt) => { const g = fair.find((f) => f.night === nt.n && f.bot === 'mid'); return g ? `${g.out}/${g.of}` : '-'; }).join(' ') + ' | poor out ' + NIGHTS.map((nt) => { const g = fair.find((f) => f.night === nt.n && f.bot === 'poor'); return g ? `${g.out}/${g.of}` : '-'; }).join(' '));
-  for (const r of rows) console.log(`TABLE night ${r.night} ${r.bot} seed ${r.seed}: brought ${r.brought}, end ${r.end} with ${r.left} at ${r.t}s (${pct(r)}% left), whole cost ${r.cost} (${Math.round(100 * r.cost / r.brought)}% of brought, topped ${r.topped}), rooms passed ${r.doors.length} of ${r.route.length}, slaps ${r.slaps}, drops ${r.drops}, toll ${r.spent.toll}, own ${+(r.spent.gags + r.spent.drops).toFixed(1)}, by cause ${JSON.stringify(r.cause)}, hits ${r.hits.map((h) => `${h.kind}:${h.n}@${h.warn}s`).join(' ') || '-'}, route ${r.route.join('.')}`);
+  for (const r of rows) console.log(`TABLE night ${r.night} ${r.bot} seed ${r.seed}: brought ${r.brought}, end ${r.end}${r.by ? ' by ' + r.by : ''} with ${r.left} at ${r.t}s (${pct(r)}% left), whole cost ${r.cost} (${r.brought ? Math.round(100 * r.cost / r.brought) : 0}% of brought, topped ${r.topped}), rooms passed ${r.doors.length} of ${r.route.length}, slaps ${r.slaps}, drops ${r.drops}, toll ${r.spent.toll}, own ${+(r.spent.gags + r.spent.drops).toFixed(1)}, by cause ${JSON.stringify(r.cause)}, hits ${r.hits.map((h) => `${h.kind}:${h.n}@${h.warn}s`).join(' ') || '-'}, route ${r.route.join('.')}`);
   for (const r of rows) console.log(`ROOM night ${r.night} ${r.bot} seed ${r.seed} (${r.end}, ${r.left} left): ` + r.per.map((q, i) => `${i + 1} ${q.room} in ${q.in} ${q.t}s toll ${q.toll} slaps ${q.slaps}=${q.gags}${q.slaps ? ' at ' + Object.entries(q.slapped).map(([k, n]) => k + ' ' + n).join(' ') : ''} drops ${q.dropN}=${q.drops} taken ${q.rest} (hits ${q.hits}) sidesteps ${q.side}`).join(' | '));
   for (const r of rows) for (const q of r.per) if (q.trace) console.log(`TRACE night ${r.night} ${r.bot} seed ${r.seed} (${r.end}) ${q.room}: ` + q.trace.map((x) => `${x.t}s me ${x.me} to door ${x.toDoor} L${x.laughs} [${x.foes.join('; ')}]`).join(' | '));
-  for (const f of fair) console.log(`FAIR night ${f.night} ${f.bot}: out ${f.out} of ${f.of}, left % ${f.left.join(' ')} (median ${f.med}), hits ${f.hits}, under 0.4 s warning ${f.fast}`);
+  for (const f of fair) console.log(`FAIR night ${f.night} ${f.bot}: out ${f.out} of ${f.of}, out with empty hands ${f.bare}, left % ${f.left.join(' ')} (median ${f.med}), hits ${f.hits}, under 0.4 s warning ${f.fast}`);
   await b.close(); srv.close(); process.exit(pass === all ? 0 : 1);
 })();
