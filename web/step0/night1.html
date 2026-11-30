@@ -1102,7 +1102,7 @@ const N1 = Object.freeze({
   mwPages: true,
   mwPageList: [
     ['The Mirror World', ['This is inside his head.', 'Here, his fears come to life.']],
-    ['Laughs = your life', ['The crowd gave you Laughs.', 'Every trick you do costs Laughs.', 'Every hit you take costs Laughs.', 'No Laughs left? You wake up at the mirror.']],
+    ['Laughs = your life', ['The crowd gave you Laughs.', 'Every trick you do costs Laughs.', 'Every hit you take costs Laughs.', 'No Laughs left? The Mirror has nothing to drink. Run with empty hands. One touch ends the night.']],
     ['Mask = paint on your real face', ['A good act puts more paint on.', 'The paint does not come off by itself.', 'More paint = a harder Mirror World.', 'The clown is covering up the real you.']],
     ['Who is chasing you', ['The Whisper: what people say about you.', 'The Stare: eyes that never stop looking.', 'The Shame: your mistakes, hanging on to you.', 'The Light: you are always being watched.']],
     ['What to do', ['Keep moving. If you stand still, they bite.', 'Use your tricks to knock them down.', 'Find the door and get out.', 'Be quick: every second in here costs Laughs.']],
@@ -1111,6 +1111,30 @@ const N1 = Object.freeze({
   // item 9: what wiping the paint means, on the card at the mirror after the Mirror World (win, then loss)
   winWhy: ['You got out!', 'Now wipe off one line of paint.', 'Less paint = more of the real you.', 'And an easier Mirror World next time.', 'A new act from the mirror earns more Laughs.'],
   loseWhy: ['They got you this time.', 'No paint comes off.', 'You keep half your glass.', 'A new act from the mirror earns more Laughs.'],
+  // owner 30 Nov 17:09 "panel decided then next batch" and 17:26 "pick 1" (the intro line above); panel design/PANEL-s61-no-laughs-mirror-30nov.md,
+  // B + W2 + D2 + N1: empty hands. At 0 Laughs the toll and the gnaw take nothing, every trick is locked, he can still run, and only a
+  // figure's touch ends the night. Switch; false = 0 Laughs ends the night as before session 62
+  bareOn: true,
+  // s a figure's steady drain (the beam, the whisper, the cling) must stay on him with empty hands before it counts as a touch (its tell; a blow
+  // lands after its own tell and counts at once)
+  bareTouchSecs: 0.4,
+  // s without that drain after which the count starts again (more than one clamped frame, 0.05 s)
+  bareTouchGap: 0.1,
+  // m: with empty hands a figure's blow or drain is a touch only when the figure itself stands this near him (his own slap's reach); a gaze or a
+  // beam from across the room finds nothing to take. Session 62, probe run 229: with every blow counted from any distance the empty-handed bots
+  // got out 0 of 112 times and all 16 night-1 runs ended on the Stare's gaze (range 10 m, avoided only by the drop, which D2 locks); the seats'
+  // condition is an escape that is rare but above 0. 99 = any blow from any distance
+  bareReach: 1.6,
+  // the HUD's words and the pads' word while his hands are empty, and the tip shown once when they go empty
+  bareHud: 'Empty hands: tricks locked', bareLock: 'LOCKED', bareTip: 'No Laughs. You can only run. One touch ends the night.',
+  // the first trick's tip, shown once
+  costTip: 'Every gag spends Laughs. With no Laughs you can only run.',
+  // N1: the loss card's first line names the figure whose touch ended the night ({who} from mwNames); loseWhy's first line when none did
+  loseBy: '{who} got you this time.',
+  mwNames: { light: 'The Light', whisper: 'The Whisper', stare: 'The Stare', shame: 'The Shame', sergeant: 'The Sergeant', weigher: 'The Weigher', neighbour: 'The Neighbour', double: 'The Double', performer: 'The Performer' },
+  // W2: the card at the mirror after the door with empty hands (he is out, no paint comes off, the glass is kept whole), and the shop card's line
+  bareWhy: ['You got out with nothing.', 'The paint stays.', 'A new act from the mirror earns more Laughs.'],
+  bareKept: 'He got out with empty hands. His glass: ',
   // owner 29 Nov, session 57 (panel design/PANEL-ending-29nov.md, his pick B): the lost last night loops with no cap, named on the end card
   // with the count of his falls there (the run's f); switch; false = the end card as before
   loopOn: true,
@@ -2773,7 +2797,7 @@ const NS = {
   // small win: Mask at the start of the night (the wipe never goes below it), the wipe in progress, the end-card line, whether the laugh played
   maskStart: 0, wipe: null, smallDone: '', laughed: false, smallT: 0, smallFor: 0,
   // item 4: continue-only cards seen this night; item 5: the corridor jokes played, the rigger's trip clock (-1 = off), the sniff posture
-  contCount: 0, jokes: { echo: false, rigger: false, sniff: false }, riggerT: -1, sniffMood: { tempo: 1, chest: 0, neck: 0, head: 0 }, keptLine: '',
+  contCount: 0, jokes: { echo: false, rigger: false, sniff: false }, riggerT: -1, sniffMood: { tempo: 1, chest: 0, neck: 0, head: 0 }, keptLine: '', by: '',
   // the act at the zoom-out: routine state, game-time rate (checks may raise it), seen once (tap skips after), slump for the walk back, dented hat carried, clown height m
   A: null, gpUsed: {}, fallAxes: [], brav: null, actRate: 1, actSeen: false, slump: null, hatDent: false, clownH: 1.79,
   // act by act: the last act whose segment was played between the cue's acts (-1 = none), the cue page waiting between acts, the result line showing
@@ -5822,7 +5846,7 @@ function mwSergeant(M, f, dt, dx, dz, d) {
   if (f.strikeOn && f.beatN >= f.strikeAt) {
     // the thrust: caught on the line costs Laughs (a dodge is safe, as everywhere)
     const t = (M.x - f.x) * f.sx + (M.z - f.z) * f.sz, side = Math.abs((M.x - f.x) * f.sz - (M.z - f.z) * f.sx);
-    if (t > -0.2 && t < c.len && side < c.width / 2) mwHurt(c.strike);
+    if (t > -0.2 && t < c.len && side < c.width / 2) mwHurt(c.strike, false, f);
     f.strikeOn = false; mwScene.remove(pool.stripe); f.pop = 0.22; tone(900, 200, 0.1, 'square', 0.07);
     return;
   }
@@ -5846,7 +5870,7 @@ function mwWeigher(M, f, dt, dx, dz, d) {
     f.phT += dt; const k = Math.min(1, f.phT / c.tell);
     f.lift = 0.5 * k; pool.weighRing.position.set(f.x, 0.03, f.z); pool.weighRing.scale.setScalar(c.crushR * (1.15 - 0.15 * k));
     if (f.phT < c.tell) return;
-    if (d < c.crushR) mwHurt(c.crush + c.crushHeavy * w);
+    if (d < c.crushR) mwHurt(c.crush + c.crushHeavy * w, false, f);
     f.ph = 2; f.phT = c.rest; f.lift = 0; f.pop = 0.25; mwScene.remove(pool.weighRing); tone(140, 50, 0.2, 'sine', 0.12); tone(1900, 1200, 0.05, 'square', 0.03);
     return;
   }
@@ -5861,7 +5885,7 @@ function mwNeighbour(M, f, dt, dx, dz, d) {
   if (f.ph === 1) {
     f.phT += dt; f.arm.rotation.x = -2.7 * Math.min(1, f.phT / c.tell);
     if (f.phT < c.tell) return;
-    if (d < c.swingR) mwHurt(c.strike);
+    if (d < c.swingR) mwHurt(c.strike, false, f);
     f.ph = 2; f.phT = c.rest; f.answer = false; f.pop = 0.22; mwScene.remove(pool.swing);
     tone(200, 70, 0.16, 'square', 0.08); tone(2000, 1300, 0.05, 'square', 0.04);
     return;
@@ -5883,7 +5907,7 @@ function mwDouble(M, f, dt, dx, dz, d) {
   if (M.space === 'theatre') theatreU.uBeat.value += dt / N1.theatreFlats.beat;
   if (f.copyT > 0) {
     f.copyT -= dt;
-    if (f.copyT <= 0) { f.copyT = 0; if (Math.hypot(M.x - f.cpX, M.z - f.cpZ) < c.copyR) mwHurt(c.strike); mwScene.remove(pool.copyRing); f.pop = 0.18; tone(900, 300, 0.07, 'square', 0.08); }
+    if (f.copyT <= 0) { f.copyT = 0; if (Math.hypot(M.x - f.cpX, M.z - f.cpZ) < c.copyR) mwHurt(c.strike, false, f); mwScene.remove(pool.copyRing); f.pop = 0.18; tone(900, 300, 0.07, 'square', 0.08); }
   }
 }
 // ----- session 24 batch 3: the last night (GDD "Final night and the ending") -----
@@ -5946,7 +5970,7 @@ function mwPerformer(M, f, dt, dx, dz, d) {
     f.ansT += dt; pool.ring.position.set(f.x, 0.03, f.z); pool.ring.scale.setScalar(N1.perfAttacks.trade.r);
     if (f.ansT >= N1.perfAttacks.trade.tell) {
       const a = N1.perfAttacks.trade, front = (dx * Math.sin(f.yaw) + dz * Math.cos(f.yaw)) / d;
-      if (d < a.r && front > 0) mwHurt(a.hit, true);
+      if (d < a.r && front > 0) mwHurt(a.hit, true, f);
       f.ansT = -1; mwScene.remove(pool.ring); perfClip(c, true); f.pop = 0.15; tone(900, 300, 0.07, 'square', 0.09);
     }
   }
@@ -5965,7 +5989,7 @@ function mwPerformer(M, f, dt, dx, dz, d) {
     if (f.phT < a.tell) return;
     f.ph = 2; f.phT = 0; perfClip(c, true); f.pop = 0.12;
     mwScene.remove(pool.stripe, pool.weighRing);
-    if (a.kind === 'spot') { if (Math.hypot(M.x - f.tx, M.z - f.tz) < a.r) mwHurt(a.hit, true); tone(160, 60, 0.18, 'sine', 0.12); f.ph = 3; f.phT = 0; }
+    if (a.kind === 'spot') { if (Math.hypot(M.x - f.tx, M.z - f.tz) < a.r) mwHurt(a.hit, true, f); tone(160, 60, 0.18, 'sine', 0.12); f.ph = 3; f.phT = 0; }
     return;
   }
   if (f.ph === 2) {
@@ -5973,7 +5997,7 @@ function mwPerformer(M, f, dt, dx, dz, d) {
     const k = Math.min(1, f.phT / a.moveSecs);
     f.x = f.ox + f.sx * a.move * k; f.z = f.oz + f.sz * a.move * k;
     const t = (M.x - f.ox) * f.sx + (M.z - f.oz) * f.sz, side = Math.abs((M.x - f.ox) * f.sz - (M.z - f.oz) * f.sx);
-    if (!f.hitDone && t > -0.3 && t < Math.max(a.move * k, 0.3) + 0.6 && t < a.len && side < a.width / 2) { f.hitDone = true; mwHurt(a.hit, true); }
+    if (!f.hitDone && t > -0.3 && t < Math.max(a.move * k, 0.3) + 0.6 && t < a.len && side < a.width / 2) { f.hitDone = true; mwHurt(a.hit, true, f); }
     if (k >= 1) { f.ph = 3; f.phT = 0; tone(900, 200, 0.1, 'square', 0.07); }
     return;
   }
@@ -6462,7 +6486,8 @@ function enterMW() {
   NS.mw = { gnawLvl: 0, gnawed: 0, gnawTold: false, spent: 0, spentT: 0, hudSp: 0, costTold: false, x: 0, z: 4.2, yaw: Math.PI, laughs: NS.laughs, shown: '', t: 0, still: 0, moving: false, fall: null, slapT: -1, cd: 0, pieOn: false, pieX: 0, pieZ: 0, pieDX: 0, pieDZ: 0, pieD: 0,
     splashT: -1, hurtT: 0, shards: 0, over: '', roll: 0, swayR: 0, swayY: 0, jit: 0, tremOn: 0, tremT: 2, trems: 0, winT: 0,
  tip: '', tipT: 0, tips: [], fovNow: 40, lookX: 0, lookZ: 4, hudL: -1, hudP: -1, hudS: -1,
-    space: 'ring', cuts: 0, cutting: false, queue: [], enterT: 0, face: null, fixed: '', tipDom: '', route: null, leg: 0, group: null, met: [], beaten: [] };
+    space: 'ring', cuts: 0, cutting: false, queue: [], enterT: 0, face: null, fixed: '', tipDom: '', route: null, leg: 0, group: null, met: [], beaten: [],
+    by: '', bareAt: -9, bareFrom: 0, hudBare: false };
   setText(el.mwTip, '');
   for (const s of pool.shards) { s.on = false; mwScene.remove(s.m); }
   // panel G and the route mixer: the route's first space (the mirror corridor when mwRoute is on); a cut at each exit to the next, the arena last
@@ -6475,7 +6500,7 @@ function enterMW() {
   el.mwHud.classList.remove('hidden'); el.pads.classList.toggle('hidden', !NS.touch); el.hint.classList.toggle('padded', NS.touch);
   setText(el.shotName, '');
   setText(el.hint, NS.touch ? 'Drag: move. Each trick costs Laughs. Stand still and they bite.' : `${moveLabel()}: move. ${keyLabel('slap', true)}: slap -${N1.slap.cost}. ${keyLabel('pie', true)}: pie -${N1.pie.cost}. ${keyLabel('fall')}: ${CONFIG.binds.fall.label.toLowerCase()} -${N1.fall.cost}.${dashOwned() ? ` ${keyLabel('dash')}: dash.` : ''} Laughs are all you have. Stand still and they bite.`);
-  setText(el.padSlap, `SLAP -${N1.slap.cost}`); setText(el.padPie, `PIE -${N1.pie.cost}`); setText(el.padFall, `${CONFIG.binds.fall.label.toUpperCase()} -${N1.fall.cost}`); setText(el.padDash, `${CONFIG.binds.dash.label.toUpperCase()} -${N1.dash.cost}`);
+  mwPads(false);
   el.padDash.classList.toggle('hidden', !dashOwned());
   setPrompt('');
   S.running = true; startLoop();
@@ -6845,16 +6870,37 @@ function mwCut() {
 }
 // session 58 batch 3: tonight's share of every figure's hit and drain (N1.mwHitNights)
 function hitK() { const n = N1.mwHitNights; return n[Math.min(NS.night, n.length) - 1]; }
-function mwDrain(n) { const M = NS.mw; if (M.over) return; M.laughs -= n; if (M.laughs <= 0) { M.laughs = 0; if (escStands(M)) escWalkUp(M); else endMW('lose'); } }
+// session 62 (panel B): f = the figure that takes them (none: the toll, the gnaw, his own tricks); hit = a blow after its tell, not a steady drain.
+// With empty hands nothing is taken; a figure's touch ends the night
+function mwBare(M) { return N1.bareOn && M.laughs <= 0; }
+function mwDrain(n, f, hit) {
+  const M = NS.mw;
+  if (M.over) return;
+  if (mwBare(M)) { if (f) mwTouch(M, f, hit); return; }
+  M.laughs -= n;
+  if (M.laughs > 0) return;
+  M.laughs = 0;
+  if (escStands(M)) escWalkUp(M); else if (!N1.bareOn) endMW('lose');
+}
+function mwTouch(M, f, hit) {
+  if (Math.hypot(f.x - M.x, f.z - M.z) > N1.bareReach) return;
+  if (!hit) {
+    if (M.t - M.bareAt > N1.bareTouchGap) M.bareFrom = M.t;
+    M.bareAt = M.t;
+    if (M.t - M.bareFrom < N1.bareTouchSecs) return;
+  }
+  if (escStands(M)) { escWalkUp(M); return; }
+  M.by = f.kind; endMW('lose');
+}
 // raw: the Performer's attacks are taken whole (the last night's meeting is not part of the route's cost)
-function mwHurt(n, raw) {
+function mwHurt(n, raw, f) {
   const M = NS.mw;
   if (M.fall || M.over) return;
-  mwDrain(raw ? n : n * hitK()); M.hurtT = 0.4; setFace(chars.clown, 'wince'); tone(180, 90, 0.18, 'sawtooth', 0.08);
+  mwDrain(raw ? n : n * hitK(), f, true); M.hurtT = 0.4; setFace(chars.clown, 'wince'); tone(180, 90, 0.18, 'sawtooth', 0.08);
 }
 function pratfall() {
   const M = NS.mw;
-  if (!M || M.fall || M.over || M.laughs < N1.fall.cost) return;
+  if (!M || M.fall || M.over || mwBare(M) || M.laughs < N1.fall.cost) return;
   mwDrain(N1.fall.cost); mwSpent(M, N1.fall.cost);
   const ix = input.tx || input.kx, iy = input.ty || input.ky, l = Math.hypot(ix, iy);
   const dx = l > 0.2 ? ix / l : Math.sin(M.yaw), dz = l > 0.2 ? -iy / l : Math.cos(M.yaw);
@@ -6870,7 +6916,7 @@ function pratfall() {
 function dashOwned() { return NS.bought.indexOf('dash') >= 0; }
 function dash() {
   const M = NS.mw;
-  if (!M || !dashOwned() || M.fall || M.dash || M.over || M.cutting || M.dashCd > 0 || M.laughs < N1.dash.cost) return;
+  if (!M || !dashOwned() || M.fall || M.dash || M.over || M.cutting || M.dashCd > 0 || mwBare(M) || M.laughs < N1.dash.cost) return;
   mwDrain(N1.dash.cost); mwSpent(M, N1.dash.cost);
   const ix = input.tx || input.kx, iy = input.ty || input.ky, l = Math.hypot(ix, iy);
   M.dash = { t: 0, dx: l > 0.2 ? ix / l : Math.sin(M.yaw), dz: l > 0.2 ? -iy / l : Math.cos(M.yaw) };
@@ -6884,7 +6930,7 @@ function nearestFoe(x, z) {
 }
 function gag(kind, mouse) {
   const M = NS.mw;
-  if (!M || M.over || M.fall || M.cd > 0) return;
+  if (!M || M.over || M.fall || M.cd > 0 || mwBare(M)) return;
   const g = N1[kind];
   if (kind === 'pie' && NS.pies <= 0) { tip('No pies. The props girl had one for you.'); return; }
   if (M.laughs < g.cost) return;
@@ -6984,7 +7030,7 @@ const TIPS = {
   // owner 22 Nov 23:41: acting, not standing still; the Light is put out by gags on its lamp
   light: `The Light drains Laughs while you move in its beam. Go to its lamp and land ${N1.light.gags} gags on it to put it out.`,
   gnaw: 'Do nothing and they gnaw at your Laughs. Move or throw a gag.',
-  cost: 'Every gag spends Laughs. At 0 Laughs you wake at the mirror.',
+  cost: N1.costTip,
   whisper: "The Whisper copies your dodges and strikes where you land. Step, don't dodge.",
   stare: 'The Stare: in its gaze you are judged. Hit it from the side.',
   shame: 'Shame clings and slows you. A dodge shakes it off.',
@@ -7100,7 +7146,7 @@ function escRing(M) {
   if (M.over || M.cutting) return;
   if (M.perfMet && !M.escUp && (M.returns >= N1.escCap || escStands(M) && M.still >= N1.escStand)) escWalkUp(M);
   if (M.escUp || Math.hypot(M.x - NS.escDoorX, M.z - NS.escDoorZ) > N1.escDoorReach) return;
-  if (N1.lastNoExit && lastNightFight()) escReturn(M); else endMW('win');
+  if (N1.lastNoExit && lastNightFight()) escReturn(M); else endMW(mwBare(M) ? 'bare' : 'win');
 }
 // on the last night with the Performer in the ring, he is standing still (X1a: the gnaw still bites while he stands)
 function escStands(M) { return N1.mwEscape && N1.lastNoExit && !!M.perfMet && M.isStill && !M.fall; }
@@ -7276,7 +7322,7 @@ function mwLight(M, f, dt) {
   const inSpot = Math.hypot(M.x - f.spotX, M.z - f.spotZ) < f.r;
   // time inside the spot while moving (game time; read by the real-play check)
   if (inSpot && M.isMoving) f.inT += dt;
-  if (inSpot && M.isMoving && f.stunT <= 0) mwDrain(f.cfg.drain * (1 + N1.lightDrainGrow * f.leaves) * hitK() * dt);
+  if (inSpot && M.isMoving && f.stunT <= 0) mwDrain(f.cfg.drain * (1 + N1.lightDrainGrow * f.leaves) * hitK() * dt, f);
   // the lamp turns to its spot; beam from the lens to the spot; it weakens with each gag landed on the lamp
   f.yaw = Math.atan2(f.spotX - f.x, f.spotZ - f.z);
   lampLens(f, mwTmp.v);
@@ -7305,7 +7351,7 @@ function mwLampDark(M, f, dt) {
 function mwGnaw(M, dt, alive) {
   const on = N1.gnaw.on && alive > 0 && !M.over && !M.cutting && !M.fall && M.isStill, over = on ? M.still - N1.gnaw.warn : -1, lvl = !on ? 0 : over < 0 ? 1 : 2;
   if (lvl !== M.gnawLvl) { M.gnawLvl = lvl; el.gnaw.className = lvl === 1 ? 'warn' : lvl === 2 ? 'drain' : ''; gnawSound(lvl); if (lvl === 2 && !M.gnawTold) { M.gnawTold = true; tip(TIPS.gnaw); } }
-  if (lvl === 2) { const n = Math.min(N1.gnaw.max, N1.gnaw.drain + N1.gnaw.climb * over) * dt; M.gnawed += n; mwDrain(n); }
+  if (lvl === 2 && !mwBare(M)) { const n = Math.min(N1.gnaw.max, N1.gnaw.drain + N1.gnaw.climb * over) * dt; M.gnawed += n; mwDrain(n); }
 }
 // the gnaw's whisper: the breath buffer looped through a band-pass (1-4 kHz), graph built once on first use; only its gain changes after that
 function gnawSound(lvl) {
@@ -7335,7 +7381,7 @@ function mwParSecs(M) {
 }
 // the toll: Laughs drained per s of play (not in a cut, not once the Performer is met), the share of what he brought over the par run
 function mwToll(M, dt) {
-  if (!M.tollRate || M.over || M.cutting || M.perfMet) return;
+  if (!M.tollRate || M.over || M.cutting || M.perfMet || mwBare(M)) return;
   M.tollPaid += M.tollRate * dt; mwDrain(M.tollRate * dt);
 }
 function mwWhisper(M, f, dt, dx, dz, d) {
@@ -7343,13 +7389,13 @@ function mwWhisper(M, f, dt, dx, dz, d) {
   if (f.tell <= 0) {
     const st = chaseV(f.cfg.speed * (f.speedMul || 1)) * dt * (d > f.cfg.keep ? 1 : -0.4);
     f.x += dx / d * st; f.z += dz / d * st;
-    if (d < f.cfg.near) mwDrain(f.cfg.nearDrain * hitK() * dt);
+    if (d < f.cfg.near) mwDrain(f.cfg.nearDrain * hitK() * dt, f);
     return;
   }
   f.tell -= dt; pool.ring.scale.setScalar(1 + 0.15 * Math.sin(M.t * 30));
   if (f.tell > 0) return;
   f.x = f.tx; f.z = f.tz; mwScene.remove(pool.ring); f.pop = 0.2; f.hold = 'strike'; f.holdT = f.cfg.tell;
-  if (Math.hypot(M.x - f.tx, M.z - f.tz) < f.cfg.strikeR) mwHurt(f.cfg.strike);
+  if (Math.hypot(M.x - f.tx, M.z - f.tz) < f.cfg.strikeR) mwHurt(f.cfg.strike, false, f);
 }
 function mwStare(M, f, dt, dx, dz, d) {
   const want = Math.atan2(dx, dz), diff = Math.atan2(Math.sin(want - f.yaw), Math.cos(want - f.yaw));
@@ -7358,7 +7404,7 @@ function mwStare(M, f, dt, dx, dz, d) {
   f.gazeT += dt;
   if (f.gazeT < f.cfg.tell) { f.pop = 0.08; return; }
   f.judgeT -= dt;
-  if (f.judgeT <= 0) { f.judgeT = f.cfg.every; mwHurt(f.cfg.judge); f.pop = 0.15; f.hold = 'judge'; f.holdT = f.cfg.tell; }
+  if (f.judgeT <= 0) { f.judgeT = f.cfg.every; mwHurt(f.cfg.judge, false, f); f.pop = 0.15; f.hold = 'judge'; f.holdT = f.cfg.tell; }
 }
 // the Stare in its photograph room is a camera: it aims; once it has him in its cone and stareFlash.every s have passed, the lens opens for the tell with a whine and its aim locks
 // (the cone shows on the floor); then the flash: caught in the cone costs Laughs (mwHurt: a dodge is safe), the frame freezes
@@ -7376,7 +7422,7 @@ function mwStareFlash(M, f, dt, dx, dz, d) {
   pool.wedge.position.set(f.x, 0.03, f.z); pool.wedge.rotation.y = f.yaw; pool.wedge.children[0].material.opacity = 0.08 + 0.3 * k;
   if (f.phT < c.tell) return;
   const off = Math.abs(Math.atan2(Math.sin(Math.atan2(dx, dz) - f.yaw), Math.cos(Math.atan2(dx, dz) - f.yaw)));
-  if (off < deg(c.cone) && d < c.range) mwHurt(c.judge);
+  if (off < deg(c.cone) && d < c.range) mwHurt(c.judge, false, f);
   f.ph = 0; f.phT = 0; f.pop = 0.2; M.freezeT = c.freeze; f.hold = 'judge'; f.holdT = c.tell;
   el.flash.classList.add('on'); tone(2800, 400, 0.08, 'square', 0.09);
   mwScene.remove(pool.lens, pool.wedge);
@@ -7384,7 +7430,7 @@ function mwStareFlash(M, f, dt, dx, dz, d) {
 function mwShame(M, f, dt, dx, dz, d) {
   f.yaw = Math.atan2(dx, dz);
   if (f.stun > 0) { f.stun -= dt; return; }
-  if (f.cling) { f.x = M.x - Math.sin(M.yaw) * 0.45; f.z = M.z - Math.cos(M.yaw) * 0.45; mwDrain(f.cfg.drain * hitK() * dt); return; }
+  if (f.cling) { f.x = M.x - Math.sin(M.yaw) * 0.45; f.z = M.z - Math.cos(M.yaw) * 0.45; mwDrain(f.cfg.drain * hitK() * dt, f); return; }
   if (d < f.cfg.grab) { f.reach += dt; f.pop = 0.06; if (f.reach >= f.cfg.tell) f.cling = true; return; }
   const sv = chaseV(f.cfg.speed) * dt;
   f.reach = 0; f.x += dx / d * sv; f.z += dz / d * sv;
@@ -7508,15 +7554,23 @@ function mwTellOn() {
   }
   return false;
 }
+// the pads' words: each trick's cost, or the lock word with empty hands (session 62, D2)
+function mwPads(bare) {
+  const w = bare ? ' ' + N1.bareLock : '';
+  setText(el.padSlap, bare ? 'SLAP' + w : `SLAP -${N1.slap.cost}`); setText(el.padPie, bare ? 'PIE' + w : `PIE -${N1.pie.cost}`);
+  setText(el.padFall, CONFIG.binds.fall.label.toUpperCase() + (bare ? w : ` -${N1.fall.cost}`)); setText(el.padDash, CONFIG.binds.dash.label.toUpperCase() + (bare ? w : ` -${N1.dash.cost}`));
+  el.padSlap.disabled = el.padFall.disabled = el.padDash.disabled = bare; el.padPie.disabled = bare || NS.pies <= 0;
+}
 // HUD and tips: DOM written on change only
 function mwHud(M, dt) {
   if (M.spentT > 0) M.spentT -= dt;
-  const hl = Math.ceil(M.laughs), sp = M.spentT > 0 ? M.spent : 0;
-  if (hl !== M.hudL || NS.pies !== M.hudP || M.shards !== M.hudS || sp !== M.hudSp) {
+  const hl = Math.ceil(M.laughs), sp = M.spentT > 0 ? M.spent : 0, bare = mwBare(M);
+  if (hl !== M.hudL || NS.pies !== M.hudP || M.shards !== M.hudS || sp !== M.hudSp || bare !== M.hudBare) {
+    if (bare !== M.hudBare) { M.hudBare = bare; mwPads(bare); if (bare && !M.over) tip(N1.bareTip); }
     M.hudL = hl; M.hudP = NS.pies; M.hudS = M.shards; M.hudSp = sp;
-    setText(el.mwHud, `Laughs ${hl}${sp ? ' (-' + sp + ')' : ''} · Pies ${NS.pies} · Glass ${N1.shardSym}\u00d7${M.shards}`);
+    setText(el.mwHud, `Laughs ${hl}${sp ? ' (-' + sp + ')' : ''}${bare ? ' · ' + N1.bareHud : ''} · Pies ${NS.pies} · Glass ${N1.shardSym}\u00d7${M.shards}`);
     el.mwHud.classList.toggle('low', hl <= N1.lowLaughs);
-    el.padPie.disabled = NS.pies <= 0;
+    el.padPie.disabled = bare || NS.pies <= 0;
   }
   if (M.tipT > 0) M.tipT -= dt;
   if (M.tipT <= 0 && (M.tip || M.tips.length)) { M.tip = M.tips.shift() || ''; M.tipT = M.tip ? N1.tipSecs : 0; }
@@ -7536,7 +7590,8 @@ function endMW(result) {
   M.over = result;
   NS.result = result;
   if (N1.mwDriveOff && result === 'win') M.shards += N1.mwSpacePay;
-  const kept = result === 'win' ? M.shards : Math.floor(M.shards / 2);
+  const kept = result === 'lose' ? Math.floor(M.shards / 2) : M.shards;
+  NS.by = M.by;
   NS.shards += kept; NS.mwKept = kept; NS.mwTime = M.t; NS.mwLaughs = Math.ceil(M.laughs);
   // route mixer: the fallen leave foes at each cut, so who he met and beat is kept on M
   NS.beaten = M.beaten.slice(); NS.putOut = foes.some((f) => f.dark); NS.met = M.met.slice();
@@ -7570,7 +7625,7 @@ function afterMirror() { if (N1.smallWin) smallWinCard(); else toShop(); }
 function toShop() {
   if (!N1.mergeKept) { keptCard(); return; }
   const lost = NS.result === 'lose';
-  NS.keptLine = (lost ? 'He woke at the mirror and kept half his glass: ' : 'He came out of the mirror with ') + N1.shardSym + '\u00d7' + NS.mwKept + '.';
+  NS.keptLine = (lost ? 'He woke at the mirror and kept half his glass: ' : NS.result === 'bare' ? N1.bareKept : 'He came out of the mirror with ') + N1.shardSym + '\u00d7' + NS.mwKept + '.';
   if (!N1.performerLearns) { if (S.mirror) leaveMirror(); S.running = false; }
   shopCard();
 }
@@ -7578,8 +7633,8 @@ function smallWinCard() {
   hideCard();
   mirrorSetup('after'); S.running = true; startLoop();
   setScene('small'); NS.smallDone = ''; NS.laughed = false;
-  const why = NS.result === 'win' ? N1.winWhy : N1.loseWhy;
-  const d = show('small', `<div class="pageTxt">${why.map((l) => `<p>${l}</p>`).join('')}</div><button id="smallGo">${NS.result === 'win' ? N1.winText : N1.loseText}</button>`);
+  const why = NS.result === 'win' ? N1.winWhy : NS.result === 'bare' ? N1.bareWhy : N1.loseWhy, who = NS.result === 'lose' && N1.mwNames[NS.by];
+  const d = show('small', `<div class="pageTxt">${why.map((l, i) => `<p>${i === 0 && who ? N1.loseBy.replace('{who}', who) : l}</p>`).join('')}</div><button id="smallGo">${NS.result === 'win' ? N1.winText : N1.loseText}</button>`);
   d.querySelector('#smallGo').addEventListener('click', smallPress);
 }
 function smallPress() {
@@ -7606,7 +7661,7 @@ function keptCard() {
   if (S.mirror) leaveMirror();
   S.running = false;
   const lost = NS.result === 'lose';
-  const d = show('kept', `<p>${lost ? 'He wakes at the mirror. He kept half his glass: ' : 'Out of the mirror, with '}${shardRow(NS.mwKept)}</p><button id="toShop">To the mirror</button>`);
+  const d = show('kept', `<p>${lost ? 'He wakes at the mirror. He kept half his glass: ' : NS.result === 'bare' ? N1.bareKept : 'Out of the mirror, with '}${shardRow(NS.mwKept)}</p><button id="toShop">To the mirror</button>`);
   d.querySelector('#toShop').addEventListener('click', shopCard);
 }
 function shardRow(n, cls) { if (N1.shardCount) return `<span class="shard ${cls || ''}"></span><span class="shardx"> \u00d7${n}</span>`; let h = ''; for (let i = 0; i < n; i++) h += `<span class="shard ${cls || ''}"></span>`; return h; }
@@ -7705,7 +7760,7 @@ function endCard() {
     Corridor: jumped the cable ${v.jump ? 'yes' : 'no'}, took the pie ${v.take ? 'yes' : 'no'}, honked the horn ${v.honk ? 'yes' : 'no'}, tripped for the child ${v.trip ? 'yes' : 'no'}<br>
     Act: ${actTitle(NS.act)}${NS.act === NS.tryId ? ' (tryout)' : ''}; Perfect ${i.perfects}, Good ${i.goods}, Miss ${i.misses}; Laughs +${NS.laughs}${NS.hurt && NS.hurt.total ? ` (${NS.hurt.rows.join(', ')})` : ''}<br>
     Crowd: ${NS.crowd}<br>
-    Mirror: ${NS.result === 'win' ? (N1.mwEscape ? 'got out' : 'came out') : 'lost, woke at the mirror'} in ${Math.round(NS.mwTime || 0)} s; met ${(NS.met || []).join(', ')}${N1.mwEscape ? '; they followed him out' : `; ${N1.mwDriveOff ? 'driven off' : 'beaten'} ${(NS.beaten || []).join(', ') || 'none'}`}${NS.putOut ? '; the Light put out' : ''}; Laughs left ${NS.mwLaughs}${NS.smallDone ? '; ' + NS.smallDone : ''}<br>
+    Mirror: ${NS.result === 'win' ? (N1.mwEscape ? 'got out' : 'came out') : NS.result === 'bare' ? 'got out with empty hands' : 'lost, woke at the mirror'} in ${Math.round(NS.mwTime || 0)} s; met ${(NS.met || []).join(', ')}${N1.mwEscape ? '; they followed him out' : `; ${N1.mwDriveOff ? 'driven off' : 'beaten'} ${(NS.beaten || []).join(', ') || 'none'}`}${NS.putOut ? '; the Light put out' : ''}; Laughs left ${NS.mwLaughs}${NS.smallDone ? '; ' + NS.smallDone : ''}<br>
     Shop: ${NS.bought.join(', ') || 'nothing bought'}; shards left ${NS.shards}; Mask ${NS.mask}</div>${N1.endBrief ? '</details>' : ''}
     ${NS.night < N1.nights ? `<button id="nextNight">Go on to night ${NS.night + 1}</button>` : `<button id="retryNight">Try the last night again</button>`}<button id="again1" class="back">Start again from night 1</button>${loop && N1.loopExitOn ? `<button id="quitJob" class="quitJob">${N1.loopExit}</button>` : ''}`);
   // session 24: the next night carries Mask, shards, what he bought, what he tried and the Light's widening (runNext); start over clears the run
@@ -8021,7 +8076,7 @@ function nightTonight() {
 function lastNightFightFor(n) { return N1.performerFight && Math.min(n, N1.nights) === N1.nights; }
 
 // test hook for night-1 checks (read-mostly; session 25: killFoe for smoke_nights.cjs, which puts each space's figures down directly; stepFrame for gpu_night1.mjs)
-window.__night = { voidU, fallPay, chaseV, mwParSecs, addFoe, perfEnter, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, mwTmp, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
+window.__night = { voidU, fallPay, chaseV, mwParSecs, addFoe, perfEnter, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, mwTmp, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, mwDrain, mwHurt, mwBare, pratfall, dash, mwHud, TIPS, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
 // session 56 batch 2: nightBegin and the scenes, for probe_s56_b2.cjs
 Object.assign(window.__night, { nightBegin, mwScene, actScene, endScene, pressScene, roomScene, plates });
 // test hook for smoke_walk.cjs (read-only use outside the checks)
