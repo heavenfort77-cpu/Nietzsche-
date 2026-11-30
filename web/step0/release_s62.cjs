@@ -2,9 +2,9 @@
 // 1. builds the itch zip (index.html = tools/bundle_single.py), prints its size and sha256, unzips it and serves ONLY the unzipped folder;
 // 2. the file says testMark false and no longer true; the game starts inside a 1280x720 iframe on a host page (as itch embeds it), with no page
 //    error and no failed request;
-// 3. takes the store pictures from that exact file: title, dressing room with the Dazai card, the act board, the Mirror World's ring on night 1,
-//    a Mirror room on night 5 (1280x720), and the cover (630x500, the title). Each comes back in the log as BEGIN FILE name bytes ... END FILE;
-// 4. plays the journeys on the shipped file: the night-1 smoke (desk) and the nights smoke, each a copy run in a folder that holds nothing but the
+// 3. takes the store pictures from that exact file: title, dressing room with the Dazai card, the act board (1280x720), the cover (630x500, the
+//    title), and from the landscape journey of part 4 the corridor with the child and the fall in the ring (844x390). Each comes back in the log as BEGIN FILE name bytes ... END FILE;
+// 4. plays the journeys on the shipped file (the smokes serve the page with their own switches: mwEscape and lastNoExit off, as always): the night-1 smoke (phone, landscape: the live act the player gets) and the nights smoke, each a copy run in a folder that holds nothing but the
 //    shipped file under the page's name (night1.html, same bytes as index.html). SMOKES=0 skips this part.
 // Ends with RESULT s62 release n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs'), cp = require('child_process'), crypto = require('crypto');
@@ -74,13 +74,11 @@ const ENTER = ([laughs, leg]) => {
     await fr.waitForFunction(() => window.__night.S.roomView === 'board' && !document.getElementById('boardActs').classList.contains('hidden'), null, { timeout: 180000 }); await sleep(600);
     sizes.board = await shot(pg, 'mirror-3-act-board.jpg');
     const m1 = await inMW(fr, 40, -1, 1.2);
-    sizes.ring = await shot(pg, 'mirror-4-mirror-world-ring.jpg');
     report(m1.at === 'ring' && m1.over === '' && m1.figures >= 2, 'night 1: the Mirror World\'s ring runs in the shipped file (figures up, the night going on)', m1);
     await pg.close();
     const n5 = await embed('host5.html');
     const night = await n5.fr.evaluate(() => window.__night.NS.night !== undefined ? window.__night.NS.night : document.getElementById('nightLabel').textContent);
     const m5 = await inMW(n5.fr, 60, 2, 1.2);
-    sizes.n5 = await shot(n5.pg, 'mirror-5-night5-mirror-room.jpg');
     report(String(night).indexOf('5') >= 0 && m5.over === '' && m5.route.length >= 6, 'night 5 starts from its run hash and its Mirror route runs in the shipped file', { night, m5 });
     await n5.pg.close();
     const cv = await b.newPage({ viewport: { width: 630, height: 500 }, deviceScaleFactor: 1 });
@@ -91,7 +89,7 @@ const ENTER = ([laughs, leg]) => {
     const plaque = await cv.evaluate(() => { const q = document.querySelector('.plaque h1').getBoundingClientRect(); return { l: Math.round(q.left), r: Math.round(q.right), t: Math.round(q.top), b: Math.round(q.bottom) }; });
     report(plaque.l >= 0 && plaque.r <= 630 && plaque.t >= 0 && plaque.b <= 500, 'cover 630x500: the title Mirror is whole inside the picture', plaque);
     await cv.close();
-    report(Object.values(sizes).every((n) => n > 12000), 'six pictures taken from the shipped file, none near-empty by size', sizes);
+    report(Object.values(sizes).every((n) => n > 12000), 'title, dressing room, act board and cover taken from the shipped file, none near-empty by size', sizes);
   } catch (e) { report(false, 'release probe crashed', String(e && e.stack || e).slice(0, 400)); }
   report(errs.length === 0 && failed.length === 0, 'no page error and no failed request in the shipped file', { errs: errs.slice(0, 3), failed: failed.slice(0, 3) });
   await b.close(); srv.close();
@@ -105,13 +103,24 @@ const ENTER = ([laughs, leg]) => {
       if (n < 1) { console.log('FAIL the smoke copy: frame finder not found'); process.exit(1); }
       fs.writeFileSync(path.join(dir, 'smoke_night1.cjs'), src.split(a).join("(/cue_model/.test(f.url()) || f.url() === 'about:srcdoc')")); }
     fs.symlinkSync(path.join(__dirname, '..', 'node_modules'), path.join(REL, 'web', 'node_modules'));
-    for (const [f, env] of [['smoke_night1.cjs', { ONLY: 'desk' }], ['smoke_nights.cjs', {}]]) {
-      const r = cp.spawnSync('node', [path.join(dir, f)], { env: Object.assign({}, process.env, env), encoding: 'utf8', maxBuffer: 1 << 28, timeout: 40 * 60000 });
+    // phone and land play the act the player gets; the smoke's desk pass asks for ?cuepath=1 and is served the page with fallLive off (the old cue
+    // page, session 52), which is not what ships, so it is not run here (probe run 235: its one FAIL on the shipped file was on that cue page)
+    for (const [f, env] of [['smoke_night1.cjs', { ONLY: 'phone' }], ['smoke_night1.cjs', { ONLY: 'land' }], ['smoke_nights.cjs', {}]]) {
+      const out = path.join(REL, 'shots_' + (env.ONLY || 'nights')); fs.mkdirSync(out, { recursive: true });
+      const r = cp.spawnSync('node', [path.join(dir, f), out], { env: Object.assign({}, process.env, env), encoding: 'utf8', maxBuffer: 1 << 28, timeout: 40 * 60000 });
       const lines = String(r.stdout || '').split('\n').filter((l) => /^RESULT|FAIL/.test(l)).map((l) => l.slice(0, 300));
       for (const l of lines) console.log(`  shipped ${f}: ${l}`);
+      // the corridor and the ring act as the landscape journey really played them in the shipped file (these two scenes do not depend on
+      // the smoke's Mirror World switches); no Mirror World picture: one made by a jump carried the board's line, and the smoke's is the fight
+      if (env.ONLY === 'land') for (const [from, to] of [['land_child.png', 'mirror-4-corridor-the-child-844x390.png'], ['land_liveact.png', 'mirror-5-ring-the-fall-844x390.png']]) {
+        const pth = path.join(out, from); const ok = fs.existsSync(pth) && fs.statSync(pth).size > 12000; if (ok) shots.push([to, fs.readFileSync(pth)]);
+        report(ok, `picture from the landscape journey in the shipped file: ${to}`, { size: fs.existsSync(pth) ? fs.statSync(pth).size : 0 });
+      }
       report(r.status === 0, `the shipped file plays ${f}${env.ONLY ? ' (' + env.ONLY + ')' : ''} to the end`, { exit: r.status, result: lines.filter((l) => /^RESULT/.test(l)), err: String(r.stderr || '').slice(0, 200) });
     }
   }
+  // ZIPOUT=1: the zip itself comes back in the log, so the file that is uploaded is the one this run built and tested
+  if (process.env.ZIPOUT === '1') shots.push(['mirror_itch.zip', fs.readFileSync(ZIP)]);
   for (const [n, d] of shots) { console.log(`BEGIN FILE ${n} ${d.length}`); console.log(d.toString('base64').replace(/(.{1000})/g, '$1\n')); console.log('END FILE'); }
   console.log(`RESULT s62 release ${pass} of ${all} pass`);
   process.exit(pass === all ? 0 : 1);
