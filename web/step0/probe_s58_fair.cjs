@@ -21,6 +21,8 @@ const path = require('path'), http = require('http'), fs = require('fs');
 const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
 const ROOT = __dirname, PAGE = 'night1.html';
 const PRESETS = {
+  // session 60: the toy theatre's Neighbour starts 1.8 m from the door (was 0.9 m), a control for the night 5 blockage
+  thn: [['neighbour: [3.0, -1.0] }, doorX: 2.9, doorW: 0.5 },', 'neighbour: [1.2, 0.6] }, doorX: 2.9, doorW: 0.5 },']],
   // the three 0.4 s tells at 0.6 s (the Performer's floor, N1.perfAttacks)
   tell6: [["speed: 1.2, keep: 2.5, tell: 0.4, strikeR", "speed: 1.2, keep: 2.5, tell: 0.6, strikeR"], ["turn: 35, cone: 22, tell: 0.4, judge", "turn: 35, cone: 22, tell: 0.6, judge"], ["speed: 1.3, grab: 0.87, tell: 0.4, slow", "speed: 1.3, grab: 0.87, tell: 0.6, slow"]],
   // tell6 and the toll at one share on every night
@@ -134,6 +136,12 @@ async function botRun(arg) {
     const l1 = M.laughs, toll = !M.cutting && !M.perfMet ? (M.tollRate || 0) * dt : 0;
     const q = room();
     N.stepFrame(dt); t += dt; q.t += dt;
+    // session 60, TRACE=<room>: once a second in that room, where he is, the way to the door and how far each figure stands from the door and from him
+    if (arg.trace && M.space === arg.trace && Math.floor(t) !== Math.floor(t - dt)) {
+      const [tx, tz] = target();
+      (q.trace = q.trace || []).push({ t: +t.toFixed(0), me: [+M.x.toFixed(1), +M.z.toFixed(1)], toDoor: +Math.hypot(tx - M.x, tz - M.z).toFixed(1), laughs: +M.laughs.toFixed(0),
+        foes: N.foes.filter((f) => f.alive).map((f) => `${f.kind} door ${Math.hypot(f.x - tx, f.z - tz).toFixed(1)} me ${Math.hypot(f.x - M.x, f.z - M.z).toFixed(1)}`) });
+    }
     const lost = l1 - M.laughs;
     if (lost > 0) {
       const a = Math.min(lost, toll), rest = lost - a; spent.toll += a; spent.rest += rest; q.toll += a; q.rest += rest;
@@ -165,7 +173,7 @@ async function botRun(arg) {
         const { ctx, pg, errs } = await open(b, nt.hash);
         try {
           const night = await pg.evaluate(() => window.__night.NS.night);
-          const r = await pg.evaluate(botRun, { act: nt.act, bot, seed: nt.n * 31 + name.length + sd * 977, measure: MEASURE });
+          const r = await pg.evaluate(botRun, { act: nt.act, bot, seed: nt.n * 31 + name.length + sd * 977, measure: MEASURE, trace: process.env.TRACE || '' });
           r.night = night; r.bot = name; r.seed = sd; rows.push(r);
           report(night === nt.n && r.end !== 'timeout', `night ${nt.n} ${name} seed ${sd}: on night ${nt.n}, the route ends inside 300 s of game time (${r.end} at ${r.t} s)`, { night, end: r.end });
         } catch (e) { report(false, `night ${nt.n} ${name} seed ${sd}: probe crashed`, String(e).slice(0, 300)); }
@@ -192,6 +200,7 @@ async function botRun(arg) {
   console.log(`RESULT s58 fair ${pass} of ${all} pass${TUNE ? ' (TUNE=' + TUNE + ')' : ''}`);
   for (const r of rows) console.log(`TABLE night ${r.night} ${r.bot} seed ${r.seed}: brought ${r.brought}, end ${r.end} with ${r.left} at ${r.t}s (${pct(r)}% left), whole cost ${r.cost} (${Math.round(100 * r.cost / r.brought)}% of brought, topped ${r.topped}), rooms passed ${r.doors.length} of ${r.route.length}, slaps ${r.slaps}, drops ${r.drops}, toll ${r.spent.toll}, own ${+(r.spent.gags + r.spent.drops).toFixed(1)}, by cause ${JSON.stringify(r.cause)}, hits ${r.hits.map((h) => `${h.kind}:${h.n}@${h.warn}s`).join(' ') || '-'}, route ${r.route.join('.')}`);
   for (const r of rows) console.log(`ROOM night ${r.night} ${r.bot} seed ${r.seed} (${r.end}, ${r.left} left): ` + r.per.map((q, i) => `${i + 1} ${q.room} in ${q.in} ${q.t}s toll ${q.toll} slaps ${q.slaps}=${q.gags}${q.slaps ? ' at ' + Object.entries(q.slapped).map(([k, n]) => k + ' ' + n).join(' ') : ''} drops ${q.dropN}=${q.drops} taken ${q.rest} (hits ${q.hits}) sidesteps ${q.side}`).join(' | '));
+  for (const r of rows) for (const q of r.per) if (q.trace) console.log(`TRACE night ${r.night} ${r.bot} seed ${r.seed} (${r.end}) ${q.room}: ` + q.trace.map((x) => `${x.t}s me ${x.me} to door ${x.toDoor} L${x.laughs} [${x.foes.join('; ')}]`).join(' | '));
   for (const f of fair) console.log(`FAIR night ${f.night} ${f.bot}: out ${f.out} of ${f.of}, left % ${f.left.join(' ')} (median ${f.med}), hits ${f.hits}, under 0.4 s warning ${f.fast}`);
   await b.close(); srv.close(); process.exit(pass === all ? 0 : 1);
 })();
