@@ -14,12 +14,15 @@ base=${1:?base sha}; head=${2:?head sha}
 fail=0; withEntries=0
 range="$base..$head"
 if [ "$base" = "0000000000000000000000000000000000000000" ]; then range="$head"; fi
-newEntries() { # $1 commit: prints validation lines for entries added by it
-  local parentText
-  parentText=$(git show "$1^:FAULTS.md" 2>/dev/null || true)
-  git show "$1:FAULTS.md" 2>/dev/null | PARENT="$parentText" PROTOS="$(git show "$1:tools/prototype_paths.txt" 2>/dev/null)" python3 -c '
+newEntries() { # $1 commit: prints validation lines for entries added by it; returns the reader's exit status
+  # F68 (session 59): the parent's text goes through a file, not the environment (one environment string is capped at 128 KB on Linux;
+  # FAULTS.md passed that and python3 could not start, so the gate saw no entries and passed)
+  local tmp rc
+  tmp=$(mktemp)
+  git show "$1^:FAULTS.md" > "$tmp" 2>/dev/null || : > "$tmp"
+  git show "$1:FAULTS.md" 2>/dev/null | PARENT_FILE="$tmp" PROTOS="$(git show "$1:tools/prototype_paths.txt" 2>/dev/null)" python3 -c '
 import os, re, sys
-cur = sys.stdin.read(); old = os.environ["PARENT"]
+cur = sys.stdin.read(); old = open(os.environ["PARENT_FILE"], encoding="utf-8").read()
 def entries(t):
     parts = re.split(r"(?m)^## (F\d+):", t)
     return {parts[i]: parts[i + 1] for i in range(1, len(parts) - 1, 2)}
@@ -40,13 +43,16 @@ for k, body in c.items():
         elif f == "Proof" and "PASS" not in m.group(1): miss.append("Proof has no PASS line")
     print(("BAD " if miss else "OK ") + k + (" missing: " + ", ".join(miss) if miss else ""))
 '
+  rc=${PIPESTATUS[1]}; rm -f "$tmp"; return "$rc"
 }
 for c in $(git rev-list --reverse "$range"); do
   subj=$(git log -1 --format=%s "$c")
   if grep -qx "$c" "$(git rev-parse --git-dir)/shallow" 2>/dev/null; then
     echo "FAIL ${c:0:7} parent not in this clone, cannot check (run: git fetch --depth=50 origin main): $subj"; fail=1; continue
   fi
-  res=$(newEntries "$c")
+  res=$(newEntries "$c"); rc=$?
+  # F68: a reader that did not run is a FAIL, never "no entries"
+  if [ "$rc" -ne 0 ]; then echo "FAIL ${c:0:7} could not read FAULTS.md entries (reader exit $rc): $subj"; fail=1; continue; fi
   if [ -n "$res" ]; then
     withEntries=$((withEntries + 1))
     while read -r line; do
@@ -70,7 +76,9 @@ for i in range(1, len(parts) - 1, 2):
     w = re.search(r"(?m)^- Where:\s*`?([^`\s]+)", body)
     if not w or not any(w.group(1).startswith(pp) for pp in protos):
         print(parts[i] + " is deferred but " + (w.group(1) if w else "has no Where") + " is not prototype code: sweep and fix it now")
-')
+'; exit "${PIPESTATUS[1]}")
+hrc=$?
+if [ "$hrc" -ne 0 ]; then echo "FAIL could not read FAULTS.md at $head (reader exit $hrc)"; fail=1; fi
 if [ -n "$headState" ]; then while read -r line; do echo "FAIL FAULTS $line"; done <<< "$headState"; fail=1; fi
 if [ "$withEntries" -gt 1 ]; then echo "FAIL fixes spread over $withEntries commits in one push: consolidate into one commit"; fail=1; fi
 [ $fail -eq 0 ] && echo "PASS faults gate ($withEntries commit(s) with new entries)"

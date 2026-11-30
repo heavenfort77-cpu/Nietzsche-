@@ -50,6 +50,8 @@ EOF
 )
   echo "$out"
   echo "$out" | grep -q '^FAIL' && fail=1
+  # F68 (session 59): a reader that printed neither PASS nor FAIL did not run (it raised): a FAIL, never a silent pass
+  echo "$out" | grep -qE "^(PASS|FAIL) $f" || { echo "FAIL $f: the check did not run (no PASS or FAIL line)"; fail=1; }
 done
 echo "panel docs checked: $n (exempt: written before design/PANEL-RULES.md)"
 exit $fail
