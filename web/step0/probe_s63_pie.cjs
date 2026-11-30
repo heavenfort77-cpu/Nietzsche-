@@ -34,11 +34,14 @@ const measure = (pg) => pg.evaluate(() => {
   const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, r = c.getBoundingClientRect(), k = r.width / w;
   const grab = () => { N.stepFrame(0); const d = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); return d; };
   const was = H.root.visible, a = grab(); H.root.visible = false; const b = grab(); H.root.visible = was; const a2 = grab();
+  // the clown himself, the same way (is he in the picture, and where)
+  const cr = N.chars.clown.root, cv = cr.visible; cr.visible = false; const d = grab(); cr.visible = cv; grab();
+  let cn = 0, cx0 = w, cx1 = -1, cy0 = h, cy1 = -1;
   const far = (p, q, i) => Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2]));
   let n = 0, noise = 0, x0 = w, x1 = -1, y0 = h, y1 = -1;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (far(a, a2, i) > 24) { noise++; continue; } if (far(a, b, i) > 24) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (far(a, a2, i) > 24) { noise++; continue; } if (far(a, d, i) > 24) { cn++; if (x < cx0) cx0 = x; if (x > cx1) cx1 = x; if (y < cy0) cy0 = y; if (y > cy1) cy1 = y; } if (far(a, b, i) > 24) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
   const e = H.root.matrixWorld.elements, sc = Math.hypot(e[0], e[1], e[2]), up = e[5] / Math.hypot(e[4], e[5], e[6]), hb = H.bone.matrixWorld.elements;
-  return { built: true, shown: H.on && H.root.visible, mode: N.S.mode, px: n, noise, buf: [w, h],
+  return { built: true, shown: H.on && H.root.visible, mode: N.S.mode, px: n, noise, buf: [w, h], scene: N.NS.scene, shot: N.S.shot, room: !!N.S.room, clown: { px: cn, box: cn ? [cx0, h - 1 - cy1, cx1 - cx0 + 1, cy1 - cy0 + 1] : null, at: [+N.S.x.toFixed(2), +N.S.y.toFixed(2)], inScene: !!cr.parent, pieLayers: H.root.children[0].layers.mask, bodyLayers: N.chars.clown.body.layers.mask, y: +H.root.matrixWorld.elements[13].toFixed(2) },
     box: n ? [Math.round(r.left + x0 * k), Math.round(r.top + (h - 1 - y1) * k), Math.round((x1 - x0 + 1) * k), Math.round((y1 - y0 + 1) * k)] : null, pic: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
     up: +up.toFixed(4), scale: +sc.toFixed(3), fromHand: +Math.hypot(e[12] - hb[12], e[13] - hb[13], e[14] - hb[14]).toFixed(3) };
 });
@@ -51,7 +54,7 @@ async function picture(pg, name, m, vp) {
 }
 const judge = (tag, m) => {
   report(m.built && m.shown, `${tag}: the pie is shown`, { built: m.built, shown: m.shown, mode: m.mode });
-  report(m.px >= 30, `${tag}: the pie is drawn (at least 30 pixels of the picture change with it)`, { px: m.px, box: m.box, noise: m.noise, buf: m.buf });
+  report(m.px >= 30, `${tag}: the pie is drawn (at least 30 pixels of the picture change with it)`, { px: m.px, box: m.box, noise: m.noise, buf: m.buf, scene: m.scene, shot: m.shot, room: m.room, clown: m.clown });
   report(!!m.box && m.box[0] >= m.pic[0] && m.box[1] >= m.pic[1] && m.box[0] + m.box[2] <= m.pic[0] + m.pic[2] && m.box[1] + m.box[3] <= m.pic[1] + m.pic[3], `${tag}: it is inside the picture`, { box: m.box, pic: m.pic });
   report(m.up >= 0.999 && Math.abs(m.scale - 1) <= 0.02 && m.fromHand <= 0.2, `${tag}: level, true size, on his hand (within 0.2 m of the hand bone)`, { up: m.up, scale: m.scale, fromHand: m.fromHand });
 };
