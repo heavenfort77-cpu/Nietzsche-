@@ -1,7 +1,7 @@
 # Handoff (live state)
 
-Session start: cf8d026 (2026-11-29)
-Session: 58
+Session start: ad64858 (2026-11-30)
+Session: 59
 
 Owner requirements: `OWNER-REQUIREMENTS.md` (handoff, density with frame rate, natural movement). Rules, design and history: Project doc `claude/START-HERE.md`; where they differ, `OWNER-REQUIREMENTS.md` section 6 (checks only every 5th session) and section 7 (zoom in / zoom out framings and the 2.5D methods: cube room, fixed-camera rooms, Mirror World turning camera) win (owner, 22 Nov: START-HERE.md cannot be edited from his side). This file is only the live state. Update it in every "Batch " commit (CI gate `tools/check_handoff.sh`).
 
@@ -10,7 +10,7 @@ Owner requirements: `OWNER-REQUIREMENTS.md` (handoff, density with frame rate, n
 - **Owner 29 Nov 17:19 (session 55), for session 56 (lead's order stated to him; he may change it):** "1. the old man in corridor is not saying good luck. 2. there are fucking placeholder in mirror world whose art don't match. 3. the white face should switch place with the old man, white face in corridor to say discouraging words." Lead's reading:
   1. Cause from the code (not yet probed): `updateCrew` shows a crew line only for `nextVerb()` when `N1.oneBubble` is on; the stagehand has no verb since session 53 batch 1, so his "You can do it." never shows. Fault rule: probe FAIL in CI, sweep (every crew member with no verb, every night), fix.
   3. The whiteface stands at the stagehand's corridor place (`crew` stagehand `at: [0.62, 4.9]`) and stops him there with its discouraging lines (`wfStop` fires near that place, not past the rope); the stagehand stands at the whiteface's wings place past the rope and says "You can do it." Same batch as 1 (the corridor's cast).
-  2. The Mirror World figures still in box and card from sessions 24 and 50: the Sergeant (`buildSergeant`), the Weigher (`buildWeigher`), the Neighbour (`buildNeighbour`), the Double (`buildDouble`, his outline on a card since session 51). One sample each in the approved style at play size for his approval (rule 4), then the swap. cocolito skill, approved style `art/style-package/`.
+  2. BUILT session 59 batch 1 (owner 30 Nov 08:16 "yes"): the four are the approved 3D figures. Was: the Mirror World figures still in box and card from sessions 24 and 50: the Sergeant (`buildSergeant`), the Weigher (`buildWeigher`), the Neighbour (`buildNeighbour`), the Double (`buildDouble`, his outline on a card since session 51). One sample each in the approved style at play size for his approval (rule 4), then the swap. cocolito skill, approved style `art/style-package/`.
   Order: session 56 batch 1 the corridor (1 and 3); batch 2 the next night in the same page (16:43); batch 3 the Mirror World art samples.
 - **Owner 29 Nov 16:38 and 16:43 (session 55).** 16:38, screenshot of the Mirror hall with a flat clown on each side: "what the fuck is this 2 clown? i never ask for these. also why loading slow for the 2nd night it is existing art that should not require rebuild". 16:43: "hall reflection should be same as him not 2 stupid paper cut out. the rest that are to be build, build." and, on the next night: "all night should be the same not to rebuild everything". Lead's reading:
   1. The two figures are session 51 batch 3's H1 (`hallRefl`, flat cut-outs from `clownCard`); they must be his own model, a real reflection in the glass, not cards. Session 55 batch 3.
@@ -34,6 +34,12 @@ New session after 3 batch commits, after any context summary, or when the owner 
 
 ## Now
 
+- Session 59, batch 1 (owner 30 Nov 08:16: "yes and the swap is the next batch", to the four Mirror World samples; on wip/s59-b1, then main): the Sergeant, the Weigher, the Neighbour and the Double in the game as the approved 3D figures (`N1.mwGlbOn`, false = the box-and-shape figures and the card).
+  - `art/3_blender_3d/mirror_figures_game.py`: the samples built by the same functions (mirror_figures.py, build.py, palette.py unchanged), each joined into one mesh (one draw per material). The two parts the game moves sit on their own nodes: the Weigher's needle (its one CRIMSON part) on node `needle` at the pupil, tilted 50 deg with the dial, turned to straight down the face as the page's zero (sample rest 0.9076 rad); the Neighbour's hammer arm (6 parts) on node `arm` at the shoulder. The Double keeps the sample's mirror on node `fig` (scale x -1). Triangles are the samples' (Sergeant 67,084, Weigher 35,032, Neighbour 54,456, Double 75,464): not cut to rule 36's 10-15k (requirement 4, owner to say).
+  - Built and compressed on a runner by `web/step0/art/s59_mirror_glb_ci.cjs` (glTF Transform prune + meshopt, no dedup): probe run 191 (afa72bd) `RESULT s59 mirror glb 33 of 33 pass` (triangles equal the samples' before and after compression, bounds drift 0.0000, each part its own material, pivots keep place and turn, mirror only on the Double); files `art/cast2/v2/web/mw_<id>.glb`, 174-355 KB.
+  - Page: `loadMirrorFig` (cast loader, ramp shader by material name, feet on the floor, height from the model); `mwWeigher` turns the 3D needle over the dial's ticks, `N1.weigherDial` 1.4 rad each side of straight down (the box dial's was 2.4); the Neighbour's arm and every chase, tell and hit number unchanged.
+  - Check changed on purpose (rule 18; the game changed): `probe_s51_b3.cjs` T1 expects the 3D Double with `mwGlbOn` (the card only with it off; MUT=off now also turns `mwGlbOn` off).
+  - Probe `web/step0/probe_s59_b1.cjs` (desk, phone portrait: figure is the 3D one with the approved triangles, ramps, feet, height, in frame, counts; needle reads the Laughs; arm rises on its tell; Double mirrored; one void hull per mesh) and the side effects: run numbers in the follow-up commit.
 - Session 58, batch 3 (owner 30 Nov 07:28: "balance the speed /game-fairness-testing in mirror world, i want him to barely make not out for game over every turn"). Headless bots only: no human has played these numbers.
   - Tool (own commit): `web/step0/probe_s58_fair.cjs`, the s52 bot sweep on all 7 nights, 4 seeds, route picks seeded; per run the cost by cause (toll, own gags and drops, gnaw, each figure), each hit of 0.9 Laughs or more with its warning, MEASURE=1 (never runs dry: the whole route's cost), TUNE presets, GATE=1. Bots: good (reacts 0.15 s, goes round figures, slaps one in the way, one drop per tell), mid (0.4 s), poor (0.7 s, slack stick); none of them uses the figures' tricks (the hints).
   - Before (run 181, the shipped numbers): 1 of 63 runs got out (night 1 mid, one seed); hits with under 0.4 s of warning: 73 of 216 (the count used a moving key and reads high; the three 0.4 s tells left no time for a 0.4 s reaction either way).
@@ -441,6 +447,11 @@ New session after 3 batch commits, after any context summary, or when the owner 
 - Not in step 0, on purpose: encore dial, whiteface's late spoken call (nights 3+), soldier-drill calls, Mirror World, shop. Step 0 is the cue alone (GDD build plan).
 
 ## Next step
+
+Session 60 (a checks session, requirement 6):
+- Owner first: plays the single file of this session's last commit: the four Mirror World figures in their rooms (parade, scale, house, toy theatre). Still his to say: (1) the true ending's beam over Nietzsche and Dazai (as now, or drawn behind them: `MUT=beamback` pictures, session 58); (2) the triangle counts: the five 279,156 and the Mirror four 35-75k each, against rule 36's 10-15k (requirement 4: keep, or cut with his OK); (3) the Mirror World's cost, the dash, the ending's words, order, camera (session 59's list below). Still open: L3-L6 (`design/PANEL-loss-card-29nov.md`).
+- Then: night 5's fairness gate (the good bot's own spending in two seeds, room by room, before any number moves).
+- Checks session: the full `[checks]` run, and `[gpu]`: `n7 hall` p95, the true ending at the thanks (315k triangles) and a Mirror room with a 3D figure.
 
 Session 59:
 - Owner first: plays the single file of this session's last commit. Says: (1) the Mirror World's cost now (he should get out of each night's Mirror with little left; numbers `mwHitNights`, `mwTollShare`, bot table in Now); (2) the dash he buys (Shift or the DASH pad; `N1.dash`); (3) yes or no to the four Mirror World samples (`art/3_blender_3d/samples/s56_mirror/`, resent 30 Nov): on yes, the swap in one batch; (4) the true ending: the beam over Nietzsche and Dazai (as now, or drawn behind them), the triangles (279k for the five), the words, order, camera. Still open: L3-L6 (`design/PANEL-loss-card-29nov.md`).

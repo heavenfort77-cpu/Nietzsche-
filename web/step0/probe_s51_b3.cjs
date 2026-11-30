@@ -8,7 +8,7 @@ const ROOT = __dirname, PAGE = 'night1.html', MUT = process.env.MUT || '';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm' };
 const SUB = { off: [
   ["  perfTip: 'The Performer. It does every act you bought. It cannot be beaten or outrun.',", "  perfTip: 'The Performer. It does every act you bought. Dodge its tell, then strike.',"],
-  ['  doubleHim: true,', '  doubleHim: false,'], ['  hallRefl: true,', '  hallRefl: false,'], ['  photoFaces: true,', '  photoFaces: false,'],
+  ['  doubleHim: true,', '  doubleHim: false,'], ['  mwGlbOn: true,', '  mwGlbOn: false,'], ['  hallRefl: true,', '  hallRefl: false,'], ['  photoFaces: true,', '  photoFaces: false,'],
   ['  paradeRanks: true,', '  paradeRanks: false,'], ['  houseHisHat: true,', '  houseHisHat: false,'], ['  tiltDialNum: true,', '  tiltDialNum: false,']] };
 const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
@@ -123,8 +123,11 @@ const shot = async (pg, name) => { shots.push([name, (await pg.screenshot({ type
     await shot(pg, 's51-house-hat.jpg');
     // T1
     await pg.evaluate(into, [ORDER, 'theatre', true]);
-    const t1 = await pg.evaluate(() => { const N = window.__night, d = N.cast.double, p = []; d.traverse((c) => { if (c.name && c.name.startsWith('card:')) p.push(c.name.slice(5)); }); return p; });
-    report(t1.indexOf('RUST_HAIR') >= 0 && t1.indexOf('WARM_WHITE') >= 0 && t1.indexOf('HAT') >= 0 && t1.indexOf('CANVAS') >= 0, 'the toy theatre: the Double is cut in his outline and paint, bare card behind', t1);
+    // session 59 (owner 30 Nov 08:16, "yes" to the s56 samples; game changed on purpose, rule 18): with N1.mwGlbOn the Double is the approved 3D
+    // figure (his own model in the Mirror ramps, mirrored; probe_s59_b1 checks it), so T1's card applies only with mwGlbOn off
+    const t1 = await pg.evaluate(() => { const N = window.__night, d = N.cast.double, p = [], m = new Set(); d.traverse((c) => { if (c.name && c.name.startsWith('card:')) p.push(c.name.slice(5)); if (c.isMesh) m.add(c.material.name); }); return { glb: !!N.N1.mwGlbOn, fig: !!d.getObjectByName('fig'), p, m: [...m] }; });
+    report(t1.glb ? t1.fig && !t1.p.length && t1.m.includes('M_PALE') && t1.m.includes('M_DARK') : t1.p.indexOf('RUST_HAIR') >= 0 && t1.p.indexOf('WARM_WHITE') >= 0 && t1.p.indexOf('HAT') >= 0 && t1.p.indexOf('CANVAS') >= 0,
+      'the toy theatre: the Double is him (mwGlbOn: the 3D figure in the Mirror ramps; off: cut in his outline and paint, bare card behind)', t1);
     await pg.evaluate(() => { const N = window.__night; for (let k = 0; k < 60; k++) N.stepFrame(1 / 60); });
     await shot(pg, 's51-theatre-double.jpg');
     // R1: the line, and on screen when he meets the Performer

@@ -1315,6 +1315,13 @@ const N1 = Object.freeze({
   double: { h: 1.75, hp: 4, shards: 4, at: [0, -2.0], speed: 1.6, delay: 0.6, slot: 0.05, copyR: 0.9, strike: 6 },
   neighbourLook: { legs: 'M_DARK', body: 'WOOL', collar: 'PAINT', head: 'SKIN', glasses: 'BLACK', handle: 'OCHRE', iron: 'SILVER' },
   doubleLook: { card: 'CANVAS', suit: 'M_PALE', face: 'PAINT', nose: 'RED', hat: 'BLACK', stand: 'OCHRE' },
+  // session 59 (owner 30 Nov 08:16: "yes and the swap is the next batch", to the s56 samples): the four as the approved 3D figures (mw_<id>.glb from
+  // art/3_blender_3d/mirror_figures_game.py, triangles as approved: requirement 4); false = session 50's box-and-shape figures and the card above
+  mwGlbOn: true,
+  // the figures loaded, in the order of cast.sergeant, cast.weigher, cast.neighbour, cast.double
+  mwGlb: ['sergeant', 'weigher', 'neighbour', 'double'],
+  // the Weigher's needle on the 3D dial: radians each side of straight down the face, at no Laughs and at full weight (the dial's ticks span 100-260 deg)
+  weigherDial: 1.4,
   // ----- session 51 batch 3: the panel's room changes (owner 29 Nov 09:32 "do the rest", design/PANEL-mirror-rooms-29nov.md), each a switch -----
   // his own look on a flat cut-out (clownCard, the Double's card): trousers, blouse, ruff, curls, face, nose, mouth, small bowler
   himLook: { legs: 'WOOL', blouse: 'WARM_WHITE', ruff: 'PAINT', hair: 'RUST_HAIR', face: 'PAINT', nose: 'RED', mouth: 'RED', hat: 'HAT' },
@@ -3079,6 +3086,20 @@ async function loadTrue(id) {
   g.scene.traverse((o) => { if (o.isMesh) { o.material = rampMat(o.material.name); meshes.push(o); } });
   return { scene: g.scene, meshes };
 }
+// session 59: one Mirror World figure (mw_<id>.glb, the approved s56 sample in style units, one mesh per material) through the cast's ramp shader
+// by material name. The Weigher's needle and the Neighbour's hammer arm are its nodes "needle" and "arm", turned as the box figures' groups were
+// (mwWeigher, mwNeighbour); the Double's node "fig" carries the sample's mirror (scale x -1). Feet on the floor; userData.h its height, m
+async function loadMirrorFig(id) {
+  const g = await castLoader().loadAsync(N1.castUrls['mw_' + id] || N1.castDir + 'mw_' + id + '.glb');
+  g.scene.traverse((o) => { if (o.isMesh) o.material = rampMat(o.material.name); });
+  g.scene.scale.setScalar(NS.unit);
+  const box = new THREE.Box3().setFromObject(g.scene);
+  g.scene.position.y = -box.min.y;
+  const root = new THREE.Group();
+  root.add(g.scene);
+  root.userData.h = box.max.y - box.min.y;
+  return root;
+}
 async function loadCast(id) {
   const g = await castLoader().loadAsync(N1.castUrls[id] || N1.castDir + id + '.glb');
   const inner = g.scene;
@@ -3169,10 +3190,9 @@ async function n1Load() {
   ids.forEach((id, i) => { cast[id] = roots[i]; });
   if (N1.trueGlbOn) NS.trueGlb = await Promise.all(N1.trueGlb.map(loadTrue));
   cast.light.traverse((o) => { if (o.isBone && o.name === 'head') NS.lampHead = o; });
-  // session 24 batch 2: box-and-shape figures until the art pass
-  cast.sergeant = buildSergeant(); cast.weigher = buildWeigher();
-  // session 50 batch 1: the Neighbour and the Double, box and shape too
-  cast.neighbour = buildNeighbour(); cast.double = buildDouble();
+  // session 59: the approved 3D figures; with mwGlbOn off, session 24 batch 2's and session 50 batch 1's box-and-shape figures
+  if (N1.mwGlbOn) [cast.sergeant, cast.weigher, cast.neighbour, cast.double] = await Promise.all(N1.mwGlb.map(loadMirrorFig));
+  else { cast.sergeant = buildSergeant(); cast.weigher = buildWeigher(); cast.neighbour = buildNeighbour(); cast.double = buildDouble(); }
   for (const cd of N1.crew) {
     const root = cast[cd.id];
     const m = { cd, root, x: cd.at[0], y: cd.at[1], restYaw: deg(cd.yaw), lab: makeLabel(), text: '', lx: -1, ly: -1, done: false, saidT: 0, labelH: root.userData.h + 0.3 };
@@ -5783,7 +5803,8 @@ function mwWeigher(M, f, dt, dx, dz, d) {
   const c = f.cfg, w = Math.min(c.heavy, M.laughs / c.ref);
   f.yaw = Math.atan2(dx, dz);
   const nd = f.needle;
-  if (nd) { const a = -2.4 + 4.8 * Math.min(1, w / c.heavy); if (Math.abs(a - nd.rotation.y) > 0.004) nd.rotation.y = a; }
+  // session 59: on the 3D dial the needle sweeps its ticks (weigherDial each side of straight down); the box dial's was 2.4 rad each side
+  if (nd) { const sw = N1.mwGlbOn ? N1.weigherDial : 2.4, a = -sw + 2 * sw * Math.min(1, w / c.heavy); if (Math.abs(a - nd.rotation.y) > 0.004) nd.rotation.y = a; }
   if (f.ph === 2) { f.phT -= dt; if (f.phT <= 0) f.ph = 0; return; }
   if (f.ph === 1) {
     f.phT += dt; const k = Math.min(1, f.phT / c.tell);
