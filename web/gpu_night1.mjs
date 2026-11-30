@@ -45,7 +45,8 @@ const CONFIG = {
   reflRounds: 5,
   // interleave pass (session 33): [setup, scene] timed in alternating rounds with the empty control page on a second tab of the same browser,
   // so both see the same VM moments; the run 124 misses (same game code as run 123, where they passed)
-  interleave: [['retina laptop', 'act'], ['retina laptop', 'mirror shop'], ['phone landscape', 'act']],
+  // session 60: plus the two run 181 misses (1080p walk wings 19.4 ms and walk entrance 23.7 ms p95, GPU-led, while the same shots at 1440p took 9.2 and 12.3)
+  interleave: [['retina laptop', 'act'], ['retina laptop', 'mirror shop'], ['phone landscape', 'act'], ['1080p desktop', 'walk wings'], ['1080p desktop', 'walk entrance']],
   // interleave pass: rounds per page, frames timed per round
   ilRounds: 8, ilFrames: 60,
   // shop A/B (session 31): this page against the previous one (env NIGHT1_PREV, a file in the step0 dir), alternated in the same job

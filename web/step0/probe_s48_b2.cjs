@@ -101,7 +101,10 @@ async function open(b, hash) {
       await pg.click('#wfBub #wfNext');
       const b2 = await pg.evaluate(bub);
       const cx = await pg.evaluate(() => { const N = window.__night, v = N.chars.clown.root.position.clone().project(window.__walkTest.camera); return (v.x + 1) / 2 * N.S.w; });
-      report(b2.shown && b2.think && b2.inside && /kill my "self"\?/.test(b2.text) && /clown for others\?/.test(b2.text) && Math.abs(b2.cx - cx) < 160, `whiteface: night ${n}, his thought in a bubble over him`, { b2, cx });
+      // session 60: the thought is tonight's own (N1.wfMindNights, owner 29 Nov "change every night"; the check had night 1's words for every night)
+      const mind = await pg.evaluate(() => { const L = window.__night.N1.wfMindNights, n = window.__night.NS.night; return { want: L[Math.min(n, L.length) - 1], first: L[0] }; });
+      const own = mind.want.length > 0 && mind.want.every((l) => b2.text.indexOf(l) >= 0) && (n === 1 || mind.want.join('|') !== mind.first.join('|'));
+      report(b2.shown && b2.think && b2.inside && own && Math.abs(b2.cx - cx) < 160, `whiteface: night ${n}, his thought in a bubble over him`, { b2, cx, want: mind.want });
       await pg.click('#wfBub #wfGo');
       const back = await pg.evaluate(() => ({ scene: window.__night.NS.scene, running: window.__night.S.running, hold: window.__night.NS.wfHold, bub: !document.getElementById('wfBub').classList.contains('hidden') }));
       await pg.waitForFunction(() => !window.__night.NS.wf, null, { timeout: 15000 }).catch(() => {});
