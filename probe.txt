@@ -1,0 +1,21 @@
+entry 0: step0/probe_s62_b3.cjs sha bb3b51a
+PASS F75 middle of the hall (x 0): walking on without the fall does not end the corridor | {"at":{"scene":"walk","x":0,"y":15.6,"endY":18.4},"ended":false,"yMax":17.4,"endY":18.4}
+PASS F75 middle of the hall (x 0): her FALL prompt shows as he passes her | {"prompt":"Press FALL  (E)"}
+PASS F75 middle of the hall (x 0): the goal line points to her until he falls | {"goals":["Fall in front of the girl by the door."],"goalTrip":"Fall in front of the girl by the door."}
+PASS F75 middle of the hall (x 0): after the fall his thought shows | {"trip":true,"thought":"I do it to feel I belong. But when the act ends, whether it ","want":"I do it to feel I belong. But when the act ends, whether it "}
+PASS F75 middle of the hall (x 0): after the thought the corridor ends as he walks on | {"ended":true,"belong":3,"y":18.8}
+PASS F75 middle of the hall (x 0): after the fall the goal no longer points to her | {"goal":""}
+PASS F75 far side (x 1.8): walking on without the fall does not end the corridor | {"at":{"scene":"walk","x":1.8,"y":15.6,"endY":18.4},"ended":false,"yMax":15.6,"endY":18.4}
+PASS F75 far side (x 1.8): her FALL prompt shows as he passes her | {"prompt":"Press FALL  (E)"}
+FAIL F75 far side (x 1.8): the goal line points to her until he falls | {"goals":["Walk up the hall to the ring. Go round the people."],"goalTrip":"Fall in front of the girl by the door."}
+PASS F75 far side (x 1.8): after the fall his thought shows | {"trip":true,"thought":"I do it to feel I belong. But when the act ends, whether it ","want":"I do it to feel I belong. But when the act ends, whether it "}
+FAIL F75 far side (x 1.8): after the thought the corridor ends as he walks on | {"ended":false,"belong":3,"y":15.6}
+PASS F75 far side (x 1.8): after the fall the goal no longer points to her | {"goal":"Walk up the hall to the ring. Go round the people."}
+PASS F76 the take caption: the number of pies, the throw's cost in Laughs, nothing free, "in hand" only if drawn | {"pies":3,"cost":3,"hand":false,"take":"Three pies. Each throw in the Mirror costs 3 Laughs.","prep":"One more pie for the Mirror. Each throw costs 3 Laughs.","noPies":"No pies. The props girl had three for you.","line":"Your pies. Don't eat them this time.","lines":{"3":"Your pies."},"verbText":"Take the pies"}
+PASS F76 the dressing-table item (switched off): nothing free, the throw's cost in Laughs | {"note":"One more pie for the Mirror. Each throw costs 3 Laughs."}
+PASS F76 the no-pies tip comes from a config key and gives the number she had | {"tip":"No pies. The props girl had three for you."}
+PASS F76 the props girl's words: no single pie when she gives more than one | {"words":["Your pies. Don't eat them this time.","Take the pies","Your pies."],"pies":3}
+PASS F76 no pie tip written as a literal in the code | {}
+PASS no page errors | []
+RESULT s62 b3 16 of 18 pass
+exit 1, 54 s
