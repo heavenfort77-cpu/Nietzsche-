@@ -107,6 +107,7 @@
   #curtain .plaque h1 { margin: 0; font: 600 clamp(22px, 4.4vw, 40px)/1.15 Georgia, serif; color: #f0d27a; }
   #curtain.open .plaque { opacity: 0; pointer-events: none; }
   #prompt { position: fixed; left: 0; right: 0; bottom: 64px; text-align: center; font-weight: 600; text-shadow: 0 1px 3px #000; pointer-events: none; z-index: 5; }
+  #prompt.underPic { top: calc(var(--capY) * 1px); bottom: auto; }
   #verb { position: fixed; right: 16px; bottom: 96px; min-width: 120px; min-height: 64px; border-radius: 32px; border: 0; background: #cfaa4e; color: #1e1714; font: 600 15px system-ui, sans-serif; padding: 0 18px; z-index: 6; }
   #sit { display: inline-block; }
   /* session 48 (owner 28 Nov 22:20: "Face the mirror" to flash so the player knows to press it): gold, and it swells and glows until pressed */
@@ -1119,6 +1120,8 @@ const N1 = Object.freeze({
   // by the lead); the panel's options for it and for an added line: design/PANEL-loss-card-29nov.md
   // owner 29 Nov 22:48: "must read as quit job": the job is named (lead's wording of where it goes)
   loopLines: ['The last night will come again.', 'Falls: {n}', 'The choice is his: find the strength to quit the job, or silently go on.'],
+  // owner's panel 30 Nov (session 60, 12 of 13): from his loopAgainFrom-th fall on, this line on its own under the count
+  loopAgain: 'Again.', loopAgainFrom: 2,
   // the panel's L2, owner 29 Nov 22:48: "make it small and as true ending where Dazai, Nietzsche other philosopher join to clap like evangelion
   // where they will offer congratulations in their language": a small button under the end card's buttons after a lost last night; it starts
   // the true ending (trueEnd*); switch
@@ -1130,19 +1133,24 @@ const N1 = Object.freeze({
   trueBlackSecs: 1.2, trueQuitLine: 'I quit.', trueThanks: 'Thank you.',
   // the figures in the order they speak: name under the word, the word, where he stands round the clown (degrees, 0 = behind him; none within 25 of 0, where the clown hides him from trueCam), his outline
   // (kimono, stache, coat, hat, robe: drawn in code, trueDraw); a first sample for the owner's yes or no
+  // owner 30 Nov 10:18 (session 60; the Dazai, Nietzsche, Camus and Chaplin seats decide the true ending): the order they step in, Dazai last
+  // (was first); each keeps his own place in the half ring (the angle) and his word
   trueSay: [
-    ['Dazai Osamu', 'おめでとう', 26, 'kimono'],
     ['Friedrich Nietzsche', 'Glückwunsch!', -26, 'stache'],
     ['Albert Camus', 'Félicitations !', -56, 'coat'],
     ['Søren Kierkegaard', 'Tillykke!', 62, 'hat'],
     ['Zhuangzi', '恭喜', -84, 'robe'],
+    ['Dazai Osamu', 'おめでとう', 26, 'kimono'],
   ],
   // s between one figure stepping in and the next; his distance from the clown, m; the card's width and height, m; s held after the last
   // before the thanks; the thanks shown for s; the clapping: s per clap of each figure's hands
   trueGap: 1.3, trueR: 2.5, trueSize: [0.95, 1.9], trueHold: 1.4, trueThankSecs: 2.6, trueClap: 0.24,
   // its camera, lower and nearer than the clear ending's (faces and outlines read at play size; run 163's picture from the high camera did not):
   // position x, y, z; the height it looks at over him, m; field of view, degrees
-  trueCam: [0, 2.1, 7.4], trueLookH: 1.15, trueFov: 40,
+  // owner's panel 30 Nov (session 60, 9 of 13; 3 of the 4 true-ending seats): 6.0 m back (was 7.4), same height, aim and field of view, never moves
+  trueCam: [0, 2.1, 6.0], trueLookH: 1.15, trueFov: 40,
+  // an ending's words: px under the picture's lower edge, and the least px kept between them and the foot of the window (their usual place)
+  endCapGap: 8, endCapFoot: 96,
   // the figures' colours: coat, face (dim, so the dark hair and moustache read), the warm rim from his light, the butterfly
   trueCols: { coat: '#1F1A1D', face: '#6A5246', rim: '#E7B877', fly: '#F3EAD9' },
   // session 58 (owner 30 Nov 00:22, "yes" to the round-5 samples): the five as 3D figures in place of the cards (art/3_blender_3d/philosophers_game.py:
@@ -1153,7 +1161,7 @@ const N1 = Object.freeze({
   // ending (endLight) keeps the beam over him
   trueBeamBack: true,
   // each figure's GLB, in trueSay's order
-  trueGlb: ['dazai', 'nietzsche', 'camus', 'kierkegaard', 'zhuangzi'],
+  trueGlb: ['nietzsche', 'camus', 'kierkegaard', 'zhuangzi', 'dazai'],
   // the warm rim from his light on their outline (philosophers.py CONFIG rim_col and rim_from: Blender's Layer Weight facing at blend 0.5)
   trueRim: ['#D7B06A', 0.62],
   // how far each figure turns from facing the clown toward the camera (0 = faces the clown, 1 = faces the camera)
@@ -1266,7 +1274,9 @@ const N1 = Object.freeze({
   fall: { cost: 1, dist: 2.0, secs: 0.45 },
   // F66 (owner 30 Nov 07:28 "mirror(dash) don't work"): the shop's "Dash (Mirror)" is his dash in the Mirror World once bought (GDD: a dash you buy is
   // a dash the Performer gets). Lead's values: it carries him dist m in secs s on his feet (he can still be hit, unlike the Drop), free, then waits cd s
-  dash: { dist: 3.2, secs: 0.22, cd: 1.6 },
+  // owner's panel 30 Nov (session 60, design/PANEL-s60-cost-dash-ending-figures-losscard-30nov.md, 10 of 13): each dash costs cost Laughs, as a drop does
+  // (running away is not the one free act); the shop's price and note stay
+  dash: { dist: 3.2, secs: 0.22, cd: 1.6, cost: 1 },
   // still = no input for this long, s
   stillAfter: 0.25,
   // the insecurities (constructs): height m, hit points, shards dropped, start (x, z)
@@ -2633,7 +2643,7 @@ function startLoop() {
   S.raf = requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseHeld(); musicHold(true); } else { if (!NS.paused) musicHold(false); startLoop(); } });
-window.addEventListener('resize', () => { fit(); if (S.running && !S.raf) renderFrame(); if (n1) placeBoardActs(); });
+window.addEventListener('resize', () => { fit(); endCapPlace(); if (S.running && !S.raf) renderFrame(); if (n1) placeBoardActs(); });
 // F70: the line is written only when it changes (a context can be lost many times in one sitting)
 el.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); S.lost = true; if (el.state.textContent !== N1.lostLine) setText(el.state, N1.lostLine); });
 el.canvas.addEventListener('webglcontextrestored', () => { S.lost = false; startLoop(); });
@@ -4866,7 +4876,7 @@ function buildReflection() {
 }
 function mirrorSetup(kind) {
   const c = chars.clown;
-  S.room = true; S.mirror = kind; S.mode = 'room'; S.moving = false;
+  S.room = true; S.mirror = kind; S.mode = 'room'; S.moving = false; endCapPlace();
   crewQuiet();
   if (n1) setGoal('');
   roomScene.add(c.root, c.blob, refl.root);
@@ -6010,7 +6020,7 @@ function endingStart(M) {
   endObj.tru.visible = false;
   NS.end = { t: 0, step: 'black', clapN: 0, clapT: 0, gap: N1.endClapGap, choice: '', walk: 0, falls: 0, fallAt: -1, crashed: false, crashN: 0, popAt: 0, x: M.x, z: M.z, yaw: M.yaw };
   // the ending's own loop and scene from here (black under the fade until his light opens)
-  S.mode = 'end';
+  S.mode = 'end'; endCapPlace();
 }
 // the ending's steps run on game time in updateEnd
 function updateEnd(dt) {
@@ -6083,7 +6093,7 @@ function endLight() {
   c.walk.stop(); c.idle.reset().setEffectiveWeight(1).play();
   setFace(c, 'sad');
   mwTmp.look.set(E.x, N1.mwLookH + 0.8, E.z); mwCam.position.fromArray(N1.mwCamPos); mwCam.fov = N1.endFov; mwCam.updateProjectionMatrix(); mwCam.lookAt(mwTmp.look); mwCam.updateMatrixWorld();
-  S.mode = 'end';
+  S.mode = 'end'; endCapPlace();
   endFade(false, 1200);
 }
 function endChoose(k) {
@@ -6221,9 +6231,24 @@ function trueEndStart() {
   shared.uGradeAmt.value = 0; rampU.uGradeAmt.value = 0; mwPaper(false); mwCam.up.set(0, 1, 0);
   c.walk.stop(); c.idle.reset().setEffectiveWeight(1).play(); setFace(c, 'sad');
   mwTmp.look.set(E.x, N1.trueLookH, E.z); mwCam.position.fromArray(N1.trueCam); mwCam.fov = N1.trueFov; mwCam.updateProjectionMatrix(); mwCam.lookAt(mwTmp.look); mwCam.updateMatrixWorld();
-  S.mode = 'end'; S.running = true; startLoop();
+  S.mode = 'end'; endCapPlace(); S.running = true; startLoop();
 }
 // where each figure's words stand over his head, in the frame's pixels (when one steps in, and on resize)
+// the lost last night's lines for his n-th fall: the count filled in, and from loopAgainFrom on the "Again." line right under the count
+function loopCardLines(n) {
+  const out = [];
+  for (const l of N1.loopLines) { out.push(l.replace('{n}', n)); if (l.indexOf('{n}') >= 0 && n >= N1.loopAgainFrom) out.push(N1.loopAgain); }
+  return out;
+}
+// owner's panel 30 Nov (session 60; the stranger's phone picture: the words far below a small picture): in an ending the words sit just under the
+// picture, never lower than their usual place; back to the usual place when the ending is left. Called when the mode or the window changes
+function endCapPlace() {
+  const on = S.mode === 'end', y = on ? Math.round(Math.min(el.canvas.getBoundingClientRect().bottom + N1.endCapGap, window.innerHeight - N1.endCapFoot)) : -1;
+  if (y === S.capY) return;
+  S.capY = y;
+  el.prompt.classList.toggle('underPic', on);
+  if (on) el.prompt.style.setProperty('--capY', y);
+}
 function trueSayPlace() {
   for (const F of endObj.trueFig) {
     const v = trueTmp.set(F.at[0], F.h + 0.25, F.at[1]).project(mwCam);
@@ -6403,7 +6428,7 @@ function addFoe(kind) {
 }
 function enterMW() {
   const c = chars.clown;
-  S.room = false; S.mirror = null; S.mode = 'mw'; S.ended = false;
+  S.room = false; S.mirror = null; S.mode = 'mw'; S.ended = false; endCapPlace();
   setScene('mw');
   for (const f of foes) mwScene.remove(f.root);
   mwScene.remove(pool.rim, pool.glint, pool.lens, pool.wedge, pool.stripe, pool.weighRing, pool.swing, pool.copyRing);
@@ -6438,7 +6463,7 @@ function enterMW() {
   el.mwHud.classList.remove('hidden'); el.pads.classList.toggle('hidden', !NS.touch); el.hint.classList.toggle('padded', NS.touch);
   setText(el.shotName, '');
   setText(el.hint, NS.touch ? 'Drag: move. Each trick costs Laughs. Stand still and they bite.' : `${moveLabel()}: move. ${keyLabel('slap', true)}: slap -${N1.slap.cost}. ${keyLabel('pie', true)}: pie -${N1.pie.cost}. ${keyLabel('fall')}: ${CONFIG.binds.fall.label.toLowerCase()} -${N1.fall.cost}.${dashOwned() ? ` ${keyLabel('dash')}: dash.` : ''} Laughs are all you have. Stand still and they bite.`);
-  setText(el.padSlap, `SLAP -${N1.slap.cost}`); setText(el.padPie, `PIE -${N1.pie.cost}`); setText(el.padFall, `${CONFIG.binds.fall.label.toUpperCase()} -${N1.fall.cost}`);
+  setText(el.padSlap, `SLAP -${N1.slap.cost}`); setText(el.padPie, `PIE -${N1.pie.cost}`); setText(el.padFall, `${CONFIG.binds.fall.label.toUpperCase()} -${N1.fall.cost}`); setText(el.padDash, `${CONFIG.binds.dash.label.toUpperCase()} -${N1.dash.cost}`);
   el.padDash.classList.toggle('hidden', !dashOwned());
   setPrompt('');
   S.running = true; startLoop();
@@ -6833,7 +6858,8 @@ function pratfall() {
 function dashOwned() { return NS.bought.indexOf('dash') >= 0; }
 function dash() {
   const M = NS.mw;
-  if (!M || !dashOwned() || M.fall || M.dash || M.over || M.cutting || M.dashCd > 0) return;
+  if (!M || !dashOwned() || M.fall || M.dash || M.over || M.cutting || M.dashCd > 0 || M.laughs < N1.dash.cost) return;
+  mwDrain(N1.dash.cost); mwSpent(M, N1.dash.cost);
   const ix = input.tx || input.kx, iy = input.ty || input.ky, l = Math.hypot(ix, iy);
   M.dash = { t: 0, dx: l > 0.2 ? ix / l : Math.sin(M.yaw), dz: l > 0.2 ? -iy / l : Math.cos(M.yaw) };
   M.yaw = Math.atan2(M.dash.dx, M.dash.dz); M.dashCd = N1.dash.cd; M.still = 0;
@@ -7617,7 +7643,7 @@ function endCard() {
   const knows = N1.performerLearns ? `<p class="knows">${N1.endKnowsOn ? N1.endKnows + '<br>' : ''}${titles.length ? titles.join('<br>') + `<br><small>${N1.endLearned}</small>` : 'nothing bought tonight'}</p>` : '';
   const best = NS.hurt && NS.hurt.bestN > (i.actLaughs || 0) ? NS.hurt.best : 'the act';
   // session 57 (owner's B): the lost last night names the loop and counts his falls; nights before the last have no line
-  const last = NS.night >= N1.nights, loop = N1.loopOn && last ? `<div class="loop">${N1.loopLines.map((l) => `<p>${l.replace('{n}', RUN.f + 1)}</p>`).join('')}</div>` : '';
+  const last = NS.night >= N1.nights, loop = N1.loopOn && last ? `<div class="loop">${loopCardLines(RUN.f + 1).map((l) => `<p>${l}</p>`).join('')}</div>` : '';
   const brief = N1.endBrief ? `<p class="facts">Laughs earned ${NS.laughs} &middot; They laughed hardest at ${best} &middot; Mask ${NS.mask}</p>${NS.smallDone ? `<p>${NS.smallDone}</p>` : ''}` : '';
   const d = show('end', `<h2>End of night ${NS.night}</h2>${loop}${knows}${brief}${N1.endBrief ? '<details id="endLog"><summary>Details</summary>' : ''}<div class="sum">
     Corridor: jumped the cable ${v.jump ? 'yes' : 'no'}, took the pie ${v.take ? 'yes' : 'no'}, honked the horn ${v.honk ? 'yes' : 'no'}, tripped for the child ${v.trip ? 'yes' : 'no'}<br>
