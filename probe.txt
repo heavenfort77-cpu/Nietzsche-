@@ -1,0 +1,32 @@
+entry 20: GATE=1 SEEDS=4 NIGHTS=6 step0/probe_s58_fair.cjs sha 3de7a1d
+PASS night 6 good seed 0: on night 6, the route ends inside 300 s of game time (out at 50.3 s) | {"night":6,"end":"out"}
+PASS night 6 good seed 1: on night 6, the route ends inside 300 s of game time (out at 47.1 s) | {"night":6,"end":"out"}
+PASS night 6 good seed 2: on night 6, the route ends inside 300 s of game time (out at 48.7 s) | {"night":6,"end":"out"}
+PASS night 6 good seed 3: on night 6, the route ends inside 300 s of game time (out at 49.7 s) | {"night":6,"end":"out"}
+PASS night 6 mid seed 0: on night 6, the route ends inside 300 s of game time (lost at 38.9 s) | {"night":6,"end":"lost"}
+PASS night 6 mid seed 1: on night 6, the route ends inside 300 s of game time (lost at 49.4 s) | {"night":6,"end":"lost"}
+PASS night 6 mid seed 2: on night 6, the route ends inside 300 s of game time (lost at 44.8 s) | {"night":6,"end":"lost"}
+PASS night 6 mid seed 3: on night 6, the route ends inside 300 s of game time (lost at 64.4 s) | {"night":6,"end":"lost"}
+PASS night 6 poor seed 0: on night 6, the route ends inside 300 s of game time (lost at 47.6 s) | {"night":6,"end":"lost"}
+PASS night 6 poor seed 1: on night 6, the route ends inside 300 s of game time (lost at 55.9 s) | {"night":6,"end":"lost"}
+PASS night 6 poor seed 2: on night 6, the route ends inside 300 s of game time (lost at 51.9 s) | {"night":6,"end":"lost"}
+PASS night 6 poor seed 3: on night 6, the route ends inside 300 s of game time (lost at 45.2 s) | {"night":6,"end":"lost"}
+PASS no page errors | []
+PASS night 6: the good player gets out on all seeds but one at most, with 1-40% of his Laughs left (median) | {"night":6,"bot":"good","out":4,"of":4,"left":[4,22,16,2],"med":4,"hits":1,"fast":0}
+RESULT s58 fair 14 of 14 pass
+TABLE night 6 good seed 0: brought 66, end out with 2.5 at 50.3s (4% left), whole cost 63.5 (96% of brought, topped 0), rooms passed 7 of 8, slaps 13, drops 9, toll 14.4, own 35, by cause {"whisper":2.9,"double":1.3,"stare":1.8,"shame":5.6,"weigher":0.9,"neighbour":1.2,"sergeant":0.4}, hits stare:1@3.55s, route corridor.theatre.photo.house.void.tilt.parade.ring
+TABLE night 6 good seed 1: brought 66, end out with 14.3 at 47.1s (22% left), whole cost 51.7 (78% of brought, topped 0), rooms passed 7 of 8, slaps 10, drops 9, toll 13.3, own 29, by cause {"whisper":2.1,"double":2.3,"weigher":1.3,"sergeant":1.6,"shame":2.1}, hits -, route corridor.theatre.photo.house.tilt.parade.void.ring
+TABLE night 6 good seed 2: brought 66, end out with 10.3 at 48.7s (16% left), whole cost 55.7 (84% of brought, topped 0), rooms passed 7 of 8, slaps 11, drops 9, toll 13.8, own 31, by cause {"whisper":2.5,"double":3.1,"neighbour":0.4,"shame":3.1,"sergeant":0.4,"stare":0.4,"weigher":1}, hits -, route corridor.theatre.photo.house.parade.void.tilt.ring
+TABLE night 6 good seed 3: brought 66, end out with 1.5 at 49.7s (2% left), whole cost 64.5 (98% of brought, topped 0), rooms passed 7 of 8, slaps 14, drops 9, toll 14.2, own 37, by cause {"whisper":2.9,"double":1.5,"shame":5.2,"weigher":0.9,"neighbour":2,"sergeant":0.4,"stare":0.4}, hits -, route corridor.theatre.photo.house.void.tilt.parade.ring
+TABLE night 6 mid seed 0: brought 48, end lost with 0 at 38.9s (0% left), whole cost 48 (100% of brought, topped 0), rooms passed 4 of 8, slaps 8, drops 9, toll 8.3, own 25, by cause {"whisper":5,"stare":2.3,"neighbour":3.6,"double":1.3,"sergeant":2.5}, hits -, route corridor.theatre.house.photo.parade.tilt.void.ring
+TABLE night 6 mid seed 1: brought 48, end lost with 0 at 49.4s (0% left), whole cost 48 (100% of brought, topped 0), rooms passed 5 of 8, slaps 5, drops 7, toll 10.3, own 17, by cause {"whisper":5.3,"stare":1.7,"neighbour":11.7,"double":0.9,"shame":1.2}, hits whisper:1.5@9.4s, route corridor.theatre.house.photo.void.tilt.parade.ring
+TABLE night 6 mid seed 2: brought 48, end lost with 0 at 44.8s (0% left), whole cost 48 (100% of brought, topped 0), rooms passed 4 of 8, slaps 6, drops 6, toll 9.6, own 18, by cause {"whisper":2.9,"stare":5.9,"neighbour":7.8,"double":3.8}, hits -, route corridor.theatre.house.photo.parade.tilt.void.ring
+TABLE night 6 mid seed 3: brought 48, end lost with 0 at 64.4s (0% left), whole cost 48 (100% of brought, topped 0), rooms passed 7 of 8, slaps 0, drops 5, toll 13.6, own 5, by cause {"whisper":2.9,"double":3,"neighbour":17,"stare":2.1,"shame":4.4}, hits stare:1.2@16.35s, route corridor.theatre.house.photo.void.parade.tilt.ring
+TABLE night 6 poor seed 0: brought 31, end lost with 0 at 47.6s (0% left), whole cost 31 (100% of brought, topped 0), rooms passed 5 of 8, slaps 0, drops 8, toll 6.4, own 8, by cause {"shame":10.9,"whisper":1.7,"neighbour":1.6,"double":2.5}, hits -, route corridor.theatre.void.house.photo.tilt.parade.ring
+TABLE night 6 poor seed 1: brought 31, end lost with 0 at 55.9s (0% left), whole cost 31 (100% of brought, topped 0), rooms passed 7 of 8, slaps 0, drops 9, toll 7.4, own 9, by cause {"double":0.9,"whisper":1.7,"neighbour":1.5,"shame":10.5}, hits -, route corridor.theatre.void.house.tilt.parade.photo.ring
+TABLE night 6 poor seed 2: brought 31, end lost with 0 at 51.9s (0% left), whole cost 31 (100% of brought, topped 0), rooms passed 7 of 8, slaps 0, drops 9, toll 6.9, own 9, by cause {"shame":9.8,"whisper":2.1,"neighbour":1.6,"double":0.4,"sergeant":0.8,"stare":0,"weigher":0.2}, hits -, route corridor.theatre.void.house.parade.photo.tilt.ring
+TABLE night 6 poor seed 3: brought 31, end lost with 0 at 45.2s (0% left), whole cost 31 (100% of brought, topped 0), rooms passed 6 of 8, slaps 0, drops 8, toll 6, own 8, by cause {"shame":7.1,"whisper":5.7,"neighbour":2.9,"weigher":1.3}, hits whisper:1.2@1.85s, route corridor.theatre.void.house.photo.tilt.parade.ring
+FAIR night 6 good: out 4 of 4, left % 4 22 16 2 (median 4), hits 1, under 0.4 s warning 0
+FAIR night 6 mid: out 0 of 4, left % 0 0 0 0 (median 0), hits 2, under 0.4 s warning 0
+FAIR night 6 poor: out 0 of 4, left % 0 0 0 0 (median 0), hits 1, under 0.4 s warning 0
+exit 0, 94 s
