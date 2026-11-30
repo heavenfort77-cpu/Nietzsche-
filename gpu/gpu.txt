@@ -1,0 +1,504 @@
+PASS night1_prev.html ready with no page errors against the current step0 assets | {"ready":true,"errors":[]}
+PASS route: Chrome draws WebGL on the GPU, not in software | {"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)"}
+capabilities | {"timerQuery":true,"parallelCompile":true}
+PASS 1080p desktop mirror world ring: still in the scene after 270 frames | {"mode":"mw"}
+PASS 1080p desktop mirror world ring (1920x1080, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":20,"tris":97150}
+PASS 1080p desktop mirror world ring: frame p95 <= 16.7 ms | {"median":6.3,"p95":9,"max":30.5,"cpuP95":1.7,"gpuP95":7.7}
+PASS 1080p desktop act: still in the scene after 270 frames | {"mode":"act"}
+PASS 1080p desktop act (1920x1080, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":21,"tris":64652}
+PASS 1080p desktop act: frame p95 <= 16.7 ms | {"median":5.1,"p95":10.1,"max":22,"cpuP95":1.7,"gpuP95":7.9}
+PASS 1080p desktop mirror shop: still in the scene after 270 frames | {"mode":"room"}
+PASS 1080p desktop mirror shop (1920x1080, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":16,"tris":108070}
+PASS 1080p desktop mirror shop: frame p95 <= 16.7 ms | {"median":5.3,"p95":6.4,"max":9.3,"cpuP95":0.6,"gpuP95":5.9}
+PASS 1080p desktop n7 ring full group: the page is on night 7 | {"night":7}
+PASS 1080p desktop n7 ring full group: still in the scene after 270 frames | {"mode":"mw"}
+PASS 1080p desktop n7 ring full group (1920x1080, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":61,"tris":391106}
+PASS 1080p desktop n7 ring full group: frame p95 <= 16.7 ms | {"median":7,"p95":9.6,"max":16.1,"cpuP95":1.8,"gpuP95":8}
+PASS 1080p desktop n7 ring with the Performer: the page is on night 7 | {"night":7}
+PASS 1080p desktop n7 ring with the Performer: still in the scene after 270 frames | {"mode":"mw"}
+PASS 1080p desktop n7 ring with the Performer (1920x1080, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":65,"tris":422816}
+PASS 1080p desktop n7 ring with the Performer: frame p95 <= 16.7 ms | {"median":6.5,"p95":8.5,"max":10.1,"cpuP95":1.6,"gpuP95":7.2}
+PASS 1080p desktop n7 hall: the page is on night 7 | {"night":7}
+PASS 1080p desktop n7 hall: still in the scene after 270 frames | {"mode":"mw"}
+PASS 1080p desktop n7 hall (1920x1080, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":69,"tris":441748}
+PASS 1080p desktop n7 hall: frame p95 <= 16.7 ms | {"median":8.3,"p95":13.3,"max":46.9,"cpuP95":1.9,"gpuP95":12.6}
+PASS 1080p desktop n7 house: the page is on night 7 | {"night":7}
+PASS 1080p desktop n7 house: still in the scene after 270 frames | {"mode":"mw"}
+PASS 1080p desktop n7 house (1920x1080, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":103,"tris":367058}
+PASS 1080p desktop n7 house: frame p95 <= 16.7 ms | {"median":7.2,"p95":15.8,"max":40.9,"cpuP95":1.7,"gpuP95":14.4}
+PASS 1080p desktop n7 theatre: the page is on night 7 | {"night":7}
+PASS 1080p desktop n7 theatre: still in the scene after 270 frames | {"mode":"mw"}
+PASS 1080p desktop n7 theatre (1920x1080, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":72,"tris":366288}
+PASS 1080p desktop n7 theatre: frame p95 <= 16.7 ms | {"median":5.6,"p95":8.3,"max":15.1,"cpuP95":1,"gpuP95":7.2}
+PASS 1080p desktop n7 true thanks: the page is on night 7 | {"night":7}
+PASS 1080p desktop n7 true thanks: still in the scene after 270 frames | {"mode":"end"}
+PASS 1080p desktop n7 true thanks (1920x1080, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":52,"tris":315436}
+PASS 1080p desktop n7 true thanks: frame p95 <= 16.7 ms | {"median":5.6,"p95":8.2,"max":13.2,"cpuP95":1.2,"gpuP95":7.3}
+PASS 1080p desktop walk corridor: still in the scene after 270 frames | {"mode":"shot corridor"}
+PASS 1080p desktop walk corridor (1920x1080, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":23,"tris":112788}
+PASS 1080p desktop walk corridor: frame p95 <= 16.7 ms | {"median":5.5,"p95":11.4,"max":42,"cpuP95":1,"gpuP95":10.9}
+PASS 1080p desktop walk wings: still in the scene after 270 frames | {"mode":"shot wings"}
+PASS 1080p desktop walk wings (1920x1080, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":21,"tris":199218}
+FAIL 1080p desktop walk wings: frame p95 <= 16.7 ms | {"median":7.3,"p95":19.4,"max":64.6,"cpuP95":1.3,"gpuP95":17.9}
+PASS 1080p desktop walk entrance: still in the scene after 270 frames | {"mode":"shot entrance"}
+PASS 1080p desktop walk entrance (1920x1080, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":9,"tris":65062}
+FAIL 1080p desktop walk entrance: frame p95 <= 16.7 ms | {"median":6.8,"p95":23.7,"max":43.1,"cpuP95":1.2,"gpuP95":22.9}
+PASS retina laptop mirror world ring: still in the scene after 270 frames | {"mode":"mw"}
+PASS retina laptop mirror world ring (1800x1012, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":20,"tris":97150}
+PASS retina laptop mirror world ring: frame p95 <= 16.7 ms | {"median":5.9,"p95":10.3,"max":27.8,"cpuP95":1.4,"gpuP95":9.1}
+PASS retina laptop act: still in the scene after 270 frames | {"mode":"act"}
+PASS retina laptop act (1800x1012, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":21,"tris":64652}
+PASS retina laptop act: frame p95 <= 16.7 ms | {"median":6.8,"p95":16.4,"max":32.5,"cpuP95":2.4,"gpuP95":15.1}
+PASS retina laptop mirror shop: still in the scene after 270 frames | {"mode":"room"}
+PASS retina laptop mirror shop (1800x1012, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":16,"tris":108070}
+PASS retina laptop mirror shop: frame p95 <= 16.7 ms | {"median":4.4,"p95":7.1,"max":16.6,"cpuP95":0.8,"gpuP95":6.7}
+PASS retina laptop n7 ring full group: the page is on night 7 | {"night":7}
+PASS retina laptop n7 ring full group: still in the scene after 270 frames | {"mode":"mw"}
+PASS retina laptop n7 ring full group (1800x1012, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":61,"tris":391106}
+PASS retina laptop n7 ring full group: frame p95 <= 16.7 ms | {"median":7.3,"p95":11.9,"max":32.8,"cpuP95":2.1,"gpuP95":10.3}
+PASS retina laptop n7 ring with the Performer: the page is on night 7 | {"night":7}
+PASS retina laptop n7 ring with the Performer: still in the scene after 270 frames | {"mode":"mw"}
+PASS retina laptop n7 ring with the Performer (1800x1012, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":65,"tris":422816}
+PASS retina laptop n7 ring with the Performer: frame p95 <= 16.7 ms | {"median":8.4,"p95":12.3,"max":20.1,"cpuP95":3.3,"gpuP95":10.1}
+PASS retina laptop n7 hall: the page is on night 7 | {"night":7}
+PASS retina laptop n7 hall: still in the scene after 270 frames | {"mode":"mw"}
+PASS retina laptop n7 hall (1800x1012, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":69,"tris":441748}
+PASS retina laptop n7 hall: frame p95 <= 16.7 ms | {"median":7.6,"p95":10.8,"max":17.1,"cpuP95":1.9,"gpuP95":9.5}
+PASS retina laptop n7 house: the page is on night 7 | {"night":7}
+PASS retina laptop n7 house: still in the scene after 270 frames | {"mode":"mw"}
+PASS retina laptop n7 house (1800x1012, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":103,"tris":367058}
+PASS retina laptop n7 house: frame p95 <= 16.7 ms | {"median":6,"p95":10.5,"max":23.7,"cpuP95":1.7,"gpuP95":9.3}
+PASS retina laptop n7 theatre: the page is on night 7 | {"night":7}
+PASS retina laptop n7 theatre: still in the scene after 270 frames | {"mode":"mw"}
+PASS retina laptop n7 theatre (1800x1012, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":72,"tris":366288}
+PASS retina laptop n7 theatre: frame p95 <= 16.7 ms | {"median":5.4,"p95":7.7,"max":13,"cpuP95":1.3,"gpuP95":6.5}
+PASS retina laptop n7 true thanks: the page is on night 7 | {"night":7}
+PASS retina laptop n7 true thanks: still in the scene after 270 frames | {"mode":"end"}
+PASS retina laptop n7 true thanks (1800x1012, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":52,"tris":315436}
+PASS retina laptop n7 true thanks: frame p95 <= 16.7 ms | {"median":5.1,"p95":6.9,"max":9.2,"cpuP95":0.8,"gpuP95":6.3}
+PASS retina laptop walk corridor: still in the scene after 270 frames | {"mode":"shot corridor"}
+PASS retina laptop walk corridor (1800x1012, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":23,"tris":112788}
+PASS retina laptop walk corridor: frame p95 <= 16.7 ms | {"median":4.9,"p95":7.3,"max":9.8,"cpuP95":0.9,"gpuP95":6.6}
+PASS retina laptop walk wings: still in the scene after 270 frames | {"mode":"shot wings"}
+PASS retina laptop walk wings (1800x1012, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":21,"tris":199218}
+PASS retina laptop walk wings: frame p95 <= 16.7 ms | {"median":5.1,"p95":8.1,"max":10.3,"cpuP95":1,"gpuP95":7.3}
+PASS retina laptop walk entrance: still in the scene after 270 frames | {"mode":"shot entrance"}
+PASS retina laptop walk entrance (1800x1012, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":9,"tris":65062}
+PASS retina laptop walk entrance: frame p95 <= 16.7 ms | {"median":6.6,"p95":11.3,"max":18.2,"cpuP95":1.5,"gpuP95":9.8}
+PASS 1440p desktop mirror world ring: still in the scene after 270 frames | {"mode":"mw"}
+PASS 1440p desktop mirror world ring (2560x1440, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":20,"tris":97150}
+PASS 1440p desktop mirror world ring: frame p95 <= 16.7 ms | {"median":5.4,"p95":8,"max":13,"cpuP95":0.8,"gpuP95":7.1}
+PASS 1440p desktop act: still in the scene after 270 frames | {"mode":"act"}
+PASS 1440p desktop act (2560x1440, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":21,"tris":64652}
+PASS 1440p desktop act: frame p95 <= 16.7 ms | {"median":5.7,"p95":9.3,"max":31.4,"cpuP95":0.9,"gpuP95":8.4}
+PASS 1440p desktop mirror shop: still in the scene after 270 frames | {"mode":"room"}
+PASS 1440p desktop mirror shop (2560x1440, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":16,"tris":108070}
+PASS 1440p desktop mirror shop: frame p95 <= 16.7 ms | {"median":5.8,"p95":7.9,"max":10.5,"cpuP95":0.6,"gpuP95":7.4}
+PASS 1440p desktop n7 ring full group: the page is on night 7 | {"night":7}
+PASS 1440p desktop n7 ring full group: still in the scene after 270 frames | {"mode":"mw"}
+PASS 1440p desktop n7 ring full group (2560x1440, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":61,"tris":391106}
+PASS 1440p desktop n7 ring full group: frame p95 <= 16.7 ms | {"median":6.7,"p95":8.6,"max":11.3,"cpuP95":1.1,"gpuP95":7.6}
+PASS 1440p desktop n7 ring with the Performer: the page is on night 7 | {"night":7}
+PASS 1440p desktop n7 ring with the Performer: still in the scene after 270 frames | {"mode":"mw"}
+PASS 1440p desktop n7 ring with the Performer (2560x1440, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":65,"tris":422878}
+PASS 1440p desktop n7 ring with the Performer: frame p95 <= 16.7 ms | {"median":9.3,"p95":12.5,"max":16.5,"cpuP95":2,"gpuP95":11}
+PASS 1440p desktop n7 hall: the page is on night 7 | {"night":7}
+PASS 1440p desktop n7 hall: still in the scene after 270 frames | {"mode":"mw"}
+PASS 1440p desktop n7 hall (2560x1440, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":69,"tris":441748}
+PASS 1440p desktop n7 hall: frame p95 <= 16.7 ms | {"median":8.8,"p95":11,"max":16,"cpuP95":1.7,"gpuP95":10.2}
+PASS 1440p desktop n7 house: the page is on night 7 | {"night":7}
+PASS 1440p desktop n7 house: still in the scene after 270 frames | {"mode":"mw"}
+PASS 1440p desktop n7 house (2560x1440, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":103,"tris":367058}
+PASS 1440p desktop n7 house: frame p95 <= 16.7 ms | {"median":8,"p95":11.1,"max":16.5,"cpuP95":1.9,"gpuP95":9.4}
+PASS 1440p desktop n7 theatre: the page is on night 7 | {"night":7}
+PASS 1440p desktop n7 theatre: still in the scene after 270 frames | {"mode":"mw"}
+PASS 1440p desktop n7 theatre (2560x1440, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":72,"tris":366288}
+PASS 1440p desktop n7 theatre: frame p95 <= 16.7 ms | {"median":9.1,"p95":15.2,"max":25.7,"cpuP95":2.1,"gpuP95":13.7}
+PASS 1440p desktop n7 true thanks: the page is on night 7 | {"night":7}
+PASS 1440p desktop n7 true thanks: still in the scene after 270 frames | {"mode":"end"}
+PASS 1440p desktop n7 true thanks (2560x1440, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":52,"tris":315436}
+PASS 1440p desktop n7 true thanks: frame p95 <= 16.7 ms | {"median":7.7,"p95":10.7,"max":18,"cpuP95":1.4,"gpuP95":9.5}
+PASS 1440p desktop walk corridor: still in the scene after 270 frames | {"mode":"shot corridor"}
+PASS 1440p desktop walk corridor (2560x1440, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":23,"tris":112788}
+PASS 1440p desktop walk corridor: frame p95 <= 16.7 ms | {"median":7.9,"p95":10.7,"max":14.6,"cpuP95":1.3,"gpuP95":9.7}
+PASS 1440p desktop walk wings: still in the scene after 270 frames | {"mode":"shot wings"}
+PASS 1440p desktop walk wings (2560x1440, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":21,"tris":199218}
+PASS 1440p desktop walk wings: frame p95 <= 16.7 ms | {"median":7,"p95":9.2,"max":16.1,"cpuP95":1,"gpuP95":8.3}
+PASS 1440p desktop walk entrance: still in the scene after 270 frames | {"mode":"shot entrance"}
+PASS 1440p desktop walk entrance (2560x1440, pixel ratio 1): draw calls <= 500, triangles <= 500000 | {"calls":9,"tris":65062}
+PASS 1440p desktop walk entrance: frame p95 <= 16.7 ms | {"median":7.5,"p95":12.3,"max":27.6,"cpuP95":1.1,"gpuP95":11.5}
+PASS phone portrait mirror world ring: still in the scene after 270 frames | {"mode":"mw"}
+PASS phone portrait mirror world ring (487x273, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":20,"tris":97150}
+PASS phone portrait mirror world ring: frame p95 <= 16.7 ms | {"median":4,"p95":6.8,"max":11.1,"cpuP95":1.3,"gpuP95":6.1}
+PASS phone portrait act: still in the scene after 270 frames | {"mode":"act"}
+PASS phone portrait act (487x273, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":21,"tris":64652}
+PASS phone portrait act: frame p95 <= 16.7 ms | {"median":3.3,"p95":5.4,"max":12.7,"cpuP95":1.2,"gpuP95":4.5}
+PASS phone portrait mirror shop: still in the scene after 270 frames | {"mode":"room"}
+PASS phone portrait mirror shop (487x273, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":16,"tris":108070}
+PASS phone portrait mirror shop: frame p95 <= 16.7 ms | {"median":4.1,"p95":10.3,"max":37,"cpuP95":1,"gpuP95":9.4}
+PASS phone portrait n7 ring full group: the page is on night 7 | {"night":7}
+PASS phone portrait n7 ring full group: still in the scene after 270 frames | {"mode":"mw"}
+PASS phone portrait n7 ring full group (487x273, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":61,"tris":391044}
+PASS phone portrait n7 ring full group: frame p95 <= 16.7 ms | {"median":4.7,"p95":9,"max":15.4,"cpuP95":2,"gpuP95":7.2}
+PASS phone portrait n7 ring with the Performer: the page is on night 7 | {"night":7}
+PASS phone portrait n7 ring with the Performer: still in the scene after 270 frames | {"mode":"mw"}
+PASS phone portrait n7 ring with the Performer (487x273, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":65,"tris":422816}
+PASS phone portrait n7 ring with the Performer: frame p95 <= 16.7 ms | {"median":4.3,"p95":7.4,"max":11.7,"cpuP95":1.3,"gpuP95":6}
+PASS phone portrait n7 hall: the page is on night 7 | {"night":7}
+PASS phone portrait n7 hall: still in the scene after 270 frames | {"mode":"mw"}
+PASS phone portrait n7 hall (487x273, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":69,"tris":441748}
+PASS phone portrait n7 hall: frame p95 <= 16.7 ms | {"median":3.9,"p95":5.3,"max":8.3,"cpuP95":0.8,"gpuP95":4.6}
+PASS phone portrait n7 house: the page is on night 7 | {"night":7}
+PASS phone portrait n7 house: still in the scene after 270 frames | {"mode":"mw"}
+PASS phone portrait n7 house (487x273, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":103,"tris":367058}
+PASS phone portrait n7 house: frame p95 <= 16.7 ms | {"median":3.7,"p95":5.2,"max":6.2,"cpuP95":0.8,"gpuP95":4.3}
+PASS phone portrait n7 theatre: the page is on night 7 | {"night":7}
+PASS phone portrait n7 theatre: still in the scene after 270 frames | {"mode":"mw"}
+PASS phone portrait n7 theatre (487x273, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":72,"tris":366288}
+PASS phone portrait n7 theatre: frame p95 <= 16.7 ms | {"median":3.7,"p95":5.4,"max":8.2,"cpuP95":1.1,"gpuP95":4.7}
+PASS phone portrait n7 true thanks: the page is on night 7 | {"night":7}
+PASS phone portrait n7 true thanks: still in the scene after 270 frames | {"mode":"end"}
+PASS phone portrait n7 true thanks (487x273, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":52,"tris":315436}
+PASS phone portrait n7 true thanks: frame p95 <= 16.7 ms | {"median":3.7,"p95":5.8,"max":9.2,"cpuP95":1,"gpuP95":4.9}
+PASS phone portrait walk corridor: still in the scene after 270 frames | {"mode":"shot corridor"}
+PASS phone portrait walk corridor (487x273, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":23,"tris":112788}
+PASS phone portrait walk corridor: frame p95 <= 16.7 ms | {"median":4.7,"p95":6.8,"max":10.9,"cpuP95":1.1,"gpuP95":6.1}
+PASS phone portrait walk wings: still in the scene after 270 frames | {"mode":"shot wings"}
+PASS phone portrait walk wings (487x273, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":21,"tris":199218}
+PASS phone portrait walk wings: frame p95 <= 16.7 ms | {"median":4.3,"p95":6.2,"max":14.3,"cpuP95":1,"gpuP95":5.8}
+PASS phone portrait walk entrance: still in the scene after 270 frames | {"mode":"shot entrance"}
+PASS phone portrait walk entrance (487x273, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":9,"tris":65062}
+PASS phone portrait walk entrance: frame p95 <= 16.7 ms | {"median":3.7,"p95":5.6,"max":15.9,"cpuP95":1,"gpuP95":5.1}
+PASS phone landscape mirror world ring: still in the scene after 270 frames | {"mode":"mw"}
+PASS phone landscape mirror world ring (866x486, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":20,"tris":97150}
+PASS phone landscape mirror world ring: frame p95 <= 16.7 ms | {"median":3.7,"p95":5.3,"max":7.5,"cpuP95":1,"gpuP95":4.4}
+PASS phone landscape act: still in the scene after 270 frames | {"mode":"act"}
+PASS phone landscape act (866x486, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":21,"tris":64652}
+PASS phone landscape act: frame p95 <= 16.7 ms | {"median":3.6,"p95":6.3,"max":13.1,"cpuP95":1.1,"gpuP95":5.5}
+PASS phone landscape mirror shop: still in the scene after 270 frames | {"mode":"room"}
+PASS phone landscape mirror shop (866x486, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":16,"tris":108070}
+PASS phone landscape mirror shop: frame p95 <= 16.7 ms | {"median":4.4,"p95":6.8,"max":14.6,"cpuP95":0.9,"gpuP95":6.3}
+PASS phone landscape n7 ring full group: the page is on night 7 | {"night":7}
+PASS phone landscape n7 ring full group: still in the scene after 270 frames | {"mode":"mw"}
+PASS phone landscape n7 ring full group (866x486, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":61,"tris":391044}
+PASS phone landscape n7 ring full group: frame p95 <= 16.7 ms | {"median":5.7,"p95":10.3,"max":17.5,"cpuP95":2,"gpuP95":9.3}
+PASS phone landscape n7 ring with the Performer: the page is on night 7 | {"night":7}
+PASS phone landscape n7 ring with the Performer: still in the scene after 270 frames | {"mode":"mw"}
+PASS phone landscape n7 ring with the Performer (866x486, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":65,"tris":422878}
+PASS phone landscape n7 ring with the Performer: frame p95 <= 16.7 ms | {"median":5.4,"p95":7.5,"max":11.3,"cpuP95":1.8,"gpuP95":6.7}
+PASS phone landscape n7 hall: the page is on night 7 | {"night":7}
+PASS phone landscape n7 hall: still in the scene after 270 frames | {"mode":"mw"}
+PASS phone landscape n7 hall (866x486, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":69,"tris":441748}
+PASS phone landscape n7 hall: frame p95 <= 16.7 ms | {"median":5.9,"p95":14.2,"max":97.9,"cpuP95":2.1,"gpuP95":12.8}
+PASS phone landscape n7 house: the page is on night 7 | {"night":7}
+PASS phone landscape n7 house: still in the scene after 270 frames | {"mode":"mw"}
+PASS phone landscape n7 house (866x486, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":103,"tris":367058}
+PASS phone landscape n7 house: frame p95 <= 16.7 ms | {"median":5.7,"p95":8.4,"max":12.2,"cpuP95":1.9,"gpuP95":7.2}
+PASS phone landscape n7 theatre: the page is on night 7 | {"night":7}
+PASS phone landscape n7 theatre: still in the scene after 270 frames | {"mode":"mw"}
+PASS phone landscape n7 theatre (866x486, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":72,"tris":366288}
+PASS phone landscape n7 theatre: frame p95 <= 16.7 ms | {"median":4.4,"p95":6.9,"max":8.1,"cpuP95":1.4,"gpuP95":5.9}
+PASS phone landscape n7 true thanks: the page is on night 7 | {"night":7}
+PASS phone landscape n7 true thanks: still in the scene after 270 frames | {"mode":"end"}
+PASS phone landscape n7 true thanks (866x486, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":52,"tris":315436}
+PASS phone landscape n7 true thanks: frame p95 <= 16.7 ms | {"median":3.6,"p95":5.3,"max":29.4,"cpuP95":0.9,"gpuP95":4.7}
+PASS phone landscape walk corridor: still in the scene after 270 frames | {"mode":"shot corridor"}
+PASS phone landscape walk corridor (866x486, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":23,"tris":112788}
+PASS phone landscape walk corridor: frame p95 <= 16.7 ms | {"median":4.7,"p95":8.4,"max":18.2,"cpuP95":1.4,"gpuP95":7}
+PASS phone landscape walk wings: still in the scene after 270 frames | {"mode":"shot wings"}
+PASS phone landscape walk wings (866x486, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":21,"tris":199218}
+PASS phone landscape walk wings: frame p95 <= 16.7 ms | {"median":4.3,"p95":6.6,"max":13.7,"cpuP95":0.9,"gpuP95":6.2}
+PASS phone landscape walk entrance: still in the scene after 270 frames | {"mode":"shot entrance"}
+PASS phone landscape walk entrance (866x486, pixel ratio 1.25): draw calls <= 500, triangles <= 500000 | {"calls":9,"tris":65062}
+PASS phone landscape walk entrance: frame p95 <= 16.7 ms | {"median":3.3,"p95":5.2,"max":15,"cpuP95":0.8,"gpuP95":4.7}
+night1 frame times, ms (update for 1/60 s plus draw, each waited for on the GPU; cpu = until the read back, gpu = the read back):
+  1080p desktop    control before     1920x1080  median 1.6  p95 2.4  max 3.9  cpu p95 0.1  gpu p95 2.4  over 16.7: 0 (cpu-led 0)
+  1080p desktop    mirror world ring  1920x1080  median 6.3  p95 9  max 30.5  cpu p95 1.7  gpu p95 7.7  over 16.7: 2 (cpu-led 1)  calls 20  tris 97150
+  1080p desktop    act                1920x1080  median 5.1  p95 10.1  max 22  cpu p95 1.7  gpu p95 7.9  over 16.7: 2 (cpu-led 0)  calls 21  tris 64652
+  1080p desktop    mirror shop        1920x1080  median 5.3  p95 6.4  max 9.3  cpu p95 0.6  gpu p95 5.9  over 16.7: 0 (cpu-led 0)  calls 16  tris 108070
+  1080p desktop    n7 ring full group 1920x1080  median 7  p95 9.6  max 16.1  cpu p95 1.8  gpu p95 8  over 16.7: 0 (cpu-led 0)  calls 61  tris 391106
+  1080p desktop    n7 ring with the Performer 1920x1080  median 6.5  p95 8.5  max 10.1  cpu p95 1.6  gpu p95 7.2  over 16.7: 0 (cpu-led 0)  calls 65  tris 422816
+  1080p desktop    n7 hall            1920x1080  median 8.3  p95 13.3  max 46.9  cpu p95 1.9  gpu p95 12.6  over 16.7: 7 (cpu-led 0)  calls 69  tris 441748
+  1080p desktop    n7 house           1920x1080  median 7.2  p95 15.8  max 40.9  cpu p95 1.7  gpu p95 14.4  over 16.7: 9 (cpu-led 0)  calls 103  tris 367058
+  1080p desktop    n7 theatre         1920x1080  median 5.6  p95 8.3  max 15.1  cpu p95 1  gpu p95 7.2  over 16.7: 0 (cpu-led 0)  calls 72  tris 366288
+  1080p desktop    n7 true thanks     1920x1080  median 5.6  p95 8.2  max 13.2  cpu p95 1.2  gpu p95 7.3  over 16.7: 0 (cpu-led 0)  calls 52  tris 315436
+  1080p desktop    walk corridor      1920x1080  median 5.5  p95 11.4  max 42  cpu p95 1  gpu p95 10.9  over 16.7: 5 (cpu-led 0)  calls 23  tris 112788
+  1080p desktop    walk wings         1920x1080  median 7.3  p95 19.4  max 64.6  cpu p95 1.3  gpu p95 17.9  over 16.7: 16 (cpu-led 0)  calls 21  tris 199218
+  1080p desktop    walk entrance      1920x1080  median 6.8  p95 23.7  max 43.1  cpu p95 1.2  gpu p95 22.9  over 16.7: 24 (cpu-led 0)  calls 9  tris 65062
+  1080p desktop    control after      1920x1080  median 1.9  p95 6.5  max 25.8  cpu p95 0  gpu p95 6.5  over 16.7: 1 (cpu-led 0)
+  retina laptop    control before     1800x1125  median 1.7  p95 2.5  max 37.9  cpu p95 0.1  gpu p95 2.5  over 16.7: 1 (cpu-led 0)
+  retina laptop    mirror world ring  1800x1012  median 5.9  p95 10.3  max 27.8  cpu p95 1.4  gpu p95 9.1  over 16.7: 1 (cpu-led 0)  calls 20  tris 97150
+  retina laptop    act                1800x1012  median 6.8  p95 16.4  max 32.5  cpu p95 2.4  gpu p95 15.1  over 16.7: 11 (cpu-led 1)  calls 21  tris 64652
+  retina laptop    mirror shop        1800x1012  median 4.4  p95 7.1  max 16.6  cpu p95 0.8  gpu p95 6.7  over 16.7: 0 (cpu-led 0)  calls 16  tris 108070
+  retina laptop    n7 ring full group 1800x1012  median 7.3  p95 11.9  max 32.8  cpu p95 2.1  gpu p95 10.3  over 16.7: 3 (cpu-led 1)  calls 61  tris 391106
+  retina laptop    n7 ring with the Performer 1800x1012  median 8.4  p95 12.3  max 20.1  cpu p95 3.3  gpu p95 10.1  over 16.7: 1 (cpu-led 0)  calls 65  tris 422816
+  retina laptop    n7 hall            1800x1012  median 7.6  p95 10.8  max 17.1  cpu p95 1.9  gpu p95 9.5  over 16.7: 1 (cpu-led 0)  calls 69  tris 441748
+  retina laptop    n7 house           1800x1012  median 6  p95 10.5  max 23.7  cpu p95 1.7  gpu p95 9.3  over 16.7: 2 (cpu-led 0)  calls 103  tris 367058
+  retina laptop    n7 theatre         1800x1012  median 5.4  p95 7.7  max 13  cpu p95 1.3  gpu p95 6.5  over 16.7: 0 (cpu-led 0)  calls 72  tris 366288
+  retina laptop    n7 true thanks     1800x1012  median 5.1  p95 6.9  max 9.2  cpu p95 0.8  gpu p95 6.3  over 16.7: 0 (cpu-led 0)  calls 52  tris 315436
+  retina laptop    walk corridor      1800x1012  median 4.9  p95 7.3  max 9.8  cpu p95 0.9  gpu p95 6.6  over 16.7: 0 (cpu-led 0)  calls 23  tris 112788
+  retina laptop    walk wings         1800x1012  median 5.1  p95 8.1  max 10.3  cpu p95 1  gpu p95 7.3  over 16.7: 0 (cpu-led 0)  calls 21  tris 199218
+  retina laptop    walk entrance      1800x1012  median 6.6  p95 11.3  max 18.2  cpu p95 1.5  gpu p95 9.8  over 16.7: 2 (cpu-led 0)  calls 9  tris 65062
+  retina laptop    control after      1800x1125  median 1.4  p95 3.1  max 6.2  cpu p95 0.1  gpu p95 3.1  over 16.7: 0 (cpu-led 0)
+  1440p desktop    control before     2560x1440  median 1.1  p95 1.3  max 1.7  cpu p95 0  gpu p95 1.3  over 16.7: 0 (cpu-led 0)
+  1440p desktop    mirror world ring  2560x1440  median 5.4  p95 8  max 13  cpu p95 0.8  gpu p95 7.1  over 16.7: 0 (cpu-led 0)  calls 20  tris 97150
+  1440p desktop    act                2560x1440  median 5.7  p95 9.3  max 31.4  cpu p95 0.9  gpu p95 8.4  over 16.7: 2 (cpu-led 1)  calls 21  tris 64652
+  1440p desktop    mirror shop        2560x1440  median 5.8  p95 7.9  max 10.5  cpu p95 0.6  gpu p95 7.4  over 16.7: 0 (cpu-led 0)  calls 16  tris 108070
+  1440p desktop    n7 ring full group 2560x1440  median 6.7  p95 8.6  max 11.3  cpu p95 1.1  gpu p95 7.6  over 16.7: 0 (cpu-led 0)  calls 61  tris 391106
+  1440p desktop    n7 ring with the Performer 2560x1440  median 9.3  p95 12.5  max 16.5  cpu p95 2  gpu p95 11  over 16.7: 0 (cpu-led 0)  calls 65  tris 422878
+  1440p desktop    n7 hall            2560x1440  median 8.8  p95 11  max 16  cpu p95 1.7  gpu p95 10.2  over 16.7: 0 (cpu-led 0)  calls 69  tris 441748
+  1440p desktop    n7 house           2560x1440  median 8  p95 11.1  max 16.5  cpu p95 1.9  gpu p95 9.4  over 16.7: 0 (cpu-led 0)  calls 103  tris 367058
+  1440p desktop    n7 theatre         2560x1440  median 9.1  p95 15.2  max 25.7  cpu p95 2.1  gpu p95 13.7  over 16.7: 6 (cpu-led 0)  calls 72  tris 366288
+  1440p desktop    n7 true thanks     2560x1440  median 7.7  p95 10.7  max 18  cpu p95 1.4  gpu p95 9.5  over 16.7: 1 (cpu-led 0)  calls 52  tris 315436
+  1440p desktop    walk corridor      2560x1440  median 7.9  p95 10.7  max 14.6  cpu p95 1.3  gpu p95 9.7  over 16.7: 0 (cpu-led 0)  calls 23  tris 112788
+  1440p desktop    walk wings         2560x1440  median 7  p95 9.2  max 16.1  cpu p95 1  gpu p95 8.3  over 16.7: 0 (cpu-led 0)  calls 21  tris 199218
+  1440p desktop    walk entrance      2560x1440  median 7.5  p95 12.3  max 27.6  cpu p95 1.1  gpu p95 11.5  over 16.7: 4 (cpu-led 0)  calls 9  tris 65062
+  1440p desktop    control after      2560x1440  median 1.1  p95 1.6  max 2.1  cpu p95 0  gpu p95 1.6  over 16.7: 0 (cpu-led 0)
+  phone portrait   control before     488x1055   median 0.9  p95 1.2  max 1.4  cpu p95 0  gpu p95 1.2  over 16.7: 0 (cpu-led 0)
+  phone portrait   mirror world ring  487x273    median 4  p95 6.8  max 11.1  cpu p95 1.3  gpu p95 6.1  over 16.7: 0 (cpu-led 0)  calls 20  tris 97150
+  phone portrait   act                487x273    median 3.3  p95 5.4  max 12.7  cpu p95 1.2  gpu p95 4.5  over 16.7: 0 (cpu-led 0)  calls 21  tris 64652
+  phone portrait   mirror shop        487x273    median 4.1  p95 10.3  max 37  cpu p95 1  gpu p95 9.4  over 16.7: 4 (cpu-led 0)  calls 16  tris 108070
+  phone portrait   n7 ring full group 487x273    median 4.7  p95 9  max 15.4  cpu p95 2  gpu p95 7.2  over 16.7: 0 (cpu-led 0)  calls 61  tris 391044
+  phone portrait   n7 ring with the Performer 487x273    median 4.3  p95 7.4  max 11.7  cpu p95 1.3  gpu p95 6  over 16.7: 0 (cpu-led 0)  calls 65  tris 422816
+  phone portrait   n7 hall            487x273    median 3.9  p95 5.3  max 8.3  cpu p95 0.8  gpu p95 4.6  over 16.7: 0 (cpu-led 0)  calls 69  tris 441748
+  phone portrait   n7 house           487x273    median 3.7  p95 5.2  max 6.2  cpu p95 0.8  gpu p95 4.3  over 16.7: 0 (cpu-led 0)  calls 103  tris 367058
+  phone portrait   n7 theatre         487x273    median 3.7  p95 5.4  max 8.2  cpu p95 1.1  gpu p95 4.7  over 16.7: 0 (cpu-led 0)  calls 72  tris 366288
+  phone portrait   n7 true thanks     487x273    median 3.7  p95 5.8  max 9.2  cpu p95 1  gpu p95 4.9  over 16.7: 0 (cpu-led 0)  calls 52  tris 315436
+  phone portrait   walk corridor      487x273    median 4.7  p95 6.8  max 10.9  cpu p95 1.1  gpu p95 6.1  over 16.7: 0 (cpu-led 0)  calls 23  tris 112788
+  phone portrait   walk wings         487x273    median 4.3  p95 6.2  max 14.3  cpu p95 1  gpu p95 5.8  over 16.7: 0 (cpu-led 0)  calls 21  tris 199218
+  phone portrait   walk entrance      487x273    median 3.7  p95 5.6  max 15.9  cpu p95 1  gpu p95 5.1  over 16.7: 0 (cpu-led 0)  calls 9  tris 65062
+  phone portrait   control after      488x1055   median 1.3  p95 1.9  max 3.4  cpu p95 0.1  gpu p95 1.9  over 16.7: 0 (cpu-led 0)
+  phone landscape  control before     1055x488   median 1.4  p95 2  max 3.5  cpu p95 0.1  gpu p95 2  over 16.7: 0 (cpu-led 0)
+  phone landscape  mirror world ring  866x486    median 3.7  p95 5.3  max 7.5  cpu p95 1  gpu p95 4.4  over 16.7: 0 (cpu-led 0)  calls 20  tris 97150
+  phone landscape  act                866x486    median 3.6  p95 6.3  max 13.1  cpu p95 1.1  gpu p95 5.5  over 16.7: 0 (cpu-led 0)  calls 21  tris 64652
+  phone landscape  mirror shop        866x486    median 4.4  p95 6.8  max 14.6  cpu p95 0.9  gpu p95 6.3  over 16.7: 0 (cpu-led 0)  calls 16  tris 108070
+  phone landscape  n7 ring full group 866x486    median 5.7  p95 10.3  max 17.5  cpu p95 2  gpu p95 9.3  over 16.7: 1 (cpu-led 0)  calls 61  tris 391044
+  phone landscape  n7 ring with the Performer 866x486    median 5.4  p95 7.5  max 11.3  cpu p95 1.8  gpu p95 6.7  over 16.7: 0 (cpu-led 0)  calls 65  tris 422878
+  phone landscape  n7 hall            866x486    median 5.9  p95 14.2  max 97.9  cpu p95 2.1  gpu p95 12.8  over 16.7: 8 (cpu-led 0)  calls 69  tris 441748
+  phone landscape  n7 house           866x486    median 5.7  p95 8.4  max 12.2  cpu p95 1.9  gpu p95 7.2  over 16.7: 0 (cpu-led 0)  calls 103  tris 367058
+  phone landscape  n7 theatre         866x486    median 4.4  p95 6.9  max 8.1  cpu p95 1.4  gpu p95 5.9  over 16.7: 0 (cpu-led 0)  calls 72  tris 366288
+  phone landscape  n7 true thanks     866x486    median 3.6  p95 5.3  max 29.4  cpu p95 0.9  gpu p95 4.7  over 16.7: 1 (cpu-led 0)  calls 52  tris 315436
+  phone landscape  walk corridor      866x486    median 4.7  p95 8.4  max 18.2  cpu p95 1.4  gpu p95 7  over 16.7: 1 (cpu-led 0)  calls 23  tris 112788
+  phone landscape  walk wings         866x486    median 4.3  p95 6.6  max 13.7  cpu p95 0.9  gpu p95 6.2  over 16.7: 0 (cpu-led 0)  calls 21  tris 199218
+  phone landscape  walk entrance      866x486    median 3.3  p95 5.2  max 15  cpu p95 0.8  gpu p95 4.7  over 16.7: 0 (cpu-led 0)  calls 9  tris 65062
+  phone landscape  control after      1055x488   median 0.9  p95 1.4  max 2.6  cpu p95 0  gpu p95 1.4  over 16.7: 0 (cpu-led 0)
+frames over 16.7 ms (first 6 per row: frame index, total, cpu, gpu):
+  1080p desktop | mirror world ring | #10 24.7 (12.7 / 12), #26 30.5 (1.4 / 29.1)
+  1080p desktop | act | #85 16.9 (1.4 / 15.5), #146 22 (1.7 / 20.3)
+  1080p desktop | n7 hall | #26 43.7 (2.5 / 41.2), #27 22.4 (0.8 / 21.6), #28 46.9 (2.1 / 44.8), #154 21.1 (0.9 / 20.2), #155 20.5 (0.8 / 19.7), #173 16.9 (0.8 / 16.1)
+  1080p desktop | n7 house | #5 22.5 (2.8 / 19.7), #6 26.8 (2.1 / 24.7), #10 31.6 (1.2 / 30.4), #11 22.4 (2.6 / 19.8), #14 18.6 (2.9 / 15.7), #32 19.5 (0.7 / 18.8)
+  1080p desktop | walk corridor | #101 17.1 (0.6 / 16.5), #119 18.9 (1.2 / 17.7), #184 33.5 (0.7 / 32.8), #185 42 (7.2 / 34.8), #238 30 (0.9 / 29.1)
+  1080p desktop | walk wings | #26 20.3 (6.4 / 13.9), #34 17.1 (0.7 / 16.4), #46 17.2 (0.5 / 16.7), #51 24.6 (0.9 / 23.7), #52 19.4 (0.6 / 18.8), #53 27 (0.9 / 26.1)
+  1080p desktop | walk entrance | #23 17.1 (0.6 / 16.5), #41 19.5 (0.4 / 19.1), #42 33.9 (0.6 / 33.3), #43 28.3 (2.4 / 25.9), #44 16.7 (1.3 / 15.4), #46 23.7 (0.8 / 22.9)
+  1080p desktop | control after | #135 25.8 (0.1 / 25.7)
+  retina laptop | control before | #124 37.9 (0 / 37.9)
+  retina laptop | mirror world ring | #153 27.8 (1.3 / 26.5)
+  retina laptop | act | #1 19.4 (1.3 / 18.1), #15 29.9 (0.9 / 29), #26 30.3 (22.1 / 8.2), #34 25.9 (0.4 / 25.5), #40 17.6 (0.5 / 17.1), #43 32.5 (0.4 / 32.1)
+  retina laptop | n7 ring full group | #5 32.8 (18.5 / 14.3), #28 17.4 (0.8 / 16.6), #81 17.3 (2.1 / 15.2)
+  retina laptop | n7 ring with the Performer | #37 20.1 (1.5 / 18.6)
+  retina laptop | n7 hall | #218 17.1 (1.6 / 15.5)
+  retina laptop | n7 house | #64 17.4 (0.7 / 16.7), #92 23.7 (0.9 / 22.8)
+  retina laptop | walk entrance | #131 17.9 (1.3 / 16.6), #135 18.2 (0.5 / 17.7)
+  1440p desktop | act | #112 17.5 (0.6 / 16.9), #119 31.4 (17 / 14.4)
+  1440p desktop | n7 theatre | #0 23.4 (7.5 / 15.9), #1 22.3 (1 / 21.3), #182 19.7 (2.2 / 17.5), #203 25.7 (2.4 / 23.3), #204 25.2 (1.8 / 23.4), #209 18.2 (0.9 / 17.3)
+  1440p desktop | n7 true thanks | #235 18 (1.1 / 16.9)
+  1440p desktop | walk entrance | #54 18 (2.9 / 15.1), #71 17.7 (2 / 15.7), #88 19.3 (0.4 / 18.9), #89 27.6 (1 / 26.6)
+  phone portrait | mirror shop | #183 37 (0.4 / 36.6), #204 17.1 (0.4 / 16.7), #214 21.7 (0.9 / 20.8), #218 29.2 (0.3 / 28.9)
+  phone landscape | n7 ring full group | #102 17.5 (5.2 / 12.3)
+  phone landscape | n7 hall | #71 18.8 (2.3 / 16.5), #74 97.9 (0.7 / 97.2), #75 17.4 (4.1 / 13.3), #105 22.9 (1.6 / 21.3), #112 19.4 (0.7 / 18.7), #113 18.1 (1.2 / 16.9)
+  phone landscape | n7 true thanks | #140 29.4 (0.3 / 29.1)
+  phone landscape | walk corridor | #176 18.2 (2.8 / 15.4)
+PASS 1080p desktop: control page (empty WebGL frame) p95 <= 16.7 ms, so this runner can show the budget | [{"control before":{"median":1.6,"p95":2.4,"max":3.9}},{"control after":{"median":1.9,"p95":6.5,"max":25.8}}]
+PASS retina laptop: control page (empty WebGL frame) p95 <= 16.7 ms, so this runner can show the budget | [{"control before":{"median":1.7,"p95":2.5,"max":37.9}},{"control after":{"median":1.4,"p95":3.1,"max":6.2}}]
+PASS 1440p desktop: control page (empty WebGL frame) p95 <= 16.7 ms, so this runner can show the budget | [{"control before":{"median":1.1,"p95":1.3,"max":1.7}},{"control after":{"median":1.1,"p95":1.6,"max":2.1}}]
+PASS phone portrait: control page (empty WebGL frame) p95 <= 16.7 ms, so this runner can show the budget | [{"control before":{"median":0.9,"p95":1.2,"max":1.4}},{"control after":{"median":1.3,"p95":1.9,"max":3.4}}]
+PASS phone landscape: control page (empty WebGL frame) p95 <= 16.7 ms, so this runner can show the budget | [{"control before":{"median":1.4,"p95":2,"max":3.5}},{"control after":{"median":0.9,"p95":1.4,"max":2.6}}]
+PASS load sweep: every material of every scene (166) has a program drawn at load, none first used during play | {"neverCompiled":0,"compiledNotDrawn":0,"byScene":{},"first":[]}
+PASS probe 1440p desktop mirror shop: every frame logged | {"logged":270}
+probe 1440p desktop mirror shop: median 12.4 p95 18 max 52.7 cpu p95 1.8 gpu p95 16.7 over 16.7: 16 | timer query true lost 0 disjoint 0
+  pass room layers 1      GPU ms median 2.47 p95 3.18 max 5.71 (480 frames)
+  pass room layers 4      GPU ms median 0 p95 0 max 2.4 (240 frames)
+  pass room layers 2      GPU ms median 0.55 p95 2.46 max 5.44 (240 frames)
+  events in the 30 settle frames {"link":0,"first":0,"tex":120,"drawn":15}; in the 240 timed frames {"link":0,"first":0,"tex":960,"drawn":0}; frame lines are index, total, cpu / gpu:
+  texture uploads per timed frame: min 4 max 4; first timed frame: texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data
+  frames with events: 0
+  frames over budget, no events: 16
+    #1 18.9 (2.2 / 16.7) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #3 23.0 (0.8 / 22.2) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #4 18.3 (2.8 / 15.5) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #28 20.7 (1.3 / 19.4) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #42 16.7 (1.2 / 15.5) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #78 17.1 (1.8 / 15.3) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #79 34.7 (1.2 / 33.5) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #80 52.7 (2.2 / 50.5) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #81 36.6 (4.7 / 31.9) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #82 28.5 (1.4 / 27.1) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #91 17.0 (0.5 / 16.5) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #109 17.8 (0.5 / 17.3) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    +4 more
+  reflection ladder probe 1440p desktop mirror shop (5 rounds x 60 frames, total ms; median of the round medians, then each round; texture uploads per frame):
+    base                                         8  [9.1, 8, 8, 7.8, 7.4]  tex/frame 4
+    no reflection pass                           7.3  [7.8, 7.6, 7.3, 7.2, 6.9]  tex/frame 1
+    reflection, no second skeleton update        7.9  [9.1, 8.3, 7.5, 7.3, 7.9]  tex/frame 4
+    reflection, tiny scene                       7.8  [8.5, 8.5, 7.8, 7.7, 7.6]  tex/frame 4
+    reflection, tiny scene, one skeleton update  7.6  [8.1, 8.5, 7.6, 7.6, 7.3]  tex/frame 4
+  ladder probe 1440p desktop mirror shop (60 frames each, total ms): base before median 7.3 p95 9, after median 7.6 p95 8.7; minus reflection pass median 7.1 p95 12.1
+    hide Scene                              saves median 0.5 p95 0.6 | tris 36012 meshes 3
+    hide Scene                              saves median -0.1 p95 -3.1 | tris 36824 meshes 6
+    hide Mesh Circle 0.8x0.8x0.0 MeshBasic transp noZ saves median -0.2 p95 0.4 | tris 24 meshes 1
+    hide Points Buffer 0.0x0.0x0.0 Shader   saves median -0.8 p95 -10.1 | tris 233 meshes 1
+    hide Group                              saves median -1.1 p95 -6.2 | tris 6 meshes 3
+    hide Mesh Plane 1.0x1.0x0.0 Shader transp noZ tex 2560x1440 saves median -1.2 p95 -7.1 | tris 2 meshes 1
+    hide Mesh Plane 2.9x1.2x0.0 MeshBasic   saves median -1.2 p95 -4 | tris 2 meshes 1
+  inside Group:
+    hide Mesh Plane 5.4x3.1x0.0 Shader transp noZ tex 1600x900 saves median -0.3 p95 -0.2 | tris 2 meshes 1
+    hide Mesh Plane 2.7x1.5x0.0 Shader transp noZ tex 1600x900 saves median -0.5 p95 -2.1 | tris 2 meshes 1
+    hide Mesh Plane 7.5x4.2x0.0 Shader tex 1600x900 saves median -0.9 p95 -7.1 | tris 2 meshes 1
+PASS probe 1080p desktop mirror shop: every frame logged | {"logged":270}
+probe 1080p desktop mirror shop: median 9 p95 15 max 17.8 cpu p95 1.5 gpu p95 13.7 over 16.7: 3 | timer query true lost 0 disjoint 0
+  pass room layers 1      GPU ms median 1.49 p95 2.65 max 4.55 (480 frames)
+  pass room layers 4      GPU ms median 0 p95 0.4 max 1.8 (240 frames)
+  pass room layers 2      GPU ms median 0.46 p95 2.45 max 4.67 (240 frames)
+  events in the 30 settle frames {"link":0,"first":0,"tex":125,"drawn":15}; in the 240 timed frames {"link":0,"first":0,"tex":960,"drawn":0}; frame lines are index, total, cpu / gpu:
+  texture uploads per timed frame: min 4 max 4; first timed frame: texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data
+  frames with events: 0
+  frames over budget, no events: 3
+    #31 17.4 (3.3 / 14.1) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #149 17.2 (0.5 / 16.7) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #164 17.8 (1.5 / 16.3) calls 16 link 0 firstUse 0 tex 4 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+  reflection ladder probe 1080p desktop mirror shop (5 rounds x 60 frames, total ms; median of the round medians, then each round; texture uploads per frame):
+    base                                         6.5  [6.5, 6.7, 6.5, 5.2, 5.9]  tex/frame 4
+    no reflection pass                           5.3  [5.1, 6.3, 5.7, 4.9, 5.3]  tex/frame 1
+    reflection, no second skeleton update        6.3  [5.7, 6.3, 6.3, 5.5, 6.3]  tex/frame 4
+    reflection, tiny scene                       6.2  [5, 6.6, 5.7, 6.4, 6.2]  tex/frame 4
+    reflection, tiny scene, one skeleton update  6.1  [6.6, 5.3, 6.1, 5.8, 6.2]  tex/frame 4
+PASS probe retina laptop mirror world ring: every frame logged | {"logged":270}
+probe retina laptop mirror world ring: median 5.7 p95 8.8 max 24.3 cpu p95 1.8 gpu p95 7.8 over 16.7: 2 | timer query true lost 0 disjoint 0
+  pass mw layers 1        GPU ms median 1.58 p95 2.87 max 5.52 (240 frames)
+  events in the 30 settle frames {"link":0,"first":0,"tex":90,"drawn":24}; in the 240 timed frames {"link":0,"first":0,"tex":720,"drawn":0}; frame lines are index, total, cpu / gpu:
+  texture uploads per timed frame: min 3 max 3; first timed frame: texSubImage2D 12x12 data; texSubImage2D 8x8 data; texSubImage2D 8x8 data
+  frames with events: 0
+  frames over budget, no events: 2
+    #58 24.3 (1.9 / 22.4) calls 20 link 0 firstUse 0 tex 3 [texSubImage2D 12x12 data; texSubImage2D 8x8 data; texSubImage2D 8x8 data] buf 0
+    #219 20.7 (1.1 / 19.6) calls 20 link 0 firstUse 0 tex 3 [texSubImage2D 12x12 data; texSubImage2D 8x8 data; texSubImage2D 8x8 data] buf 0
+  ladder probe retina laptop mirror world ring (60 frames each, total ms): base before median 6.9 p95 9.1, after median 5.4 p95 7; minus reflection pass median 7 p95 8.7
+    hide Mesh Box 1.4x2.6x0.1 MeshBasic     saves median 2 p95 3.2 | tris 12 meshes 1
+    hide Group                              saves median 1.9 p95 2.4 | tris 830 meshes 35
+    hide Scene..                            saves median 1.9 p95 2.9 | tris 35246 meshes 3
+    hide Mesh Sphere 90.0x90.0x90.0 Shader noZ saves median 1.7 p95 2.3 | tris 960 meshes 1
+    hide Mesh Box 0.1x1.0x1.0 MeshBasic x12 saves median 1.6 p95 2.2 | tris 144 meshes 1
+    hide Scene                              saves median 1.6 p95 2.5 | tris 36824 meshes 6
+    hide Mesh Box 0.1x1.0x1.0 MeshBasic x12 saves median 1.5 p95 2.7 | tris 144 meshes 1
+    hide Mesh Box 6.4x4.5x0.2 MeshBasic     saves median 1.5 p95 1.9 | tris 12 meshes 1
+    hide Mesh Circle 2.5x2.5x0.0 MeshBasic transp add noZ saves median 1.5 p95 2.4 | tris 32 meshes 1
+    hide Scene..                            saves median 1.5 p95 2.2 | tris 24052 meshes 3
+    hide Mesh Box 0.4x0.8x0.1 MeshBasic x46 saves median 1.4 p95 2.6 | tris 552 meshes 1
+    hide Mesh Plane 5.0x15.6x0.0 MeshBasic  saves median 1.4 p95 2.3 | tris 2 meshes 1
+  inside Group:
+    hide Mesh Box 1.0x1.1x0.0 MeshBasic     saves median 2 p95 1.3 | tris 12 meshes 1
+    hide Mesh Box 0.6x1.3x0.6 MeshBasic     saves median 1.7 p95 2.9 | tris 12 meshes 1
+    hide Mesh Box 1.0x1.1x0.0 MeshBasic     saves median 1.7 p95 2.1 | tris 12 meshes 1
+    hide Mesh Box 0.2x0.9x0.1 MeshBasic     saves median 1.7 p95 2.8 | tris 12 meshes 1
+    hide Mesh Box 1.0x1.1x0.0 MeshBasic     saves median 1.7 p95 2.2 | tris 12 meshes 1
+    hide Mesh Plane 16.0x17.0x0.0 MeshBasic saves median 1.6 p95 3.2 | tris 2 meshes 1
+    hide Mesh Box 0.2x0.9x0.1 MeshBasic     saves median 1.6 p95 2.6 | tris 12 meshes 1
+    hide Mesh Box 0.2x0.9x0.1 MeshBasic     saves median 1.6 p95 2.3 | tris 12 meshes 1
+    hide Mesh Box 0.2x0.9x0.1 MeshBasic     saves median 1.6 p95 1.9 | tris 12 meshes 1
+    hide Mesh Box 1.0x2.1x0.1 MeshBasic     saves median 1.6 p95 2.5 | tris 516 meshes 8
+    hide Mesh Box 0.9x1.0x0.1 MeshBasic     saves median 1.5 p95 2.5 | tris 12 meshes 1
+    hide Mesh Box 0.3x1.0x0.1 MeshBasic     saves median 1.5 p95 2.2 | tris 12 meshes 1
+  inside Group:
+    hide Mesh Box 2.6x0.8x0.1 MeshBasic     saves median 2.4 p95 3.1 | tris 12 meshes 1
+    hide Mesh Box 3.2x1.1x0.1 MeshBasic     saves median 2.1 p95 3 | tris 12 meshes 1
+    hide Mesh Box 1.0x2.1x0.1 MeshBasic     saves median 2.1 p95 2.4 | tris 12 meshes 1
+    hide Mesh Box 10.2x0.5x0.4 MeshBasic    saves median 1.9 p95 3 | tris 12 meshes 1
+    hide Mesh Box 8.7x0.0x0.0 MeshBasic     saves median 1.8 p95 1.9 | tris 12 meshes 1
+    hide Mesh Box 0.1x3.6x0.4 MeshBasic     saves median 1.7 p95 2.8 | tris 12 meshes 1
+    hide Mesh Box 8.8x0.3x4.9 MeshBasic     saves median 1.6 p95 2.4 | tris 12 meshes 1
+    hide Mesh Box 8.7x0.0x0.0 MeshBasic     saves median 1.6 p95 2.1 | tris 12 meshes 1
+    hide Mesh Box 8.7x0.0x0.0 MeshBasic     saves median 1.5 p95 2.1 | tris 12 meshes 1
+    hide Mesh Box 10.2x0.9x0.4 MeshBasic    saves median 1.4 p95 2.4 | tris 12 meshes 1
+    hide Mesh Box 0.6x4.6x0.4 MeshBasic     saves median 1.3 p95 0.4 | tris 12 meshes 1
+    hide Mesh Circle 1.1x1.1x0.0 MeshBasic  saves median 1.1 p95 -6.9 | tris 24 meshes 1
+PASS probe 1080p desktop act: every frame logged | {"logged":270}
+probe 1080p desktop act: median 6.7 p95 10.6 max 70.5 cpu p95 1.9 gpu p95 9.6 over 16.7: 4 | timer query true lost 0 disjoint 0
+  pass act layers 1       GPU ms median 1.73 p95 3.16 max 5.69 (240 frames)
+  events in the 30 settle frames {"link":0,"first":0,"tex":90,"drawn":19}; in the 240 timed frames {"link":0,"first":0,"tex":720,"drawn":3}; frame lines are index, total, cpu / gpu:
+  texture uploads per timed frame: min 3 max 3; first timed frame: texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data
+  frames with events: 2
+    #27 6.4 (1.9 / 4.5) calls 21 link 0 firstUse 0 tex 3 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0 drawnFirstSinceProbe Mesh Buffer 0.6x0.2x0.6 HAT, Mesh Box 0.1x0.1x0.1 Shader x120
+    #211 6.4 (0.8 / 5.6) calls 20 link 0 firstUse 0 tex 3 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0 drawnFirstSinceProbe Mesh Buffer 0.6x0.2x0.6 HAT
+  frames over budget, no events: 4
+    #137 17.0 (0.9 / 16.1) calls 21 link 0 firstUse 0 tex 3 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #223 57.5 (1.8 / 55.7) calls 20 link 0 firstUse 0 tex 3 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #224 70.5 (1.4 / 69.1) calls 20 link 0 firstUse 0 tex 3 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+    #225 18.8 (0.6 / 18.2) calls 20 link 0 firstUse 0 tex 3 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0
+PASS probe phone landscape act: every frame logged | {"logged":270}
+probe phone landscape act: median 3.7 p95 5.9 max 12.8 cpu p95 1.2 gpu p95 4.7 over 16.7: 0 | timer query true lost 0 disjoint 0
+  pass act layers 1       GPU ms median 1.08 p95 1.62 max 4.15 (240 frames)
+  events in the 30 settle frames {"link":0,"first":0,"tex":90,"drawn":19}; in the 240 timed frames {"link":0,"first":0,"tex":720,"drawn":3}; frame lines are index, total, cpu / gpu:
+  texture uploads per timed frame: min 3 max 3; first timed frame: texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data
+  frames with events: 2
+    #27 3.3 (0.8 / 2.5) calls 21 link 0 firstUse 0 tex 3 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0 drawnFirstSinceProbe Mesh Buffer 0.6x0.2x0.6 HAT, Mesh Box 0.1x0.1x0.1 Shader x120
+    #211 3.4 (0.7 / 2.7) calls 20 link 0 firstUse 0 tex 3 [texSubImage2D 12x12 data; texSubImage2D 12x12 data; texSubImage2D 12x12 data] buf 0 drawnFirstSinceProbe Mesh Buffer 0.6x0.2x0.6 HAT
+  frames over budget, no events: 0
+PASS interleave retina laptop act: every round ran in the scene | {"mode":"act","rounds":8}
+interleave retina laptop act (8 rounds x 60 frames each page): frames over 16.7 ms scene 0 (gpu-led 0), control 0 (gpu-led 0); rounds with long frames: scene 0, control 0, both in the same round 0
+  round p95 scene [7.4, 11.7, 8.2, 8.7, 8.4, 6.7, 7.7, 7.7] control [3.7, 3.6, 1.5, 3.1, 3.6, 1.3, 2.5, 1.4]; round long frames scene [0, 0, 0, 0, 0, 0, 0, 0] control [0, 0, 0, 0, 0, 0, 0, 0]
+PASS interleave retina laptop mirror shop: every round ran in the scene | {"mode":"room","rounds":8}
+interleave retina laptop mirror shop (8 rounds x 60 frames each page): frames over 16.7 ms scene 0 (gpu-led 0), control 0 (gpu-led 0); rounds with long frames: scene 0, control 0, both in the same round 0
+  round p95 scene [9, 12.5, 9.2, 10.6, 6.8, 7.5, 8.2, 7.1] control [6.7, 4.7, 3.1, 3.2, 2.7, 2.2, 1.6, 1.8]; round long frames scene [0, 0, 0, 0, 0, 0, 0, 0] control [0, 0, 0, 0, 0, 0, 0, 0]
+PASS interleave phone landscape act: every round ran in the scene | {"mode":"act","rounds":8}
+interleave phone landscape act (8 rounds x 60 frames each page): frames over 16.7 ms scene 0 (gpu-led 0), control 0 (gpu-led 0); rounds with long frames: scene 0, control 0, both in the same round 0
+  round p95 scene [4.5, 6, 4.4, 4.7, 3.9, 3.8, 3.8, 3.4] control [2.4, 4.2, 1.3, 1.3, 1.3, 1.2, 2, 1.5]; round long frames scene [0, 0, 0, 0, 0, 0, 0, 0] control [0, 0, 0, 0, 0, 0, 0, 0]
+shop A/B 1080p desktop: now medians [5, 6.1, 5.7, 7.2] p95s [6, 8.4, 7.8, 10.4]; prev (night1_prev.html) medians [6.2, 8.1, 7.9, 8.1] p95s [8.7, 11.6, 9.7, 14.1]
+PASS 1080p desktop mirror shop: this page not slower than the previous page (median of round p95s, noise band) | {"now":8.4,"prev":11.6,"noise":5.4}
+shop A/B 1440p desktop: now medians [8.5, 8.4, 8.2, 7.2] p95s [12.2, 11.5, 11.4, 10]; prev (night1_prev.html) medians [11, 11.6, 9.5, 9.9] p95s [14.9, 15.1, 12.7, 14.4]
+PASS 1440p desktop mirror shop: this page not slower than the previous page (median of round p95s, noise band) | {"now":11.5,"prev":14.9,"noise":2.4}
+profile 1080p desktop mirror world ring: 2143 ms sampled over 270 frames; top self time:
+   1691.1 ms   78.9%  readPixels :0
+    252.5 ms   11.8%  (program) :0
+     17.6 ms    0.8%  (anonymous) pptr:evaluate;file%3A%2F%2F%2FUsers%2Frunner%2Fwork%2FNietzsche-%2FNietzsche-%2Fweb%2Fgpu_night1.mjs%3A452%3A13:1
+     12.4 ms    0.6%  getProgram three.module.js:18033
+     10.3 ms    0.5%  setProgram three.module.js:18220
+      8.2 ms    0.4%  AudioContext :0
+      7.5 ms    0.4%  getProgramCacheKey three.module.js:7489
+      6.5 ms    0.3%  WebGLRenderer.renderBufferDirect three.module.js:17023
+      6.3 ms    0.3%  projectObject three.module.js:17696
+      5.4 ms    0.3%  getParameters three.module.js:7132
+profile 1080p desktop act: 1712 ms sampled over 270 frames; top self time:
+   1297.4 ms   75.8%  readPixels :0
+    205.8 ms   12.0%  (program) :0
+     16.0 ms    0.9%  (garbage collector) :0
+     15.2 ms    0.9%  (anonymous) pptr:evaluate;file%3A%2F%2F%2FUsers%2Frunner%2Fwork%2FNietzsche-%2FNietzsche-%2Fweb%2Fgpu_night1.mjs%3A452%3A13:1
+     10.4 ms    0.6%  setProgram three.module.js:18220
+      9.8 ms    0.6%  multiplyMatrices three.core.js:10564
+      7.6 ms    0.4%  getProgramCacheKey three.module.js:7489
+      7.0 ms    0.4%  projectObject three.module.js:17696
+      6.8 ms    0.4%  AudioContext :0
+      5.9 ms    0.3%  updateWorldMatrix three.core.js:13120
+profile 1080p desktop mirror shop: 1600 ms sampled over 270 frames; top self time:
+   1312.8 ms   82.1%  readPixels :0
+    161.1 ms   10.1%  (program) :0
+      7.8 ms    0.5%  (anonymous) pptr:evaluate;file%3A%2F%2F%2FUsers%2Frunner%2Fwork%2FNietzsche-%2FNietzsche-%2Fweb%2Fgpu_night1.mjs%3A452%3A13:1
+      7.1 ms    0.4%  texSubImage2D :0
+      6.0 ms    0.4%  updateMatrixWorld three.core.js:13071
+      4.6 ms    0.3%  setProgram three.module.js:18220
+      3.8 ms    0.2%  stepFrame night1.html:2618
+      3.7 ms    0.2%  setTexture2D three.module.js:11432
+      3.7 ms    0.2%  intersectsFrustum three.core.js:24299
+      3.6 ms    0.2%  multiplyMatrices three.core.js:10564
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+Error [TypeError]: window.__n7Ring is not a function
+    at evaluate (evaluate at file:///Users/runner/work/Nietzsche-/Nietzsche-/web/gpu_night1.mjs:189:11, <anonymous>:0:14)
+    at #evaluate (file:///Users/runner/work/Nietzsche-/Nietzsche-/web/node_modules/puppeteer-core/lib/puppeteer/cdp/ExecutionContext.js:416:19)
+    at async ExecutionContext.evaluate (file:///Users/runner/work/Nietzsche-/Nietzsche-/web/node_modules/puppeteer-core/lib/puppeteer/cdp/ExecutionContext.js:302:16)
+    at async IsolatedWorld.evaluate (file:///Users/runner/work/Nietzsche-/Nietzsche-/web/node_modules/puppeteer-core/lib/puppeteer/cdp/IsolatedWorld.js:104:16)
+    at async CdpFrame.evaluate (file:///Users/runner/work/Nietzsche-/Nietzsche-/web/node_modules/puppeteer-core/lib/puppeteer/api/Frame.js:364:20)
+    at async CdpPage.evaluate (file:///Users/runner/work/Nietzsche-/Nietzsche-/web/node_modules/puppeteer-core/lib/puppeteer/api/Page.js:837:20)
+    at async file:///Users/runner/work/Nietzsche-/Nietzsche-/web/gpu_night1.mjs:448:5
+
+Node.js v22.23.5
