@@ -455,8 +455,8 @@ New session after 3 batch commits, after any context summary, or when the owner 
 ## Next step
 
 Session 60 (a checks session, requirement 6):
-- Owner first: plays the single file of this session's last commit: the four Mirror World figures in their rooms (parade, scale, house, toy theatre). Decided this session: the beam behind (batch 2), triangles kept until the `[gpu]` run. Still his to say: the Mirror World's cost, the dash, the ending's words, order, camera (session 59's list below). Still open: L3-L6 (`design/PANEL-loss-card-29nov.md`).
-- Then: night 5's fairness gate (the good bot's own spending in two seeds, room by room, before any number moves).
+- Owner first: plays the single file of 498fcaf (itch zip `clown_s59_498fcaf_itch.zip`, index.html = `tools/bundle_single.py` of 498fcaf, sent 30 Nov; single file opens: run 195 `RESULT s48 b1 8 of 8 pass` on 123a121, same game code): the four Mirror World figures in their rooms (parade, scale, house, toy theatre) and the true ending's beam behind them. Pictures sent: `s59-mirror-figures-desk.jpg`, `s59-mirror-figures-portrait.jpg`, `s58-true-thanks-desk.jpg` (run 195). Decided this session: the beam behind (batch 2), triangles kept until the `[gpu]` run. Still his to say: the Mirror World's cost, the dash, the ending's words, order, camera (session 59's list below). Still open: L3-L6 (`design/PANEL-loss-card-29nov.md`).
+- Then: night 5's fairness gate (the good bot's own spending in two seeds, room by room, before any number moves). Seen in run 194's table (no per-room numbers yet, the probe needs them): on night 5 the poor bot, which never slaps, gets out 3 of 4 and the good bot 2 of 4; the good bot's two lost seeds spent 33 and 36 of 66 Laughs on its own slaps and drops (seed 3: 15 slaps, 2 of 7 rooms passed, the Stare 9.4). Not a cause yet: add per-room cost to `probe_s58_fair.cjs` (tool commit) and read where it gets stuck.
 - Checks session: the full `[checks]` run, and `[gpu]`: `n7 hall` p95, the true ending at the thanks (315k triangles) and a Mirror room with a 3D figure.
 
 Session 59:
