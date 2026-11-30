@@ -30,6 +30,8 @@ const PRESETS = {
 };
 // MEASURE=1: the bot never runs dry (Laughs topped up, counted), so each run crosses the whole route and the tables give its full cost
 const MEASURE = process.env.MEASURE === '1';
+// TOLL=<7 numbers> and HIT=<7 numbers> serve the page with mwTollShare / mwHitNights replaced (to measure a set before it goes into the game)
+const TOLL = process.env.TOLL || '', HIT = process.env.HIT || '';
 const TUNE = process.env.TUNE || '', GATE = process.env.GATE === '1', SEEDS = Number(process.env.SEEDS || 3);
 // owner's panel 30 Nov (session 60, target T2, 9 of 13): a skilled player keeps LEFT_MIN-LEFT_MAX % on every night and gets out on all seeds but
 // one; an average player gets out on at least MID_OUT of 4 seeds on nights MID_FROM and later (was 1-40 % and the skilled player only)
@@ -39,6 +41,16 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+  if ((TOLL || HIT) && !TUNE && path.basename(f) === PAGE) {
+    let t = fs.readFileSync(f, 'utf8');
+    for (const [k, v] of [['mwTollShare', TOLL], ['mwHitNights', HIT]]) {
+      if (!v) continue;
+      const re = new RegExp('\\b' + k + ': \\[[0-9., ]+\\]');
+      if ((t.match(new RegExp(re.source, 'g')) || []).length !== 1) { console.log('FAIL anchor not found once: ' + k); process.exit(1); }
+      t = t.replace(re, `${k}: [${v}]`);
+    }
+    r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(t); return;
+  }
   if (TUNE && path.basename(f) === PAGE) {
     let t = fs.readFileSync(f, 'utf8');
     for (const [a, b] of PRESETS[TUNE]) { if (t.split(a).length !== 2) { console.log('FAIL tune anchor not found once: ' + a.slice(0, 70)); process.exit(1); } t = t.replace(a, b); }
@@ -92,6 +104,8 @@ async function botRun(arg) {
   const per = [];
   const room = () => per[leg] || (per[leg] = { room: M.space, in: +M.laughs.toFixed(1), t: 0, toll: 0, gags: 0, drops: 0, rest: 0, slaps: 0, dropN: 0, hits: 0, side: 0, slapped: {} });
   let topped = 0, clingT = 0, stuckT = 0, sideT = 0, side = 1, px = 0, pz = 0;
+  // session 60 (run 214: the bot stood 1.0 m from a Stare that never moves, on the door's wall, for 24 s): a point to walk to first, round a figure in the way
+  let wp = null, wpT = 0;
   let slapAt = -9;
   const dropFor = {};
   const spent = { toll: 0, gags: 0, drops: 0, rest: 0 }, cause = {}, hits = [], lastTell = {};
@@ -106,7 +120,9 @@ async function botRun(arg) {
     if (M.cutting) { N.input.tx = 0; N.input.ty = 0; await new Promise((r) => setTimeout(r, 40)); continue; }
     let ix = 0, iy = 0, dodgeNow = false;
     if (!M.cutting && !(M.reveal > 0)) {
-      const [tx, tz] = target(), dx = tx - M.x, dz = tz - M.z, d = Math.hypot(dx, dz) || 1;
+      const [tx, tz] = target();
+      if (wp && ((wpT -= dt) <= 0 || Math.hypot(wp[0] - M.x, wp[1] - M.z) < 0.3)) wp = null;
+      const dx = (wp ? wp[0] : tx) - M.x, dz = (wp ? wp[1] : tz) - M.z, d = Math.hypot(dx, dz) || 1;
       let vx = dx / d, vz = dz / d;
       if ((wandT -= dt) <= 0) { wand = (rnd() * 2 - 1) * bot.wander * Math.PI / 180; wandT = 1.5 + rnd() * 1.5; }
       const c = Math.cos(wand), s = Math.sin(wand); [vx, vz] = [vx * c - vz * s, vx * s + vz * c];
@@ -126,7 +142,25 @@ async function botRun(arg) {
       }
       // no headway for 1.2 s (a figure in the way): step round it to one side for 1 s, as a player would
       if (Math.hypot(M.x - px, M.z - pz) > 0.5) { px = M.x; pz = M.z; stuckT = 0; } else stuckT += dt;
-      if (stuckT > 1.2 && sideT <= 0) { room().side++; sideT = 1.0; side = rnd() < 0.5 ? -1 : 1; stuckT = 0; }
+      if (stuckT > 1.2 && sideT <= 0 && !wp) {
+        room().side++; stuckT = 0;
+        // the figure in his way: walk round it, outside its stand-off, on a side that is inside the room and nearer the door; no such side: a step aside as before
+        let blk = null, bd = 1e9;
+        for (const f of N.foes) { if (!f.alive) continue; const fd = Math.hypot(f.x - M.x, f.z - M.z); if (fd < bd && fd < (N1.mwApart[f.kind] || 1) + 0.6) { bd = fd; blk = f; } }
+        const P = N.boxRoom(M.space), tl = Math.hypot(tx - M.x, tz - M.z) || 1, ux = (tx - M.x) / tl, uz = (tz - M.z) / tl;
+        if (blk) {
+          const R = (N1.mwApart[blk.kind] || 1) + 0.5;
+          let best = null;
+          for (const sd of [1, -1]) {
+            const c = [blk.x - uz * R * sd, blk.z + ux * R * sd];
+            if (P && (Math.abs(c[0] - P.at[0]) > P.half[0] - 0.35 || Math.abs(c[1] - P.at[1]) > P.half[1] - 0.35)) continue;
+            const far = Math.hypot(tx - c[0], tz - c[1]);
+            if (!best || far < best[2]) best = [c[0], c[1], far];
+          }
+          if (best) { wp = [best[0], best[1]]; wpT = 3; }
+        }
+        if (!wp) { sideT = 1.0; side = rnd() < 0.5 ? -1 : 1; }
+      }
       if (sideT > 0) { sideT -= dt; const ox = vx; vx = -vz * side * 0.9 + vx * 0.3; vz = ox * side * 0.9 + vz * 0.3; }
       const vl = Math.hypot(vx, vz) || 1;
       ix = vx / vl * bot.stick; iy = -vz / vl * bot.stick;
@@ -197,7 +231,8 @@ async function botRun(arg) {
     const m = fair.find((f) => f.night === nt.n && f.bot === 'mid');
     if (nt.n >= MID_FROM) report(!!m && m.out * 4 >= MID_OUT * m.of, `night ${nt.n}: the average player gets out on at least ${MID_OUT} of 4 seeds`, m);
   }
-  console.log(`RESULT s58 fair ${pass} of ${all} pass${TUNE ? ' (TUNE=' + TUNE + ')' : ''}`);
+  console.log(`RESULT s58 fair ${pass} of ${all} pass${TUNE ? ' (TUNE=' + TUNE + ')' : ''}${TOLL ? ' TOLL=' + TOLL : ''}${HIT ? ' HIT=' + HIT : ''}`);
+  console.log('SUMMARY good kept % ' + NIGHTS.map((nt) => { const g = fair.find((f) => f.night === nt.n && f.bot === 'good'); return g ? `${g.med}(${g.out}/${g.of})` : '-'; }).join(' ') + ' | mid out ' + NIGHTS.map((nt) => { const g = fair.find((f) => f.night === nt.n && f.bot === 'mid'); return g ? `${g.out}/${g.of}` : '-'; }).join(' ') + ' | poor out ' + NIGHTS.map((nt) => { const g = fair.find((f) => f.night === nt.n && f.bot === 'poor'); return g ? `${g.out}/${g.of}` : '-'; }).join(' '));
   for (const r of rows) console.log(`TABLE night ${r.night} ${r.bot} seed ${r.seed}: brought ${r.brought}, end ${r.end} with ${r.left} at ${r.t}s (${pct(r)}% left), whole cost ${r.cost} (${Math.round(100 * r.cost / r.brought)}% of brought, topped ${r.topped}), rooms passed ${r.doors.length} of ${r.route.length}, slaps ${r.slaps}, drops ${r.drops}, toll ${r.spent.toll}, own ${+(r.spent.gags + r.spent.drops).toFixed(1)}, by cause ${JSON.stringify(r.cause)}, hits ${r.hits.map((h) => `${h.kind}:${h.n}@${h.warn}s`).join(' ') || '-'}, route ${r.route.join('.')}`);
   for (const r of rows) console.log(`ROOM night ${r.night} ${r.bot} seed ${r.seed} (${r.end}, ${r.left} left): ` + r.per.map((q, i) => `${i + 1} ${q.room} in ${q.in} ${q.t}s toll ${q.toll} slaps ${q.slaps}=${q.gags}${q.slaps ? ' at ' + Object.entries(q.slapped).map(([k, n]) => k + ' ' + n).join(' ') : ''} drops ${q.dropN}=${q.drops} taken ${q.rest} (hits ${q.hits}) sidesteps ${q.side}`).join(' | '));
   for (const r of rows) for (const q of r.per) if (q.trace) console.log(`TRACE night ${r.night} ${r.bot} seed ${r.seed} (${r.end}) ${q.room}: ` + q.trace.map((x) => `${x.t}s me ${x.me} to door ${x.toDoor} L${x.laughs} [${x.foes.join('; ')}]`).join(' | '));
