@@ -98,7 +98,12 @@ const ENTER = ([laughs, leg]) => {
   if (process.env.SMOKES !== '0') {
     const dir = path.join(REL, 'web', 'step0'); fs.mkdirSync(dir, { recursive: true });
     fs.copyFileSync(path.join(SITE, 'index.html'), path.join(dir, 'night1.html'));
-    for (const f of ['smoke_night1.cjs', 'smoke_nights.cjs', 'probe_nav.cjs']) fs.copyFileSync(path.join(__dirname, f), path.join(dir, f));
+    for (const f of ['smoke_nights.cjs', 'probe_nav.cjs']) fs.copyFileSync(path.join(__dirname, f), path.join(dir, f));
+    // the smoke finds the cue page's frame by its address; the single file shows that page through srcdoc (address about:srcdoc), so the copy
+    // looks for either (probe run 234: three cue steps threw "Cannot read properties of undefined" on the shipped file for this reason)
+    { const src = fs.readFileSync(path.join(__dirname, 'smoke_night1.cjs'), 'utf8'), a = "/cue_model/.test(f.url())", n = src.split(a).length - 1;
+      if (n < 1) { console.log('FAIL the smoke copy: frame finder not found'); process.exit(1); }
+      fs.writeFileSync(path.join(dir, 'smoke_night1.cjs'), src.split(a).join("(/cue_model/.test(f.url()) || f.url() === 'about:srcdoc')")); }
     fs.symlinkSync(path.join(__dirname, '..', 'node_modules'), path.join(REL, 'web', 'node_modules'));
     for (const [f, env] of [['smoke_night1.cjs', { ONLY: 'desk' }], ['smoke_nights.cjs', {}]]) {
       const r = cp.spawnSync('node', [path.join(dir, f)], { env: Object.assign({}, process.env, env), encoding: 'utf8', maxBuffer: 1 << 28, timeout: 40 * 60000 });
