@@ -34,6 +34,7 @@ New session after 3 batch commits, after any context summary, or when the owner 
 
 ## Now
 
+- OWNER DECISION 30 Nov 14:43, on the toll (after session 60 closed; NOT BUILT, first job of session 61): "Leave it per second but lower the losses". Lead's reading, told to him: the toll stays per second; `mwTollShare` (and `mwHitNights` where hits still take much) come down night by night until the average bot gets out about 2 of 4 from night 3 and the skilled bot gets out on all seeds but one; the skilled bot will then keep more than 20% on some nights, so the gate's upper bound (`LEFT_MAX` 20 in `probe_s58_fair.cjs`) is changed on purpose to what the chosen numbers give (rule 18: the game changes by his decision), its lower bound and the out counts stay. Start from run 217's table (per night, 6 seeds): e.g. night 3 at toll 0.45 the average bot was out 3 of 6, night 5 at toll 0.405 hit 0.06 3 of 6, night 6 at 0.338 hit 0.05 3 of 6 (1 of 8 in run 219: measure with 8 seeds), night 7 at 0.216 hit 0.05 2 of 6.
 - Session 60, batch 3 (owner 30 Nov 13:38 "Order to ship do it"; the panel's Mirror World target; backup /tmp/night1_before_s60b3.html). NOT AT THE TARGET YET: 7 gate lines still FAIL (below).
   - Tool first: the fairness bot walks round a figure in its way (a point outside its stand-off on the side inside the room and nearer the door); `TOLL=` and `HIT=` overrides (numbers joined by /), presets joined by +, a SUMMARY line. With it and no game change (run 216, 4 seeds): the toy theatre is crossed in 8.6-9.1 s in 4 of 4 seeds, night 5 skilled bot out 4 of 4: the night 5 wall was the bot's path. Skilled bot kept 14, 22, 0, 33, 25, 12, 5 % (out 4, 3, 2, 4, 4, 4, 3 of 4).
   - F73 (FAULTS.md): cause: run 217 trace `stare door 0.8` in the house, inside its 1.05 m stand-off / removed by: `N1.house.foes.stare` [3.4, -1.0], beyond the door / proof: run 219 `FAIR night 3 good: out 8 of 8`.
@@ -515,7 +516,7 @@ New session after 3 batch commits, after any context summary, or when the owner 
 ## Next step
 
 Session 61 (session 60 closed at 3 batches; the goal is to SHIP, owner 30 Nov 12:54 and 13:38):
-1. Tell the owner the cost state (7 gate lines, see Now) and ask the one design choice (how the toll is counted, or ship with the cost as it is); do not tune further blind.
+1. Batch 1: lower the Mirror World's losses per night (owner 30 Nov 14:43, see Now): toll stays per second; sweep lower `mwTollShare` / `mwHitNights` sets with 8 seeds a night, pick per night, set the gate's upper bound to match, prove with the gate and the covering checks.
 2. The two cold plays on main's build (`tools/coldplay/`: a fresh player; an elementary pupil with ADHD persona), reports to `design/STRANGER-<build>-coldplay.md` and the Project; he chose BEFORE shipping.
 3. Release batch: `N1.testMark` false, the zip (index.html), cover at itch's size, 3-5 screenshots from the exact build, store text and credits pasted in the chat (music made with Google Gemini named; no written commercial-use licence found for it), the shipped-thing test (unzip, serve, main path), one manual full run on the final code, verdict SHIP / SHIP WITH NOTES / NO-SHIP.
 - Session 61 is not a checks session by the count (60 was; next 65), but the owner asked for the release's full run: commits for it start with `[checks]` or use a manual run.
