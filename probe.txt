@@ -1,0 +1,18 @@
+entry 8: step0/probe_s57_b1.cjs sha 9cf14ce
+PASS lost night 7: the end card keeps "Try the last night again" (no cap) | {"text":"End of night 7\n\nThe last night will come again.\n\nFalls: 1\n\nThe choice is his: find the strength to quit the job, or silently go on.\n\nLight sweep\nThe Performer learned each one.\n\nLaughs earned 0 · They laughed hardest at the act · Mask 1\n\nDetails\nTry the last night again\nStart again from night 1\nQuit the job.","retry":true,"next":false}
+PASS lost night 7: the end card names the loop, Falls: 1 and the owner's sentence | {"text":"End of night 7\n\nThe last night will come again.\n\nFalls: 1\n\nThe choice is his: find the strength to quit the job, or silently go on.\n\nLight sweep\nThe Performer learned each one.\n\nLaughs earned 0 · They laughed hardest at the act · Mask 1\n\nDetails\nTry the last night again\nStart again from night 1\nQuit"}
+PASS F63: Try the last night again carries the glass kept and what he bought after the loss | {"ok1":true,"r1":{"n":7,"m":1,"s":5,"b":["sweep"],"f":1,"hash":"#n=7&m=1&s=5&b=sweep&t=sweep&lo=0&sp=&f=1"},"want":{"s":5,"b":"sweep","m":1}}
+PASS the fall is counted in the run (f=1, on the address) | {"n":7,"m":1,"s":5,"b":["sweep"],"f":1,"hash":"#n=7&m=1&s=5&b=sweep&t=sweep&lo=0&sp=&f=1"}
+PASS second lost night 7: Falls: 2, the retry still there | {"text":"End of night 7\n\nThe last night will come again.\n\nFalls: 2\n\nAgain.\n\nThe choice is his: find the strength to quit the job, or silently go on.\n\nLight sweep\nThe Performer learned each one.\n\nLaughs earned "}
+PASS the count and the glass survive a reload of the page | {"ok2":true,"okL":true,"r2":{"n":7,"m":1,"s":6,"b":["sweep"],"f":2,"hash":"#n=7&m=1&s=6&b=sweep&t=sweep.scale&lo=0&sp=&f=2"}}
+PASS after the reload the next loss shows Falls: 3 | {"text":"End of night 7\n\nThe last night will come again.\n\nFalls: 3\n\nAgain.\n\nThe choice is his: find the strength to quit the job,"}
+PASS Start again from night 1 clears the run and the count | {"ok3":true,"r3":{"n":1,"m":0,"s":0,"b":[],"f":0,"hash":""}}
+PASS lost night 3: Go on to night 4, no loop line, no count | {"text":"End of night 3\n\nLight sweep\nThe Performer learned each one.\n\nLaughs earned 0 · They laughed hardest at the act · Mask 1\n\nDetails\nGo on to night 4\nStart again fr"}
+PASS sweep: Go on from a lost night 3 carries the glass and the buy, no count | {"ok":true,"r":{"n":4,"m":1,"s":5,"b":["sweep"],"f":0,"hash":"#n=4&m=1&s=5&b=sweep&t=scale&lo=0&sp="}}
+PASS his thought: 7 different pairs, night 1 the owner's words | ["Putting on a mask to be a clown for others? To kill my \"self\"?","Falling on my face for people who never see me? Then who is it that falls?","If there is no \"me\" under the paint, who is it that hurts?","Fall harder, so they remember the clown? And who remembers me?","Paint over paint, night after night. Was there ever a face under it?","A mask with no man in it. Then who is wearing it?","If I stop, am I nothing? Or is nothing where my \"self\" begins?"]
+PASS night 1: his thought is that night's pair | {"shown":"Putting on a mask to be a clown for others? To kill my \"self\"? Keep walking","want":"Putting on a mask to be a clown for others? To kill my \"self\"?"}
+PASS night 2: his thought is that night's pair | {"shown":"Falling on my face for people who never see me? Then who is it that falls? Keep walking","want":"Falling on my face for people who never see me? Then who is it that falls?"}
+PASS night 7: his thought is that night's pair | {"shown":"If I stop, am I nothing? Or is nothing where my \"self\" begins? Keep walking","want":"If I stop, am I nothing? Or is nothing where my \"self\" begins?"}
+PASS no page errors | []
+RESULT s57 b1 15 of 15 pass
+exit 0, 107 s
