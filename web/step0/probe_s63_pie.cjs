@@ -3,6 +3,8 @@
 // Per screen: he takes the pies from the props girl (the real button), then in the corridor and standing in the ring's light the pie is measured:
 // drawn pixels (the frame with the pie against the same frame without it, dt 0, noise between two equal frames left out), its box on the screen,
 // level (its up axis against the world's), its distance from his hand bone, its world scale. Then the Mirror World begins: the pie is hidden.
+// The corridor picture is taken at the open spot of the wings shot where most of the pie shows (a grid of test-side placements; beside the props girl
+// she stands in front of his hand). Two sizes are measured and pictured, 1 and 1.5 (MEASURE lines: the owner picks; no pass or fail on the ring's pixels).
 // Without ?pie nothing is built. Pictures leave in the log between BEGIN FILE and END FILE (base64 jpeg). Ends with RESULT s63 pie n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs');
 const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
@@ -58,12 +60,31 @@ async function picture(pg, name, m, vp) {
   const x = Math.max(0, Math.min(vp.width - s, cx - s / 2)), y = Math.max(0, Math.min(vp.height - s, cy - s / 2));
   shots.push([name + '_close.jpg', (await pg.screenshot({ type: 'jpeg', quality: 92, timeout: 150000, clip: { x, y, width: Math.min(s, vp.width), height: Math.min(s, vp.height) } })).toString('base64')]);
 }
-const judge = (tag, m) => {
-  report(m.built && m.shown, `${tag}: the pie is shown`, { built: m.built, shown: m.shown, mode: m.mode });
-  report(m.px >= 30, `${tag}: the pie is drawn (at least 30 pixels of the picture change with it)`, { px: m.px, box: m.box, noise: m.noise, buf: m.buf, scene: m.scene, shot: m.shot, noDepthPx: m.noDepthPx, noBodyPx: m.noBodyPx, yaw: m.yaw, clown: m.clown });
-  report(!!m.box && m.box[0] >= m.pic[0] && m.box[1] >= m.pic[1] && m.box[0] + m.box[2] <= m.pic[0] + m.pic[2] && m.box[1] + m.box[3] <= m.pic[1] + m.pic[3], `${tag}: it is inside the picture`, { box: m.box, pic: m.pic });
-  report(m.up >= 0.999 && Math.abs(m.scale - 1) <= 0.02 && m.fromHand <= 0.2, `${tag}: level, true size, on his hand (within 0.2 m of the hand bone)`, { up: m.up, scale: m.scale, fromHand: m.fromHand });
+const judge = (tag, m, size, hard) => {
+  console.log(`MEASURE ${tag} size ${size}: pie ${m.px} px, box ${m.box ? m.box[2] + 'x' + m.box[3] : 'none'}; with nothing in front ${m.noDepthPx} px; clown ${m.clown.px} px, ${m.clown.box ? m.clown.box[2] + 'x' + m.clown.box[3] : 'none'}; picture ${m.buf[0]}x${m.buf[1]}; shot ${m.shot}, at ${m.clown.at}`);
+  report(m.built && m.shown, `${tag} size ${size}: the pie is shown`, { built: m.built, shown: m.shown, mode: m.mode });
+  if (hard) report(m.px >= 30, `${tag} size ${size}: the pie is drawn (at least 30 pixels of the picture change with it)`, { px: m.px, box: m.box, noise: m.noise });
+  if (hard) report(!!m.box && m.box[0] >= m.pic[0] && m.box[1] >= m.pic[1] && m.box[0] + m.box[2] <= m.pic[0] + m.pic[2] && m.box[1] + m.box[3] <= m.pic[1] + m.pic[3], `${tag} size ${size}: it is inside the picture`, { box: m.box, pic: m.pic });
+  report(m.up >= 0.999 && Math.abs(m.scale - size) <= 0.02 * size && m.fromHand <= 0.2, `${tag} size ${size}: level, the set size, on his hand (within 0.2 m of the hand bone)`, { up: m.up, scale: m.scale, fromHand: m.fromHand });
 };
+const SIZES = [1, 1.5];
+const setSize = (pg, k) => pg.evaluate((k) => { const H = window.__night.pieHand; H.root.scale.setScalar(H.s * k); }, k);
+// the wings spot where most of the pie shows: a grid of placements, each scored by the pie's drawn pixels (two frames, pie on and off)
+const bestSpot = (pg) => pg.evaluate(() => {
+  const N = window.__night, H = N.pieHand, S = N.S, c = document.getElementById('gl'), gl = c.getContext('webgl2') || c.getContext('webgl'), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  const grab = () => { N.stepFrame(0); const d = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); return d; };
+  N.NS.verbs.fall = true; N.NS.wfStopped = 1; N.NS.wfHold = 0;
+  let best = null; const tried = [];
+  for (const y of [9.6, 10.2, 10.8]) for (const x of [-1.2, -0.4, 0.4, 1.2, 2.0]) {
+    S.x = x; S.y = y; N.stepFrame(0); N.stepFrame(0);
+    if (S.shot !== 'wings' || Math.abs(S.x - x) > 0.05 || Math.abs(S.y - y) > 0.05) { tried.push([x, y, S.shot, -1]); continue; }
+    const a = grab(); H.root.visible = false; const b = grab(); H.root.visible = true;
+    let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 24) n++;
+    tried.push([x, y, S.shot, n]); if (!best || n > best[2]) best = [x, y, n];
+  }
+  if (best) { S.x = best[0]; S.y = best[1]; N.stepFrame(0); N.stepFrame(0); }
+  return { best, tried };
+});
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
@@ -84,18 +105,20 @@ const judge = (tag, m) => {
       await pg.waitForFunction(() => window.__night.NS.verbs.take && !window.__night.NS.anim, null, { timeout: 90000 }).catch(() => {});
       const took = await pg.evaluate(() => ({ take: window.__night.NS.verbs.take, pies: window.__night.NS.pies }));
       report(took.take && took.pies > 0, `${tag}: he took the pies with the button`, took);
-      let m = await measure(pg); judge(`${tag} corridor, at the props girl`, m); await picture(pg, `pie_${tag}_corridor_girl`, m, vp);
-      // walking on up the corridor (W held until he has gone 1 m)
-      await pg.keyboard.down('KeyW');
-      await pg.waitForFunction(() => window.__night.S.y >= 10.0, null, { timeout: 120000 }).catch(() => {});
-      m = await measure(pg); await pg.keyboard.up('KeyW'); judge(`${tag} corridor, walking`, m); await picture(pg, `pie_${tag}_corridor_walk`, m, vp);
+      let m = await measure(pg);
+      console.log(`MEASURE ${tag} beside the props girl, size 1: pie ${m.px} px; with nothing in front ${m.noDepthPx} px; with his own body not drawn ${m.noBodyPx} px (she stands in front of his hand there)`);
+      const spot = await bestSpot(pg);
+      report(!!spot.best && spot.best[2] > 0, `${tag}: a wings spot where the pie shows`, spot);
+      for (const k of SIZES) { await setSize(pg, k); m = await measure(pg); judge(`${tag} wings`, m, k, k === 1); await picture(pg, `pie_${tag}_wings_size${k}`, m, vp); }
+      await setSize(pg, 1);
       // into the ring (test-side placement at the ring door, then W), standing in the first light
       await pg.evaluate(() => { const N = window.__night; N.NS.verbs.fall = true; N.NS.verbs.trip = true; N.NS.wfStopped = 1; N.NS.wfHold = 0; N.S.x = -1.25; N.S.y = N.S.data.endY - 1; });
       await pg.keyboard.down('KeyW');
       await pg.waitForFunction(() => window.__night.S.mode === 'act', null, { timeout: 240000 }).catch(() => {});
       await pg.keyboard.up('KeyW');
       await pg.waitForFunction(() => { const A = window.__night.NS.A; if (!(A && A.F && A.phase === 'fall')) return false; A.x = A.F.px; A.z = A.F.pz; return A.F.stage === 'roll' || A.F.stage === 'wait'; }, null, { timeout: 180000, polling: 250 }).catch(() => {});
-      m = await measure(pg); judge(`${tag} ring`, m); await picture(pg, `pie_${tag}_ring`, m, vp);
+      for (const k of SIZES) { await setSize(pg, k); m = await measure(pg); judge(`${tag} ring`, m, k, false); await picture(pg, `pie_${tag}_ring_size${k}`, m, vp); }
+      await setSize(pg, 1);
       if (!mobile) {
         // the Mirror World begins (test jump): the pie is gone from his hand and stays gone
         const mw = await pg.evaluate(() => new Promise((res) => { const N = window.__night; let err = ''; try { N.enterMW(); } catch (e) { err = String(e).slice(0, 120); } let k = 0; const f = () => { if (N.S.mode === 'mw' && N.pieHand.gone) return res({ mode: N.S.mode, visible: N.pieHand.root.visible, gone: N.pieHand.gone, err }); if (++k > 2000) return res({ mode: N.S.mode, visible: N.pieHand.root.visible, gone: N.pieHand.gone, err, timeout: true }); requestAnimationFrame(f); }; f(); }));

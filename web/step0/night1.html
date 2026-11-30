@@ -1216,8 +1216,8 @@ const N1 = Object.freeze({
   pies: 3,
   // owner 1 Dec 07:16 "do pie" (panel P3 C2 + K1, design/PANEL-s62-player-comment-4-points-1dec.md): from "Take the pies" a cream pie is drawn on his right hand, through the corridor and the ring, until the Mirror World begins. SAMPLE waiting for the owner's yes (rule 4): false = no pie is built or drawn; the address word ?pie shows it for the sample pictures
   pieInHand: false,
-  // the pie, m: the tin's radius at the top and the bottom and its height, the cream's radius and height, its peak's radius; ramp names (N1.ramps) for tin and cream (the cream is the thrown pie's white)
-  pieHand: { tinR: [0.13, 0.095], tinH: 0.035, creamR: 0.112, creamH: 0.07, peakR: 0.04, tin: 'SILVER', cream: 'PAINT' },
+  // the pie, m: the crust's radius at the top and the bottom and its height, the cream's radius and height, its peak's radius; ramp names (N1.ramps) for crust and cream (the cream is the thrown pie's white; the crust's 3 cm rim outlines it against his white blouse); size: 1 = a real 29 cm pie
+  pieHand: { tinR: [0.145, 0.1], tinH: 0.035, creamR: 0.112, creamH: 0.07, peakR: 0.04, tin: 'OCHRE', cream: 'PAINT', size: 1 },
   // where it sits: share of the way from his wrist to his fingers, and m above that point
   pieHandAt: [0.6, 0.035],
   // F76 (owner 1 Dec 00:43): a pie throw with none left (was a literal in gag(), "had one for you" while she gives N1.pies). The take caption
@@ -3932,7 +3932,7 @@ function pieHandMake(c) {
   // the bone's world scale (the model is built in style units) and the point on his palm, in the bone's own space
   b.getWorldScale(H.at); H.s = 1 / H.at.x;
   f.getWorldPosition(H.at); b.worldToLocal(H.at).multiplyScalar(N1.pieHandAt[0]);
-  g.scale.setScalar(H.s); b.add(g); H.root = g; H.bone = b;
+  g.scale.setScalar(H.s * P.size); b.add(g); H.root = g; H.bone = b;
 }
 // each frame: shown from the take until the Mirror World begins (written only on change), and kept level whatever his arm does (the bone's last world matrix; nothing made per frame)
 function pieHandU() {
