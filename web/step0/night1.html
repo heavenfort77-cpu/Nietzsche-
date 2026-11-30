@@ -678,9 +678,9 @@ if (!HOSTED && window.__PACK && window.__PACK.text && window.__PACK.text['night1
 }
 function hostStart() {
   const text = window.__PACK.text['night1.html'];
-  document.body.textContent = '';
+  setText(document.body, '');
   const st = document.createElement('style');
-  st.textContent = 'html, body { margin: 0; height: 100%; background: #000; overflow: hidden; } #nightFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }';
+  setText(st, 'html, body { margin: 0; height: 100%; background: #000; overflow: hidden; } #nightFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }');
   document.head.appendChild(st);
   // the run carried from night to night (the hash format of runNext); a hash already on the address is the run to start from
   let run = (location.hash || '').slice(1), fr = null;
@@ -2107,7 +2107,7 @@ function cutTo(name) {
   shared.uKeyDir.value.fromArray(CONFIG.keyDir).normalize().transformDirection(camera.matrixWorldInverse);
   shared.uFillDir.value.fromArray(CONFIG.fillDir).normalize().transformDirection(camera.matrixWorldInverse);
   shared.uRimDir.value.fromArray(CONFIG.rimDir).normalize().transformDirection(camera.matrixWorldInverse);
-  el.shotName.textContent = s.title;
+  setText(el.shotName, s.title);
   // owner 24 Nov: crew on no pixel of this shot are not drawn (hidden crew are not animated either, castAnim)
   if (n1 && (NS.scene === 'walk' || NS.scene === 'back')) walkGoal();
   if (n1) { const hide = N1.crewHide[name] || NO_HIDE, cut = N1.crewCut[name] || NO_HIDE; for (let i = 0; i < crew.length; i++) crew[i].root.visible = !hide.includes(crew[i].cd.id) && !cut.includes(crew[i].cd.id); }
@@ -2207,7 +2207,7 @@ function setRoomView(name) {
   shared.uKeyDir.value.fromArray(CONFIG.keyDir).normalize().transformDirection(roomCam.matrixWorldInverse);
   shared.uFillDir.value.fromArray(CONFIG.fillDir).normalize().transformDirection(roomCam.matrixWorldInverse);
   shared.uRimDir.value.fromArray(CONFIG.rimDir).normalize().transformDirection(roomCam.matrixWorldInverse);
-  el.shotName.textContent = room.data.views[name].title;
+  setText(el.shotName, room.data.views[name].title);
   if (n1) el.sit.classList.toggle('hidden', name !== 'mirror' || !!S.mirror);
   showPrep(CONFIG.prepOn && name === CONFIG.prepWall);
 }
@@ -2238,7 +2238,7 @@ function buildPrep() {
   }
 }
 function showCarry() {
-  el.carry.textContent = 'Into the Mirror: ' + S.laughs + ' Laughs' + (S.carry.length ? ' + ' + S.carry.join(', ') : '');
+  setText(el.carry, 'Into the Mirror: ' + S.laughs + ' Laughs' + (S.carry.length ? ' + ' + S.carry.join(', ') : ''));
 }
 function buy(it) {
   if (!CONFIG.prepOn || !S.room || S.bought[it.id] || S.laughs < it.cost) return;
@@ -2259,8 +2259,8 @@ function updateGains(dt) {
   chars.clown.face.material.uniforms.uPaintAmt.value = S.paintNow;
   S.countNow = S.countFrom + (S.laughs - S.countFrom) * e;
   const l = Math.round(S.countNow);
-  if (l !== S.shownLaughs) { S.shownLaughs = l; el.laughsN.textContent = l; }
-  if (S.mask !== S.shownMask) { S.shownMask = S.mask; el.maskN.textContent = S.mask; }
+  if (l !== S.shownLaughs) { S.shownLaughs = l; setText(el.laughsN, l); }
+  if (S.mask !== S.shownMask) { S.shownMask = S.mask; setText(el.maskN, S.mask); }
   for (const p of el.prepBtns) {
     const off = !!S.bought[p.it.id] || S.laughs < p.it.cost;
     if (off !== p.off) { p.off = off; p.b.disabled = off; }
@@ -2326,7 +2326,7 @@ function enterRoom() {
   for (const l of el.labels) l.classList.add('hidden');
   for (const p of performers) p.shown = false;
   el.roomBar.classList.remove('hidden');
-  el.hint.textContent = NS.touch ? 'Look around: the arrow buttons.' : `Look around: ${keyLabel('turnL')} and ${keyLabel('turnR')}, or the buttons. ${keyLabel('pause')}: pause and controls.`;
+  setText(el.hint, NS.touch ? 'Look around: the arrow buttons.' : `Look around: ${keyLabel('turnL')} and ${keyLabel('turnR')}, or the buttons. ${keyLabel('pause')}: pause and controls.`);
   if (n1) { if (!N1.goalLines) el.hint.textContent += ' Turn to the Mirror wall. Then press Face the mirror.'; crewQuiet(); setGoal('room'); }
   // the act pays out: Laughs count up from 0 and the paint thickens by the Mask it added
   const r = S.actPay || CONFIG.actResults[S.result];
@@ -2345,7 +2345,7 @@ function leaveRoom() {
   el.gains.classList.add('hidden');
   showPrep(false);
   chars.clown.face.material.uniforms.uPaintAmt.value = paintFor(NS.maskStart);
-  el.hint.textContent = NS.touch ? 'Drag anywhere to walk.' : `Walk: ${moveLabel()}.`;
+  setText(el.hint, NS.touch ? 'Drag anywhere to walk.' : `Walk: ${moveLabel()}.`);
 }
 
 // ===== INPUT =====
@@ -2635,7 +2635,7 @@ function startLoop() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseHeld(); musicHold(true); } else { if (!NS.paused) musicHold(false); startLoop(); } });
 window.addEventListener('resize', () => { fit(); if (S.running && !S.raf) renderFrame(); if (n1) placeBoardActs(); });
 // F70: the line is written only when it changes (a context can be lost many times in one sitting)
-el.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); S.lost = true; if (el.state.textContent !== N1.lostLine) el.state.textContent = N1.lostLine; });
+el.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); S.lost = true; if (el.state.textContent !== N1.lostLine) setText(el.state, N1.lostLine); });
 el.canvas.addEventListener('webglcontextrestored', () => { S.lost = false; startLoop(); });
 
 // ===== BOOT =====
@@ -2659,9 +2659,9 @@ function placeStart(back) {
 function endWalk() {
   S.ended = true;
   if (n1) { n1Board(); return; }
-  el.panelText.textContent = 'Ring edge: the act starts here (zoom in, the cue).';
-  el.state.textContent = `Shots seen with ${S.cuts} camera cuts.`;
-  el.go.textContent = 'Walk out again';
+  setText(el.panelText, 'Ring edge: the act starts here (zoom in, the cue).');
+  setText(el.state, `Shots seen with ${S.cuts} camera cuts.`);
+  setText(el.go, 'Walk out again');
   el.panel.classList.remove('hidden');
 }
 function begin(back, result) {
@@ -2698,7 +2698,7 @@ async function boot() {
     const wfHere = pd.name === 'whiteface' && N1.wfAt, at = wfHere ? N1.wfAt : pd.at;
     const p = { c, x: at[0], y: at[1], restYaw: THREE.MathUtils.degToRad(wfHere ? N1.wfYaw : pd.yaw), lx: -1, ly: -1, shown: false };
     c.root.position.set(p.x, 0, -p.y); c.root.rotation.y = p.restYaw; c.blob.position.set(p.x, 0.02, -p.y);
-    el.labels[performers.length].textContent = pd.title;
+    setText(el.labels[performers.length], pd.title);
     performers.push(p);
   }
   await n1Load();
@@ -2723,7 +2723,7 @@ async function boot() {
   // session 56 batch 2: the page as it is now is what every later night in this page begins from (nightBegin)
   if (n1 && N1.nightInPage) nightSnap();
   S.ready = true;
-  el.state.textContent = 'Ready.';
+  setText(el.state, 'Ready.');
   if (n1) { n1Ready(); return; }
   el.go.classList.remove('hidden');
   el.back.classList.remove('hidden');
@@ -2831,7 +2831,7 @@ function runRestart() {
   location.reload();
 }
 // a night begun in the page (nightBegin, below); a failed load shows on the curtain as at boot
-function nightGo(h) { nightBegin(h).catch((e) => { S.error = String(e && e.message || e); el.loadState.textContent = 'Failed to load: ' + S.error; console.error(e); }); }
+function nightGo(h) { nightBegin(h).catch((e) => { S.error = String(e && e.message || e); setText(el.loadState, 'Failed to load: ' + S.error); console.error(e); }); }
 // the run on the address (no navigation, no hashchange) or in the host's keeping (F54); '' = no run
 function runWrite(h) {
   if (HOSTED) { try { window.parent.__nightHost.set(h); } catch (e) { /* host gone */ } return; }
@@ -3189,7 +3189,7 @@ function crewText(m) {
 }
 async function n1Load() {
   NS.touch = window.matchMedia('(pointer: coarse)').matches;
-  el.hint.textContent = NS.touch ? '' : `Walk: ${moveLabel()}. ${keyLabel('pause')}: pause and controls.`;
+  setText(el.hint, NS.touch ? '' : `Walk: ${moveLabel()}. ${keyLabel('pause')}: pause and controls.`);
   const box = new THREE.Box3().setFromObject(chars.clown.root);
   NS.clownH = (box.max.y - box.min.y) || 1.75;
   NS.unit = NS.clownH / N1.clownUnits;
@@ -3351,13 +3351,16 @@ function show(id, html) {
 }
 function setScene(sc) { NS.scene = sc; musicFor(sc); }
 function hideCard() { if (NS.card) { NS.card.remove(); NS.card = null; } el.shotName.classList.remove('under'); }
-function setPrompt(t) { if (el.prompt.textContent !== t) el.prompt.textContent = t; }
+// F70 (session 60): one way to put words on the page, written only when they change (the fuzz check's rule I6). null clears, as textContent does;
+// a node that holds elements is always written, so clearing a box still empties it
+function setText(node, t) { t = t === null ? '' : String(t); if (node.firstElementChild || node.textContent !== t) node.textContent = t; }
+function setPrompt(t) { setText(el.prompt, t); }
 // session 38 (cold players): the goal line, by N1.goalText key ('' = none), written only when the key changes
 function setGoal(key) {
   if (NS.goalKey === key) return;
   NS.goalKey = key;
   const t = N1.goalLines && key ? N1.goalText[key] || '' : '';
-  el.goal.textContent = t; el.goal.classList.toggle('hidden', !t);
+  setText(el.goal, t); el.goal.classList.toggle('hidden', !t);
   goalClear();
 }
 // F49 (owner 25 Nov 13:59, nights 2-3 board on a phone): the goal line never lies over the board's notes. When the board is up and the line meets a
@@ -3384,7 +3387,7 @@ function walkGoal() { setGoal(S.back ? (N1.goalText['back' + S.shot] ? 'back' + 
 function verbCapShow(v) {
   if (!N1.verbCaps || !N1.verbCap[v]) return;
   NS.verbCapT = N1.verbCapSecs;
-  el.verbCap.textContent = N1.verbCap[v]; el.verbCap.classList.remove('hidden');
+  setText(el.verbCap, N1.verbCap[v]); el.verbCap.classList.remove('hidden');
 }
 function verbCapUpdate(dt) { if (NS.verbCapT > 0) { NS.verbCapT -= dt; if (NS.verbCapT <= 0) verbCapHide(); } }
 function verbCapHide() { NS.verbCapT = 0; el.verbCap.classList.add('hidden'); }
@@ -3403,13 +3406,13 @@ logoStart();
 el.logo.addEventListener('click', logoOut);
 // session 24: tonight on the curtain and the tab
 function nightLabels() {
-  document.getElementById('nightLabel').textContent = `Night ${N1.night}${N1.night === N1.nights ? ' (the last)' : ''}`;
+  setText(document.getElementById('nightLabel'), `Night ${N1.night}${N1.night === N1.nights ? ' (the last)' : ''}`);
   // session 59 (owner 30 Nov 08:58: "rename the game mirror"): the title is Mirror (was The Clown and the Mirror)
   document.title = `Mirror: night ${N1.night} (prototype)`;
 }
 nightLabels();
 function n1Ready() {
-  el.start.disabled = false; el.start.textContent = 'Start'; el.loadState.textContent = '';
+  el.start.disabled = false; setText(el.start, 'Start'); setText(el.loadState, '');
 }
 el.start.addEventListener('click', () => {
   if (!S.ready || NS.scene !== 'title') return;
@@ -3420,7 +3423,7 @@ el.start.addEventListener('click', () => {
   el.curtain.classList.add('open');
   setTimeout(() => el.curtain.classList.add('hidden'), 1300);
   setPrompt(NS.touch ? N1.paintPrompt.touch : N1.paintPrompt.keys);
-  el.hint.textContent = '';
+  setText(el.hint, '');
   setGoal('');
 });
 function showDazai() {
@@ -3482,7 +3485,7 @@ function toBoard() {
     el.boardActs.classList.remove('hidden');
     placeBoardActs();
     setGoal('board');
-    el.hint.textContent = NS.touch ? 'Tap tonight\'s act on the board.' : `Click tonight's act on the board (or press ${keyLabel('act1')} to ${keyLabel('act' + Math.min(5, NS.acts.length))}).`;
+    setText(el.hint, NS.touch ? 'Tap tonight\'s act on the board.' : `Click tonight's act on the board (or press ${keyLabel('act1')} to ${keyLabel('act' + Math.min(5, NS.acts.length))}).`);
   });
 }
 // buttons over the cards: placed when shown and on resize (not per frame)
@@ -3532,7 +3535,7 @@ function tryAct(id) {
   NS.tryFrame.src = 'cue_model.html?host=night1&rehearse=1&night=' + NS.night + '&game=' + a.game;
   document.body.appendChild(NS.tryFrame);
   NS.tryBtn = document.createElement('button');
-  NS.tryBtn.id = 'tryBack'; NS.tryBtn.textContent = N1.tryBack;
+  NS.tryBtn.id = 'tryBack'; setText(NS.tryBtn, N1.tryBack);
   NS.tryBtn.addEventListener('click', tryEnd);
   document.body.appendChild(NS.tryBtn);
   NS.tryPoll = setInterval(() => {
@@ -3573,7 +3576,7 @@ function walkOut() {
     begin(false);
     NS.cable.visible = NS.tape.visible = true;
     // session 38: no gold button named before one shows (cold players looked for it); the button carries its own key
-    el.hint.textContent = NS.touch ? 'Drag anywhere to walk.' : `Walk: ${moveLabel()}. ${keyLabel('pause')}: pause and controls.`;
+    setText(el.hint, NS.touch ? 'Drag anywhere to walk.' : `Walk: ${moveLabel()}. ${keyLabel('pause')}: pause and controls.`);
     walkGoal();
   });
 }
@@ -3675,7 +3678,7 @@ function walkBackGo() {
   // the price of the laugh: the more the act earned, the lower he walks back (tempo kept)
   if (N1.actShow) { NS.slump = slumpFor(NS.laughs); S.mood = NS.slump; }
   NS.cable.visible = NS.tape.visible = false;
-  el.hint.textContent = NS.touch ? 'Drag anywhere to walk.' : `Walk: ${moveLabel()}.`;
+  setText(el.hint, NS.touch ? 'Drag anywhere to walk.' : `Walk: ${moveLabel()}.`);
   walkGoal();
 }
 // after the walk back the room is shown (gains); the Mirror wall offers the seat
@@ -4026,7 +4029,7 @@ function actEnter() {
   actObj.childAt.copy(ch.position); actObj.childYaw = ch.rotation.y;
   actScene.add(ch); ch.visible = true; ch.position.set(N1.actChild[0], 0, N1.actChild[1]); ch.rotation.y = Math.atan2(-N1.actChild[0], -N1.actChild[1]);
   crewQuiet();
-  el.hint.textContent = ''; el.shotName.textContent = '';
+  setText(el.hint, ''); setText(el.shotName, '');
   actFit();
   S.running = true; startLoop();
 }
@@ -4304,9 +4307,9 @@ function fallStart(A) {
   releaseHeld();
   fallPool(A, true);
   const T = fallTxt();
-  el.hint.textContent = NS.touch ? T.hintTouch : T.hintKeys.replace('{m}', moveLabel()).replace('{k}', keyLabel('drop'));
+  setText(el.hint, NS.touch ? T.hintTouch : T.hintKeys.replace('{m}', moveLabel()).replace('{k}', keyLabel('drop')));
   // session 50 batch 2: tonight's act names the button (also when fallBeat is off)
-  el.fallBtn.textContent = T.btn; fallShown.word = T.btn;
+  setText(el.fallBtn, T.btn); fallShown.word = T.btn;
 }
 // a new pool settles (the place tell); the next one lands away from where he stands, inside the play area
 function fallPool(A, first) {
@@ -4375,7 +4378,7 @@ function fallEnd(A, ok) {
   actPay();
   A.phase = 'hold'; A.t = 0; A.excite = 0; A.spotR = N1.actSpotR; A.spotA = 1;
   segStart(A);
-  el.hint.textContent = '';
+  setText(el.hint, '');
 }
 function fallStep(A, dt) {
   const F = A.F, N = F.N, c = chars.clown;
@@ -4435,7 +4438,7 @@ function fallStep(A, dt) {
 }
 // the act's words over the picture and the gold button, written only when they change
 const fallShown = { goal: null, cap: null, call: null, btn: null, x: -1, y: -1, beat: null, fill: -1, word: null };
-function fallSet(node, key, s) { if (fallShown[key] === s) return; fallShown[key] = s; node.textContent = s; node.classList.toggle('hidden', !s); }
+function fallSet(node, key, s) { if (fallShown[key] === s) return; fallShown[key] = s; setText(node, s); node.classList.toggle('hidden', !s); }
 function fallUi(A) {
   const F = A && A.F, live = !!F && A.phase === 'fall', T = fallTxt();
   fallSet(el.fallGoal, 'goal', live ? T.goal + '  ·  ' + F.count : '');
@@ -4460,7 +4463,7 @@ function fallBeatUi(F) {
   if (fallShown.beat !== beat) { fallShown.beat = beat; el.fallBtn.classList.remove('dim', 'fill', 'lit'); el.fallBtn.classList.add('beat', beat); }
   if (fallShown.fill !== fill) { fallShown.fill = fill; el.fallBtn.style.setProperty('--fill', Math.round(fill * 100 / N1.fallBeatSteps) + '%'); }
   const word = lit ? T.btnNow : T.btn;
-  if (fallShown.word !== word) { fallShown.word = word; el.fallBtn.textContent = word; }
+  if (fallShown.word !== word) { fallShown.word = word; setText(el.fallBtn, word); }
 }
 // a hidden tab stops the picture but not the sound: a roll not yet answered starts again when he comes back (he is still in the light)
 document.addEventListener('visibilitychange', () => {
@@ -4520,7 +4523,7 @@ function hatHome() { if (!NS.hatDent) return; NS.hatDent = false; actObj.dent.vi
 // ----- crew and verbs -----
 function crewLabel(m, text) {
   if (text !== m.text) {
-    m.text = text; m.lab.textContent = text; m.lab.classList.toggle('hidden', !text); m.lx = -1;
+    m.text = text; setText(m.lab, text); m.lab.classList.toggle('hidden', !text); m.lx = -1;
     // session 49: a long line (the strongman's mask lines) wraps, and its width, read once here on the change, keeps it inside the picture
     const wrap = text.length > N1.labelWrapAt; m.lab.classList.toggle('wrap', wrap); m.lw = wrap ? m.lab.offsetWidth : 0;
   }
@@ -4590,7 +4593,7 @@ function updateCrew(dt) {
     }
     if (NS.belong === 1 && m.cd.id === 'child' && m.saidT <= 0 && !(N1.thoughtAfterCap && NS.verbCapT > 0)) {
       NS.belong = 2; NS.belongT = N1.belongSecs;
-      el.thought.textContent = N1.belongNights[NS.night - 1] || N1.belongText; el.thought.classList.remove('hidden');
+      setText(el.thought, N1.belongNights[NS.night - 1] || N1.belongText); el.thought.classList.remove('hidden');
     }
   }
   if (NS.belong === 2) { NS.belongT -= dt; if (NS.belongT <= 0) belongEnd(); }
@@ -4714,7 +4717,7 @@ function wfThought() {
 function wfEnd() {
   if (NS.scene !== 'wf2' || !NS.wf) return;
   const W = NS.wf, c = W.p.c;
-  el.wfBub.classList.add('hidden'); el.wfBub.textContent = ''; W.bub = 0;
+  el.wfBub.classList.add('hidden'); setText(el.wfBub, ''); W.bub = 0;
   NS.wfHold = 0; setScene('walk');
   W.phase = 'home'; W.t = 0; W.gx = W.hx; W.gy = W.hy;
   c.walk.reset().play(); c.idle.crossFadeTo(c.walk, CONFIG.blend, false);
@@ -4733,7 +4736,7 @@ function crewQuiet() { for (let i = 0; i < crew.length; i++) { crew[i].saidT = 0
 function setVerb(m) {
   if (NS.verbM === m) return;
   NS.verbM = m;
-  if (m) el.verb.textContent = m.cd.verbText + (NS.touch ? '' : '  (' + keyName(CONFIG.binds.interact.keys[0]) + ')');
+  if (m) setText(el.verb, m.cd.verbText + (NS.touch ? '' : '  (' + keyName(CONFIG.binds.interact.keys[0]) + ')'));
   el.verb.classList.toggle('hidden', !m);
 }
 function doVerb() {
@@ -4769,7 +4772,7 @@ function toggleFs() {
 if (HOSTED ? window.parent.__nightHost.fsOn() : document.fullscreenEnabled) el.fs.classList.remove('hidden');
 el.fs.addEventListener('click', toggleFs);
 el.resume.addEventListener('click', resumeGame);
-function fsLabel() { el.fs.textContent = (HOSTED ? window.parent.__nightHost.fsIs() : document.fullscreenElement) ? 'Exit full screen' : 'Full screen'; }
+function fsLabel() { setText(el.fs, (HOSTED ? window.parent.__nightHost.fsIs() : document.fullscreenElement) ? 'Exit full screen' : 'Full screen'); }
 if (HOSTED) { window.__nightFs = fsLabel; fsLabel(); } else document.addEventListener('fullscreenchange', fsLabel);
 // the notes are made once a night from tonight's board, NS.acts (projected onto the board when shown); from night 2 they are paper notes over the baked cards
 function buildBoardNotes() {
@@ -4777,7 +4780,7 @@ function buildBoardNotes() {
   el.boardActBtns.length = 0;
   for (const a of NS.acts) {
     const b = document.createElement('button');
-    b.className = 'note' + (N1.night > 1 || N1.boardOnlyFall1 ? ' paper' + (a.tryout ? ' try' : '') : ''); b.dataset.act = a.id; b.textContent = a.short; b.setAttribute('aria-label', a.title);
+    b.className = 'note' + (N1.night > 1 || N1.boardOnlyFall1 ? ' paper' + (a.tryout ? ' try' : '') : ''); b.dataset.act = a.id; setText(b, a.short); b.setAttribute('aria-label', a.title);
     b.addEventListener('click', () => pickAct(a.id));
     el.boardActs.appendChild(b); el.boardActBtns.push(b);
   }
@@ -6002,7 +6005,7 @@ function endingStart(M) {
   setScene('ending');
   // silence: the music is cut at once, not faded
   if (NS.music) { NS.music.key = ''; musicApply(0.01); }
-  el.mwHud.classList.add('hidden'); el.pads.classList.add('hidden'); el.mwTip.textContent = ''; el.hint.textContent = ''; el.hint.classList.remove('padded');
+  el.mwHud.classList.add('hidden'); el.pads.classList.add('hidden'); setText(el.mwTip, ''); setText(el.hint, ''); el.hint.classList.remove('padded');
   endFade(true, 200);
   endObj.tru.visible = false;
   NS.end = { t: 0, step: 'black', clapN: 0, clapT: 0, gap: N1.endClapGap, choice: '', walk: 0, falls: 0, fallAt: -1, crashed: false, crashN: 0, popAt: 0, x: M.x, z: M.z, yaw: M.yaw };
@@ -6203,12 +6206,12 @@ function trueEndStart() {
   if (NS.scene === 'ending') return;
   hideCard(); setScene('ending'); NS.result = 'quit'; setPrompt('');
   if (NS.music) { NS.music.key = ''; musicApply(0.01); }
-  el.mwHud.classList.add('hidden'); el.pads.classList.add('hidden'); el.mwTip.textContent = ''; el.hint.textContent = ''; el.hint.classList.remove('padded');
+  el.mwHud.classList.add('hidden'); el.pads.classList.add('hidden'); setText(el.mwTip, ''); setText(el.hint, ''); el.hint.classList.remove('padded');
   endFade(true, 0);
   // F64: the endings set their own gloom
   setGloom(0);
   const c = chars.clown, E = NS.end = { t: 0, step: 'tblack', tru: true, said: 0, clapT: 0, frame: 0, x: N1.endAt[0], z: N1.endAt[1], yaw: 0 };
-  E.yaw = Math.atan2(N1.trueCam[0] - E.x, N1.trueCam[2] - E.z); el.shotName.textContent = '';
+  E.yaw = Math.atan2(N1.trueCam[0] - E.x, N1.trueCam[2] - E.z); setText(el.shotName, '');
   endScene.add(c.root, c.blob);
   endObj.crowd.count = 0; endObj.trueDisc.count = 0; endObj.tru.visible = true;
   for (const F of endObj.trueFig) { F.m.visible = false; if (F.t) F.t.offset.y = 0.5; else trueHands(F, 1); F.lab.classList.add('hidden'); }
@@ -6423,7 +6426,7 @@ function enterMW() {
     splashT: -1, hurtT: 0, shards: 0, over: '', roll: 0, swayR: 0, swayY: 0, jit: 0, tremOn: 0, tremT: 2, trems: 0, winT: 0,
  tip: '', tipT: 0, tips: [], fovNow: 40, lookX: 0, lookZ: 4, hudL: -1, hudP: -1, hudS: -1,
     space: 'ring', cuts: 0, cutting: false, queue: [], enterT: 0, face: null, fixed: '', tipDom: '', route: null, leg: 0, group: null, met: [], beaten: [] };
-  el.mwTip.textContent = '';
+  setText(el.mwTip, '');
   for (const s of pool.shards) { s.on = false; mwScene.remove(s.m); }
   // panel G and the route mixer: the route's first space (the mirror corridor when mwRoute is on); a cut at each exit to the next, the arena last
   NS.mw.route = mwBuildRoute();
@@ -6433,9 +6436,9 @@ function enterMW() {
   mwEnterLeg(NS.mw);
   if (NS.mw.tollRate) tip(N1.mwTollTip);
   el.mwHud.classList.remove('hidden'); el.pads.classList.toggle('hidden', !NS.touch); el.hint.classList.toggle('padded', NS.touch);
-  el.shotName.textContent = '';
-  el.hint.textContent = NS.touch ? 'Drag: move. Each trick costs Laughs. Stand still and they bite.' : `${moveLabel()}: move. ${keyLabel('slap', true)}: slap -${N1.slap.cost}. ${keyLabel('pie', true)}: pie -${N1.pie.cost}. ${keyLabel('fall')}: ${CONFIG.binds.fall.label.toLowerCase()} -${N1.fall.cost}.${dashOwned() ? ` ${keyLabel('dash')}: dash.` : ''} Laughs are all you have. Stand still and they bite.`;
-  el.padSlap.textContent = `SLAP -${N1.slap.cost}`; el.padPie.textContent = `PIE -${N1.pie.cost}`; el.padFall.textContent = `${CONFIG.binds.fall.label.toUpperCase()} -${N1.fall.cost}`;
+  setText(el.shotName, '');
+  setText(el.hint, NS.touch ? 'Drag: move. Each trick costs Laughs. Stand still and they bite.' : `${moveLabel()}: move. ${keyLabel('slap', true)}: slap -${N1.slap.cost}. ${keyLabel('pie', true)}: pie -${N1.pie.cost}. ${keyLabel('fall')}: ${CONFIG.binds.fall.label.toLowerCase()} -${N1.fall.cost}.${dashOwned() ? ` ${keyLabel('dash')}: dash.` : ''} Laughs are all you have. Stand still and they bite.`);
+  setText(el.padSlap, `SLAP -${N1.slap.cost}`); setText(el.padPie, `PIE -${N1.pie.cost}`); setText(el.padFall, `${CONFIG.binds.fall.label.toUpperCase()} -${N1.fall.cost}`);
   el.padDash.classList.toggle('hidden', !dashOwned());
   setPrompt('');
   S.running = true; startLoop();
@@ -7429,7 +7432,7 @@ function mwHud(M, dt) {
   const hl = Math.ceil(M.laughs), sp = M.spentT > 0 ? M.spent : 0;
   if (hl !== M.hudL || NS.pies !== M.hudP || M.shards !== M.hudS || sp !== M.hudSp) {
     M.hudL = hl; M.hudP = NS.pies; M.hudS = M.shards; M.hudSp = sp;
-    el.mwHud.textContent = `Laughs ${hl}${sp ? ' (-' + sp + ')' : ''} · Pies ${NS.pies} · Glass ${N1.shardSym}\u00d7${M.shards}`;
+    setText(el.mwHud, `Laughs ${hl}${sp ? ' (-' + sp + ')' : ''} · Pies ${NS.pies} · Glass ${N1.shardSym}\u00d7${M.shards}`);
     el.mwHud.classList.toggle('low', hl <= N1.lowLaughs);
     el.padPie.disabled = NS.pies <= 0;
   }
@@ -7443,7 +7446,7 @@ function mwTipShow(M) {
   const fixed = name && M.t < N1.mwNameSecs ? name : N1.mwHints && M.face ? hints[M.face.kind] : '';
   if (fixed === M.fixed && M.tip === M.tipDom) return;
   M.fixed = fixed; M.tipDom = M.tip;
-  el.mwTip.textContent = M.tip || fixed;
+  setText(el.mwTip, M.tip || fixed);
 }
 function endMW(result) {
   const M = NS.mw;
@@ -7460,7 +7463,7 @@ function endMW(result) {
     el.fog.style.opacity = 1;
     setTimeout(() => {
       S.running = false; S.mode = 'x';
-      el.mwHud.classList.add('hidden'); el.pads.classList.add('hidden'); el.mwTip.textContent = ''; el.hint.textContent = ''; el.hint.classList.remove('padded');
+      el.mwHud.classList.add('hidden'); el.pads.classList.add('hidden'); setText(el.mwTip, ''); setText(el.hint, ''); el.hint.classList.remove('padded');
       shared.uGradeAmt.value = 0; rampU.uGradeAmt.value = 0; el.photoEdge.classList.remove('on'); el.flash.classList.remove('on'); mwPaper(false);
       el.fog.style.opacity = 0;
       nietzscheCard();
@@ -7898,7 +7901,7 @@ function nightStop() {
 async function nightPerformer() {
   if (!lastNightFightFor(RUN.n) || chars.performer) return false;
   {
-    el.loadState.textContent = N1.perfLoading;
+    setText(el.loadState, N1.perfLoading);
     chars.performer = await loadChar('performer', new THREE.TextureLoader());
     scene.remove(chars.performer.root, chars.performer.blob);
     chars.performer.root.userData.nightKeep = true; chars.performer.blob.userData.nightKeep = true;
@@ -7929,7 +7932,7 @@ function nightTonight() {
   S.w = 0; fit();
   if (!S.lost) renderFrame();
   S.ready = true;
-  el.state.textContent = 'Ready.';
+  setText(el.state, 'Ready.');
   n1Ready();
 }
 // lastNightFight for a night number (nightBegin asks before NS.night is set)
@@ -7941,7 +7944,7 @@ window.__night = { voidU, fallPay, chaseV, mwParSecs, addFoe, perfEnter, cast, f
 Object.assign(window.__night, { nightBegin, mwScene, actScene, endScene, pressScene, roomScene, plates });
 // test hook for smoke_walk.cjs (read-only use outside the checks)
 window.__walkTest = { CONFIG, renderer, scene, camera, chars, performers, input, renderFrame, cutTo, free, roomScene, roomCam, room, begin, turnRoom, get plateMat() { return plateMat; } };
-boot().catch((e) => { S.error = String(e && e.message || e); el.state.textContent = 'Failed to load: ' + S.error; if (n1) el.loadState.textContent = 'Failed to load: ' + S.error; console.error(e); });
+boot().catch((e) => { S.error = String(e && e.message || e); setText(el.state, 'Failed to load: ' + S.error); if (n1) setText(el.loadState, 'Failed to load: ' + S.error); console.error(e); });
 </script>
 </body>
 </html>
