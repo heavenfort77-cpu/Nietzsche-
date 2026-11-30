@@ -1,0 +1,13 @@
+entry 2: PROFILE=tablet step0/fuzz_devices.cjs sha e29d37d
+fuzz tablet 820x1180 touch true seed 1 steps 300
+PASS tablet: the run reached its end (300 steps, 67 checks) | "ok"
+PASS tablet I1: no page error | "held"
+PASS tablet I2: the loop is asked for whenever the game runs | "held"
+PASS tablet I3: cameras, input and sizes finite | "held"
+PASS tablet I4: nothing held after blur, a hidden tab or release | "held"
+PASS tablet I5: canvas = box x pixel ratio, box follows the window, pixel ratio <= 1.25 | "held"
+FAIL tablet I6: no text written again unchanged | {"n":1,"first":"hint: Drag anywhere to walk."}
+PASS tablet I7: runs again after context lost and restored | "held"
+PASS tablet I8: no undefined, NaN or null on screen | "held"
+RESULT fuzz tablet seed 1 8 of 9 pass
+exit 1, 44 s
