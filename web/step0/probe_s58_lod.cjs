@@ -8,6 +8,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  require('./probe_nav.cjs')(b);
   const pg = await (await b.newContext({ viewport: { width: 640, height: 360 } })).newPage();
   pg.on('pageerror', (e) => console.log('DIAG pageerror ' + String(e).slice(0, 200)));
   await pg.goto(`http://127.0.0.1:${srv.address().port}/night1.html`);

@@ -92,6 +92,7 @@ async function playTrue(pg, tag) {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const errs = [];
   const L = [];
   for (const [tag, vp] of [['desk', { width: 1280, height: 720 }], ['phone', { width: 390, height: 844 }]]) {

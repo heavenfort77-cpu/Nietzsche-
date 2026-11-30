@@ -78,6 +78,7 @@ const PLAY = (id) => {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const sheets = [];
   for (const id of ['fall', 'sweep', 'scale', 'drill', 'trade']) {
     const ctx = await b.newContext({ viewport: { width: 640, height: 360 } });

@@ -37,6 +37,7 @@ const SPOTS = [{ n: 'corridor straight', x: 0, y: 2.4, key: 'KeyW', goal: (p) =>
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const pg = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = []; pg.on('pageerror', (e) => errs.push(String(e)));
   await pg.goto(`http://127.0.0.1:${srv.address().port}/${PAGE}`);

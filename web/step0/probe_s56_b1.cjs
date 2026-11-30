@@ -78,6 +78,7 @@ const over = (a, c) => a.l < c.r && a.r > c.l && a.t < c.b && a.b > c.t;
 (async () => {
   await new Promise((r) => srv2.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const errs = [];
   const runs = [[1, '', { width: 1280, height: 720 }, false, 3], [2, '#n=2&m=0&s=0&b=&t=&lo=0', { width: 1280, height: 720 }, false, 3], [7, '#n=7&m=0&s=0&b=&t=&lo=0', { width: 1280, height: 720 }, false, 3], [1, '', { width: 390, height: 844 }, true, 9]];
   for (const [n, hash, vp, touch, maxA] of runs) {

@@ -47,6 +47,7 @@ const SEEN = { 1: [], 2: ['photo'], 3: ['photo', 'void', 'parade'], 4: ['photo',
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const maxes = {};
   for (let n = 1; n <= 7; n++) {
     const { ctx, pg, errs } = await open(b, n === 1 ? '' : `#n=${n}&m=1&s=0&sp=${SEEN[n].join('.')}`);

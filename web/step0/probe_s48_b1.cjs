@@ -51,6 +51,7 @@ async function next(pg, old, night, c0) {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const base = `http://127.0.0.1:${srv.address().port}/${PAGE}`;
   const errs = [];
   // guard: over http without the flag the game runs at the top, as on itch.io

@@ -69,6 +69,7 @@ async function open(b, vp, hash) {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const errs = [];
   const runs = [
     ['night 5 the scale, desk', { viewport: { width: 1280, height: 720 } }, '#n=5&m=1&s=0', 'scale', true],

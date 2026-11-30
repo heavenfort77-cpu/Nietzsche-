@@ -92,6 +92,7 @@ async function crewCheck(pg, sc, dir) {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const base = `http://127.0.0.1:${srv.address().port}/${PAGE}`;
   const errs = [];
   // A: shop notes, night 1 (tryout sweep) and night 2 (tryout scale, sweep from night 1), after playing the fall, 0 shards

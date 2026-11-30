@@ -68,6 +68,7 @@ const TELL = () => {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const res = {};
   for (const n of [1, 2, 4, 7]) {
     const { ctx, pg, errs } = await open(b, n === 1 ? '' : `#n=${n}&m=1&s=0`);

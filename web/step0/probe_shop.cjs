@@ -49,6 +49,7 @@ const cover = () => {
   await new Promise((r) => srv.listen(0, r));
   const base = `http://127.0.0.1:${srv.address().port}/night1.html`;
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   let n = 0, fails = 0;
   const fail = (s) => { fails++; console.log('FAIL ' + s); };
   for (const sc of SCREENS.filter((s) => !process.env.ONLY_SCREEN || process.env.ONLY_SCREEN.split(',').indexOf(s.n) >= 0)) {

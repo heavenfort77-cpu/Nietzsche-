@@ -47,6 +47,7 @@ const VISIT = async (id) => {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   await pg.goto(`http://127.0.0.1:${srv.address().port}/${PAGE}#n=1&m=1&s=0`); await pg.reload();

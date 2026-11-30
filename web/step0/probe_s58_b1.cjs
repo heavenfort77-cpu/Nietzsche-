@@ -80,6 +80,7 @@ async function open(b, hash, vp) {
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const errs = [];
   for (const [tag, vp] of [['desk', { width: 1280, height: 720 }], ['land', { width: 844, height: 390 }], ['phone', { width: 390, height: 844 }]]) {
     const { ctx, pg, errs: e } = await open(b, '#n=7&m=2&s=3&b=&t=&lo=0&sp=', vp);

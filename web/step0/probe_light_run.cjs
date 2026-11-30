@@ -11,6 +11,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } });
   let fails = 0, runs = 0;
   for (const others of ['standing', 'down']) for (let k = 0; k < TRIALS; k++) {

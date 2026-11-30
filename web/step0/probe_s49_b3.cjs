@@ -60,6 +60,7 @@ const OLD = { whisper: 0.8, shame: 0.9, light: 1.2 };
 (async () => {
   await new Promise((r) => srv.listen(0, r));
   const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
   const errs = [], v = {};
   for (const n of [1, 7]) {
     const { ctx, pg, errs: e } = await open(b, n === 1 ? '' : `#n=${n}&m=2&s=0&b=&t=sweep.scale.drill&lo=0&sp=photo.void.parade.tilt`);

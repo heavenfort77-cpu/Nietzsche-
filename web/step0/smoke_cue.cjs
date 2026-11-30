@@ -68,6 +68,7 @@ async function lateErrors(browser, fails) {
 }
 (async () => {
   const browser = await pw.chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(browser);
   const fails = [];
   const vps = [{ name: 'desktop 1280x800', width: 1280, height: 800, mobile: false }, { name: 'phone 390x844', width: 390, height: 844, mobile: true }];
   for (const vp of vps) {
