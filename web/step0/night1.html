@@ -5889,7 +5889,7 @@ function mwPerformer(M, f, dt, dx, dz, d) {
     f.ansT += dt; pool.ring.position.set(f.x, 0.03, f.z); pool.ring.scale.setScalar(N1.perfAttacks.trade.r);
     if (f.ansT >= N1.perfAttacks.trade.tell) {
       const a = N1.perfAttacks.trade, front = (dx * Math.sin(f.yaw) + dz * Math.cos(f.yaw)) / d;
-      if (d < a.r && front > 0) mwHurt(a.hit);
+      if (d < a.r && front > 0) mwHurt(a.hit, true);
       f.ansT = -1; mwScene.remove(pool.ring); perfClip(c, true); f.pop = 0.15; tone(900, 300, 0.07, 'square', 0.09);
     }
   }
@@ -5908,7 +5908,7 @@ function mwPerformer(M, f, dt, dx, dz, d) {
     if (f.phT < a.tell) return;
     f.ph = 2; f.phT = 0; perfClip(c, true); f.pop = 0.12;
     mwScene.remove(pool.stripe, pool.weighRing);
-    if (a.kind === 'spot') { if (Math.hypot(M.x - f.tx, M.z - f.tz) < a.r) mwHurt(a.hit); tone(160, 60, 0.18, 'sine', 0.12); f.ph = 3; f.phT = 0; }
+    if (a.kind === 'spot') { if (Math.hypot(M.x - f.tx, M.z - f.tz) < a.r) mwHurt(a.hit, true); tone(160, 60, 0.18, 'sine', 0.12); f.ph = 3; f.phT = 0; }
     return;
   }
   if (f.ph === 2) {
@@ -5916,7 +5916,7 @@ function mwPerformer(M, f, dt, dx, dz, d) {
     const k = Math.min(1, f.phT / a.moveSecs);
     f.x = f.ox + f.sx * a.move * k; f.z = f.oz + f.sz * a.move * k;
     const t = (M.x - f.ox) * f.sx + (M.z - f.oz) * f.sz, side = Math.abs((M.x - f.ox) * f.sz - (M.z - f.oz) * f.sx);
-    if (!f.hitDone && t > -0.3 && t < Math.max(a.move * k, 0.3) + 0.6 && t < a.len && side < a.width / 2) { f.hitDone = true; mwHurt(a.hit); }
+    if (!f.hitDone && t > -0.3 && t < Math.max(a.move * k, 0.3) + 0.6 && t < a.len && side < a.width / 2) { f.hitDone = true; mwHurt(a.hit, true); }
     if (k >= 1) { f.ph = 3; f.phT = 0; tone(900, 200, 0.1, 'square', 0.07); }
     return;
   }
@@ -6766,10 +6766,11 @@ function mwCut() {
 // session 58 batch 3: tonight's share of every figure's hit and drain (N1.mwHitNights)
 function hitK() { const n = N1.mwHitNights; return n[Math.min(NS.night, n.length) - 1]; }
 function mwDrain(n) { const M = NS.mw; if (M.over) return; M.laughs -= n; if (M.laughs <= 0) { M.laughs = 0; if (escStands(M)) escWalkUp(M); else endMW('lose'); } }
-function mwHurt(n) {
+// raw: the Performer's attacks are taken whole (the last night's meeting is not part of the route's cost)
+function mwHurt(n, raw) {
   const M = NS.mw;
   if (M.fall || M.over) return;
-  mwDrain(n * hitK()); M.hurtT = 0.4; setFace(chars.clown, 'wince'); tone(180, 90, 0.18, 'sawtooth', 0.08);
+  mwDrain(raw ? n : n * hitK()); M.hurtT = 0.4; setFace(chars.clown, 'wince'); tone(180, 90, 0.18, 'sawtooth', 0.08);
 }
 function pratfall() {
   const M = NS.mw;

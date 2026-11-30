@@ -117,7 +117,9 @@ const into = (leg) => {
       }
       return out;
     });
-    report(sw.stay.drop >= 7.5 && sw.stay.tellSecs >= 0.4, 'the house: staying in the swing costs its strike, after a tell of at least 0.4 s', sw.stay);
+    // session 58 batch 3: a figure's hit is taken at tonight's share (N1.mwHitNights), read from the page
+    const K1 = await pg.evaluate(() => { const N = window.__night, a = N.N1.mwHitNights; return a[Math.min(N.NS.night, a.length) - 1]; });
+    report(sw.stay.drop >= 7.5 * K1 && sw.stay.tellSecs >= 0.4, 'the house: staying in the swing costs its strike, after a tell of at least 0.4 s', sw.stay);
     report(sw.step.drop < 0.5, 'the house: stepping away during the tell costs nothing', sw.step);
     await pg.evaluate(() => { const N = window.__night, M = N.NS.mw, f = N.foes.find((q) => q.kind === 'neighbour'), P = N.boxRoom('house'); f.ph = 0; f.x = P.at[0] + 0.8; f.z = P.at[1] - 0.4; M.x = P.at[0] - 1.6; M.z = P.at[1] + 0.6; M.tips.length = 0; N.stepFrame(1 / 60); });
     const shotH = await pg.evaluate(GRAB);
@@ -155,7 +157,8 @@ const into = (leg) => {
       f.escT = 0; f.copyT = 0; M.cd = 0; N.hitFoe(f, 1, M.x, M.z); M.cd = 0; N.gag('slap'); out.knocked = { escT: +f.escT.toFixed(2), copyT: f.copyT };
       return out;
     });
-    report(cp.stay.queued >= 0.4 && cp.stay.drop >= 5.5, 'the theatre: it copies his gag a beat late where he stood: staying there costs its strike', cp.stay);
+    const K2 = await pg.evaluate(() => { const N = window.__night, a = N.N1.mwHitNights; return a[Math.min(N.NS.night, a.length) - 1]; });
+    report(cp.stay.queued >= 0.4 && cp.stay.drop >= 5.5 * K2, 'the theatre: it copies his gag a beat late where he stood: staying there costs its strike', cp.stay);
     report(cp.step.queued >= 0.4 && cp.step.drop < 0.5, 'the theatre: stepping away from the copy costs nothing', cp.step);
     report(cp.knocked.escT > 0 && cp.knocked.copyT === 0, 'the theatre: knocked over, it copies nothing', cp.knocked);
     await pg.evaluate(() => { const N = window.__night, M = N.NS.mw, P = N.boxRoom('theatre'), f = N.foes.find((q) => q.kind === 'double'); f.escT = 0; f.root.rotation.x = 0; f.copyT = 0; M.tips.length = 0; for (let i = 0; i < 80; i++) { M.x = P.at[0] - 1.6; M.z = P.at[1] + 0.8; N.stepFrame(1 / 60); } });

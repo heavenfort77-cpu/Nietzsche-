@@ -160,7 +160,9 @@ async function suite(b, mut, only) {
     const fi = tr.findIndex((e) => e.flash), drop = tr[Math.max(0, fi - 2)].l - tr[fi].l;
     const tell = tells.length ? tells[0][1] : -1, froze = tr.some((e) => e.freeze > 0);
     console.log('    lens tell', tell.toFixed(2), 's | flash cost', drop.toFixed(1), 'Laughs | froze', froze);
-    if (!(tell >= 0.55 && tell <= 0.75) || !(drop >= 7.5) || !froze) throw new Error(JSON.stringify({ tell, drop, froze }));
+    // session 58 batch 3: a figure's hit is taken at tonight's share (N1.mwHitNights), read from the page
+    const K = await pg.evaluate(() => { const N = window.__night, a = N.N1.mwHitNights; return a[Math.min(N.NS.night, a.length) - 1]; });
+    if (!(tell >= 0.55 && tell <= 0.75) || !(drop >= 7.5 * K) || !froze) throw new Error(JSON.stringify({ tell, drop, froze, K }));
     await kill(pg, ['stare']);
     await pg.waitForFunction(() => window.__night.NS.mw.open, null, { timeout: 60000 });
     await toDoor(pg);
