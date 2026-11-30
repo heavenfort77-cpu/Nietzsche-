@@ -1,0 +1,9 @@
+entry 4: step0/probe_light_edge.cjs sha bc2b96b
+PASS live fall act reached | {"live":true}
+PASS shoe vertices found under 0.12 m | {"reach":0.424,"low":1098,"pool":1.2,"disc":1.2}
+PASS drawn disc radius equals the pool radius | {"reach":0.424,"low":1098,"pool":1.2,"disc":1.2}
+PASS control: shoes off the disc, no roll | {"stage":"wait","d":1.7739999999999998,"at":[-0.17,0.2],"pool":[1.6,0.2]}
+PASS shoes on the disc edge (root outside the radius): the roll starts | {"stage":"roll","d":1.4544,"at":[0.15,0.2],"pool":[1.6,0.2]}
+PASS no page errors | []
+RESULT light edge 6 of 6 pass
+exit 0, 33 s
