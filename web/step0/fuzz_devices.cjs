@@ -43,7 +43,7 @@ const MUTS = {
   // I8: a missing value printed
   text: [[AT_BOOT, "setTimeout(() => { document.body.insertAdjacentText('beforeend', 'Laughs ' + N1.noSuchKey); }, 1500); " + AT_BOOT]],
   // I6: a label written again with the same words
-  hud: [[AT_BOOT, "setInterval(() => { const b = document.querySelector('button'); if (b && !b.children.length) b.textContent = b.textContent; }, 300); " + AT_BOOT]],
+  hud: [[AT_BOOT, "setInterval(() => { const b = [...document.querySelectorAll('button')].find((x) => !x.children.length && x.textContent); if (b) b.textContent = b.textContent; }, 300); " + AT_BOOT]],
 };
 const PROFILE = process.env.PROFILE || 'phone', SEED = Number(process.env.SEED || 1), STEPS = Number(process.env.STEPS || 300), MUT = process.env.MUT || '';
 if (!PROFILES[PROFILE]) { console.log('FAIL unknown PROFILE ' + PROFILE); process.exit(1); }
