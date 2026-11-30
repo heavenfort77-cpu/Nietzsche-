@@ -41,14 +41,15 @@ const TUNE = process.env.TUNE || '', GATE = process.env.GATE === '1', SEEDS = Nu
 // owner's panel 30 Nov (session 60, target T2, 9 of 13): a skilled player keeps LEFT_MIN-LEFT_MAX % on every night and gets out on all seeds but
 // one; an average player gets out on at least MID_OUT of 4 seeds on nights MID_FROM and later (was 1-40 % and the skilled player only)
 const LEFT_MIN = 10, LEFT_MAX = 20, MID_OUT = 2, MID_FROM = 3;
-if (TUNE && !PRESETS[TUNE]) { console.log('FAIL unknown TUNE ' + TUNE); process.exit(1); }
+// several presets together: TUNE=a+b
+if (TUNE.split('+').filter(Boolean).some((k) => !PRESETS[k])) { console.log('FAIL unknown TUNE ' + TUNE); process.exit(1); }
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm' };
 const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   if ((TOLL || HIT || TUNE) && path.basename(f) === PAGE) {
     let t = fs.readFileSync(f, 'utf8');
-    for (const [x, y] of (TUNE ? PRESETS[TUNE] : [])) { if (t.split(x).length !== 2) { console.log('FAIL tune anchor not found once: ' + x.slice(0, 70)); process.exit(1); } t = t.replace(x, y); }
+    for (const [x, y] of TUNE.split('+').filter(Boolean).flatMap((k) => PRESETS[k])) { if (t.split(x).length !== 2) { console.log('FAIL tune anchor not found once: ' + x.slice(0, 70)); process.exit(1); } t = t.replace(x, y); }
     for (const [k, v] of [['mwTollShare', TOLL], ['mwHitNights', HIT]]) {
       if (!v) continue;
       const re = new RegExp('\\b' + k + ': \\[[0-9., ]+\\]');
