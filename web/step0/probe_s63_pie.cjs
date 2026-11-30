@@ -1,0 +1,106 @@
+// Session 63 batch 2 probe and sample pictures (owner 1 Dec 07:16 "do pie"; panel P3 C2 + K1): the pie on his right hand, a SAMPLE behind N1.pieInHand
+// (off in the build; this probe opens the page with ?pie). Phone 390x844 and desktop 1280x720, software GL (pictures and counts, no timing).
+// Per screen: he takes the pies from the props girl (the real button), then in the corridor and standing in the ring's light the pie is measured:
+// drawn pixels (the frame with the pie against the same frame without it, dt 0, noise between two equal frames left out), its box on the screen,
+// level (its up axis against the world's), its distance from his hand bone, its world scale. Then the Mirror World begins: the pie is hidden.
+// Without ?pie nothing is built. Pictures leave in the log between BEGIN FILE and END FILE (base64 jpeg). Ends with RESULT s63 pie n of m pass.
+const path = require('path'), http = require('http'), fs = require('fs');
+const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
+const ROOT = __dirname, PAGE = process.env.PAGE || 'night1.html';
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm' };
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+  r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
+});
+let pass = 0, all = 0;
+const report = (ok, name, info) => { all++; if (ok) pass++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name} | ${JSON.stringify(info)}`); };
+const shots = [];
+async function toCorridor(pg) {
+  await pg.waitForFunction(() => !!window.__night, null, { timeout: 180000 });
+  const click = async (re) => { await pg.waitForFunction((s) => [...document.querySelectorAll('button')].some((b) => new RegExp(s).test(b.innerText) && b.offsetParent), re.source, { timeout: 120000 }); await pg.evaluate((s) => [...document.querySelectorAll('button')].find((b) => new RegExp(s).test(b.innerText) && b.offsetParent).click(), re.source); };
+  for (let i = 0; i < 60 && (await pg.evaluate(() => window.__night.NS.scene)) !== 'paint'; i++) { await pg.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.innerText === 'Start' && x.offsetParent); if (b) b.click(); }); await pg.waitForTimeout(2000); }
+  for (let i = 0; i < 150 && !(await pg.evaluate(() => [...document.querySelectorAll('button')].some((b) => /act board/.test(b.innerText) && b.offsetParent))); i++) { await pg.keyboard.press('Space'); await pg.waitForTimeout(800); }
+  await click(/act board/);
+  for (let i = 0; i < 40 && (await pg.evaluate(() => window.__night.NS.scene)) !== 'boardwall'; i++) { await pg.keyboard.down('KeyW'); await pg.waitForTimeout(400); await pg.keyboard.up('KeyW'); }
+  await click(/^The fall$/);
+  await click(/^(Perform it|Do it)$/);
+  await pg.waitForFunction(() => window.__night.NS.scene === 'walk' && window.__night.S.running, null, { timeout: 120000 });
+}
+// the pie as drawn in the current frame (see the header)
+const measure = (pg) => pg.evaluate(() => {
+  const N = window.__night, H = N.pieHand, c = document.getElementById('gl'), gl = c.getContext('webgl2') || c.getContext('webgl');
+  if (!H.root || !gl) return { built: !!H.root, gl: !!gl };
+  const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, r = c.getBoundingClientRect(), k = r.width / w;
+  const grab = () => { N.stepFrame(0); const d = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); return d; };
+  const was = H.root.visible, a = grab(); H.root.visible = false; const b = grab(); H.root.visible = was; const a2 = grab();
+  const far = (p, q, i) => Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2]));
+  let n = 0, noise = 0, x0 = w, x1 = -1, y0 = h, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (far(a, a2, i) > 24) { noise++; continue; } if (far(a, b, i) > 24) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  const e = H.root.matrixWorld.elements, sc = Math.hypot(e[0], e[1], e[2]), up = e[5] / Math.hypot(e[4], e[5], e[6]), hb = H.bone.matrixWorld.elements;
+  return { built: true, shown: H.on && H.root.visible, mode: N.S.mode, px: n, noise, buf: [w, h],
+    box: n ? [Math.round(r.left + x0 * k), Math.round(r.top + (h - 1 - y1) * k), Math.round((x1 - x0 + 1) * k), Math.round((y1 - y0 + 1) * k)] : null, pic: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
+    up: +up.toFixed(4), scale: +sc.toFixed(3), fromHand: +Math.hypot(e[12] - hb[12], e[13] - hb[13], e[14] - hb[14]).toFixed(3) };
+});
+async function picture(pg, name, m, vp) {
+  shots.push([name + '.jpg', (await pg.screenshot({ type: 'jpeg', quality: 88, timeout: 150000 })).toString('base64')]);
+  if (!m.box) return;
+  const s = Math.max(96, m.box[2] * 3, m.box[3] * 3), cx = m.box[0] + m.box[2] / 2, cy = m.box[1] + m.box[3] / 2;
+  const x = Math.max(0, Math.min(vp.width - s, cx - s / 2)), y = Math.max(0, Math.min(vp.height - s, cy - s / 2));
+  shots.push([name + '_close.jpg', (await pg.screenshot({ type: 'jpeg', quality: 92, timeout: 150000, clip: { x, y, width: Math.min(s, vp.width), height: Math.min(s, vp.height) } })).toString('base64')]);
+}
+const judge = (tag, m) => {
+  report(m.built && m.shown, `${tag}: the pie is shown`, { built: m.built, shown: m.shown, mode: m.mode });
+  report(m.px >= 30, `${tag}: the pie is drawn (at least 30 pixels of the picture change with it)`, { px: m.px, box: m.box, noise: m.noise, buf: m.buf });
+  report(!!m.box && m.box[0] >= m.pic[0] && m.box[1] >= m.pic[1] && m.box[0] + m.box[2] <= m.pic[0] + m.pic[2] && m.box[1] + m.box[3] <= m.pic[1] + m.pic[3], `${tag}: it is inside the picture`, { box: m.box, pic: m.pic });
+  report(m.up >= 0.999 && Math.abs(m.scale - 1) <= 0.02 && m.fromHand <= 0.2, `${tag}: level, true size, on his hand (within 0.2 m of the hand bone)`, { up: m.up, scale: m.scale, fromHand: m.fromHand });
+};
+(async () => {
+  await new Promise((r) => srv.listen(0, r));
+  const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  require('./probe_nav.cjs')(b);
+  const url = (q) => `http://127.0.0.1:${srv.address().port}/${PAGE}${q}`;
+  const errs = [];
+  for (const [tag, vp, mobile] of [['phone', { width: 390, height: 844 }, true], ['desktop', { width: 1280, height: 720 }, false]]) {
+    const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
+    const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(tag + ': ' + String(e)));
+    try {
+      await pg.goto(url('?pie'));
+      await toCorridor(pg);
+      const before = await pg.evaluate(() => { const H = window.__night.pieHand; return { built: !!H.root, visible: !!(H.root && H.root.visible) }; });
+      report(before.built && !before.visible, `${tag}: built at load, hidden before he takes the pies`, before);
+      // the real button by the props girl (held there until it shows), then his sniff ends
+      await pg.waitForFunction(() => { const N = window.__night, v = document.getElementById('verb'); if (!N.NS.anim) { N.S.x = 1.0; N.S.y = 9.0; } return v.offsetParent && /Take the pies/.test(v.textContent); }, null, { timeout: 90000, polling: 250 }).catch(() => {});
+      await pg.click('#verb', { timeout: 20000 }).catch(() => {});
+      await pg.waitForFunction(() => window.__night.NS.verbs.take && !window.__night.NS.anim, null, { timeout: 90000 }).catch(() => {});
+      const took = await pg.evaluate(() => ({ take: window.__night.NS.verbs.take, pies: window.__night.NS.pies }));
+      report(took.take && took.pies > 0, `${tag}: he took the pies with the button`, took);
+      let m = await measure(pg); judge(`${tag} corridor`, m); await picture(pg, `pie_${tag}_corridor`, m, vp);
+      // into the ring (test-side placement at the ring door, then W), standing in the first light
+      await pg.evaluate(() => { const N = window.__night; N.NS.verbs.fall = true; N.NS.verbs.trip = true; N.NS.wfStopped = 1; N.NS.wfHold = 0; N.S.x = -1.25; N.S.y = N.S.data.endY - 1; });
+      await pg.keyboard.down('KeyW');
+      await pg.waitForFunction(() => window.__night.S.mode === 'act', null, { timeout: 240000 }).catch(() => {});
+      await pg.keyboard.up('KeyW');
+      await pg.waitForFunction(() => { const A = window.__night.NS.A; if (!(A && A.F && A.phase === 'fall')) return false; A.x = A.F.px; A.z = A.F.pz; return A.F.stage === 'roll' || A.F.stage === 'wait'; }, null, { timeout: 180000, polling: 250 }).catch(() => {});
+      m = await measure(pg); judge(`${tag} ring`, m); await picture(pg, `pie_${tag}_ring`, m, vp);
+      if (!mobile) {
+        // the Mirror World begins (test jump): the pie is gone from his hand and stays gone
+        const mw = await pg.evaluate(() => new Promise((res) => { const N = window.__night; let err = ''; try { N.enterMW(); } catch (e) { err = String(e).slice(0, 120); } let k = 0; const f = () => { if (N.S.mode === 'mw' && N.pieHand.gone) return res({ mode: N.S.mode, visible: N.pieHand.root.visible, gone: N.pieHand.gone, err }); if (++k > 2000) return res({ mode: N.S.mode, visible: N.pieHand.root.visible, gone: N.pieHand.gone, err, timeout: true }); requestAnimationFrame(f); }; f(); }));
+        report(mw.mode === 'mw' && mw.gone && !mw.visible, 'the Mirror World begins: the pie is hidden', mw);
+      }
+    } catch (x) { report(false, `${tag}: run`, String(x).slice(0, 200)); }
+    await ctx.close();
+  }
+  // the build as shipped (no ?pie, the switch off): nothing built
+  {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }); const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push('off: ' + String(e)));
+    await pg.goto(url('')); await pg.waitForFunction(() => !!window.__night, null, { timeout: 180000 });
+    const off = await pg.evaluate(() => ({ sw: window.__night.N1.pieInHand, built: !!window.__night.pieHand.root }));
+    report(off.sw === false && !off.built, 'without ?pie (the build as it ships): the switch is off and no pie is built', off);
+    await ctx.close();
+  }
+  report(!errs.length, 'no page errors', errs.slice(0, 2));
+  for (const [name, b64] of shots) { console.log(`BEGIN FILE ${name} ${b64.length}`); console.log(b64.replace(/(.{1000})/g, '$1\n')); console.log('END FILE'); }
+  console.log(`RESULT s63 pie ${pass} of ${all} pass`);
+  await b.close(); srv.close(); process.exit(pass === all ? 0 : 1);
+})();

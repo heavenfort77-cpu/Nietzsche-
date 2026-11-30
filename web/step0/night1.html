@@ -1214,6 +1214,12 @@ const N1 = Object.freeze({
   bravChest: -16, bravNeck: -6, bravHead: -12, bravDropChest: 4,
   // pies from the props girl (Mirror World throws)
   pies: 3,
+  // owner 1 Dec 07:16 "do pie" (panel P3 C2 + K1, design/PANEL-s62-player-comment-4-points-1dec.md): from "Take the pies" a cream pie is drawn on his right hand, through the corridor and the ring, until the Mirror World begins. SAMPLE waiting for the owner's yes (rule 4): false = no pie is built or drawn; the address word ?pie shows it for the sample pictures
+  pieInHand: false,
+  // the pie, m: the tin's radius at the top and the bottom and its height, the cream's radius and height, its peak's radius; ramp names (N1.ramps) for tin and cream (the cream is the thrown pie's white)
+  pieHand: { tinR: [0.13, 0.095], tinH: 0.035, creamR: 0.112, creamH: 0.07, peakR: 0.04, tin: 'SILVER', cream: 'PAINT' },
+  // where it sits: share of the way from his wrist to his fingers, and m above that point
+  pieHandAt: [0.6, 0.035],
   // F76 (owner 1 Dec 00:43): a pie throw with none left (was a literal in gag(), "had one for you" while she gives N1.pies). The take caption
   // (verbCap.take) and this line name N1.pies and the throw's cost (pie.cost); probe_s62_b3.cjs fails if they stop agreeing
   noPiesTip: 'No pies. The props girl had three for you.',
@@ -2688,6 +2694,7 @@ function stepFrame(dt) {
   else if (S.room) { if (S.mirror) updateMirror(dt); else updateRoom(dt); }
   else { updateClown(dt); updatePerformers(dt); updateCrew(dt); }
   castAnim(dt);
+  pieHandU();
   renderFrame();
 }
 function startLoop() {
@@ -3911,6 +3918,34 @@ function actFxUpdate(A, dt) {
   actCam.position.set(actObj.camBase.x + s * Math.sin(actU.uTime.value * 61), actObj.camBase.y + s * Math.sin(actU.uTime.value * 47 + 1), actObj.camBase.z);
   actCam.updateMatrixWorld();
 }
+// ----- the pie on his right hand (session 63 batch 2, a sample behind N1.pieInHand) -----
+const PIE_HAND = (() => { let on = N1.pieInHand; try { on = on || new URLSearchParams(location.search).has('pie'); } catch (e) { on = N1.pieInHand; } return on; })();
+const pieHand = { root: null, bone: null, on: false, gone: false, s: 1, at: new THREE.Vector3(), q: new THREE.Quaternion(), m: new THREE.Matrix4() };
+// at load: a tin and its cream (two meshes, two ramps), a child of his right hand bone, hidden until he takes the pies
+function pieHandMake(c) {
+  const P = N1.pieHand, H = pieHand, g = new THREE.Group(), b = c.pb.hand_R, f = c.pb.fingers_R;
+  const tin = new THREE.Mesh(new THREE.CylinderGeometry(P.tinR[0], P.tinR[1], P.tinH, 16), rampMat(P.tin));
+  const dome = new THREE.SphereGeometry(P.creamR, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, P.creamH / P.creamR, 1);
+  const cream = new THREE.Mesh(actMerged([[dome, 0, P.tinH / 2, 0], [new THREE.SphereGeometry(P.peakR, 8, 6), 0, P.tinH / 2 + P.creamH, 0]]), rampMat(P.cream));
+  g.add(tin, cream); g.visible = false;
+  c.root.updateMatrixWorld(true);
+  // the bone's world scale (the model is built in style units) and the point on his palm, in the bone's own space
+  b.getWorldScale(H.at); H.s = 1 / H.at.x;
+  f.getWorldPosition(H.at); b.worldToLocal(H.at).multiplyScalar(N1.pieHandAt[0]);
+  g.scale.setScalar(H.s); b.add(g); H.root = g; H.bone = b;
+}
+// each frame: shown from the take until the Mirror World begins (written only on change), and kept level whatever his arm does (the bone's last world matrix; nothing made per frame)
+function pieHandU() {
+  const H = pieHand;
+  if (!H.root) return;
+  if (!NS.verbs.take) H.gone = false; else if (S.mode === 'mw') H.gone = true;
+  const on = NS.verbs.take && !H.gone;
+  if (on !== H.on) { H.on = on; H.root.visible = on; }
+  if (!on) return;
+  H.q.setFromRotationMatrix(H.m.extractRotation(H.bone.matrixWorld)).invert();
+  H.root.quaternion.copy(H.q);
+  H.root.position.set(0, N1.pieHandAt[1], 0).applyQuaternion(H.q).multiplyScalar(H.s).add(H.at);
+}
 // at load (bind pose): where the bowler sits on the head bone and the broom in the right hand
 function actRigProps() {
   const c = chars.clown, g = c.body.geometry;
@@ -3933,6 +3968,7 @@ function actRigProps() {
   loc.decompose(actObj.broomP, actObj.broomQ, actObj.broomS);
   actObj.slap = c.mixer.clipAction(c.slapClip);
   actObj.head.add(actObj.hat, actObj.dent); actObj.hand.add(actObj.broom);
+  if (PIE_HAND) pieHandMake(c);
   for (const [o, P, Q, S2] of [[actObj.hat, actObj.hatP, actObj.hatQ, actObj.hatS], [actObj.dent, actObj.hatP, actObj.hatQ, actObj.hatS], [actObj.broom, actObj.broomP, actObj.broomQ, actObj.broomS]]) { o.position.copy(P); o.quaternion.copy(Q); o.scale.copy(S2); }
 }
 // where the hat is: 'real' (his own bowler on), 'lift' (tipped to the house), 'free' (knocked off, flying or rolling), 'pan' (in the dustpan), 'dent' (back on, dented)
@@ -8106,7 +8142,7 @@ function nightTonight() {
 function lastNightFightFor(n) { return N1.performerFight && Math.min(n, N1.nights) === N1.nights; }
 
 // test hook for night-1 checks (read-mostly; session 25: killFoe for smoke_nights.cjs, which puts each space's figures down directly; stepFrame for gpu_night1.mjs)
-window.__night = { voidU, fallPay, chaseV, mwParSecs, addFoe, perfEnter, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, mwTmp, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, mwDrain, mwHurt, mwBare, pratfall, dash, mwHud, TIPS, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
+window.__night = { pieHand, voidU, fallPay, chaseV, mwParSecs, addFoe, perfEnter, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, mwTmp, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, mwDrain, mwHurt, mwBare, pratfall, dash, mwHud, TIPS, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
 // session 56 batch 2: nightBegin and the scenes, for probe_s56_b2.cjs
 Object.assign(window.__night, { nightBegin, mwScene, actScene, endScene, pressScene, roomScene, plates });
 // test hook for smoke_walk.cjs (read-only use outside the checks)
