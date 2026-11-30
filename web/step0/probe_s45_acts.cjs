@@ -90,7 +90,7 @@ const oneFall = () => new Promise((res) => {
       await pg.waitForFunction(() => window.__night.S.mode === 'act', null, { timeout: 240000 }).catch(() => {});
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await pg.waitForFunction(() => { const A = window.__night.NS.A; return A && ((A.F && A.phase === 'fall') || window.__night.NS.scene === 'cue' || A.phase === 'seg'); }, null, { timeout: 180000 }).catch(() => {});
-      if (process.env.AUDIO !== '1') await pg.evaluate(async () => { const a = window.__night.NS.audio; if (a && a.state === 'running') await a.suspend(); });
+      if (process.env.AUDIO !== '1') await pg.evaluate(async () => { const a = window.__night.NS.audio; if (!a) return; if (a.state === 'running') await a.suspend(); a.resume = async () => {}; });
       const live = await pg.evaluate(() => { const N = window.__night, A = N.NS.A; return { act: N.NS.act, live: !!(A && A.F && A.phase === 'fall'), scene: N.NS.scene, phase: A && A.phase }; });
       report(live.act === a.id && live.live, `night ${a.n}, ${a.id}: played as the live fall (walk into the light, Fall on the crash)`, live);
       if (live.live) {

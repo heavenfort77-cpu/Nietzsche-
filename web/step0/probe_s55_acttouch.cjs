@@ -107,9 +107,18 @@ const RUN = async (id) => {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
     try {
-      const t0 = Date.now();
+      const t0 = Date.now(), tl = [];
+      // session 60: when a load is slow, where the time went (requests, responses, the page's own events; ms from the start)
+      const mark = (what) => tl.push([Date.now() - t0, what]);
+      pg.on('request', (q) => mark('ask ' + q.url().split('/').pop().slice(0, 40)));
+      pg.on('requestfinished', (q) => mark('got ' + q.url().split('/').pop().slice(0, 40)));
+      pg.on('requestfailed', (q) => mark('failed ' + q.url().split('/').pop().slice(0, 40)));
+      pg.on('domcontentloaded', () => mark('domcontentloaded'));
+      pg.on('load', () => mark('load'));
+      pg.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') mark('console ' + m.text().slice(0, 80)); });
       await pg.goto(`http://127.0.0.1:${srv.address().port}/${PAGE}${hash}`, { timeout: 180000 }); await pg.reload({ timeout: 180000 });
       console.log(`INFO ${name}: page loaded twice in ${Date.now() - t0} ms`);
+      if (Date.now() - t0 > 15000) { const gaps = tl.map((e, i) => [i ? e[0] - tl[i - 1][0] : e[0], e[0], e[1], i ? tl[i - 1][1] : 'start']).filter((g) => g[0] > 2000); console.log(`INFO ${name}: slow load, ${tl.length} events, gaps over 2 s (gap ms, at ms, event, after) | ${JSON.stringify(gaps).slice(0, 900)}`); }
       await pg.waitForFunction(() => window.__night && window.__night.S.ready, null, { timeout: 180000 });
       const r = await pg.evaluate(RUN, id);
       if (!Object.keys(r.rows).length) report(false, `${name}: something sampled`, r);
