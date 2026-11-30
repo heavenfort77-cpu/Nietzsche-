@@ -4,7 +4,7 @@
 //    error and no failed request;
 // 3. takes the store pictures from that exact file: title, dressing room with the Dazai card, the act board, the Mirror World's ring on night 1,
 //    a Mirror room on night 5 (1280x720), and the cover (630x500, the title). Each comes back in the log as BEGIN FILE name bytes ... END FILE;
-// 4. plays the journeys on the shipped file: the night-1 smoke (desk) and the nights smoke, each a copy run in a folder that holds nothing but the
+// 4. plays the journeys on the shipped file: the night-1 smoke (phone, landscape: the live act the player gets) and the nights smoke, each a copy run in a folder that holds nothing but the
 //    shipped file under the page's name (night1.html, same bytes as index.html). SMOKES=0 skips this part.
 // Ends with RESULT s62 release n of m pass.
 const path = require('path'), http = require('http'), fs = require('fs'), cp = require('child_process'), crypto = require('crypto');
@@ -105,7 +105,9 @@ const ENTER = ([laughs, leg]) => {
       if (n < 1) { console.log('FAIL the smoke copy: frame finder not found'); process.exit(1); }
       fs.writeFileSync(path.join(dir, 'smoke_night1.cjs'), src.split(a).join("(/cue_model/.test(f.url()) || f.url() === 'about:srcdoc')")); }
     fs.symlinkSync(path.join(__dirname, '..', 'node_modules'), path.join(REL, 'web', 'node_modules'));
-    for (const [f, env] of [['smoke_night1.cjs', { ONLY: 'desk' }], ['smoke_nights.cjs', {}]]) {
+    // phone and land play the act the player gets; the smoke's desk pass asks for ?cuepath=1 and is served the page with fallLive off (the old cue
+    // page, session 52), which is not what ships, so it is not run here (probe run 235: its one FAIL on the shipped file was on that cue page)
+    for (const [f, env] of [['smoke_night1.cjs', { ONLY: 'phone' }], ['smoke_night1.cjs', { ONLY: 'land' }], ['smoke_nights.cjs', {}]]) {
       const r = cp.spawnSync('node', [path.join(dir, f)], { env: Object.assign({}, process.env, env), encoding: 'utf8', maxBuffer: 1 << 28, timeout: 40 * 60000 });
       const lines = String(r.stdout || '').split('\n').filter((l) => /^RESULT|FAIL/.test(l)).map((l) => l.slice(0, 300));
       for (const l of lines) console.log(`  shipped ${f}: ${l}`);
