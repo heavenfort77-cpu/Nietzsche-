@@ -36,7 +36,7 @@ const waitGame = (pg, secs) => pg.evaluate((s) => new Promise((res) => { const A
   await pg.goto(`http://127.0.0.1:${srv.address().port}/${PAGE}`);
   await toCorridor(pg);
   await pg.waitForTimeout(3000);
-  await pg.evaluate(() => { const N = window.__night; N.NS.verbs.fall = true; N.S.x = -1.25; N.S.y = N.S.data.endY - 1; });
+  await pg.evaluate(() => { const N = window.__night; N.NS.verbs.fall = true; N.NS.verbs.trip = true; N.S.x = -1.25; N.S.y = N.S.data.endY - 1; });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y: 600, id: 1 }] });
   for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195, y: 600 - i * 12, id: 1 }] });
   await pg.waitForFunction(() => window.__night.S.mode === 'act', null, { timeout: 240000 }).catch(() => {});
