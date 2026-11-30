@@ -1,0 +1,25 @@
+entry 2: step0/probe_s62_keys.cjs sha bb3b51a
+PASS chart: W A S D move, E activates, Esc pauses, Shift dashes, Space drops, 1-5 pick the acts | {"off":[]}
+PASS chart: the left mouse button slaps, the right one throws the pie | {"slap":{"keys":["KeyJ"],"mouse":[0]},"pie":{"keys":["KeyK"],"mouse":[2]}}
+INFO keys not on the chart for their action: {"slap":["KeyJ"],"pie":["KeyK"],"interact":["KeyE","Space","Enter"],"confirm":["Enter","Space"],"sit":["Enter"],"arrows":["ArrowUp","ArrowLeft","ArrowDown","ArrowRight"]}
+PASS title: Enter starts | {}
+PASS paint: Space paints his face | {}
+PASS paint and the Dazai card: Enter goes on to the act board | {"scene":"boardwall"}
+PASS board: 1 opens the first act (2 the second, when the board has one) | {"a1":{"scene":"note","note":"fall","acts":["fall"]},"a2":null}
+PASS note: Esc goes back to the board | {}
+PASS note: Enter performs the act (the walk starts) | {"scene":"walk","note":"fall","acts":["fall"]}
+PASS mw: W A S D and the four arrows each move him | {"KeyW":[0,-0.86],"KeyS":[0,0.95],"KeyA":[-0.89,0],"KeyD":[0.92,0],"ArrowUp":[0,-0.92],"ArrowDown":[0,0.95],"ArrowLeft":[-0.92,0],"ArrowRight":[0.86,0]}
+PASS mw: W against S, A against D, W across A | {"KeyW":[0,-0.86],"KeyS":[0,0.95],"KeyA":[-0.89,0],"KeyD":[0.92,0],"ArrowUp":[0,-0.92],"ArrowDown":[0,0.95],"ArrowLeft":[-0.92,0],"ArrowRight":[0.86,0]}
+PASS mw: each arrow moves him as its letter does | {"KeyW":[0,-0.86],"KeyS":[0,0.95],"KeyA":[-0.89,0],"KeyD":[0.92,0],"ArrowUp":[0,-0.92],"ArrowDown":[0,0.95],"ArrowLeft":[-0.92,0],"ArrowRight":[0.86,0]}
+PASS mw: J slaps (Laughs spent) | {"before":{"laughs":200,"pies":3},"after":{"laughs":198,"pies":3,"cd":0.32,"fall":false,"dash":false}}
+PASS mw: the left mouse button slaps | {"before":{"laughs":200,"pies":3},"after":{"laughs":198,"pies":3,"cd":0.32,"fall":false,"dash":false}}
+PASS mw: K throws a pie | {"before":{"laughs":200,"pies":3},"after":{"laughs":197,"pies":2,"cd":0.37,"fall":false,"dash":false}}
+PASS mw: the right mouse button throws a pie | {"before":{"laughs":200,"pies":3},"after":{"laughs":197,"pies":2,"cd":0.38,"fall":false,"dash":false}}
+PASS mw: Space drops (the dodge) | {"before":{"laughs":200,"pies":3},"after":{"laughs":199,"pies":3,"cd":0,"fall":true,"dash":false}}
+PASS mw: ShiftLeft dashes while he walks | {"before":{"laughs":200,"pies":3},"after":{"laughs":199,"pies":3,"cd":0,"fall":false,"dash":true}}
+PASS mw: ShiftRight dashes while he walks | {"before":{"laughs":200,"pies":3},"after":{"laughs":199,"pies":3,"cd":0,"fall":false,"dash":true}}
+PASS mw: Esc pauses, Esc resumes | {"paused":[true,false]}
+PASS mw: the night is still going after all the presses | {}
+PASS no page errors | []
+RESULT s62 keys 21 of 21 pass
+exit 0, 50 s
