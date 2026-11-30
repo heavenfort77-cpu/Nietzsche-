@@ -109,6 +109,13 @@ async function botRun(arg) {
   // session 60 (run 214: the bot stood 1.0 m from a Stare that never moves, on the door's wall, for 24 s): a point to walk to first, round a figure in the way
   let wp = null, wpT = 0;
   let slapAt = -9;
+  // session 61 (probe run 224 trace, night 7 mid seed 0: 66 s on one spot in the scale room between a Stare at 1.0 m, a Neighbour at 1.2 m and a Weigher at
+  // 1.1 m, slaps 0): bot.slap (0.9 m mid, 1.1 m good) is under the stand-offs the game holds him at (mwApart 0.85-1.15 m, F53), so a bot could not gag most
+  // kinds, and boxed in it stood until dry. Now, with no headway twice running, it gags the figure in its way: aimed at that figure as the mouse aims
+  // (the touch aim takes the nearest), at most one a second; a figure whose gag did not land (the Stare from the front, the Sergeant on the beat) is
+  // left alone for 5 s. The distance rule above stays: a wider one makes the bots gag every figure they pass (probe run 225: night 1 skilled kept 0 %)
+  let stuckN = 0;
+  const noUse = {};
   const dropFor = {};
   const spent = { toll: 0, gags: 0, drops: 0, rest: 0 }, cause = {}, hits = [], lastTell = {};
   const key = (type) => window.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true }));
@@ -143,13 +150,30 @@ async function botRun(arg) {
         if (f.kind === 'shame' && f.cling) { clingT += dt; if (clingT >= bot.shake && !M.fall && M.laughs > N1.fall.cost) { dodgeNow = true; clingT = 0; } }
       }
       // no headway for 1.2 s (a figure in the way): step round it to one side for 1 s, as a player would
-      if (Math.hypot(M.x - px, M.z - pz) > 0.5) { px = M.x; pz = M.z; stuckT = 0; } else stuckT += dt;
+      if (Math.hypot(M.x - px, M.z - pz) > 0.5) { px = M.x; pz = M.z; stuckT = 0; stuckN = 0; } else stuckT += dt;
       if (stuckT > 1.2 && sideT <= 0 && !wp) {
-        room().side++; stuckT = 0;
+        room().side++; stuckT = 0; stuckN++;
         // the figure in his way: walk round it, outside its stand-off, on a side that is inside the room and nearer the door; no such side: a step aside as before
         let blk = null, bd = 1e9;
         for (const f of N.foes) { if (!f.alive) continue; const fd = Math.hypot(f.x - M.x, f.z - M.z); if (fd < bd && fd < (N1.mwApart[f.kind] || 1) + 0.6) { bd = fd; blk = f; } }
         const P = N.boxRoom(M.space), tl = Math.hypot(tx - M.x, tz - M.z) || 1, ux = (tx - M.x) / tl, uz = (tz - M.z) / tl;
+        if (stuckN >= 2 && bot.slap > 0 && M.cd <= 0 && t - slapAt >= 1 && M.laughs > N1.slap.cost + 1) {
+          let g = null, gb = -9;
+          for (const f of N.foes) {
+            if (!f.alive || f.kind === 'light' || f.escT > 0) continue;
+            const fx = f.x - M.x, fz = f.z - M.z, fd = Math.hypot(fx, fz) || 1;
+            if (fd > N1.slap.reach - 0.2 || (noUse[f.kind + N.foes.indexOf(f)] || -9) > t) continue;
+            const al = (fx * ux + fz * uz) / fd;
+            if (al > gb) { gb = al; g = f; }
+          }
+          if (g) {
+            const l0 = M.laughs;
+            N.mwCam.updateMatrixWorld(true); N.mwTmp.v2.set(g.x, 0, g.z).project(N.mwCam);
+            slapAt = t; N.gag('slap', { x: N.mwTmp.v2.x, y: N.mwTmp.v2.y });
+            if (M.laughs < l0) { slaps++; spent.gags += l0 - M.laughs; const q = room(); q.slaps++; q.gags += l0 - M.laughs; q.slapped[g.kind] = (q.slapped[g.kind] || 0) + 1; }
+            if (g.escT > 0) stuckN = 0; else noUse[g.kind + N.foes.indexOf(g)] = t + 5;
+          }
+        }
         if (blk) {
           const R = (N1.mwApart[blk.kind] || 1) + 0.5;
           let best = null;
