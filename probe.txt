@@ -1,0 +1,27 @@
+entry 19 (pass): step0/probe_s50_b3.cjs sha 7bb6de2
+PASS night 1, ring: the camera is still (no sway, no tremor) | {"space":"ring","night":1,"roll":0,"off":0,"trems":0,"moved":0}
+PASS night 1, ring: the camera turns only, never leaves its spot | {"moved":0}
+PASS night 1, parade: the camera is still (no sway, no tremor) | {"space":"parade","night":1,"roll":0,"off":0,"trems":0,"moved":0}
+PASS night 1, parade: the camera turns only, never leaves its spot | {"moved":0}
+PASS night 1: no page errors | []
+PASS night 2, ring: the camera sways and shakes in tremors | {"space":"ring","night":2,"roll":0.982,"off":0.568,"trems":3,"moved":0}
+PASS night 2, ring: the camera turns only, never leaves its spot | {"moved":0}
+PASS night 2, parade: the camera sways and shakes in tremors | {"space":"parade","night":2,"roll":0.982,"off":0.568,"trems":3,"moved":0}
+PASS night 2, parade: the camera turns only, never leaves its spot | {"moved":0}
+PASS night 2: no page errors | []
+PASS night 4, ring: the camera sways and shakes in tremors | {"space":"ring","night":4,"roll":1.99,"off":0.949,"trems":4,"moved":0}
+PASS night 4, ring: the camera turns only, never leaves its spot | {"moved":0}
+PASS night 4, parade: the camera sways and shakes in tremors | {"space":"parade","night":4,"roll":1.99,"off":0.949,"trems":4,"moved":0}
+PASS night 4, parade: the camera turns only, never leaves its spot | {"moved":0}
+PASS night 4: no tremor starts while a figure shows its tell; one starts after | {"during":0,"after":1}
+PASS night 4: no page errors | []
+PASS night 7, ring: the camera sways and shakes in tremors | {"space":"ring","night":7,"roll":4.353,"off":1.555,"trems":5,"moved":0}
+PASS night 7, ring: the camera turns only, never leaves its spot | {"moved":0}
+PASS night 7, parade: the camera sways and shakes in tremors | {"space":"parade","night":7,"roll":4.353,"off":1.555,"trems":5,"moved":0}
+PASS night 7, parade: the camera turns only, never leaves its spot | {"moved":0}
+PASS night 7: no page errors | []
+PASS ring: more sway and more tremors each night (2, 4, 7) | {"roll":[0.982,1.99,4.353],"trems":[3,4,5]}
+PASS parade: more sway and more tremors each night (2, 4, 7) | {"roll":[0.982,1.99,4.353],"trems":[3,4,5]}
+RESULT s50 b3 23 of 23 pass
+exit 0
+PASS probe: step0/probe_s50_b3.cjs
