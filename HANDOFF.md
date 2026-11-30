@@ -34,6 +34,13 @@ New session after 3 batch commits, after any context summary, or when the owner 
 
 ## Now
 
+- Session 60, motion gates (owner requirement 3; owner 30 Nov 10:59 order: spotlight hold beats, motion gates, plate sizes, then the theatre probe, the panel batch, the two cold plays). Measuring only so far, no gate built, no clip changed.
+  - Spotlight hold beats (H12, `design/PANEL-harsh-review.md`: the sweep act with hold-and-release beats on cue_model.html): lead's reading, told to the owner 30 Nov: replaced by his 25 Nov decision "all acts use the same timing game as the fall"; not built unless he says so.
+  - Already there (this file's Open items said none exist): the loop seam and pop gate `clown_v2/probe_clip_loop.py` (F17; in clown.yml with its mutation).
+  - New reader `clown_v2/motion_fk.py` (a GLB's skeleton and clips sampled at a fixed rate, world position and local rotation per bone; numpy only, no Blender, runs on the session box). Used on the three clown-rig models the game loads (`ci-out/run-32`: out/clown_v2.glb, cast_whiteface, cast_performer), walk clip, 60 samples a second:
+    - Weight shift: the hips' sideways range over the whole walk is 0.0000 m on all three (feet at x 0.18 / 0.09 / 0.18 m from the middle; hips move only up and down, 2-5 cm). A gate "hips move over the standing foot" FAILS the approved walk as it is. Changing the walk is the owner's call (approved motion): asked.
+    - Foot slide: not judged yet. Taking "planted" as the foot bone within 1 cm of its lowest height gives speeds from -1.2 to +1.7 m/s inside one planted stretch: the foot bone is the ankle and a rolling foot lifts it, so that test is too crude. Next: contact from the sole (the lowest skinned vertices of each foot), then the planted sole's speed against the travel the page gives the walk (`night1.html` measures the clip's stride, CONFIG near line 740).
+    - Joint limits, clip blend in the page: not measured yet.
 - Run 183's `gpu` job read (2b6483e; the rest of run 183 still running when this was written): 6 FAIL lines.
   - The two run 181 misses did not repeat: `1080p desktop walk wings` p95 11.6, `walk entrance` 14.6 (PASS), and interleaved with the empty page 8 rounds x 60 frames each: `frames over 16.7 ms scene 0 (gpu-led 0), control 0`, round p95 4.6-10.4 ms.
   - Four other pairs missed, all passes in run 181: `FAIL retina laptop n7 hall ... "p95":18.6`, `FAIL 1440p desktop act ... 22.3`, `FAIL 1440p desktop n7 hall ... 25.6`, `FAIL 1440p desktop n7 house ... 22` (run 181: 10.8, pass, 11.0, 11.1). Medians 7.9-9.1 ms. Batch 1 changed no drawing code.
