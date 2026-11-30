@@ -4811,7 +4811,9 @@ function doVerb() {
     gpStart(chars.clown, 'trip');
   } else if (v === 'take') { NS.pies = N1.pies; if (N1.corridorJokes) NS.anim = { kind: 'sniff', t: 0 }; }
   else if (v === 'honk') { honk(1, 0); if (N1.corridorJokes) { honk(N1.echoVol, N1.echoSecs); NS.jokes.echo = true; } }
-  else if (v === 'trip') { NS.anim = tripAcross(m); gpStart(chars.clown, 'trip'); }
+  // F75: the trip counts as done before its fall line is chosen, so the hall past her (closed until he falls) is open to tripAcross's floor test
+  // (run 242: closed, no line across the camera fitted and he fell along it, off 0 degrees)
+  else if (v === 'trip') { NS.verbs.trip = true; NS.anim = tripAcross(m); gpStart(chars.clown, 'trip'); }
   m.done = true; NS.verbs[v] = true;
   if (v === 'trip') walkGoal();
   if (v === 'take' || v === 'honk') verbCapShow(v);
