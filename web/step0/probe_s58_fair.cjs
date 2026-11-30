@@ -21,6 +21,10 @@ const path = require('path'), http = require('http'), fs = require('fs');
 const pw = require(path.join(__dirname, '..', 'node_modules', 'playwright-core'));
 const ROOT = __dirname, PAGE = 'night1.html';
 const PRESETS = {
+  // session 60 (F73): the house's Stare off the door (its spot was 0.81 m from the door, inside its own 1.05 m stand-off): hsA the least move along the
+  // wall, hsB beyond the door
+  hsA: [['stare: [0.6, -1.0], shame: [3.8, 0.6], sergeant: [-2.0, -0.6]', 'stare: [-0.35, -1.0], shame: [3.8, 0.6], sergeant: [-2.0, -0.6]']],
+  hsB: [['stare: [0.6, -1.0], shame: [3.8, 0.6], sergeant: [-2.0, -0.6]', 'stare: [3.4, -1.0], shame: [3.8, 0.6], sergeant: [-2.0, -0.6]']],
   // session 60: the toy theatre's Neighbour starts 1.8 m from the door (was 0.9 m), a control for the night 5 blockage
   thn: [['neighbour: [3.0, -1.0] }, doorX: 2.9, doorW: 0.5 },', 'neighbour: [1.2, 0.6] }, doorX: 2.9, doorW: 0.5 },']],
   // the three 0.4 s tells at 0.6 s (the Performer's floor, N1.perfAttacks)
@@ -42,19 +46,15 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
-  if ((TOLL || HIT) && !TUNE && path.basename(f) === PAGE) {
+  if ((TOLL || HIT || TUNE) && path.basename(f) === PAGE) {
     let t = fs.readFileSync(f, 'utf8');
+    for (const [x, y] of (TUNE ? PRESETS[TUNE] : [])) { if (t.split(x).length !== 2) { console.log('FAIL tune anchor not found once: ' + x.slice(0, 70)); process.exit(1); } t = t.replace(x, y); }
     for (const [k, v] of [['mwTollShare', TOLL], ['mwHitNights', HIT]]) {
       if (!v) continue;
       const re = new RegExp('\\b' + k + ': \\[[0-9., ]+\\]');
       if ((t.match(new RegExp(re.source, 'g')) || []).length !== 1) { console.log('FAIL anchor not found once: ' + k); process.exit(1); }
       t = t.replace(re, `${k}: [${v}]`);
     }
-    r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(t); return;
-  }
-  if (TUNE && path.basename(f) === PAGE) {
-    let t = fs.readFileSync(f, 'utf8');
-    for (const [a, b] of PRESETS[TUNE]) { if (t.split(a).length !== 2) { console.log('FAIL tune anchor not found once: ' + a.slice(0, 70)); process.exit(1); } t = t.replace(a, b); }
     r.writeHead(200, { 'Content-Type': 'text/html' }); r.end(t); return;
   }
   r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
