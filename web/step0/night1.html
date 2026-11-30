@@ -839,7 +839,7 @@ const CONFIG = Object.freeze({
   prepWall: 'dressing',
   prep: [
     { id: 'cream', title: 'Cold cream', note: 'One paint layer off: the Mirror is calmer.', cost: 15, mask: -1 },
-    { id: 'pie', title: 'Pocket a pie', note: 'One free Pie throw in the Mirror.', cost: 10, carry: 'Pie' },
+    { id: 'pie', title: 'Pocket a pie', note: 'One more pie for the Mirror. Each throw costs 3 Laughs.', cost: 10, carry: 'Pie' },
     { id: 'nose', title: 'Spare nose', note: 'Takes the first hit in the Mirror.', cost: 12, carry: 'Spare nose' },
   ],
   // posture and tempo on top of the walk and idle clips (the approved clips are unchanged).
@@ -973,7 +973,8 @@ const N1 = Object.freeze({
     { id: 'stagehand', title: 'Stagehand', at: [-1.7, 10.6], yaw: -60, line: 'You can do it.' },
     { id: 'rigger', title: 'Rigger', at: [2.5, 10.9], yaw: -90, line: 'Rope going down. Fall over it, they love that.', lines: { 3: 'Rope is down. You know what to do.' }, verb: 'fall', verbText: 'Fall over the rope', across: true, done: 'Neat.' },
     // props girl yaw -13 (was -120, back to the wings camera): side-on to the wings camera, facing the clown's way in with the pie held out (owner 23 Nov 21:01 "turn her side way")
-    { id: 'props_girl', title: 'Props', at: [1.5, 9.3], yaw: -13, line: "Your pie. Don't eat it this time.", lines: { 3: 'Your pie.' }, verb: 'take', verbText: 'Take the pie', done: 'Break a leg.' },
+    // F76 (owner 1 Dec 00:43 "correct 2 and 3"): she gives him N1.pies pies, so her words say pies (were "Your pie.", "Take the pie")
+    { id: 'props_girl', title: 'Props', at: [1.5, 9.3], yaw: -13, line: "Your pies. Don't eat them this time.", lines: { 3: 'Your pies.' }, verb: 'take', verbText: 'Take the pies', done: 'Break a leg.' },
     // owner 29 Nov 05:50 item 2: from night 2 to the last night the strongman talks about the mask, a different line each night in the tone of the owner's
     // "I used to believe the act is what makes me, that I kept pushing till it injured me" (night 2 is close to his words; nights 3-7 the lead's wording, edit freely)
     { id: 'strongman', title: 'Strongman', at: [1.3, 12.7], yaw: -150, line: 'For luck! Give it a honk.', verb: 'honk', verbText: 'Honk the horn', done: 'HA! Now go get them.', lines: {
@@ -983,7 +984,9 @@ const N1 = Object.freeze({
       5: 'I thought if I lifted enough, they would love the man. They only ever loved the act.',
       6: 'My back gave out before the mask did. I still walk out smiling. That is what the mask does.',
       7: 'Tonight I take my mask off. Do you still know what your own face looks like?' } },
-    { id: 'child', title: '', at: [-2.25, 17.0], yaw: 90, line: '', verb: 'trip', verbText: 'Press FALL', done: '...on purpose.' },
+    // F75 (owner 1 Dec 00:43 "must fall, must show thought"): wide = her prompt shows anywhere across the hall within verbDist of her row, not only
+    // within verbDist of her (a player walking the middle passed 2.25 m from her and never saw it); the hall past her is closed until he falls (N1.childGateY)
+    { id: 'child', title: '', at: [-2.25, 17.0], yaw: 90, line: '', verb: 'trip', verbText: 'Press FALL', done: '...on purpose.', wide: true },
   ],
   // session 38 (cold players, design/STRANGER-night1-s37-coldplay.md items 1, 2, 4, 6): switch, one goal line at the top of the picture naming the next thing to do
   goalLines: true,
@@ -994,6 +997,8 @@ const N1 = Object.freeze({
     painting: 'He paints the smile on.', bravado: 'He is the clown now. The act board is next.', board: 'Choose tonight\'s act on the board.',
     corridor: 'Walk up the hall to the ring. Go round the people.', wings: 'The ring is past the red curtains, at the back.',
     entrance: 'Walk into the light.', back: 'Walk back to the dressing room.',
+    // F75: the goal while he has not yet fallen for the girl (lead's words)
+    entranceTrip: 'Fall in front of the girl by the door.',
     // session 38: the walk back by shot (the first-timer walked to the wings' lit vanity, taking it for the dressing room)
     backentrance: 'Walk back down the screen, into the wings.', backwings: 'The hall back is at the bottom left.', backcorridor: 'Walk down the hall to the dressing room.', room: 'Turn to the mirror wall. Then press Face the mirror.',
   },
@@ -1002,7 +1007,7 @@ const N1 = Object.freeze({
   // cold players item 5: switch, a line saying what each gold button did, shown verbCapSecs (game time)
   verbCaps: true, verbCapSecs: 4,
   // that line per verb (lead's wording; the owner edits)
-  verbCap: { take: 'Pie in hand: one free pie throw in the Mirror.', honk: 'HONK! The strong man laughs out loud.', fall: 'Over the rope he goes, and up again.', trip: 'He trips, and he meant to. The child saw.' },
+  verbCap: { take: 'Three pies. Each throw in the Mirror costs 3 Laughs.', honk: 'HONK! The strong man laughs out loud.', fall: 'Over the rope he goes, and up again.', trip: 'He trips, and he meant to. The child saw.' },
   // session 38, owner 24 Nov 23:49 "marker only to be seen by tester. to be removed when ship": switch, a ring and an arrow on the clown,
   // shown only when the address has ?tester (cold-play runs); set false (or remove) before ship
   testMark: false,
@@ -1021,6 +1026,9 @@ const N1 = Object.freeze({
   labelWrapAt: 44,
   // crew collision radius, metres; verb reach from the member (or its anchor), metres; how long the child's words stay, s
   crewR: 0.35, verbDist: 1.5, saidSecs: 3,
+  // F75 (owner 1 Dec 00:43 "must fall, must show thought"): switch, and the row he cannot pass until he has fallen for the girl, m (her row 17.0,
+  // the corridor's end 18.4); the corridor's end also waits for his thought after her line, as before
+  childNeeded: true, childGateY: 17.4,
   // F52 (session 46): collision radius per crew member, metres (beats crewR): the clown's and the member's posed bodies touch nowhere at
   // clownR + this; measured by probe_s46_touch.cjs (run 45: apart 0.72 / 1.02 / 0.82 / 0.72 / 0.67 m) plus 0.05 m for his walk swing
   crewRs: { stagehand: 0.47, rigger: 0.77, props_girl: 0.57, strongman: 0.47, child: 0.42 },
@@ -1206,6 +1214,9 @@ const N1 = Object.freeze({
   bravChest: -16, bravNeck: -6, bravHead: -12, bravDropChest: 4,
   // pies from the props girl (Mirror World throws)
   pies: 3,
+  // F76 (owner 1 Dec 00:43): a pie throw with none left (was a literal in gag(), "had one for you" while she gives N1.pies). The take caption
+  // (verbCap.take) and this line name N1.pies and the throw's cost (pie.cost); probe_s62_b3.cjs fails if they stop agreeing
+  noPiesTip: 'No pies. The props girl had three for you.',
   // opening at the mirror: paint before the first input (half painted) and after, and the time it takes
   paintHalf: 0.14, paintSecs: 1.2,
   // mirror scenes: the clown stands this far from the camera and this far to the side (he faces the mirror)
@@ -2460,6 +2471,8 @@ function free(x, y) {
   for (let i = 0; i < crew.length; i++) if (Math.hypot(x - crew[i].x, y - crew[i].y) < CONFIG.clownR + crewRadius(crew[i])) return false;
   // the cable blocks the wings on the walk out until his pratfall over it
   if (!S.back && !NS.verbs.fall && S.y < N1.cableY && y > N1.cableY - N1.cableGap) return false;
+  // F75: the hall past the girl is closed until he has fallen for her
+  if (n1 && N1.childNeeded && !S.back && !NS.verbs.trip && y > N1.childGateY) return false;
   return true;
 }
 // camera-relative input; the basis stays with the old camera across a cut until the input is let go or turns past holdAngle
@@ -2572,7 +2585,7 @@ function updateClown(dt) {
   moodApply(c, S.mood);
   pickShot();
   if (S.ended) return;
-  if (!S.back && S.y >= S.data.endY && NS.belong !== 1 && NS.belong !== 2) endWalk();
+  if (!S.back && S.y >= S.data.endY && NS.belong !== 1 && NS.belong !== 2 && !(n1 && N1.childNeeded && !NS.verbs.trip)) endWalk();
   else if (S.back) {
     // gloom rises from the ring edge to the flap
     const g = (CONFIG.backStart[1] - S.y) / (CONFIG.backStart[1] - CONFIG.backEndY);
@@ -3428,7 +3441,7 @@ function goalClear() {
   g.style.setProperty('--gy', Math.round(fr.top >= gr.height + N1.goalGap * 2 ? -(gr.height + N1.goalGap) : lo - fr.top + N1.goalGap));
 }
 // the walk's goal: by shot on the way out, one line on the way back
-function walkGoal() { setGoal(S.back ? (N1.goalText['back' + S.shot] ? 'back' + S.shot : 'back') : S.shot); }
+function walkGoal() { setGoal(S.back ? (N1.goalText['back' + S.shot] ? 'back' + S.shot : 'back') : S.shot === 'entrance' && N1.childNeeded && !NS.verbs.trip ? 'entranceTrip' : S.shot); }
 // what the gold button did, shown for verbCapSecs of game time (verbCapUpdate counts it down in the walk)
 function verbCapShow(v) {
   if (!N1.verbCaps || !N1.verbCap[v]) return;
@@ -4634,7 +4647,7 @@ function updateCrew(dt) {
       if (k >= 1) { NS.riggerT = -1; m.root.rotation.x = 0; NS.jokes.rigger = true; }
     }
     if (!S.back && !S.ended && !NS.wfHold && m.cd.verb && !m.done && !NS.anim && m.root.visible) {
-      const a = m.cd.anchor || m.cd.at, dv = m.cd.across ? (S.y < N1.cableY && S.x > N1.cableX[0] && S.x < N1.cableX[1] ? (N1.cableY - S.y) * N1.verbDist / N1.cableReach : 1e9) : Math.hypot(S.x - a[0], S.y - a[1]);
+      const a = m.cd.anchor || m.cd.at, dv = m.cd.wide ? Math.abs(S.y - a[1]) : m.cd.across ? (S.y < N1.cableY && S.x > N1.cableX[0] && S.x < N1.cableX[1] ? (N1.cableY - S.y) * N1.verbDist / N1.cableReach : 1e9) : Math.hypot(S.x - a[0], S.y - a[1]);
       if (dv < N1.verbDist && dv < bestD) { best = m; bestD = dv; }
     }
     if (NS.belong === 1 && m.cd.id === 'child' && m.saidT <= 0 && !(N1.thoughtAfterCap && NS.verbCapT > 0)) {
@@ -4798,8 +4811,11 @@ function doVerb() {
     gpStart(chars.clown, 'trip');
   } else if (v === 'take') { NS.pies = N1.pies; if (N1.corridorJokes) NS.anim = { kind: 'sniff', t: 0 }; }
   else if (v === 'honk') { honk(1, 0); if (N1.corridorJokes) { honk(N1.echoVol, N1.echoSecs); NS.jokes.echo = true; } }
-  else if (v === 'trip') { NS.anim = tripAcross(m); gpStart(chars.clown, 'trip'); }
+  // F75: the trip counts as done before its fall line is chosen, so the hall past her (closed until he falls) is open to tripAcross's floor test
+  // (run 242: closed, no line across the camera fitted and he fell along it, off 0 degrees)
+  else if (v === 'trip') { NS.verbs.trip = true; NS.anim = tripAcross(m); gpStart(chars.clown, 'trip'); }
   m.done = true; NS.verbs[v] = true;
+  if (v === 'trip') walkGoal();
   if (v === 'take' || v === 'honk') verbCapShow(v);
   if (v !== 'trip' && !N1.oneBubble) m.saidT = N1.saidSecs;
   setVerb(null);
@@ -6932,7 +6948,7 @@ function gag(kind, mouse) {
   const M = NS.mw;
   if (!M || M.over || M.fall || M.cd > 0 || mwBare(M)) return;
   const g = N1[kind];
-  if (kind === 'pie' && NS.pies <= 0) { tip('No pies. The props girl had one for you.'); return; }
+  if (kind === 'pie' && NS.pies <= 0) { tip(N1.noPiesTip); return; }
   if (M.laughs < g.cost) return;
   // aim: the cursor on desktop, else the nearest insecurity, else straight ahead
   let ax = M.x + Math.sin(M.yaw), az = M.z + Math.cos(M.yaw);
@@ -7757,7 +7773,7 @@ function endCard() {
   const last = NS.night >= N1.nights, loop = N1.loopOn && last ? `<div class="loop">${loopCardLines(RUN.f + 1).map((l) => `<p>${l}</p>`).join('')}</div>` : '';
   const brief = N1.endBrief ? `<p class="facts">Laughs earned ${NS.laughs} &middot; They laughed hardest at ${best} &middot; Mask ${NS.mask}</p>${NS.smallDone ? `<p>${NS.smallDone}</p>` : ''}` : '';
   const d = show('end', `<h2>End of night ${NS.night}</h2>${loop}${knows}${brief}${N1.endBrief ? '<details id="endLog"><summary>Details</summary>' : ''}<div class="sum">
-    Corridor: jumped the cable ${v.jump ? 'yes' : 'no'}, took the pie ${v.take ? 'yes' : 'no'}, honked the horn ${v.honk ? 'yes' : 'no'}, tripped for the child ${v.trip ? 'yes' : 'no'}<br>
+    Corridor: jumped the cable ${v.jump ? 'yes' : 'no'}, took the pies ${v.take ? 'yes' : 'no'}, honked the horn ${v.honk ? 'yes' : 'no'}, tripped for the child ${v.trip ? 'yes' : 'no'}<br>
     Act: ${actTitle(NS.act)}${NS.act === NS.tryId ? ' (tryout)' : ''}; Perfect ${i.perfects}, Good ${i.goods}, Miss ${i.misses}; Laughs +${NS.laughs}${NS.hurt && NS.hurt.total ? ` (${NS.hurt.rows.join(', ')})` : ''}<br>
     Crowd: ${NS.crowd}<br>
     Mirror: ${NS.result === 'win' ? (N1.mwEscape ? 'got out' : 'came out') : NS.result === 'bare' ? 'got out with empty hands' : 'lost, woke at the mirror'} in ${Math.round(NS.mwTime || 0)} s; met ${(NS.met || []).join(', ')}${N1.mwEscape ? '; they followed him out' : `; ${N1.mwDriveOff ? 'driven off' : 'beaten'} ${(NS.beaten || []).join(', ') || 'none'}`}${NS.putOut ? '; the Light put out' : ''}; Laughs left ${NS.mwLaughs}${NS.smallDone ? '; ' + NS.smallDone : ''}<br>
