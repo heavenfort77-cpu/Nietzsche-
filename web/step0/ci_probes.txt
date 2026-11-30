@@ -48,3 +48,6 @@ fail	MUT=oldbub step0/probe_s56_b1.cjs
 # session 56 batch 2: the seven nights in one page (owner 29 Nov 16:43); MUT=off is the reload route (N1.nightInPage false)
 pass	step0/probe_s56_b2.cjs
 fail	MUT=off step0/probe_s56_b2.cjs
+# session 61 batch 1 (F74): a knocked figure never lies on the way out; MUT=noclear is the knock as before
+pass	step0/probe_s61_b1.cjs
+fail	MUT=noclear step0/probe_s61_b1.cjs
