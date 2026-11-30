@@ -1,0 +1,13 @@
+entry 9: MUT=loop step0/fuzz_devices.cjs sha caf30b9
+fuzz phone 390x844 touch true seed 1 steps 300 MUT=loop
+PASS phone: the run reached its end (300 steps, 65 checks) | "ok"
+PASS phone I1: no page error | "held"
+FAIL phone I2: the loop is asked for whenever the game runs | {"n":19,"first":"running with no frame asked for | mode room, scene paint"}
+PASS phone I3: cameras, input and sizes finite | "held"
+PASS phone I4: nothing held after blur, a hidden tab or release | "held"
+PASS phone I5: canvas = box x pixel ratio, box follows the window, pixel ratio <= 1.25 | "held"
+FAIL phone I6: no text written again unchanged | {"n":5,"first":"state: Graphics paused (context lost)."}
+FAIL phone I7: runs again after context lost and restored | {"n":3,"first":"no frame asked for after the context was restored"}
+PASS phone I8: no undefined, NaN or null on screen | "held"
+RESULT fuzz phone seed 1 6 of 9 pass (MUT=loop)
+exit 1, 17 s
