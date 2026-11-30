@@ -476,6 +476,10 @@ New session after 3 batch commits, after any context summary, or when the owner 
 
 ## Next step
 
+Session 60, after batch 1 (30 Nov):
+- Read manual full run 183 (id 46344011649, 2b6483e: batch 1, the new `fuzz` job's first run inside the workflow, the s48 b2 check, the gpu interleave on the two 1080p walk shots) with `tools/status.sh`; count FAIL lines per job. Batch 1 is not proven until this run is read.
+- Older open items still not started (owner 30 Nov 10:30: do them when no job waits): spotlight sweep hold beats (H12), motion gates (requirement 3), plates 1600x900 to tiers.
+
 Session 60, continued (a checks session, requirement 6):
 - Read the manual full run started 30 Nov on main (every job, `gpu` with `n7 hall`, `n7 house`, `n7 theatre`, `n7 true thanks`): `tools/status.sh`, count the FAIL lines in each log (a green tick is not a pass). Any failure: fault rule.
 - Then the theatre probe above (tool commit), and only with a named cause one batch for night 5.
