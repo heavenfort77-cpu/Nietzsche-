@@ -109,6 +109,10 @@ async function botRun(arg) {
   // session 60 (run 214: the bot stood 1.0 m from a Stare that never moves, on the door's wall, for 24 s): a point to walk to first, round a figure in the way
   let wp = null, wpT = 0;
   let slapAt = -9;
+  // session 61 (probe run 224 trace, night 7 mid seed 0: 66 s on one spot in the scale room between a Stare at 1.0 m, a Neighbour at 1.2 m and a Weigher at
+  // 1.1 m, slaps 0): the game holds him mwApart from a figure (0.85-1.15 m, F53), so a bot that slaps only under 0.9 m (mid) or 1.1 m (good) could never
+  // gag most kinds. A bot now slaps a figure in its way from the widest stand-off + 0.1 m at least (the game's own reach is N1.slap.reach, 1.6 m)
+  const slapR = bot.slap > 0 ? Math.max(bot.slap, Math.max(...Object.values(N1.mwApart)) + 0.1) : 0;
   const dropFor = {};
   const spent = { toll: 0, gags: 0, drops: 0, rest: 0 }, cause = {}, hits = [], lastTell = {};
   const key = (type) => window.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true }));
@@ -135,7 +139,7 @@ async function botRun(arg) {
         const k = f.kind + N.foes.indexOf(f); if (fd < bot.avoid) { seenAt[k] = seenAt[k] === undefined ? t : seenAt[k]; } else delete seenAt[k];
         if (bot.avoid > 0 && fd < bot.avoid && t - seenAt[k] >= bot.late) { const w = (bot.avoid - fd) / bot.avoid * 1.6; vx += fx / fd * w; vz += fz / fd * w; }
         // slap one standing in the way to the door (ahead of him, within reach)
-        if (bot.slap > 0 && fd < bot.slap && ((f.x - M.x) * dx + (f.z - M.z) * dz) / (fd * d) > 0.5 && M.cd <= 0 && t - slapAt >= 1 && M.laughs > N1.slap.cost + 1) { const l0 = M.laughs; slapAt = t; N.gag('slap'); if (M.laughs < l0) { slaps++; spent.gags += l0 - M.laughs; const q = room(); q.slaps++; q.gags += l0 - M.laughs; q.slapped[f.kind] = (q.slapped[f.kind] || 0) + 1; } }
+        if (slapR > 0 && fd < slapR && ((f.x - M.x) * dx + (f.z - M.z) * dz) / (fd * d) > 0.5 && M.cd <= 0 && t - slapAt >= 1 && M.laughs > N1.slap.cost + 1) { const l0 = M.laughs; slapAt = t; N.gag('slap'); if (M.laughs < l0) { slaps++; spent.gags += l0 - M.laughs; const q = room(); q.slaps++; q.gags += l0 - M.laughs; q.slapped[f.kind] = (q.slapped[f.kind] || 0) + 1; } }
         // drop (dodge) when a figure near him shows its tell, after the bot's reaction time
         if (f.tell >= 0) { tellAt[k] = tellAt[k] === undefined ? t : tellAt[k]; lastTell[f.kind] = { start: tellAt[k], end: t }; } else delete tellAt[k];
         if (bot.dodge > 0 && f.tell >= 0 && fd < bot.dodge && t - tellAt[k] >= bot.late && !M.fall && M.laughs > N1.fall.cost + 1 && dropFor[k] !== tellAt[k]) { dodgeNow = true; dropFor[k] = tellAt[k]; }
