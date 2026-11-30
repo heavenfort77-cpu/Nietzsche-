@@ -1,0 +1,5 @@
+entry 4: step0/probe_fall_beat.cjs sha f454e67
+FAIL live fall act reached | {"live":false}
+PASS no page errors | []
+RESULT fall beat 1 of 2 pass
+exit 1, 458 s
