@@ -37,11 +37,17 @@ const measure = (pg) => pg.evaluate(() => {
   // the clown himself, the same way (is he in the picture, and where)
   const cr = N.chars.clown.root, cv = cr.visible; cr.visible = false; const d = grab(); cr.visible = cv; grab();
   let cn = 0, cx0 = w, cx1 = -1, cy0 = h, cy1 = -1;
+  // why a shown pie may change no pixel: its pixels with the depth test off (anything in front of it), and with his body not drawn (his body in front of it)
+  const cnt = (p, q) => { let k = 0; for (let i = 0; i < p.length; i += 4) if (far(p, q, i) > 24) k++; return k; };
+  const mats = H.root.children.map((o) => o.material); for (const m of mats) m.depthTest = false;
+  const nd1 = grab(); H.root.visible = false; const nd0 = grab(); H.root.visible = was; for (const m of mats) m.depthTest = true;
+  const sk = []; cr.traverse((o) => { if (o.isSkinnedMesh && o.visible) sk.push(o); }); for (const o of sk) o.visible = false;
+  const nb1 = grab(); H.root.visible = false; const nb0 = grab(); H.root.visible = was; for (const o of sk) o.visible = true; grab();
   const far = (p, q, i) => Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2]));
   let n = 0, noise = 0, x0 = w, x1 = -1, y0 = h, y1 = -1;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (far(a, a2, i) > 24) { noise++; continue; } if (far(a, d, i) > 24) { cn++; if (x < cx0) cx0 = x; if (x > cx1) cx1 = x; if (y < cy0) cy0 = y; if (y > cy1) cy1 = y; } if (far(a, b, i) > 24) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
   const e = H.root.matrixWorld.elements, sc = Math.hypot(e[0], e[1], e[2]), up = e[5] / Math.hypot(e[4], e[5], e[6]), hb = H.bone.matrixWorld.elements;
-  return { built: true, shown: H.on && H.root.visible, mode: N.S.mode, px: n, noise, buf: [w, h], scene: N.NS.scene, shot: N.S.shot, room: !!N.S.room, clown: { px: cn, box: cn ? [cx0, h - 1 - cy1, cx1 - cx0 + 1, cy1 - cy0 + 1] : null, at: [+N.S.x.toFixed(2), +N.S.y.toFixed(2)], inScene: !!cr.parent, pieLayers: H.root.children[0].layers.mask, bodyLayers: N.chars.clown.body.layers.mask, y: +H.root.matrixWorld.elements[13].toFixed(2) },
+  return { built: true, shown: H.on && H.root.visible, mode: N.S.mode, px: n, noise, buf: [w, h], scene: N.NS.scene, shot: N.S.shot, room: !!N.S.room, noDepthPx: cnt(nd1, nd0), noBodyPx: cnt(nb1, nb0), yaw: +(cr.rotation.y * 180 / Math.PI).toFixed(0), clown: { px: cn, box: cn ? [cx0, h - 1 - cy1, cx1 - cx0 + 1, cy1 - cy0 + 1] : null, at: [+N.S.x.toFixed(2), +N.S.y.toFixed(2)], inScene: !!cr.parent, pieLayers: H.root.children[0].layers.mask, bodyLayers: N.chars.clown.body.layers.mask, y: +H.root.matrixWorld.elements[13].toFixed(2) },
     box: n ? [Math.round(r.left + x0 * k), Math.round(r.top + (h - 1 - y1) * k), Math.round((x1 - x0 + 1) * k), Math.round((y1 - y0 + 1) * k)] : null, pic: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
     up: +up.toFixed(4), scale: +sc.toFixed(3), fromHand: +Math.hypot(e[12] - hb[12], e[13] - hb[13], e[14] - hb[14]).toFixed(3) };
 });
@@ -54,7 +60,7 @@ async function picture(pg, name, m, vp) {
 }
 const judge = (tag, m) => {
   report(m.built && m.shown, `${tag}: the pie is shown`, { built: m.built, shown: m.shown, mode: m.mode });
-  report(m.px >= 30, `${tag}: the pie is drawn (at least 30 pixels of the picture change with it)`, { px: m.px, box: m.box, noise: m.noise, buf: m.buf, scene: m.scene, shot: m.shot, room: m.room, clown: m.clown });
+  report(m.px >= 30, `${tag}: the pie is drawn (at least 30 pixels of the picture change with it)`, { px: m.px, box: m.box, noise: m.noise, buf: m.buf, scene: m.scene, shot: m.shot, noDepthPx: m.noDepthPx, noBodyPx: m.noBodyPx, yaw: m.yaw, clown: m.clown });
   report(!!m.box && m.box[0] >= m.pic[0] && m.box[1] >= m.pic[1] && m.box[0] + m.box[2] <= m.pic[0] + m.pic[2] && m.box[1] + m.box[3] <= m.pic[1] + m.pic[3], `${tag}: it is inside the picture`, { box: m.box, pic: m.pic });
   report(m.up >= 0.999 && Math.abs(m.scale - 1) <= 0.02 && m.fromHand <= 0.2, `${tag}: level, true size, on his hand (within 0.2 m of the hand bone)`, { up: m.up, scale: m.scale, fromHand: m.fromHand });
 };
@@ -78,7 +84,11 @@ const judge = (tag, m) => {
       await pg.waitForFunction(() => window.__night.NS.verbs.take && !window.__night.NS.anim, null, { timeout: 90000 }).catch(() => {});
       const took = await pg.evaluate(() => ({ take: window.__night.NS.verbs.take, pies: window.__night.NS.pies }));
       report(took.take && took.pies > 0, `${tag}: he took the pies with the button`, took);
-      let m = await measure(pg); judge(`${tag} corridor`, m); await picture(pg, `pie_${tag}_corridor`, m, vp);
+      let m = await measure(pg); judge(`${tag} corridor, at the props girl`, m); await picture(pg, `pie_${tag}_corridor_girl`, m, vp);
+      // walking on up the corridor (W held until he has gone 1 m)
+      await pg.keyboard.down('KeyW');
+      await pg.waitForFunction(() => window.__night.S.y >= 10.0, null, { timeout: 120000 }).catch(() => {});
+      m = await measure(pg); await pg.keyboard.up('KeyW'); judge(`${tag} corridor, walking`, m); await picture(pg, `pie_${tag}_corridor_walk`, m, vp);
       // into the ring (test-side placement at the ring door, then W), standing in the first light
       await pg.evaluate(() => { const N = window.__night; N.NS.verbs.fall = true; N.NS.verbs.trip = true; N.NS.wfStopped = 1; N.NS.wfHold = 0; N.S.x = -1.25; N.S.y = N.S.data.endY - 1; });
       await pg.keyboard.down('KeyW');
