@@ -70,7 +70,8 @@ const HOLD = (secs) => {
     return pg;
   };
   // F75: the middle of the hall, then the far side; on each, walk on, press the prompt if it shows, walk on again
-  for (const [name, x] of [['middle of the hall (x 0)', 0], ['far side (x 1.8)', 1.8]]) {
+  // the hall near her runs x -2.7 to 0.2 (shots.json walk rect); she stands at x -2.25. Run 242 placed the far side at x 1.8, off the floor
+for (const [name, x] of [['far side of the hall (x 0.1)', 0.1], ['middle of the hall (x -1.2)', -1.2]]) {
     try {
       const pg = await toWalk();
       const at = await pg.evaluate(PLACE, [x, 15.6]);
