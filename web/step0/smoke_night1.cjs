@@ -148,6 +148,38 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
     await pg.goto(sc.n === 'desk' ? url + '?cuepath=1' : url);
     // session 25: this journey keeps the corridor-then-ring route (route mixer with no rooms); smoke_nights.cjs checks the rooms, nights 2-3 and the ending
     await step('loads', async () => { await pg.waitForFunction(() => window.__night && window.__night.S.ready, null, { timeout: 120000 }); await pg.evaluate(() => { window.__night.NS.routeOrder = []; }); });
+    // session 64, PACE=1 (owner 1 Dec, P1 "too slow"): a read-only recorder of where night 1's time goes, per scene and situation (card up / held,
+    // scripted animation, act phase, free), game time (loop running, dt clamped like the game) and wall time; free walking is timed, the smoke's
+    // teleports are counted in metres (a player walks them). Printed as PACE lines at the end of each screen. It changes nothing in the page.
+    if (process.env.PACE) await pg.evaluate(() => {
+      const N = window.__night, P = window.__pace = { rows: {}, order: [], last: 0, px: null, py: null, pk: '', speed: [0, 0] };
+      const label = () => {
+        const NS = N.NS, S = N.S, c = document.querySelector('.card'), A = NS.A;
+        let sub = 'free';
+        if (c) sub = 'card ' + c.id.slice(5) + (c.querySelector('button.held') ? ' (held)' : '');
+        else if (NS.paused) sub = 'paused';
+        else if (NS.anim) sub = 'anim ' + NS.anim.kind;
+        else if (S.mode === 'act' && A) sub = 'act ' + A.phase + (A.F && A.phase === 'fall' ? ' ' + A.F.stage : '') + (A.phase === 'pie' ? ' ' + A.pieStage : '');
+        else if (S.mode === 'mw') sub = 'mirror world';
+        return NS.scene + ' | ' + sub;
+      };
+      const f = (ts) => {
+        const dtw = P.last ? Math.min(1, (ts - P.last) / 1000) : 0, dtg = N.S.running && !N.NS.paused && !document.hidden ? Math.min(0.05, dtw) : 0;
+        P.last = ts;
+        const k = label();
+        let r = P.rows[k];
+        if (!r) { r = P.rows[k] = { game: 0, wall: 0, walk: 0, walkM: 0, jumpM: 0 }; P.order.push(k); }
+        r.game += dtg; r.wall += dtw;
+        const x = N.S.x, y = N.S.y;
+        if (P.px !== null && k === P.pk && / \| free$/.test(k)) {
+          const d = Math.hypot(x - P.px, y - P.py);
+          if (dtg > 0 && d > 0.001 && d <= 3 * dtg + 0.01) { r.walk += dtg; r.walkM += d; P.speed[0] += d; P.speed[1] += dtg; } else if (d > 0.3) r.jumpM += d;
+        }
+        P.px = x; P.py = y; P.pk = k;
+        requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
     const nAt = process.env.N_AT || await pg.evaluate(() => window.__night.N1.nietzscheAt);
     await pg.evaluate((a) => { window.__night.NS.nAt = a; }, nAt);
     // fault F27 (owner 22 Nov 19:38 "what that fall he squashed"): every page pose gives the same result twice and never sinks under the floor
@@ -855,6 +887,10 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       if (!m || m.trail !== 'cold waltz weight' || m.playing.join() !== m.want || m.key !== m.want) throw new Error('music ' + JSON.stringify(m));
       for (const k in m.gain) if (Math.abs(m.gain[k] - (k === m.key ? vol : 0)) > 0.02) throw new Error('gain ' + k + ' ' + m.gain[k]);
     });
+    if (process.env.PACE) {
+      const P = await pg.evaluate(() => { const P = window.__pace; return P ? { order: P.order, rows: P.rows, speed: P.speed } : null; }).catch(() => null);
+      if (P) { console.log(`PACE ${sc.n} speed ${JSON.stringify(P.speed)}`); for (const k of P.order) console.log(`PACE ${sc.n} ${JSON.stringify(Object.assign({ k }, P.rows[k]))}`); }
+    }
     console.log(sc.n, errs.length ? 'ERRORS\n  ' + errs.slice(0, 8).join('\n  ') : 'no page errors');
     await ctx.close();
   }
