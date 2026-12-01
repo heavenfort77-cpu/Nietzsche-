@@ -60,7 +60,7 @@ pass	step0/probe_s62_b3.cjs
 pass	step0/probe_s63_b1.cjs
 pass	step0/probe_s63_pie.cjs
 # session 64 batch 1: the pie in his own face at the bow (owner 1 Dec 09:05, panel s63 A4 + P8); MUT=nogate: the offer shows with no fall landed
-pass	RUN=press CREAM=1 step0/probe_s64_pieface.cjs
+pass	RUN=press step0/probe_s64_pieface.cjs
 pass	RUN=tap step0/probe_s64_pieface.cjs
 pass	RUN=skip step0/probe_s64_pieface.cjs
 pass	RUN=none step0/probe_s64_pieface.cjs

@@ -17,7 +17,8 @@ const srv = http.createServer((q, r) => {
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   let body = fs.readFileSync(f);
   // N1 is frozen in the page, so the cream sample is switched on in the served copy (CREAM=1), as a mutation is
-  const swaps = (MUT ? [MUTS[MUT]] : []).concat(CREAM ? [['pieCreamOn: false,', 'pieCreamOn: true,']] : []);
+  // (owner 1 Dec 10:08: the cream is on in the build; CREAM=1 still switches it on in a copy where it is off)
+  const swaps = (MUT ? [MUTS[MUT]] : []).concat(CREAM && body.indexOf('pieCreamOn: false,') >= 0 ? [['pieCreamOn: false,', 'pieCreamOn: true,']] : []);
   if (swaps.length && path.basename(f) === PAGE) { let t = body.toString(); for (const [a, b] of swaps) { if (t.indexOf(a) < 0) { console.log('FAIL served-page anchor not found: ' + a); process.exit(2); } t = t.replace(a, b); } body = t; }
   r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(body);
 });
@@ -154,11 +155,12 @@ const mwHud = (pg) => pg.evaluate(() => new Promise((res) => { const N = window.
         const P = await pg.evaluate(() => window.__night.N1.pieHand), creamReach = (P.tinH / 2 + P.creamH + P.peakR) * P.size;
         report(W.pieNose <= creamReach, `${tag}: the push brings the pie to his face (the cream's front reaches his nose: the pie's middle within ${creamReach.toFixed(3)} m of it)`, { pieNose: +W.pieNose.toFixed(3), creamReach: +creamReach.toFixed(3), palm: +W.minPalm.toFixed(3) });
         report(W.pushT >= want.push - 0.1, `${tag}: the push takes ${want.push} s of game time`, { pushT: +W.pushT.toFixed(3) });
-        report(!!W.pieAtSmash && !W.pieAtSmash.shown && W.pieAtSmash.smashed && W.pieAtSmash.cream === CREAM, `${tag}: at the end of the push the pie is gone from his palm${CREAM ? ', the cream on his face' : ', no cream (sample off)'}`, W.pieAtSmash);
+        const cream = await pg.evaluate(() => !!window.__night.N1.pieCreamOn);
+        report(!!W.pieAtSmash && !W.pieAtSmash.shown && W.pieAtSmash.smashed && W.pieAtSmash.cream === cream, `${tag}: at the end of the push the pie is gone from his palm${cream ? ', the cream on his face' : ', no cream (switched off)'}`, W.pieAtSmash);
         const cap = await pg.evaluate(() => ({ text: (document.querySelector('#card_crowd') || {}).textContent || '', laughs: window.__night.NS.laughs }));
         report(done && cap.text.indexOf('Laughs +' + cap.laughs) >= 0 && cap.laughs === start.laughs + pay.want, `${tag}: the bow goes on to the caption with the new Laughs`, { done, cap: cap.text.slice(0, 120), laughs: cap.laughs });
         await shot(pg, `pieface_${RUN}_caption`);
-        if (CREAM) {
+        if (cream) {
           await pg.click('#walkBack', { timeout: 20000 }).catch(() => {});
           await pg.waitForFunction(() => window.__night.S.mode !== 'act', null, { timeout: 60000 }).catch(() => {});
           await pg.waitForTimeout(3000);
