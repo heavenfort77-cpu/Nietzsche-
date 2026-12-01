@@ -1,0 +1,7 @@
+entry 7: step0/probe_fall_touch.cjs sha aea03c1
+PASS live fall act reached | {"mode":"act","scene":"act","x":-1.25,"y":18.44,"endY":18.4,"belong":0,"ended":true,"phase":"fall"}
+PASS touch drag walks him in the live fall act (1 s, > 0.5 m) | {"from":[0,0],"to":[2.48,0],"m":2.48}
+PASS key walks him in the live fall act (control, 1 s, > 0.5 m) | {"from":[2.56,0],"to":[3.89,0],"m":1.33}
+PASS no page errors | []
+RESULT fall touch 4 of 4 pass
+exit 0, 39 s
