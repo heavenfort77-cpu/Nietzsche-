@@ -1214,6 +1214,16 @@ const N1 = Object.freeze({
   bravChest: -16, bravNeck: -6, bravHead: -12, bravDropChest: 4,
   // pies from the props girl (Mirror World throws)
   pies: 3,
+  // owner 1 Dec 07:16 "do pie", 08:09 the carry, 09:05 "pie ok" (panel P3 C2 + K1, design/PANEL-s62-player-comment-4-points-1dec.md): from "Take the pies" a cream pie is drawn on his raised right palm, through the corridor, the ring and the walk back, until he is back in his room. false = no pie is built or drawn
+  pieInHand: true,
+  // the pie, m: the crust's radius at the top and the bottom and its height, the cream's radius and height, its peak's radius; ramp names (N1.ramps) for crust and cream (the cream is the thrown pie's white; the crust's 3 cm rim outlines it against his white blouse); size: 1 = a real 29 cm pie, 1.5 = the size of three of the four pictures the owner said "pie ok" to on 1 Dec 09:05 (lead's reading; in the ring 16x10 px against 11x6 at size 1, probe run 254)
+  pieHand: { tinR: [0.145, 0.1], tinH: 0.035, creamR: 0.112, creamH: 0.07, peakR: 0.04, tin: 'OCHRE', cream: 'PAINT', size: 1.5 },
+  // where it sits: share of the way from his wrist to his fingers, and m above that point
+  pieHandAt: [0.6, 0.035],
+  // owner 1 Dec 08:09 ("Raised on his right palm at shoulder height while he walks and stands, arm released for the fall"): switch; false = the pie on his hand wherever his clips put it
+  pieCarryOn: true,
+  // the carry, as directions in his own frame (his right, up, forward): his upper arm, his forearm; seconds to raise or release the arm
+  pieCarry: { upper: [0.7, -0.45, 0.55], fore: [0.05, 0.85, 0.5], blend: 0.2 },
   // F76 (owner 1 Dec 00:43): a pie throw with none left (was a literal in gag(), "had one for you" while she gives N1.pies). The take caption
   // (verbCap.take) and this line name N1.pies and the throw's cost (pie.cost); probe_s62_b3.cjs fails if they stop agreeing
   noPiesTip: 'No pies. The props girl had three for you.',
@@ -2682,12 +2692,14 @@ function frame(t) {
 }
 // one frame of game logic for dt s, then the draw (also the test hook for gpu_night1.mjs, which times it with the loop stopped)
 function stepFrame(dt) {
+  pieHandRestore();
   if (S.mode === 'mw') updateMW(dt);
   else if (S.mode === 'end') updateEnd(dt);
   else if (S.mode === 'act') updateAct(dt);
   else if (S.room) { if (S.mirror) updateMirror(dt); else updateRoom(dt); }
   else { updateClown(dt); updatePerformers(dt); updateCrew(dt); }
   castAnim(dt);
+  pieHandU(dt);
   renderFrame();
 }
 function startLoop() {
@@ -3911,6 +3923,76 @@ function actFxUpdate(A, dt) {
   actCam.position.set(actObj.camBase.x + s * Math.sin(actU.uTime.value * 61), actObj.camBase.y + s * Math.sin(actU.uTime.value * 47 + 1), actObj.camBase.z);
   actCam.updateMatrixWorld();
 }
+// ----- the pie on his raised right palm (session 63 batch 2, switch N1.pieInHand) -----
+const pieHand = { root: null, bone: null, on: false, gone: false, s: 1, at: new THREE.Vector3(), q: new THREE.Quaternion(), m: new THREE.Matrix4(),
+  rig: false, w: 0, posed: false, ua: null, fa: null, uaRest: new THREE.Quaternion(), faRest: new THREE.Quaternion(), uaAxis: new THREE.Vector3(), faAxis: new THREE.Vector3(),
+  d1: new THREE.Vector3(), d2: new THREE.Vector3(), keepU: new THREE.Quaternion(), keepF: new THREE.Quaternion(), qp: new THREE.Quaternion(), qi: new THREE.Quaternion(), qt: new THREE.Quaternion(),
+  v: new THREE.Vector3(), a: new THREE.Vector3() };
+// at load: a crust and its cream (two meshes, two ramps), a child of his right hand bone, hidden until he takes the pies
+function pieHandMake(c) {
+  const P = N1.pieHand, H = pieHand, g = new THREE.Group(), b = c.pb.hand_R, f = c.pb.fingers_R;
+  const tin = new THREE.Mesh(new THREE.CylinderGeometry(P.tinR[0], P.tinR[1], P.tinH, 16), rampMat(P.tin));
+  const dome = new THREE.SphereGeometry(P.creamR, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, P.creamH / P.creamR, 1);
+  const cream = new THREE.Mesh(actMerged([[dome, 0, P.tinH / 2, 0], [new THREE.SphereGeometry(P.peakR, 8, 6), 0, P.tinH / 2 + P.creamH, 0]]), rampMat(P.cream));
+  g.add(tin, cream); g.visible = false;
+  c.root.updateMatrixWorld(true);
+  // the bone's world scale (the model is built in style units) and the point on his palm, in the bone's own space
+  b.getWorldScale(H.at); H.s = 1 / H.at.x;
+  f.getWorldPosition(H.at); b.worldToLocal(H.at).multiplyScalar(N1.pieHandAt[0]);
+  g.scale.setScalar(H.s * P.size); b.add(g); H.root = g; H.bone = b;
+  pieCarryMake(c);
+}
+// at load (bind pose): the two arm bones of the carry, their rest turns and long axes, and the carry's two directions in his root's frame
+function pieCarryMake(c) {
+  const H = pieHand, K = N1.pieCarry, ua = c.pb.upper_arm_R, fa = c.pb.forearm_R, r = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), fw = new THREE.Vector3();
+  if (!ua || !fa || fa.parent !== ua || c.pb.hand_R.parent !== fa || !c.pb.upper_arm_L) return;
+  H.ua = ua; H.fa = fa; H.uaRest.copy(ua.quaternion); H.faRest.copy(fa.quaternion);
+  H.uaAxis.copy(fa.position).normalize(); H.faAxis.copy(c.pb.hand_R.position).normalize();
+  // his right (from his left shoulder to his right one), flat; forward = up x right
+  ua.getWorldPosition(r).sub(c.pb.upper_arm_L.getWorldPosition(fw)).applyQuaternion(H.q.copy(c.root.quaternion).invert()); r.y = 0; r.normalize();
+  fw.crossVectors(up, r);
+  H.d1.set(0, 0, 0).addScaledVector(r, K.upper[0]).addScaledVector(up, K.upper[1]).addScaledVector(fw, K.upper[2]).normalize();
+  H.d2.set(0, 0, 0).addScaledVector(r, K.fore[0]).addScaledVector(up, K.fore[1]).addScaledVector(fw, K.fore[2]).normalize();
+  H.rig = true;
+}
+// before the frame's updates: his arm back as his clips left it, so every other pose layer sees the bones it wrote
+function pieHandRestore() {
+  const H = pieHand;
+  if (!H.posed) return;
+  H.ua.quaternion.copy(H.keepU); H.fa.quaternion.copy(H.keepF); H.posed = false;
+}
+// one arm bone turned so its long axis points along dir (his root's frame), by the least turn from its rest pose, blended in by k; qp = its parent's world turn (left as this bone's world turn)
+function pieAim(bone, rest, axis, dir, k) {
+  const H = pieHand;
+  H.v.copy(dir).applyQuaternion(chars.clown.root.quaternion).applyQuaternion(H.qi.copy(H.qp).invert());
+  H.a.copy(axis).applyQuaternion(rest);
+  H.qt.setFromUnitVectors(H.a, H.v).multiply(rest);
+  bone.quaternion.slerp(H.qt, k);
+  H.qp.multiply(bone.quaternion);
+}
+// each frame, after his clips and falls: shown from the take until he is back in his room (written only on change); carried on his raised palm while he
+// stands and walks, the arm released while a fall plays; kept level whatever his arm does (the bones' last world matrices; nothing made per frame)
+function pieHandU(dt) {
+  const H = pieHand;
+  if (!H.root) return;
+  if (!NS.verbs.take) H.gone = false; else if (S.mode === 'mw' || S.mode === 'end' || S.room) H.gone = true;
+  const on = NS.verbs.take && !H.gone;
+  if (on !== H.on) { H.on = on; H.root.visible = on; }
+  const carry = on && H.rig && N1.pieCarryOn && !chars.clown.gp.kind && !(NS.anim && NS.anim.kind !== 'sniff');
+  H.w = Math.max(0, Math.min(1, H.w + (carry ? dt : -dt) / N1.pieCarry.blend));
+  if (H.w > 0 && H.rig) {
+    H.keepU.copy(H.ua.quaternion); H.keepF.copy(H.fa.quaternion); H.posed = true;
+    H.qp.setFromRotationMatrix(H.m.extractRotation(H.ua.parent.matrixWorld));
+    const k = ease(H.w);
+    pieAim(H.ua, H.uaRest, H.uaAxis, H.d1, k); pieAim(H.fa, H.faRest, H.faAxis, H.d2, k);
+  }
+  if (!on) return;
+  H.q.setFromRotationMatrix(H.m.extractRotation(H.bone.matrixWorld)).invert();
+  H.root.quaternion.copy(H.q);
+  // never under the floor: when his hand is down (a fall), the pie rides higher above it
+  const lift = Math.max(N1.pieHandAt[1], 0.06 - H.bone.matrixWorld.elements[13]);
+  H.root.position.set(0, lift, 0).applyQuaternion(H.q).multiplyScalar(H.s).add(H.at);
+}
 // at load (bind pose): where the bowler sits on the head bone and the broom in the right hand
 function actRigProps() {
   const c = chars.clown, g = c.body.geometry;
@@ -3933,6 +4015,7 @@ function actRigProps() {
   loc.decompose(actObj.broomP, actObj.broomQ, actObj.broomS);
   actObj.slap = c.mixer.clipAction(c.slapClip);
   actObj.head.add(actObj.hat, actObj.dent); actObj.hand.add(actObj.broom);
+  if (N1.pieInHand) pieHandMake(c);
   for (const [o, P, Q, S2] of [[actObj.hat, actObj.hatP, actObj.hatQ, actObj.hatS], [actObj.dent, actObj.hatP, actObj.hatQ, actObj.hatS], [actObj.broom, actObj.broomP, actObj.broomQ, actObj.broomS]]) { o.position.copy(P); o.quaternion.copy(Q); o.scale.copy(S2); }
 }
 // where the hat is: 'real' (his own bowler on), 'lift' (tipped to the house), 'free' (knocked off, flying or rolling), 'pan' (in the dustpan), 'dent' (back on, dented)
@@ -8106,7 +8189,7 @@ function nightTonight() {
 function lastNightFightFor(n) { return N1.performerFight && Math.min(n, N1.nights) === N1.nights; }
 
 // test hook for night-1 checks (read-mostly; session 25: killFoe for smoke_nights.cjs, which puts each space's figures down directly; stepFrame for gpu_night1.mjs)
-window.__night = { voidU, fallPay, chaseV, mwParSecs, addFoe, perfEnter, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, mwTmp, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, mwDrain, mwHurt, mwBare, pratfall, dash, mwHud, TIPS, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
+window.__night = { pieHand, voidU, fallPay, chaseV, mwParSecs, addFoe, perfEnter, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, mwTmp, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, mwDrain, mwHurt, mwBare, pratfall, dash, mwHud, TIPS, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
 // session 56 batch 2: nightBegin and the scenes, for probe_s56_b2.cjs
 Object.assign(window.__night, { nightBegin, mwScene, actScene, endScene, pressScene, roomScene, plates });
 // test hook for smoke_walk.cjs (read-only use outside the checks)
