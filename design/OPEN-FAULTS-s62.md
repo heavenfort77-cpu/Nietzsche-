@@ -13,7 +13,7 @@ None of these is in `FAULTS.md` yet: an entry there needs a probe with its FAIL 
 
 5. **The fall's right press has no sound.** Player: "The music hit for the fall doesn't line up with the timing for the button." Press = crash minus 0.74 s; the only cue is the button lighting; the band leader's stick rises after the right moment (from 1.1 s of a 1.6 s roll; press at 0.86 s). Panel agreed F2 + N1 (12 of 13).
 6. **The horn has no later use.** Player: "I'm not sure what the props are for." Panel split (remove 6, keep with a caption 5, pays +5 Laughs 2): your call.
-7. **"Too slow."** Player, owner 1 Dec 00:37: "the player felt gameplay too slow". Not located: no measurement of where the time goes yet. Panel P1 to be put again.
+7. **"Too slow."** Player, owner 1 Dec 00:37: "the player felt gameplay too slow". Measured (`design/PACE-night1-s64.md`) and put to panel s64: W8 agreed 13 of 13 (the walk back 16.4 s -> about 8.2 s), built in session 64 batch 3.
 8. **Night 1 thrown-act tie.** Probe run 230 FAIR line: a bot that throws the act gets out 8 of 8 on night 1, same as one that lands it; losing the act costs nothing at the door that night. Bots, not players.
 
 ## Failing or intermittent checks, cause not named
