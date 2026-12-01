@@ -1,0 +1,9 @@
+entry 54 (pass): RUN=none step0/probe_s64_pieface.cjs sha 9a8d575
+PASS the offer's rule: only with the pies taken, a pie left and a fall landed (Perfect or Good; a cue act's miss is a fall) | {"all":true,"noTake":false,"noPies":false,"noFall":false,"good":true,"cueMiss":true}
+PASS none desktop: he took the pies with the button | {"take":true,"pies":3}
+PASS none desktop: no fall landed: no button, the bow goes on to the caption | {"done":true,"btnFrames":0,"phases":["hold","bow","caption"]}
+PASS none desktop: no pie used, no pie pay | {"pies":3,"rows":["the act 0","the trip 15"]}
+PASS no page errors | []
+RESULT s64 pieface none 5 of 5 pass
+exit 0
+PASS probe: RUN=none step0/probe_s64_pieface.cjs
