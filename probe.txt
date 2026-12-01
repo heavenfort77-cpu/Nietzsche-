@@ -1,0 +1,8 @@
+entry 4: MUT=nogate RUN=none step0/probe_s64_pieface.cjs sha 8ea74b8
+FAIL the offer's rule: only with the pies taken, a pie left and a fall landed (a cue act's miss is a fall), and the switch on | {"all":true,"noTake":true,"noPies":true,"noFall":true,"off":true,"cueMiss":true}
+PASS none desktop: he took the pies with the button | {"take":true,"pies":3}
+FAIL none desktop: no fall landed: no button, the bow goes on to the caption | {"done":true,"btnFrames":0,"phases":["hold","bow","pie","bow","caption"]}
+PASS none desktop: no pie used, no pie pay | {"pies":3,"rows":["the act 0","the trip 15"]}
+PASS no page errors | []
+RESULT s64 pieface none 3 of 5 pass
+exit 1, 138 s
