@@ -822,8 +822,9 @@ const CONFIG = Object.freeze({
   // ----- walk back after the act (HANDOFF next step 1) -----
   // walk back starts here, Blender floor (x, y), metres; owner 30 Nov 10:04 rule (a panel's 9 of 13 stands as his decision): panel s64 W8, 13 of 13
   // (design/PANEL-s64-pace-walk-back-1dec.md, the player's "too slow"): 4.8 m from the wings' end at the slump, about 8.2 s (was [-1.25, 18.0], the
-  // ring edge end of the entrance passage, 9.6 m, 16.4 s); his slow slumped walk, held by the player, is kept
-  backStart: [-1.25, 13.2],
+  // ring edge end of the entrance passage, 9.6 m, 16.4 s); his slow slumped walk, held by the player, is kept. x 0 (was -1.25): from y 13.2 a straight
+  // walk at x -1.25 runs into the crew member at (-1.7, 10.6) (probe run 265: the smoke's walk never reached the room); x 0 clears every crew spot by 1.3 m
+  backStart: [0, 13.2],
   // walk back ends when he gets this close to the cube room's exit flap (Blender y), metres
   // owner 22 Nov 15:58 (panel E, his version): keep the slow walk back, cut the corridor shot: it ends as he leaves the wings (was 2.5, the room's flap)
   backEndY: 8.4,
