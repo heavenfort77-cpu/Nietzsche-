@@ -326,7 +326,22 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
     });
     // panel C: count the text bubbles on screen through the walk out (test-only sampler in the page)
     await pg.evaluate(() => { window.__bubbles = 0; window.__bubbleT = setInterval(() => { const n = document.querySelectorAll('.label:not(.hidden)').length; if (n > window.__bubbles) window.__bubbles = n; }, 50); });
-    const tp = (x, y) => pg.evaluate(([x, y]) => { const S = window.__night.S; S.x = x; S.y = y; }, [x, y]);
+    // PACE=1 (session 64): the corridor's teleports are walked with the stick toward the same point (game time, the player's own speed), so the
+    // recorder times them as a player would take them; no progress for 40 frames in a row = a teleport for the rest (counted in metres)
+    const tp = !process.env.PACE ? (x, y) => pg.evaluate(([x, y]) => { const S = window.__night.S; S.x = x; S.y = y; }, [x, y])
+      : (x, y) => pg.evaluate(([x, y]) => new Promise((res) => {
+        const N = window.__night, S = N.S; let best = 1e9, stuck = 0;
+        const f = () => {
+          const dx = x - S.x, dy = y - S.y, d = Math.hypot(dx, dy);
+          if (d < 0.15 || stuck > 40) { N.input.tx = 0; N.input.ty = 0; if (d >= 0.15) { S.x = x; S.y = y; } return res(d); }
+          // a scripted moment on the way (a crew joke) holds him: wait it out
+          if (N.NS.anim || !N.S.running) { N.input.tx = 0; N.input.ty = 0; requestAnimationFrame(f); return; }
+          if (d < best - 0.01) { best = d; stuck = 0; } else stuck++;
+          N.input.tx = dx / d; N.input.ty = dy / d;
+          requestAnimationFrame(f);
+        };
+        f();
+      }), [x, y]);
     const verb = async (x, y, v) => { await pg.waitForFunction(() => !window.__night.NS.anim, null, { timeout: GUARD }); await tp(x, y); await sleep(500); const vis = await pg.isVisible('#verb'); if (!vis) throw new Error('no verb button for ' + v); await pg.click('#verb'); await sleep(1100); const done = await pg.evaluate((v) => window.__night.NS.verbs[v], v); if (!done) throw new Error(v + ' not done'); };
     await step('take the pie', () => verb(1.0, 9.0, 'take'));
     // chart: Esc pauses; the loop stops, held keys are let go, game time stands still, the card lists this scene's controls from the table
