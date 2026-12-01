@@ -154,7 +154,7 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
     if (process.env.PACE) await pg.evaluate(() => {
       const N = window.__night, P = window.__pace = { rows: {}, order: [], last: 0, px: null, py: null, pk: '', speed: [0, 0] };
       const label = () => {
-        const NS = N.NS, S = N.S, c = document.querySelector('.card'), A = NS.A;
+        const NS = N.NS, S = N.S, c = document.querySelector('.card[id^="card_"]'), A = NS.A;
         let sub = 'free';
         if (c) sub = 'card ' + c.id.slice(5) + (c.querySelector('button.held') ? ' (held)' : '');
         else if (NS.paused) sub = 'paused';
