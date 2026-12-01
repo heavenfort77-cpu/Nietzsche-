@@ -54,6 +54,32 @@ Lead's fact check given with the final vote (facts only): the Light can be beate
 
 By the owner's rule (30 Nov 10:04) nothing changes in the build for the three splits until he picks. The two agreed results change nothing in the build either: the pies already go into the Mirror World and there is no mini game. What the panel adds is one thing to build once he picks its form: the pie in his face, drawn.
 
+## Run-off on theme alone (owner 1 Dec 09:00: "theme above all")
+
+The lead's reading: the three splits go back to the 13 seats with one test, which option says most truly what the game is about; what is already built, build cost, a new bot sweep, taps, session length, clarity, clips and "no cutting" do not count as reasons (`r4.md`). Several final-vote reasons for P25 and against P8 had rested on "already in the build" and "needs a new bot sweep".
+
+Round 4 (`r4-answers.md`): A2 10, A4 3. Pay P25 7, P8 6. B2 10, B0 3.
+
+Two results stood at 10 of 13, so red team 2 argued the no case on theme alone (`rt2.md`, `rt2-answers.md`): seat 05 for A4 ("If six nights are forced, the quit on night 7 is just another event. If he has pressed the button on nights 1 to 6 and then presses nothing, the quit means something"); seat 01 for B0 ("The weight of recurrence comes from it being identical"; "'You ate them last time' is untrue after A2: he wore the pie, he did not eat it"). Lead's fact check with the vote: under A2 the pie is pressed into his face, nothing has him eat it; her line today is "Your pies. Don't eat them this time."
+
+Round 5, the vote after red team 2 (`r5.md`, `r5-answers.md`); agreed = 9 of 13 or more:
+- AGREED, 11 of 13: B0. The props girl says the same words every night (seats 07 and 10 for B2). This is the build as it is: no change. Not red-teamed a third time: the case against B0 is the ten round-4 answers for B2, kept word for word.
+- NOT AGREED, 7 to 6: A2, no button (seats 01, 02, 05, 06, 08, 11, 13) against A4, a button he can skip (03, 04, 07, 09, 10, 12). Red team 2 moved seats 07, 09 and 10 to A4.
+- NOT AGREED, 7 to 6: P25 (01, 02, 05, 08, 09, 10, 13) against P8 (03, 04, 06, 07, 11, 12).
+
+What the split is, on theme alone (lead's summary of the seats' own words, no position):
+- A2 with P25 (seats 01, 02, 05, 08, 13) is the Dazai reading: the clowning is a compulsion, his own hand does it with no decision, it works too well (the crowd pays most for his shame), and his only refusal in the whole game is the quit.
+- A4 with P8 (seats 03, 04, 07, 12) is the Nietzsche and Camus reading: the price of his dignity needs someone who pays it knowingly, for small change; six nights of saying yes are what the seventh night's quit takes back.
+- Mixed: A2 with P8 (seats 06, 11: a compulsion kept going by small change); A4 with P25 (seats 09, 10: a choice that pays above a fall).
+The theme itself divides here between its own sources. By the owner's rule the pick is his.
+
+Dissent added in the run-off, word for word:
+- Seat 02, round 5, for A2: "a man who can decline six times is not 'disqualified as a human', he is bargaining; the quit must be his first and only refusal."
+- Seat 12, round 5, for A4: "the revolt on night 7 means something only if he has said yes on six nights, and a forced smash is fate with nobody consenting to it."
+- Seat 13, round 5, for P25: "The crowd pays most for his shame: the clowning works too well. That reward is the trap he finally quits."
+- Seat 06, round 5, for P8: "At +8 his face is worth less than a fall, and that small change keeps the shame going and sends him back dejected."
+- Seat 10, round 5, for B2: "B2 keeps 'life is out to get you' as a running record of his shame."
+
 ## Dissent
 
 - Seat 08, red team for A0: "Judged on the owner's own proposal and intent, A0 is the sharpest reading. Judged on features and tuning, it is the costliest."
