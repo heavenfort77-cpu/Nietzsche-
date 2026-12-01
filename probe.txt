@@ -1,0 +1,72 @@
+entry 41 (pass): step0/probe_s61_b1.cjs sha 9a8d575
+INFO route corridor.photo.void.theatre.house.tilt.parade.theatre.ring, escDoorClear 0.25
+PASS photo layout 0, front: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS photo layout 0, corner: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS photo layout 0, short: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS photo layout 1, front: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS photo layout 1, corner: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS photo layout 1, short: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS parade layout 0, front: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS parade layout 0, corner: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS parade layout 0, short: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS parade layout 1, front: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS parade layout 1, corner: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS parade layout 1, short: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS tilt layout 0, front: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS tilt layout 0, corner: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS tilt layout 0, short: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS tilt layout 1, front: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS tilt layout 1, corner: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS tilt layout 1, short: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS house layout 0, front: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS house layout 0, corner: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.35,"bad":[],"badCount":0}
+PASS house layout 0, short: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS house layout 1, front: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS house layout 1, corner: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.35,"bad":[],"badCount":0}
+PASS house layout 1, short: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS theatre layout 0, front: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS theatre layout 0, corner: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS theatre layout 0, short: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS theatre layout 1, front: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS theatre layout 1, corner: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS theatre layout 1, short: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS void layout 0, front: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS void layout 0, corner: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.35,"bad":[],"badCount":0}
+PASS void layout 0, short: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS void layout 1, front: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS void layout 1, corner: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.35,"bad":[],"badCount":0}
+PASS void layout 1, short: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS ring layout 0, front: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS ring layout 0, corner: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.35,"bad":[],"badCount":0}
+PASS ring layout 0, short: no knocked figure lies on the way out (7 kinds) | {"nearestBeyondStandOff":0.25,"bad":[],"badCount":0}
+PASS photo layout 0: standing on the door spot leaves the space | {"space":"photo","v":0,"away":"[1,false,\"\",false,false,false,\"mw\",\"photo\"]","on":"[1,false,\"\",true,true,false,\"mw\",\"photo\"]","leaves":true}
+PASS photo layout 1: standing on the door spot leaves the space | {"space":"photo","v":1,"away":"[1,false,\"\",false,false,false,\"mw\",\"photo\"]","on":"[1,false,\"\",true,true,false,\"mw\",\"photo\"]","leaves":true}
+PASS parade layout 0: standing on the door spot leaves the space | {"space":"parade","v":0,"away":"[6,false,\"\",false,false,false,\"mw\",\"parade\"]","on":"[6,true,\"\",false,false,false,\"mw\",\"parade\"]","leaves":true}
+PASS parade layout 1: standing on the door spot leaves the space | {"space":"parade","v":1,"away":"[6,false,\"\",false,false,false,\"mw\",\"parade\"]","on":"[6,true,\"\",false,false,false,\"mw\",\"parade\"]","leaves":true}
+PASS tilt layout 0: standing on the door spot leaves the space | {"space":"tilt","v":0,"away":"[5,false,\"\",false,false,false,\"mw\",\"tilt\"]","on":"[5,true,\"\",false,false,false,\"mw\",\"tilt\"]","leaves":true}
+PASS tilt layout 1: standing on the door spot leaves the space | {"space":"tilt","v":1,"away":"[5,false,\"\",false,false,false,\"mw\",\"tilt\"]","on":"[5,true,\"\",false,false,false,\"mw\",\"tilt\"]","leaves":true}
+PASS house layout 0: standing on the door spot leaves the space | {"space":"house","v":0,"away":"[4,false,\"\",false,false,false,\"mw\",\"house\"]","on":"[4,true,\"\",false,false,false,\"mw\",\"house\"]","leaves":true}
+PASS house layout 1: standing on the door spot leaves the space | {"space":"house","v":1,"away":"[4,false,\"\",false,false,false,\"mw\",\"house\"]","on":"[4,true,\"\",false,false,false,\"mw\",\"house\"]","leaves":true}
+PASS theatre layout 0: standing on the door spot leaves the space | {"space":"theatre","v":0,"away":"[3,false,\"\",false,false,false,\"mw\",\"theatre\"]","on":"[3,true,\"\",false,false,false,\"mw\",\"theatre\"]","leaves":true}
+PASS theatre layout 1: standing on the door spot leaves the space | {"space":"theatre","v":1,"away":"[3,false,\"\",false,false,false,\"mw\",\"theatre\"]","on":"[3,true,\"\",false,false,false,\"mw\",\"theatre\"]","leaves":true}
+PASS void layout 0: standing on the door spot leaves the space | {"space":"void","v":0,"away":"[2,false,\"\",false,false,false,\"mw\",\"void\"]","on":"[2,false,\"\",false,true,false,\"mw\",\"void\"]","leaves":true}
+PASS void layout 1: standing on the door spot leaves the space | {"space":"void","v":1,"away":"[2,false,\"\",false,false,false,\"mw\",\"void\"]","on":"[2,false,\"\",false,true,false,\"mw\",\"void\"]","leaves":true}
+PASS ring layout 0: standing on the door spot leaves the space | {"space":"ring","v":0,"away":"[8,false,\"\",false,false,false,\"mw\",\"ring\"]","on":"[8,true,\"\",false,false,false,\"mw\",\"ring\"]","leaves":true}
+PASS photo layout 0: the Stare starts outside its stand-off of the door spot | {"space":"photo","v":0,"own":true,"fromDoor":1.77,"standOff":1.05}
+PASS photo layout 1: the Stare starts outside its stand-off of the door spot | {"space":"photo","v":1,"own":true,"fromDoor":1.77,"standOff":1.05}
+PASS parade layout 0: the Stare starts outside its stand-off of the door spot | {"space":"parade","v":0,"own":true,"fromDoor":3.71,"standOff":1.05}
+PASS parade layout 1: the Stare starts outside its stand-off of the door spot | {"space":"parade","v":1,"own":true,"fromDoor":3.71,"standOff":1.05}
+PASS tilt layout 0: the Stare starts outside its stand-off of the door spot | {"space":"tilt","v":0,"own":true,"fromDoor":1.9,"standOff":1.05}
+PASS tilt layout 1: the Stare starts outside its stand-off of the door spot | {"space":"tilt","v":1,"own":true,"fromDoor":1.9,"standOff":1.05}
+PASS house layout 0: the Stare starts outside its stand-off of the door spot | {"space":"house","v":0,"own":true,"fromDoor":2.11,"standOff":1.05}
+PASS house layout 1: the Stare starts outside its stand-off of the door spot | {"space":"house","v":1,"own":true,"fromDoor":2.11,"standOff":1.05}
+PASS theatre layout 0: the Stare starts outside its stand-off of the door spot | {"space":"theatre","v":0,"own":true,"fromDoor":1.51,"standOff":1.05}
+PASS theatre layout 1: the Stare starts outside its stand-off of the door spot | {"space":"theatre","v":1,"own":true,"fromDoor":1.51,"standOff":1.05}
+PASS void layout 0: the Stare starts outside its stand-off of the door spot | {"space":"void","v":0,"own":true,"fromDoor":1.8,"standOff":1.05}
+PASS void layout 1: the Stare starts outside its stand-off of the door spot | {"space":"void","v":1,"own":true,"fromDoor":1.8,"standOff":1.05}
+PASS ring layout 0: the Stare starts outside its stand-off of the door spot | {"space":"ring","v":0,"own":false,"fromDoor":8.59,"standOff":1.05}
+PASS the door guard stands farther from the door spot than any stand-off | {"escGuard":1.6,"least":1.3,"widest":1.15}
+PASS no page errors | []
+RESULT s61 b1 67 of 67 pass
+exit 0
+PASS probe: step0/probe_s61_b1.cjs
