@@ -3951,7 +3951,7 @@ const pieHand = { root: null, bone: null, on: false, gone: false, s: 1, at: new 
   // the pie in his own face (pieFaceStep): push 0..1, the pie gone, the arm's two lengths, the target in the head bone's space, the IK's working vectors
   face: 0, smashed: false, faceRig: false, head: null, l1: 0, l2: 0, faceL: new THREE.Vector3(), rtR: new THREE.Vector3(), fwR: new THREE.Vector3(), poleR: new THREE.Vector3(),
   ws: new THREE.Vector3(), wt: new THREE.Vector3(), wu: new THREE.Vector3(), wp: new THREE.Vector3(), we: new THREE.Vector3(), e1: new THREE.Vector3(), e2: new THREE.Vector3(),
-  y0: new THREE.Vector3(0, 1, 0), qf: new THREE.Quaternion(), qg: new THREE.Quaternion(), creamM: null, creamOn: false };
+  y0: new THREE.Vector3(0, 1, 0), qf: new THREE.Quaternion(), qg: new THREE.Quaternion(), creamM: null, creamOn: false, noseL: new THREE.Vector3(), pf: new THREE.Vector3(), ax: new THREE.Vector3() };
 // at load: a crust and its cream (two meshes, two ramps), a child of his right hand bone, hidden until he takes the pies
 function pieHandMake(c) {
   const P = N1.pieHand, H = pieHand, g = new THREE.Group(), b = c.pb.hand_R, f = c.pb.fingers_R;
@@ -3998,6 +3998,7 @@ function pieFaceMake(c, bind) {
   }
   const hw = hi - lo, inv = bind(head).invert();
   H.head = head;
+  H.noseL.copy(nose).applyMatrix4(inv);
   H.faceL.copy(nose).addScaledVector(fw, N1.pieFace.fwd).applyMatrix4(inv);
   const sh = H.ua.getWorldPosition(new THREE.Vector3()), el2 = H.fa.getWorldPosition(new THREE.Vector3()), palm = H.bone.localToWorld(H.at.clone());
   H.l1 = sh.distanceTo(el2); H.l2 = el2.distanceTo(palm);
@@ -4009,17 +4010,21 @@ function pieFaceMake(c, bind) {
   m.visible = false; head.add(m); H.creamM = m;
 }
 // the arm's two directions (his root's frame) for the push: two-bone IK from his shoulder to the target before his nose, the elbow toward the pole,
-// blended from the carry by the push (last frame's matrices, nothing made)
+// blended from the carry by the push (last frame's matrices, nothing made). The forearm is aimed by its elbow-to-palm line (the pie's spot as his
+// clip holds the hand, H.ax in the forearm's space), so the palm, not the wrist, reaches the target (probe run 257: the wrist aim left it 0.10 m off)
 function pieFaceDirs() {
-  const H = pieHand, q = chars.clown.root.quaternion, f = ease(H.face);
+  const H = pieHand, q = chars.clown.root.quaternion, f = ease(H.face), hb = H.bone;
+  H.pf.copy(H.at).applyQuaternion(hb.quaternion).add(hb.position);
+  const l2 = H.pf.length() / H.s;
+  H.ax.copy(H.pf).normalize().multiplyScalar(f).addScaledVector(H.faAxis, 1 - f).normalize();
   H.ua.getWorldPosition(H.ws);
   H.wt.copy(H.faceL).applyMatrix4(H.head.matrixWorld);
   H.wu.subVectors(H.wt, H.ws);
-  const d = Math.min(H.l1 + H.l2 - 1e-3, Math.max(Math.abs(H.l1 - H.l2) + 1e-3, H.wu.length()));
+  const d = Math.min(H.l1 + l2 - 1e-3, Math.max(Math.abs(H.l1 - l2) + 1e-3, H.wu.length()));
   H.wu.normalize();
   H.wp.copy(H.poleR).applyQuaternion(q);
   H.wp.addScaledVector(H.wu, -H.wp.dot(H.wu)).normalize();
-  const a = (H.l1 * H.l1 - H.l2 * H.l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, H.l1 * H.l1 - a * a));
+  const a = (H.l1 * H.l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, H.l1 * H.l1 - a * a));
   H.we.copy(H.ws).addScaledVector(H.wu, a).addScaledVector(H.wp, h);
   H.qi.copy(q).invert();
   H.e1.subVectors(H.we, H.ws).applyQuaternion(H.qi).normalize();
@@ -4059,7 +4064,7 @@ function pieHandU(dt) {
     H.keepU.copy(H.ua.quaternion); H.keepF.copy(H.fa.quaternion); H.posed = true;
     H.qp.setFromRotationMatrix(H.m.extractRotation(H.ua.parent.matrixWorld));
     const k = ease(H.w);
-    pieAim(H.ua, H.uaRest, H.uaAxis, push ? H.e1 : H.d1, k); pieAim(H.fa, H.faRest, H.faAxis, push ? H.e2 : H.d2, k);
+    pieAim(H.ua, H.uaRest, H.uaAxis, push ? H.e1 : H.d1, k); pieAim(H.fa, H.faRest, push ? H.ax : H.faAxis, push ? H.e2 : H.d2, k);
   }
   if (!on) return;
   H.q.setFromRotationMatrix(H.m.extractRotation(H.bone.matrixWorld)).invert();

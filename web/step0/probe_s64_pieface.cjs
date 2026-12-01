@@ -16,7 +16,9 @@ const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   let body = fs.readFileSync(f);
-  if (MUT && path.basename(f) === PAGE) { const [a, b] = MUTS[MUT], t = body.toString(); if (t.indexOf(a) < 0) { console.log('FAIL mutation anchor not found: ' + MUT); process.exit(2); } body = t.replace(a, b); }
+  // N1 is frozen in the page, so the cream sample is switched on in the served copy (CREAM=1), as a mutation is
+  const swaps = (MUT ? [MUTS[MUT]] : []).concat(CREAM ? [['pieCreamOn: false,', 'pieCreamOn: true,']] : []);
+  if (swaps.length && path.basename(f) === PAGE) { let t = body.toString(); for (const [a, b] of swaps) { if (t.indexOf(a) < 0) { console.log('FAIL served-page anchor not found: ' + a); process.exit(2); } t = t.replace(a, b); } body = t; }
   r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(body);
 });
 let pass = 0, all = 0;
@@ -49,18 +51,20 @@ async function toBow(pg, tag, landed) {
   // a watcher from here to the caption: the button's frames, the game time it was up, the push's nearest approach (palm to target, pie to target)
   return pg.evaluate((landed) => {
     const N = window.__night, A = N.NS.A, F = A.F, H = N.pieHand, b = document.getElementById("pieBtn");
-    const W = window.__pf = { btnFrames: 0, btnOutside: 0, offerSecs: 0, pushSecs: 0, minPalm: 9, minPie: 9, pieAtSmash: null, phases: [], capPush: '', frozen: false, onInBow: 0, bowFrames: 0, gone: 0 };
-    const v = H.at.clone(), p = H.at.clone();
+    const W = window.__pf = { btnFrames: 0, btnOutside: 0, offerT: 0, pushT: 0, minPalm: 9, pieNose: 9, pieAtSmash: null, phases: [], capPush: '', frozen: false, onInBow: 0, bowFrames: 0, gone: 0 };
+    const v = H.at.clone(), p = H.at.clone(), n = H.at.clone(), up = () => !b.classList.contains('hidden') && getComputedStyle(b).display !== 'none';
     const f = () => {
       const a = N.NS.A;
       if (a !== A) return;
       if (W.phases[W.phases.length - 1] !== a.phase) W.phases.push(a.phase);
-      if (b.offsetParent) { W.btnFrames++; if (a.phase !== 'pie') W.btnOutside++; }
-      if (a.phase === 'pie' && a.pieStage === 'offer') W.offerSecs += a.dt || 0;
+      // (the button is position: fixed, so offsetParent is always null: run 257 read it as never shown)
+      if (up()) { W.btnFrames++; if (a.phase !== 'pie') W.btnOutside++; }
+      // game time: the act's own clock a.t, which starts at 0 for the offer and for the push
+      if (a.phase === 'pie' && a.pieStage === 'offer') W.offerT = Math.max(W.offerT, a.t);
       if (a.phase === 'pie' && a.pieStage === 'push') {
-        W.pushSecs += a.dt || 0;
+        W.pushT = Math.max(W.pushT, a.t);
         W.capPush = document.getElementById('fallCap').textContent;
-        if (H.face > 0) { v.copy(H.at); H.bone.localToWorld(v); W.minPalm = Math.min(W.minPalm, v.distanceTo(H.wt)); H.root.getWorldPosition(p); W.minPie = Math.min(W.minPie, p.distanceTo(H.wt)); }
+        if (H.face > 0) { v.copy(H.at); H.bone.localToWorld(v); W.minPalm = Math.min(W.minPalm, v.distanceTo(H.wt)); H.root.getWorldPosition(p); n.copy(H.noseL).applyMatrix4(H.head.matrixWorld); W.pieNose = Math.min(W.pieNose, p.distanceTo(n)); }
         if (W.freezeAt && H.face >= W.freezeAt && !W.frozen) { W.frozen = true; W.rate = N.NS.actRate; N.NS.actRate = 0; }
       }
       if (a.phase === 'pie' && a.pieStage === 'after' && !W.pieAtSmash) W.pieAtSmash = { shown: H.root.visible, smashed: H.smashed, cream: !!(H.creamM && H.creamM.visible) };
@@ -81,7 +85,7 @@ const waitOffer = (pg) => pg.waitForFunction(() => { const A = window.__night.NS
 const waitDone = (pg) => pg.waitForFunction(() => window.__night.NS.A.done, null, { timeout: 240000, polling: 250 }).then(() => true).catch(() => false);
 const offerState = (pg) => pg.evaluate(() => {
   const N = window.__night, b = document.getElementById('pieBtn'), r = b.getBoundingClientRect(), H = N.pieHand;
-  return { shown: !!b.offsetParent, text: b.textContent, want: N.N1.pieFaceText.btn, w: Math.round(r.width), h: Math.round(r.height), inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+  return { shown: !b.classList.contains('hidden') && getComputedStyle(b).display !== 'none', text: b.textContent, want: N.N1.pieFaceText.btn, w: Math.round(r.width), h: Math.round(r.height), inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
     pie: H.root.visible, pies: N.NS.pies, laughs: N.NS.laughs, rows: N.NS.hurt.rows.slice(), y: N.NS.A.y, gp: N.chars.clown.gp.kind };
 });
 const mwHud = (pg) => pg.evaluate(() => new Promise((res) => { const N = window.__night; let err = ''; try { N.enterMW(); } catch (e) { err = String(e).slice(0, 120); } let k = 0; const f = () => { if (N.S.mode === 'mw' && N.pieHand.gone && document.getElementById('mwHud').textContent) return res({ hud: document.getElementById('mwHud').textContent, pies: N.NS.pies, pie: N.pieHand.root.visible, cream: !!(N.pieHand.creamM && N.pieHand.creamM.visible), err }); if (++k > 2000) return res({ timeout: true, mode: N.S.mode, err }); requestAnimationFrame(f); }; f(); }));
@@ -98,14 +102,15 @@ const mwHud = (pg) => pg.evaluate(() => new Promise((res) => { const N = window.
     await pg.goto(url(''));
     if (RUN === 'none') {
       const rule = await pg.evaluate(() => {
-        const N = window.__night, NS = N.NS, keep = { info: NS.actInfo, take: NS.verbs.take, pies: NS.pies, on: N.N1.pieFaceOn }, out = {};
-        const set = (landed, take, pies, on) => { NS.actInfo = { game: 'fall', perfects: landed, goods: 0, misses: 0 }; NS.verbs.take = take; NS.pies = pies; N.N1.pieFaceOn = on; return N.pieOfferOk(); };
-        out.all = set(1, true, 3, true); out.noTake = set(1, false, 3, true); out.noPies = set(1, true, 0, true); out.noFall = set(0, true, 3, true); out.off = set(1, true, 3, false);
-        NS.actInfo = { game: 'drill', perfects: 0, goods: 0, misses: 1 }; NS.verbs.take = true; NS.pies = 3; N.N1.pieFaceOn = true; out.cueMiss = N.pieOfferOk();
-        NS.actInfo = keep.info; NS.verbs.take = keep.take; NS.pies = keep.pies; N.N1.pieFaceOn = keep.on;
+        const N = window.__night, NS = N.NS, keep = { info: NS.actInfo, take: NS.verbs.take, pies: NS.pies }, out = {};
+        // (N1 is frozen, so the switch itself is not flipped here)
+        const set = (landed, take, pies) => { NS.actInfo = { game: 'fall', perfects: landed, goods: 0, misses: 0 }; NS.verbs.take = take; NS.pies = pies; return N.pieOfferOk(); };
+        out.all = set(1, true, 3); out.noTake = set(1, false, 3); out.noPies = set(1, true, 0); out.noFall = set(0, true, 3); out.good = (NS.actInfo = { game: 'fall', perfects: 0, goods: 1, misses: 0 }, NS.verbs.take = true, NS.pies = 3, N.pieOfferOk());
+        NS.actInfo = { game: 'drill', perfects: 0, goods: 0, misses: 1 }; out.cueMiss = N.pieOfferOk();
+        NS.actInfo = keep.info; NS.verbs.take = keep.take; NS.pies = keep.pies;
         return out;
       });
-      report(rule.all && !rule.noTake && !rule.noPies && !rule.noFall && !rule.off && rule.cueMiss, 'the offer\'s rule: only with the pies taken, a pie left and a fall landed (a cue act\'s miss is a fall), and the switch on', rule);
+      report(rule.all && rule.good && !rule.noTake && !rule.noPies && !rule.noFall && rule.cueMiss, 'the offer\'s rule: only with the pies taken, a pie left and a fall landed (Perfect or Good; a cue act\'s miss is a fall)', rule);
       await toBow(pg, tag, 0);
       const done = await waitDone(pg);
       const W = await pg.evaluate(() => window.__pf);
@@ -124,17 +129,16 @@ const mwHud = (pg) => pg.evaluate(() => new Promise((res) => { const N = window.
         const done = await waitDone(pg);
         const W = await pg.evaluate(() => window.__pf);
         const N1 = await pg.evaluate(() => ({ secs: window.__night.N1.pieFaceSecs }));
-        report(done && Math.abs(W.offerSecs - N1.secs) <= 0.12 && W.btnOutside === 0, `${tag}: the button stays ${N1.secs} s of game time, then the bow goes on to the caption`, { done, offerSecs: +W.offerSecs.toFixed(3), btnOutside: W.btnOutside, phases: W.phases });
+        report(done && W.offerT >= N1.secs - 0.12 && W.offerT < N1.secs && W.btnFrames > 0 && W.btnOutside === 0, `${tag}: the button stays ${N1.secs} s of game time, only in the offer, then the bow goes on to the caption`, { done, offerT: +W.offerT.toFixed(3), btnFrames: W.btnFrames, btnOutside: W.btnOutside, phases: W.phases });
         report(W.bowFrames > 0 && W.onInBow === W.bowFrames, `${tag}: no press: he bows holding the pie`, { bowFrames: W.bowFrames, onInBow: W.onInBow });
-        const after = await pg.evaluate(() => ({ pies: window.__night.NS.pies, rows: window.__night.NS.hurt.rows, laughs: window.__night.NS.laughs, pf: window.__night.NS.pieFace, btn: !!document.getElementById('pieBtn').offsetParent }));
+        const after = await pg.evaluate(() => ({ pies: window.__night.NS.pies, rows: window.__night.NS.hurt.rows, laughs: window.__night.NS.laughs, pf: window.__night.NS.pieFace, btn: !document.getElementById('pieBtn').classList.contains('hidden') }));
         report(after.pies === 3 && !after.pf && !after.rows.some((r) => /pie/.test(r)) && after.laughs === start.laughs && !after.btn, `${tag}: no press: no pay, 3 pies, button gone`, Object.assign(after, { before: start.laughs }));
         const hud = await mwHud(pg);
         report(/Pies 3\b/.test(hud.hud || ''), `${tag}: the Mirror World's HUD gives 3 pies`, hud);
       } else {
-        if (CREAM) await pg.evaluate(() => { window.__night.N1.pieCreamOn = true; });
         await pg.evaluate(() => { window.__pf.freezeAt = 0.6; });
         if (mobile) await pg.tap('#pieBtn', { timeout: 20000 }).catch(() => {}); else await pg.keyboard.press('KeyE');
-        const pay = await pg.evaluate(() => ({ pies: window.__night.NS.pies, pf: window.__night.NS.pieFace, rows: window.__night.NS.hurt.rows, laughs: window.__night.NS.laughs, want: window.__night.N1.hurtPie, btn: !!document.getElementById('pieBtn').offsetParent, stage: window.__night.NS.A.pieStage }));
+        const pay = await pg.evaluate(() => ({ pies: window.__night.NS.pies, pf: window.__night.NS.pieFace, rows: window.__night.NS.hurt.rows, laughs: window.__night.NS.laughs, want: window.__night.N1.hurtPie, btn: !document.getElementById('pieBtn').classList.contains('hidden'), stage: window.__night.NS.A.pieStage }));
         report(pay.pf && pay.pies === 2 && !pay.btn && pay.stage === 'push', `${tag}: the press: one pie fewer, the button gone, the push starts`, pay);
         report(pay.laughs === start.laughs + pay.want && pay.rows.indexOf('the pie in his face ' + pay.want) >= 0, `${tag}: +${pay.want} Laughs with its pay line`, { laughs: pay.laughs, before: start.laughs, rows: pay.rows });
         await pg.waitForFunction(() => window.__pf.frozen, null, { timeout: 180000, polling: 100 }).catch(() => {});
@@ -143,8 +147,9 @@ const mwHud = (pg) => pg.evaluate(() => new Promise((res) => { const N = window.
         const done = await waitDone(pg);
         const W = await pg.evaluate(() => window.__pf), want = await pg.evaluate(() => ({ cap: window.__night.N1.pieFaceText.caps[2], push: window.__night.N1.pieFacePush }));
         report(W.capPush === want.cap, `${tag}: the line after a press`, { cap: W.capPush, want: want.cap });
-        console.log(`MEASURE ${tag}: palm nearest the target ${W.minPalm.toFixed(3)} m, pie nearest ${W.minPie.toFixed(3)} m, push ${W.pushSecs.toFixed(2)} s of game time`);
-        report(W.minPalm <= 0.1 && W.minPie <= 0.12, `${tag}: the push brings the pie to his face (palm within 0.1 m of the target before his nose)`, { palm: +W.minPalm.toFixed(3), pie: +W.minPie.toFixed(3) });
+        console.log(`MEASURE ${tag}: palm nearest the target ${W.minPalm.toFixed(3)} m, pie (its middle) nearest his nose ${W.pieNose.toFixed(3)} m, push ${W.pushT.toFixed(2)} s of game time`);
+        report(W.minPalm <= 0.05 && W.pieNose <= 0.15, `${tag}: the push brings the pie to his face (palm within 0.05 m of the target before his nose, the pie's middle within 0.15 m of his nose)`, { palm: +W.minPalm.toFixed(3), pieNose: +W.pieNose.toFixed(3) });
+        report(W.pushT >= want.push - 0.1, `${tag}: the push takes ${want.push} s of game time`, { pushT: +W.pushT.toFixed(3) });
         report(!!W.pieAtSmash && !W.pieAtSmash.shown && W.pieAtSmash.smashed && W.pieAtSmash.cream === CREAM, `${tag}: at the end of the push the pie is gone from his palm${CREAM ? ', the cream on his face' : ', no cream (sample off)'}`, W.pieAtSmash);
         const cap = await pg.evaluate(() => ({ text: (document.querySelector('#card_crowd') || {}).textContent || '', laughs: window.__night.NS.laughs }));
         report(done && cap.text.indexOf('Laughs +' + cap.laughs) >= 0 && cap.laughs === start.laughs + pay.want, `${tag}: the bow goes on to the caption with the new Laughs`, { done, cap: cap.text.slice(0, 120), laughs: cap.laughs });
