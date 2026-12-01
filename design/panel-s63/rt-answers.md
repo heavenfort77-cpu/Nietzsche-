@@ -1,0 +1,31 @@
+# Red team, panel s63 (1 Dec 2026), word for word
+
+### Seat 08, Jam judge: for A0, against "the pies still go into the Mirror World"
+1. Theme first: the pie is the stage's tool of humiliation. A0 gives it one destination, his own face, so "Don't eat them this time" pays off with certainty and no choice. Under A2/A4 the same line is followed by a pie he can still use as a weapon, which blurs it.
+2. The throw is the one gag that lets him hit back from 8 m, and the owner's Mirror World is an escape from figures that "cannot be beaten". Take it away and he has slap (1.6 m) and the dodge-fall. He must come close to everything and runs more. That fits "barely gets out" and "no need to be too easy" better than a ranged gag does.
+3. The weakest picture in the build is the throw, a small white ball. The strongest is cream on a painted face. A0 spends the pie on the strong picture and keeps it in the ring, with no 2-pie accounting.
+4. The panel's own sums back this. Seat 06 says +25 for one pie is almost always taken, and seat 12 says it is about 8 throws' worth of fuel. If the smash is near-compulsory, the 2-pie remainder is a leftover. A0 makes that plain.
+5. Dazai: the mask is spent on the crowd and he comes back with only the stain. The corridor is dejected, the Mirror World has no clown tool, and the night-7 quitting gets cleaner (he refuses the whole job, not one gag).
+6. Honest costs: the Light needs retuning (it needs three lamp hits, slap only, at 1.6 m). The night-7 line "slap, pie, pratfall" becomes "slap, pratfall". The Laughs economy and the +25 pay need rebuilding. These are tuning and wording, and the weighting puts theme above them. The throw can come back as a night-7-only exception if the owner wants it.
+7. Weakness I cannot argue away: the owner's "no cutting full features" may count the throw as a feature, and 0 of 13 seats voted A0. Judged on the owner's own proposal and intent, A0 is the sharpest reading. Judged on features and tuning, it is the costliest.
+
+### Seat 12, Camus existentialist: for P8, against "pay P25" (against its own round-2 vote)
+1. The absurd is disproportion: he gives his face and the world gives back small change. At +25 the pie pays more than a landed fall (about 20) and more than the trip for the child (15), so the most degrading act is the best-paid job in the ring. That is a fair market, not a life that is out to get him.
+2. Owner: "he succeeds at the price of his dignity" and walks back dejected. At +25 the player walks back pleased with a good deal. At +8 the crowd laughed less at his face than at a fall, and the cream is still on it. The dejection is then earned by the numbers, not only drawn.
+3. Dazai: Yozo's clowning buys bare survival, never profit. A clown who is richly paid for shame has a reason to stay in the job; the owner's ending (he quits) needs a job that pays badly for what it takes.
+4. 7 of 13 voted no button (A2 5, A3 2). There the "strong temptation" defence of P25 (seats 03, 05, 11, 12) does not apply: nobody is tempted, so +25 is simply a nightly gift for one landed fall. It is the only P25 argument that needed a choice.
+5. In A4 and A5, P25 is not a trade. 25 Laughs is fuel for 8 throws or 12 slaps against 1 pie lost; seat 06 said it "is almost always taken". A choice with one right answer is no lucid act. At +8 (under 3 throws of fuel for 1 pie of reach) the player actually weighs it.
+6. I said in round 2 "at +8 the refusal is free". That was wrong: in a game tuned so he "barely gets out", 8 Laughs is 4 slaps, so refusing still costs. What +8 removes is the bribe being a bargain.
+7. Owner: "no need to be too easy". P25 is the single largest pay line in the act; P8 leans the way he asked.
+8. Honest limits: the +25 is already in the build as words, so the present "barely gets out" tuning includes it; P8 takes up to 17 Laughs a night out and the Mirror World balance must be re-run by bot sweep before it ships. And seats 02 and 13's point stands that shame should pay something: P8 keeps a pay, it only stops shame being the best pay.
+9. Ask to the panel: vote P8 if the pie should read as a price; keep P25 only if it should read as a reward.
+
+### Seat 13, Lead game designer: for B1, against "no mini game"
+Theme: the panel's case relies on her being "the one kind person" who hands him care for free. That is the softest reading of a game about life being out to get him. Dazai's Yozo is never off stage: even the people who are kind to him want the clown. If she makes him do a bit before she hands over the pies, the corridor says that he has no free moment and no gift without a price.
+Intent: the owner put B1 himself and said "no cutting" of features. The bow smash the panel chose for A (A2) shows that he pays his dignity in the ring. B1 shows that he pays it backstage too, for the crew, with no pay at all. That is degrading in the purest form, and it gives the night-7 quitting more weight: he has been made to play the clown even in the corridor.
+Answers to the objections: it is not a new skill and not a fourth kind of input, because it reuses the act's own drum-roll timing and one press. It does not add a second Laughs source, so the "barely gets out" tuning stays on one tested source. It cannot lock him out of his gag at a distance (seat 07's fear), because a miss still gives 2 pies. It is also the fresh player's practice of the act's timing before the ring, so it adds clarity at no theme cost.
+MINI GAME (3 lines):
+1. She says "Your pies. Don't eat them this time. ...Do one for us first." A stagehand drum-rolls on a bucket and the crew turns to watch. The player does one fall with the act's input: press on the rim click (the same window as in the ring).
+2. It takes about 6 s and comes once per night, in place of the one "Take the pies" press. Walking past her still gives 0 pies, as built.
+3. A landed fall gives 3 pies and the crew laughs, but he earns 0 Laughs because the backstage laugh is free. A missed fall means she pushes one pie into his face, the crew laughs harder, and he gets 2 pies with the cream already on him. No pay either way.
+Honest weakness: it repeats 7 times and pushes the act's one timing test into the corridor, the walk of dread. It is defensible only if the crew's laugh is drawn as the cruelty, not as a reward.
