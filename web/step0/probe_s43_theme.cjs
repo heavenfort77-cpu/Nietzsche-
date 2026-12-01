@@ -98,10 +98,16 @@ const fallOnce = (pg, perfect) => pg.evaluate((pw) => new Promise((res) => {
     await pg.evaluate(() => { const N = window.__night, NS = N.NS; NS.act = 'sweep'; NS.actInfo = { scene: 'results', perfects: 1, goods: 3, misses: 0, actLaughs: 40, mask: 2 }; NS.hurt = { falls: 0, total: 0, rows: [], best: '', bestN: 0 }; NS.routeOrder = []; N.enterMW(); const M = NS.mw; M.laughs = 90; const leg = M.route.findIndex((l) => l.style === 'ring'); M.bag.length = 0; M.brk = null; for (const f of N.foes) f.alive = false; N.mwLeaveLeg(); M.leg = leg; N.mwEnterLeg(M); });
     const kill = (kinds) => pg.evaluate((k) => { const N = window.__night; for (const f of N.foes) if (f.alive && (!k || k.indexOf(f.kind) >= 0)) N.killFoe(f); }, kinds || null);
     await kill();
-    // session 64: which wait stopped it, and the state then (open since session 60: 9 of 10 in run 249, cause not named)
-    let stage = 'performer up', ok = await pg.waitForFunction(() => { const f = window.__night.foes.find((x) => x.kind === 'performer'); return f && f.alive && !f.show; }, null, { timeout: 240000 }).then(() => true, () => false);
+    // session 65 (rule 18, the game changed on purpose in session 44): with N1.mwEscape and N1.lastNoExit on, killing the arena no longer brings the Performer;
+    // the shipped way: through the arena door he is led back in (escReturn brings the Performer), he stands, the Performer walks up, the ending starts (as probe_s44_escape)
+    await pg.evaluate(() => { const N = window.__night, M = N.NS.mw; M.x = N.NS.escDoorX; M.z = N.NS.escDoorZ + 0.3; });
+    let stage = 'performer up', ok = await pg.waitForFunction(() => { const f = window.__night.foes.find((x) => x.kind === 'performer'); return f && f.alive && (window.__night.NS.mw.returns || 0) >= 1; }, null, { timeout: 240000 }).then(() => true, () => false);
     if (ok) {
-      await kill(['performer']);
+      await pg.evaluate(() => { window.__night.NS.mw.laughs = 3; });
+      stage = 'ending started';
+      ok = await pg.waitForFunction(() => window.__night.NS.mw.over === 'ending', null, { timeout: 180000 }).then(() => true, () => false);
+    }
+    if (ok) {
       stage = 'toLight button';
       ok = await pg.waitForSelector('#toLight:not(.held)', { timeout: 120000 }).then(() => true, () => false);
       if (ok) { await pg.$eval('#toLight', (x) => x.click()); stage = 'endAgain button'; ok = await pg.waitForSelector('#endAgain', { timeout: 180000 }).then(() => true, () => false); }
