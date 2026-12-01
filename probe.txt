@@ -1,0 +1,108 @@
+entry 1: PACE=1 ONLY=phone step0/smoke_night1.cjs sha 2d11175
+phone OK   loads | scene logo
+    lowest point per pose prat -0.010, prat/moodOut -0.010, prat/moodBack -0.010, trip -0.022, trip/moodOut -0.022, trip/moodBack -0.022, dive -0.012, dive/moodOut -0.012, dive/moodBack -0.012, kneel -0.020, kneel/moodOut -0.020, kneel/moodBack -0.020
+phone OK   falls: same pose every time, nothing under the floor (F27, 22c-3) | scene title
+    bindings: missing 0 | clashes 0 | key literals outside the table 0
+phone OK   controls: one bindings table, every action bound, no clash in a scene (chart) | scene title
+phone OK   logo then title | scene title
+phone OK   start: at the mirror | scene paint
+    vanity: reflection in the glass true | heads apart 11% of the height | clear of his head 1 px
+phone OK   opening at the dressing table, his reflection facing him (22b-6) | scene paint
+phone OK   first input finishes the paint | scene paint
+    bravado {"chest":0,"sit":0,"sitEnd":0,"face":"smile","peak":1,"t":2.0667000000000035,"skipped":false}
+phone OK   false bravado after the Dazai line, the vanity copies him exactly, no tap skip (22c-2) | scene boardwall
+phone OK   act board on the room wall, no board card (F) | scene walk
+phone OK   go out: corridor | scene walk
+    corridor crew pixels {"stagehand":7,"rigger":0,"props_girl":37,"strongman":265,"child":42} | hidden rigger
+    wings crew pixels {"stagehand":464,"rigger":1184,"props_girl":1165,"strongman":1126,"child":0} | hidden child
+    entrance crew pixels {"stagehand":0,"rigger":0,"props_girl":0,"strongman":168,"child":456} | hidden stagehand,rigger,props_girl,strongman
+phone OK   walk: crew on no pixel of a shot are not drawn, every crew member seen is drawn (owner 24 Nov) | scene walk
+    LOD levels: far 5 near 4 | crew pass triangles {"corridor":112786,"wings":163180,"entrance":29024}
+phone OK   walk: crew past the LOD distance draw the far body, nearer crew the near body (owner 24 Nov) | scene walk
+phone FAIL take the pie no verb button for take
+    music: before waltz | paused 0 playing | after waltz
+phone FAIL Esc pauses with the controls list, Esc resumes (chart) music at pause {"m0":{"key":"waltz","trail":"cold waltz","duck":1,"playing":["waltz"],"gain":{"cold":0,"waltz":0.55,"weight":0}},"mp":{"key":"waltz","trail":"cold waltz","duck":1,"playing":[],"gain":{"cold":0,"waltz":0.55,"weight":0}},"m1":{"key":"waltz","trail":"cold waltz","duck":1,"playing":["waltz"],"gain":{"cold":0,"waltz":0.55,"weight":0}}}
+phone OK   cable: blocks before the pratfall (D) | scene wf
+phone FAIL cable: Space pratfall over it, seen side-on in the wings (D) verb ""
+phone FAIL no horn button by the strongman; he says "For luck!" strongman {"verb":"","btn":"","label":"","shown":false}
+phone FAIL corridor: one physical joke per verb (item 5) jokes {"rigger":false,"sniff":false}
+phone FAIL trip button does not say "on purpose" (H2) verb reads ""
+phone FAIL trip for the child no verb button for trip
+phone FAIL his thought after the child: in the picture, and the walk does not end until it is read (owner 24 Nov) page.waitForFunction: Timeout 120000ms exceeded.
+    why: 
+    walk falls off the camera line (deg) 
+phone FAIL trip for the child is seen across the camera (22c-3) trip axis []
+    walk out 1.20 m/s, 16.0 m in 13.4 s (computed); most bubbles at once 0
+phone OK   walk out: brisk, one bubble at a time (C) | scene wf
+phone FAIL ring edge: the act starts with no board card (F) page.waitForFunction: Timeout 120000ms exceeded.
+    why: 
+phone FAIL act: walk-on into the spot (scene reached) page.waitForFunction: Timeout 8000ms exceeded.
+    why: 
+    clown 62.0 px
+phone OK   act: clown 60-64 px at the spot | scene wf
+    draw calls 8
+phone OK   act: draw calls under 150 | scene wf
+phone FAIL act (live): the fall act plays, pressed on the lit button, and ends on the crowd card page.waitForFunction: Timeout 120000ms exceeded.
+    why: 
+phone FAIL crowd pays most for what hurts him (fix 2) page.evaluate: TypeError: Cannot read properties of null (reading 'actLaughs')
+    hurt pay: fall at once 0 | 7 Perfect then 2 falls 30 | clean 0
+phone OK   falls pay by the climb before them (H1) | scene wf
+phone FAIL walk back: slump set by the act's Laughs, dented hat on page.click: Timeout 30000ms exceeded.
+    why: Call log: |   - waiting for locator('#walkBack') | 
+    walk back shots entrance,wings | computed walk 16.4 s at tempo 0.78
+phone FAIL walk back: wings, then the room, no corridor shot (E) walk back {"room":false,"shots":"entrance,wings","secs":16.443857718321002,"tempo":0.78}
+    in the page true | freed resources 0 | kept 51 | after: geometries 302 textures 112 programs 47
+phone OK   walk back: walk and act sets freed (geometry, material, texture dispose) (owner 24 Nov), or kept for the next night in the page (owner 29 Nov 16:43) | scene wf
+phone FAIL turn to the mirror wall, sit button page.click: Timeout 30000ms exceeded.
+    why: Call log: |   - waiting for locator('#roomR') |     - locator resolved to <button id="roomR" aria-label="Turn right">▶</button> |   - attempting click action |     2 × waiting for element to be visible, enabled and stable |       - element is not visible |     - retrying click action |     - waiting 20ms
+phone FAIL mirror entry: a pale form of him, hands meet on the glass, reflection late, cracks (22b-7) page.click: Timeout 30000ms exceeded.
+    why: Call log: |   - waiting for locator('#sit') |     - locator resolved to <button id="sit" class="hidden">Face the mirror</button> |   - attempting click action |     2 × waiting for element to be visible, enabled and stable |       - element is not visible |     - retrying click action |     - waiting 20ms
+phone FAIL fog into the Mirror World page.waitForFunction: Timeout 120000ms exceeded.
+    why: 
+phone FAIL Mirror World: the mirror corridor, then one cut to the ring (G) page.evaluate: TypeError: Cannot read properties of null (reading 'space')
+phone FAIL corridor: twice as wide, a construct breaks a mirror (bag of marbles) (22b-2) page.evaluate: TypeError: Cannot set properties of null (setting 'bag')
+phone FAIL Mirror World: the cut at the door, constructs in the ring (G) page.evaluate: TypeError: Cannot set properties of null (setting 'x')
+phone FAIL Mirror World: unworldly backdrop scaled by Mask (G) uniforms not from this Mask {"lo":{"warp":0.06,"amt":0.25,"glass":0.06},"hi":{"warp":0.38,"amt":1,"glass":0.28},"now":{"warp":0.06,"amt":0.25,"glass":0.06},"u":{"warp":0,"amt":0,"glass":0}}
+phone FAIL the Whisper is fed by each fall (H1) no Whisper after a fall
+phone FAIL gags: slap, pie, pratfall page.evaluate: TypeError: Cannot read properties of null (reading 'laughs')
+phone FAIL gags show what they cost: buttons, the Laughs count, one tip (owner 23 Nov) page.waitForFunction: TypeError: Cannot read properties of null (reading 'cd')
+phone FAIL Light: running from it at 100% stick escapes it (real play) page.evaluate: TypeError: Cannot read properties of undefined (reading 'spotX')
+phone FAIL Light: running from it at 60% stick escapes it (real play) page.evaluate: TypeError: Cannot read properties of undefined (reading 'spotX')
+phone FAIL Light: he outruns it, each escape grows it after a 0.4 s flare (B) page.evaluate: TypeError: Cannot read properties of null (reading 'laughs')
+phone FAIL standing still: they gnaw (edge at once, drain after the warning, any action clears it) (P4) page.evaluate: TypeError: Cannot read properties of null (reading 'laughs')
+phone FAIL Light: holding still in its beam no longer puts it out (owner 22 Nov 23:41) page.evaluate: TypeError: Cannot read properties of null (reading 'laughs')
+phone FAIL Light: three gags on its lamp put it out for the night; the dark lamp stays and follows him (P5, A4) page.evaluate: TypeError: Cannot read properties of null (reading 'laughs')
+phone FAIL hints say act, not stand still (owner 22 Nov 23:41) control hint: Drag anywhere to walk.
+phone FAIL others beaten, shards, out page.waitForSelector: Timeout 12000ms exceeded.
+    why: Call log: |   - waiting for locator('#card_nietzsche') to be visible | 
+phone FAIL Nietzsche line leaving the mirror, then shards kept page.textContent: Timeout 30000ms exceeded.
+    why: Call log: |   - waiting for locator('#card_nietzsche .quote') | 
+phone FAIL small win, win: he wipes one line of paint, one laugh answers page.evaluate: TypeError: Cannot read properties of null (reading 'textContent')
+    shop: marked tried for the check: sweep
+    reflection box 3378 px2, covered 0.0%
+    reflection box 3340 px2, covered 0.0%
+phone OK   shop at the mirror: the reflection performs each buy back at him (fix 5) | scene shop
+    continue-only cards 1 of at most 4
+phone OK   end card: every purchase listed with no "The shame of living:" heading, nothing renders behind it | scene end
+    end: geometries 302 textures 112 programs 47 | kept list 51 | disposed 0
+phone OK   freed sets stay freed: no geometry, texture or program uploaded again by the end (owner 24 Nov); in the page the kept sets stay loaded (owner 29 Nov 16:43) | scene end
+    music trail cold waltz weight | playing weight | gains {"cold":0,"waltz":0,"weight":0.33}
+phone OK   music: backstage, ring and after each get their track, one sounds at a time (owner 22 Nov) | scene end
+PACE phone speed [0.9581580949256805,0.8000999999999988]
+PACE phone {"k":"logo | free","game":0,"wall":0,"walk":0,"walkM":0,"jumpM":0}
+PACE phone {"k":"title | free","game":0,"wall":3.016599999999996,"walk":0,"walkM":0,"jumpM":0}
+PACE phone {"k":"paint | free","game":2.016600000000002,"wall":3.8165000000000013,"walk":0,"walkM":0,"jumpM":0}
+PACE phone {"k":"paint | card dazai","game":0.3167000000000007,"wall":0.7832999999999992,"walk":0,"walkM":0,"jumpM":0}
+PACE phone {"k":"bravado | free","game":2.0667000000000035,"wall":4.516500000000003,"walk":0,"walkM":0,"jumpM":0}
+PACE phone {"k":"boardwall | free","game":0.6832000000000007,"wall":0.8165999999999984,"walk":0,"walkM":0,"jumpM":0}
+PACE phone {"k":"note | card note","game":0,"wall":0.25009999999999855,"walk":0,"walkM":0,"jumpM":0}
+PACE phone {"k":"walk | free","game":1.683300000000004,"wall":3.466600000000006,"walk":0.8000999999999988,"walkM":0.9581580949256805,"jumpM":0}
+PACE phone {"k":"wf | free","game":534.5800000000634,"wall":762.7696000000511,"walk":0,"walkM":0,"jumpM":25.0832381335563}
+PACE phone {"k":"wf | paused","game":0,"wall":0.8165999999999981,"walk":0,"walkM":0,"jumpM":0}
+PACE phone {"k":"wf2 | free","game":17.88310000000044,"wall":42.948200000000135,"walk":0,"walkM":0,"jumpM":0}
+PACE phone {"k":"shop | card shop","game":4.950200000000294,"wall":8.516299999999926,"walk":0,"walkM":0,"jumpM":0}
+PACE phone {"k":"end | card end","game":0,"wall":2.750000000000005,"walk":0,"walkM":0,"jumpM":0}
+phone ERRORS
+  pageerror Cannot read properties of null (reading 'cd')
+RESULT night1 smoke 22 of 57 pass
+exit 1, 855 s
