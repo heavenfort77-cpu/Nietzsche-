@@ -1,0 +1,126 @@
+entry 0: PACE=1 ONLY=desk step0/smoke_night1.cjs sha 2d11175
+desk OK   loads | scene logo
+    lowest point per pose prat -0.010, prat/moodOut -0.010, prat/moodBack -0.010, trip -0.022, trip/moodOut -0.022, trip/moodBack -0.022, dive -0.012, dive/moodOut -0.012, dive/moodBack -0.012, kneel -0.020, kneel/moodOut -0.020, kneel/moodBack -0.020
+desk OK   falls: same pose every time, nothing under the floor (F27, 22c-3) | scene title
+    bindings: missing 0 | clashes 0 | key literals outside the table 0
+desk OK   controls: one bindings table, every action bound, no clash in a scene (chart) | scene title
+desk OK   logo then title | scene title
+desk OK   start: at the mirror | scene paint
+    vanity: reflection in the glass true | heads apart 11% of the height | clear of his head 3 px
+desk OK   opening at the dressing table, his reflection facing him (22b-6) | scene paint
+desk OK   first input finishes the paint | scene paint
+    bravado {"chest":0,"sit":0,"sitEnd":0,"face":"smile","peak":1,"t":2.0833000000000004,"skipped":false}
+desk OK   false bravado after the Dazai line, the vanity copies him exactly, no tap skip (22c-2) | scene boardwall
+desk OK   act board on the room wall, no board card (F) | scene walk
+desk OK   go out: corridor | scene walk
+    corridor crew pixels {"stagehand":63,"rigger":0,"props_girl":264,"strongman":2640,"child":350} | hidden rigger
+    wings crew pixels {"stagehand":4731,"rigger":12313,"props_girl":12053,"strongman":11619,"child":0} | hidden child
+    entrance crew pixels {"stagehand":0,"rigger":0,"props_girl":0,"strongman":1473,"child":4648} | hidden stagehand,rigger,props_girl,strongman
+desk OK   walk: crew on no pixel of a shot are not drawn, every crew member seen is drawn (owner 24 Nov) | scene walk
+    LOD levels: far 5 near 4 | crew pass triangles {"corridor":112786,"wings":163180,"entrance":29024}
+desk OK   walk: crew past the LOD distance draw the far body, nearer crew the near body (owner 24 Nov) | scene walk
+desk FAIL take the pie no verb button for take
+    music: before waltz | paused 0 playing | after waltz
+desk FAIL Esc pauses with the controls list, Esc resumes (chart) music at pause {"m0":{"key":"waltz","trail":"cold waltz","duck":1,"playing":["waltz"],"gain":{"cold":0,"waltz":0.55,"weight":0}},"mp":{"key":"waltz","trail":"cold waltz","duck":1,"playing":[],"gain":{"cold":0,"waltz":0.55,"weight":0}},"m1":{"key":"waltz","trail":"cold waltz","duck":1,"playing":["waltz"],"gain":{"cold":0,"waltz":0.55,"weight":0}}}
+desk OK   cable: blocks before the pratfall (D) | scene wf
+desk FAIL cable: Space pratfall over it, seen side-on in the wings (D) verb ""
+desk FAIL no horn button by the strongman; he says "For luck!" strongman {"verb":"","btn":"","label":"","shown":false}
+desk FAIL corridor: one physical joke per verb (item 5) jokes {"rigger":false,"sniff":false}
+desk FAIL trip button does not say "on purpose" (H2) verb reads ""
+desk FAIL trip for the child no verb button for trip
+desk FAIL his thought after the child: in the picture, and the walk does not end until it is read (owner 24 Nov) page.waitForFunction: Timeout 120000ms exceeded.
+    why: 
+    walk falls off the camera line (deg) 
+desk FAIL trip for the child is seen across the camera (22c-3) trip axis []
+    walk out 1.20 m/s, 16.0 m in 13.4 s (computed); most bubbles at once 0
+desk OK   walk out: brisk, one bubble at a time (C) | scene wf
+    desk: N1.fallLive false (served off: the cue page path is checked)
+desk FAIL ring edge: the act starts with no board card (F) page.waitForFunction: Timeout 120000ms exceeded.
+    why: 
+desk FAIL act: walk-on into the spot (scene reached) page.waitForFunction: Timeout 8000ms exceeded.
+    why: 
+    clown 62.0 px
+desk OK   act: clown 60-64 px at the spot | scene wf
+    draw calls 8
+desk OK   act: draw calls under 150 | scene wf
+desk FAIL act: loop stopped behind the cue page page.waitForFunction: Timeout 120000ms exceeded. | {"frame":false,"src":null,"doc":null,"phase":null,"live":false,"act":"fall","cueErr":null}
+    why: 
+desk FAIL act screen: one line, no developer notes (item 4) Cannot read properties of undefined (reading 'evaluate')
+desk FAIL a fall in the act gets the big laugh, not the cough (item 1) Cannot read properties of undefined (reading 'waitForFunction')
+desk FAIL cue: he leans backwards, not sideways (item 8) Cannot read properties of undefined (reading 'waitForFunction')
+desk OK   act: one routine segment per cue chain | scene act
+    falls 2 pratfall poses 2
+desk OK   act: falls are clown poses, not a plank (22b-4) | scene act
+    act falls off the camera line (deg) 90 48
+desk OK   act: falls seen across the camera (22c-3) | scene act
+    crowd peaks 0.77 1.00 0.41
+desk OK   act: the crowd rocks hardest at the miss, then a Perfect, then a Good | scene act
+    act fx {"segs":3,"roll":3,"crash":2,"flash":1,"burst":3,"shake":2}
+desk OK   act: intensity: drum roll per gag, crash and shake on falls, flash and popcorn on peaks (22b-5) | scene act
+desk OK   act: the beat after (sad face, house silent) | scene act
+desk OK   act: caption and the bow with the dented hat | scene act
+desk OK   act: only the Skip button skips, after the first full play (owner 22 Nov 20:27) | scene act
+desk FAIL crowd pays most for what hurts him (fix 2) laughs 65, want 80
+    hurt pay: fall at once 0 | 7 Perfect then 2 falls 30 | clean 0
+desk OK   falls pay by the climb before them (H1) | scene act
+desk OK   walk back: slump set by the act's Laughs, dented hat on | scene back
+    walk back shots entrance,wings | computed walk 16.4 s at tempo 0.78
+desk FAIL walk back: wings, then the room, no corridor shot (E) walk back {"room":false,"shots":"entrance,wings","secs":16.443857718321002,"tempo":0.78}
+    in the page true | freed resources 0 | kept 51 | after: geometries 302 textures 112 programs 47
+desk OK   walk back: walk and act sets freed (geometry, material, texture dispose) (owner 24 Nov), or kept for the next night in the page (owner 29 Nov 16:43) | scene back
+desk FAIL turn to the mirror wall, sit button page.click: Timeout 30000ms exceeded.
+    why: Call log: |   - waiting for locator('#roomR') |     - locator resolved to <button id="roomR" aria-label="Turn right">▶</button> |   - attempting click action |     2 × waiting for element to be visible, enabled and stable |       - element is not visible |     - retrying click action |     - waiting 20ms
+desk FAIL mirror entry: a pale form of him, hands meet on the glass, reflection late, cracks (22b-7) page.click: Timeout 30000ms exceeded.
+    why: Call log: |   - waiting for locator('#sit') |     - locator resolved to <button id="sit" class="hidden">Face the mirror</button> |   - attempting click action |     2 × waiting for element to be visible, enabled and stable |       - element is not visible |     - retrying click action |     - waiting 20ms
+desk FAIL fog into the Mirror World page.waitForFunction: Timeout 120000ms exceeded.
+    why: 
+desk FAIL Mirror World: the mirror corridor, then one cut to the ring (G) page.evaluate: TypeError: Cannot read properties of null (reading 'space')
+desk FAIL corridor: twice as wide, a construct breaks a mirror (bag of marbles) (22b-2) page.evaluate: TypeError: Cannot set properties of null (setting 'bag')
+desk FAIL Mirror World: the cut at the door, constructs in the ring (G) page.evaluate: TypeError: Cannot set properties of null (setting 'x')
+desk FAIL Mirror World: unworldly backdrop scaled by Mask (G) uniforms not from this Mask {"lo":{"warp":0.06,"amt":0.25,"glass":0.06},"hi":{"warp":0.38,"amt":1,"glass":0.28},"now":{"warp":0.16666666666666666,"amt":0.5,"glass":0.13333333333333333},"u":{"warp":0,"amt":0,"glass":0}}
+desk FAIL the Whisper is fed by each fall (H1) no Whisper after a fall
+desk FAIL gags: slap, pie, pratfall page.evaluate: TypeError: Cannot read properties of null (reading 'laughs')
+desk FAIL gags show what they cost: buttons, the Laughs count, one tip (owner 23 Nov) page.waitForFunction: TypeError: Cannot read properties of null (reading 'cd')
+desk FAIL Light: running from it at 100% stick escapes it (real play) page.evaluate: TypeError: Cannot read properties of undefined (reading 'spotX')
+desk FAIL Light: running from it at 60% stick escapes it (real play) page.evaluate: TypeError: Cannot read properties of undefined (reading 'spotX')
+desk FAIL Light: he outruns it, each escape grows it after a 0.4 s flare (B) page.evaluate: TypeError: Cannot read properties of null (reading 'laughs')
+desk FAIL standing still: they gnaw (edge at once, drain after the warning, any action clears it) (P4) page.evaluate: TypeError: Cannot read properties of null (reading 'laughs')
+desk FAIL Light: holding still in its beam no longer puts it out (owner 22 Nov 23:41) page.evaluate: TypeError: Cannot read properties of null (reading 'laughs')
+desk FAIL Light: three gags on its lamp put it out for the night; the dark lamp stays and follows him (P5, A4) page.evaluate: TypeError: Cannot read properties of null (reading 'laughs')
+desk FAIL hints say act, not stand still (owner 22 Nov 23:41) control hint: Walk: WASD or arrows.
+desk FAIL others beaten, shards, out page.waitForSelector: Timeout 12000ms exceeded.
+    why: Call log: |   - waiting for locator('#card_nietzsche') to be visible | 
+desk FAIL Nietzsche line leaving the mirror, then shards kept page.textContent: Timeout 30000ms exceeded.
+    why: Call log: |   - waiting for locator('#card_nietzsche .quote') | 
+desk FAIL small win, win: he wipes one line of paint, one laugh answers page.evaluate: TypeError: Cannot read properties of null (reading 'textContent')
+    shop: marked tried for the check: sweep
+    reflection box 36499 px2, covered 0.0%
+    reflection box 36103 px2, covered 0.0%
+desk OK   shop at the mirror: the reflection performs each buy back at him (fix 5) | scene shop
+    continue-only cards 2 of at most 4
+desk OK   end card: every purchase listed with no "The shame of living:" heading, nothing renders behind it | scene end
+    end: geometries 302 textures 112 programs 47 | kept list 51 | disposed 0
+desk OK   freed sets stay freed: no geometry, texture or program uploaded again by the end (owner 24 Nov); in the page the kept sets stay loaded (owner 29 Nov 16:43) | scene end
+    music trail cold waltz weight | playing weight | gains {"cold":0,"waltz":0,"weight":0.33}
+desk OK   music: backstage, ring and after each get their track, one sounds at a time (owner 22 Nov) | scene end
+PACE desk speed [0.9777978808984119,0.8165000000000002]
+PACE desk {"k":"title | free","game":0,"wall":1.8332999999999988,"walk":0,"walkM":0,"jumpM":0}
+PACE desk {"k":"paint | free","game":1.5498999999999996,"wall":6.833000000000001,"walk":0,"walkM":0,"jumpM":0}
+PACE desk {"k":"paint | card dazai","game":0.2832999999999993,"wall":1.3333000000000013,"walk":0,"walkM":0,"jumpM":0}
+PACE desk {"k":"bravado | free","game":2.0833000000000004,"wall":7.4498,"walk":0,"walkM":0,"jumpM":0}
+PACE desk {"k":"boardwall | free","game":0.44999999999999996,"wall":1.3165999999999984,"walk":0,"walkM":0,"jumpM":0}
+PACE desk {"k":"note | card note","game":0,"wall":0.8,"walk":0,"walkM":0,"jumpM":0}
+PACE desk {"k":"walk | free","game":1.2998000000000034,"wall":4.6498000000000035,"walk":0.8165000000000002,"walkM":0.9777978808984119,"jumpM":0}
+PACE desk {"k":"wf | free","game":255.60710000002368,"wall":442.3325000000277,"walk":0,"walkM":0,"jumpM":15.375977380596884}
+PACE desk {"k":"wf | paused","game":0,"wall":0.9164999999999994,"walk":0,"walkM":0,"jumpM":0}
+PACE desk {"k":"act | act seg","game":2.0831999999998954,"wall":3.9330000000000003,"walk":0,"walkM":0,"jumpM":0}
+PACE desk {"k":"act | act hold","game":0.5165999999999185,"wall":1.0333000000000467,"walk":0,"walkM":0,"jumpM":0}
+PACE desk {"k":"act | act bow","game":0.5000000000000582,"wall":0.8000000000000002,"walk":0,"walkM":0,"jumpM":0}
+PACE desk {"k":"act | card crowd","game":0.5166000000000349,"wall":0.9332999999999301,"walk":0,"walkM":0,"jumpM":0}
+PACE desk {"k":"back | free","game":83.69999999999804,"wall":348.23609999999456,"walk":0,"walkM":0,"jumpM":9.383629361819445}
+PACE desk {"k":"shop | card shop","game":4.866699999999828,"wall":20.215900000000016,"walk":0,"walkM":0,"jumpM":0}
+PACE desk {"k":"end | card end","game":0,"wall":3.1165999999999827,"walk":0,"walkM":0,"jumpM":0}
+desk ERRORS
+  pageerror Cannot read properties of null (reading 'cd')
+RESULT night1 smoke 31 of 68 pass
+exit 1, 855 s
