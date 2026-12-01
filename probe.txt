@@ -1,0 +1,17 @@
+entry 4: step0/probe_s63_b1.cjs sha aea03c1
+PASS the fall's note on the board (under More) says "Tap on the tick. He lands on the crash." | "The fall\n\nStand in the light. Fall when the gold button lights up.\n\nMore\n\nWalk into the light. The drum starts. Tap on the tick. He lands on the crash. Three falls, then a bow.\n\nYours. It always pays a little.Laughs: what the crowd gives you. In the mirror the"
+PASS no "honk" or "horn" in the page outside comments | []
+PASS by the strongman: no horn button | {"verb":"","btn":"","label":"Strongman: For luck!","shown":true,"verbs":"fall,take,trip","jokes":"rigger,sniff","why":{"scene":"walk","wfHold":0,"back":false,"running":true,"ended":false,"at":[0.5,12.2],"anim":"","line":"Strongman: For luck!","d":0.94,"crew":"stagehand:-:1:0 rigger:fall:1:0 props_girl:take:1:0 strongman:-:0:20 child:trip:1:0"}}
+PASS the strongman's bubble says "For luck!" | {"label":"Strongman: For luck!","shown":true,"why":{"scene":"walk","wfHold":0,"back":false,"running":true,"ended":false,"at":[0.5,12.2],"anim":"","line":"Strongman: For luck!","d":0.94,"crew":"stagehand:-:1:0 rigger:fall:1:0 props_girl:take:1:0 strongman:-:0:20 child:trip:1:0"}}
+PASS live fall act reached | {"live":true,"state":{"scene":"act","mode":"act","at":[-1.25,18.43],"endY":18.4,"wfHold":0,"belong":0,"trip":true}}
+PASS the probe ran on the audio clock | {"audio":true}
+PASS the tick is 0.86 s into the roll (crash minus 0.74 s) | {"tickAt":0.8600000000000001,"tickOn":true}
+PASS one rim click is scheduled at the tick | {"clicks":1,"after":0.86}
+PASS the drum roll stops at the click | {"stop":22.290090702947847,"click":22.290090702947847}
+PASS the crash comes 0.74 s after the click | {"after":0.74}
+PASS a press on the lit button still lands on the crash (perfect or good) | {"grade":"perfect"}
+PASS the click has at least 80% of its energy in 1-4 kHz | {"share":0.955}
+PASS every night's tick lies inside its roll (night 1 0.86 s, night 7 0.26 s) | [0.86,0.66,0.46,0.46,0.36,0.36,0.26]
+PASS no page errors | []
+RESULT s63 b1 14 of 14 pass
+exit 0, 31 s
