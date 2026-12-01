@@ -98,13 +98,16 @@ const fallOnce = (pg, perfect) => pg.evaluate((pw) => new Promise((res) => {
     await pg.evaluate(() => { const N = window.__night, NS = N.NS; NS.act = 'sweep'; NS.actInfo = { scene: 'results', perfects: 1, goods: 3, misses: 0, actLaughs: 40, mask: 2 }; NS.hurt = { falls: 0, total: 0, rows: [], best: '', bestN: 0 }; NS.routeOrder = []; N.enterMW(); const M = NS.mw; M.laughs = 90; const leg = M.route.findIndex((l) => l.style === 'ring'); M.bag.length = 0; M.brk = null; for (const f of N.foes) f.alive = false; N.mwLeaveLeg(); M.leg = leg; N.mwEnterLeg(M); });
     const kill = (kinds) => pg.evaluate((k) => { const N = window.__night; for (const f of N.foes) if (f.alive && (!k || k.indexOf(f.kind) >= 0)) N.killFoe(f); }, kinds || null);
     await kill();
-    let ok = await pg.waitForFunction(() => { const f = window.__night.foes.find((x) => x.kind === 'performer'); return f && f.alive && !f.show; }, null, { timeout: 240000 }).then(() => true, () => false);
+    // session 64: which wait stopped it, and the state then (open since session 60: 9 of 10 in run 249, cause not named)
+    let stage = 'performer up', ok = await pg.waitForFunction(() => { const f = window.__night.foes.find((x) => x.kind === 'performer'); return f && f.alive && !f.show; }, null, { timeout: 240000 }).then(() => true, () => false);
     if (ok) {
       await kill(['performer']);
+      stage = 'toLight button';
       ok = await pg.waitForSelector('#toLight:not(.held)', { timeout: 120000 }).then(() => true, () => false);
-      if (ok) { await pg.$eval('#toLight', (x) => x.click()); ok = await pg.waitForSelector('#endAgain', { timeout: 180000 }).then(() => true, () => false); }
+      if (ok) { await pg.$eval('#toLight', (x) => x.click()); stage = 'endAgain button'; ok = await pg.waitForSelector('#endAgain', { timeout: 180000 }).then(() => true, () => false); }
     }
-    report(ok, 'last night: the Performer down, the two ending buttons', { ok });
+    const at = ok ? null : await pg.evaluate(() => { const N = window.__night, M = N.NS.mw || {}; return { scene: N.NS.scene, mode: N.S.mode, over: M.over, by: M.by, end: N.NS.end ? N.NS.end.step : null, foes: N.foes.filter((f) => f.alive).map((f) => f.kind + (f.show ? '+show' : '')), buttons: [...document.querySelectorAll('button')].filter((x) => x.offsetParent).map((x) => x.id || x.textContent.slice(0, 20)) }; }).catch((e) => String(e).slice(0, 120));
+    report(ok, 'last night: the Performer down, the two ending buttons', { ok, stage: ok ? '' : stage, at });
     if (ok) {
       await pg.$eval('#endAgain', (x) => x.click());
       const E = () => pg.evaluate(() => { const N = window.__night, E = N.NS.end; return { step: E.step, t: +E.t.toFixed(2), falls: E.falls, crashN: E.crashN, fallAt: E.fallAt, prompt: (document.getElementById('prompt') || {}).textContent || '', line: N.N1.endWillLine, crashAfter: N.N1.endCrashAfter, gap: N.N1.endFallGap, btn: !!(document.getElementById('fallBtn') || {}).offsetParent }; });
