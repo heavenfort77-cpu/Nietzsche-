@@ -1220,6 +1220,10 @@ const N1 = Object.freeze({
   pieHand: { tinR: [0.145, 0.1], tinH: 0.035, creamR: 0.112, creamH: 0.07, peakR: 0.04, tin: 'OCHRE', cream: 'PAINT', size: 1 },
   // where it sits: share of the way from his wrist to his fingers, and m above that point
   pieHandAt: [0.6, 0.035],
+  // owner 1 Dec 08:09 ("Raised on his right palm at shoulder height while he walks and stands, arm released for the fall"): switch; false = the pie on his hand wherever his clips put it
+  pieCarryOn: true,
+  // the carry, as directions in his own frame (his right, up, forward): his upper arm, his forearm; seconds to raise or release the arm
+  pieCarry: { upper: [0.7, -0.45, 0.55], fore: [0.05, 0.85, 0.5], blend: 0.2 },
   // F76 (owner 1 Dec 00:43): a pie throw with none left (was a literal in gag(), "had one for you" while she gives N1.pies). The take caption
   // (verbCap.take) and this line name N1.pies and the throw's cost (pie.cost); probe_s62_b3.cjs fails if they stop agreeing
   noPiesTip: 'No pies. The props girl had three for you.',
@@ -2688,13 +2692,14 @@ function frame(t) {
 }
 // one frame of game logic for dt s, then the draw (also the test hook for gpu_night1.mjs, which times it with the loop stopped)
 function stepFrame(dt) {
+  pieHandRestore();
   if (S.mode === 'mw') updateMW(dt);
   else if (S.mode === 'end') updateEnd(dt);
   else if (S.mode === 'act') updateAct(dt);
   else if (S.room) { if (S.mirror) updateMirror(dt); else updateRoom(dt); }
   else { updateClown(dt); updatePerformers(dt); updateCrew(dt); }
   castAnim(dt);
-  pieHandU();
+  pieHandU(dt);
   renderFrame();
 }
 function startLoop() {
@@ -3920,8 +3925,11 @@ function actFxUpdate(A, dt) {
 }
 // ----- the pie on his right hand (session 63 batch 2, a sample behind N1.pieInHand) -----
 const PIE_HAND = (() => { let on = N1.pieInHand; try { on = on || new URLSearchParams(location.search).has('pie'); } catch (e) { on = N1.pieInHand; } return on; })();
-const pieHand = { root: null, bone: null, on: false, gone: false, s: 1, at: new THREE.Vector3(), q: new THREE.Quaternion(), m: new THREE.Matrix4() };
-// at load: a tin and its cream (two meshes, two ramps), a child of his right hand bone, hidden until he takes the pies
+const pieHand = { root: null, bone: null, on: false, gone: false, s: 1, at: new THREE.Vector3(), q: new THREE.Quaternion(), m: new THREE.Matrix4(),
+  rig: false, w: 0, posed: false, ua: null, fa: null, uaRest: new THREE.Quaternion(), faRest: new THREE.Quaternion(), uaAxis: new THREE.Vector3(), faAxis: new THREE.Vector3(),
+  d1: new THREE.Vector3(), d2: new THREE.Vector3(), keepU: new THREE.Quaternion(), keepF: new THREE.Quaternion(), qp: new THREE.Quaternion(), qi: new THREE.Quaternion(), qt: new THREE.Quaternion(),
+  v: new THREE.Vector3(), a: new THREE.Vector3() };
+// at load: a crust and its cream (two meshes, two ramps), a child of his right hand bone, hidden until he takes the pies
 function pieHandMake(c) {
   const P = N1.pieHand, H = pieHand, g = new THREE.Group(), b = c.pb.hand_R, f = c.pb.fingers_R;
   const tin = new THREE.Mesh(new THREE.CylinderGeometry(P.tinR[0], P.tinR[1], P.tinH, 16), rampMat(P.tin));
@@ -3933,18 +3941,58 @@ function pieHandMake(c) {
   b.getWorldScale(H.at); H.s = 1 / H.at.x;
   f.getWorldPosition(H.at); b.worldToLocal(H.at).multiplyScalar(N1.pieHandAt[0]);
   g.scale.setScalar(H.s * P.size); b.add(g); H.root = g; H.bone = b;
+  pieCarryMake(c);
 }
-// each frame: shown from the take until the Mirror World begins (written only on change), and kept level whatever his arm does (the bone's last world matrix; nothing made per frame)
-function pieHandU() {
+// at load (bind pose): the two arm bones of the carry, their rest turns and long axes, and the carry's two directions in his root's frame
+function pieCarryMake(c) {
+  const H = pieHand, K = N1.pieCarry, ua = c.pb.upper_arm_R, fa = c.pb.forearm_R, r = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), fw = new THREE.Vector3();
+  if (!ua || !fa || fa.parent !== ua || c.pb.hand_R.parent !== fa || !c.pb.upper_arm_L) return;
+  H.ua = ua; H.fa = fa; H.uaRest.copy(ua.quaternion); H.faRest.copy(fa.quaternion);
+  H.uaAxis.copy(fa.position).normalize(); H.faAxis.copy(c.pb.hand_R.position).normalize();
+  // his right (from his left shoulder to his right one), flat; forward = up x right
+  ua.getWorldPosition(r).sub(c.pb.upper_arm_L.getWorldPosition(fw)).applyQuaternion(H.q.copy(c.root.quaternion).invert()); r.y = 0; r.normalize();
+  fw.crossVectors(up, r);
+  H.d1.set(0, 0, 0).addScaledVector(r, K.upper[0]).addScaledVector(up, K.upper[1]).addScaledVector(fw, K.upper[2]).normalize();
+  H.d2.set(0, 0, 0).addScaledVector(r, K.fore[0]).addScaledVector(up, K.fore[1]).addScaledVector(fw, K.fore[2]).normalize();
+  H.rig = true;
+}
+// before the frame's updates: his arm back as his clips left it, so every other pose layer sees the bones it wrote
+function pieHandRestore() {
+  const H = pieHand;
+  if (!H.posed) return;
+  H.ua.quaternion.copy(H.keepU); H.fa.quaternion.copy(H.keepF); H.posed = false;
+}
+// one arm bone turned so its long axis points along dir (his root's frame), by the least turn from its rest pose, blended in by k; qp = its parent's world turn (left as this bone's world turn)
+function pieAim(bone, rest, axis, dir, k) {
+  const H = pieHand;
+  H.v.copy(dir).applyQuaternion(chars.clown.root.quaternion).applyQuaternion(H.qi.copy(H.qp).invert());
+  H.a.copy(axis).applyQuaternion(rest);
+  H.qt.setFromUnitVectors(H.a, H.v).multiply(rest);
+  bone.quaternion.slerp(H.qt, k);
+  H.qp.multiply(bone.quaternion);
+}
+// each frame, after his clips and falls: shown from the take until he is back in his room (written only on change); carried on his raised palm while he
+// stands and walks, the arm released while a fall plays; kept level whatever his arm does (the bones' last world matrices; nothing made per frame)
+function pieHandU(dt) {
   const H = pieHand;
   if (!H.root) return;
-  if (!NS.verbs.take) H.gone = false; else if (S.mode === 'mw') H.gone = true;
+  if (!NS.verbs.take) H.gone = false; else if (S.mode === 'mw' || S.room) H.gone = true;
   const on = NS.verbs.take && !H.gone;
   if (on !== H.on) { H.on = on; H.root.visible = on; }
+  const carry = on && H.rig && N1.pieCarryOn && !chars.clown.gp.kind && !(NS.anim && NS.anim.kind !== 'sniff');
+  H.w = Math.max(0, Math.min(1, H.w + (carry ? dt : -dt) / N1.pieCarry.blend));
+  if (H.w > 0 && H.rig) {
+    H.keepU.copy(H.ua.quaternion); H.keepF.copy(H.fa.quaternion); H.posed = true;
+    H.qp.setFromRotationMatrix(H.m.extractRotation(H.ua.parent.matrixWorld));
+    const k = ease(H.w);
+    pieAim(H.ua, H.uaRest, H.uaAxis, H.d1, k); pieAim(H.fa, H.faRest, H.faAxis, H.d2, k);
+  }
   if (!on) return;
   H.q.setFromRotationMatrix(H.m.extractRotation(H.bone.matrixWorld)).invert();
   H.root.quaternion.copy(H.q);
-  H.root.position.set(0, N1.pieHandAt[1], 0).applyQuaternion(H.q).multiplyScalar(H.s).add(H.at);
+  // never under the floor: when his hand is down (a fall), the pie rides higher above it
+  const lift = Math.max(N1.pieHandAt[1], 0.06 - H.bone.matrixWorld.elements[13]);
+  H.root.position.set(0, lift, 0).applyQuaternion(H.q).multiplyScalar(H.s).add(H.at);
 }
 // at load (bind pose): where the bowler sits on the head bone and the broom in the right hand
 function actRigProps() {

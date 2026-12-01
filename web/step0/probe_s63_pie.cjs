@@ -51,6 +51,7 @@ const measure = (pg) => pg.evaluate(() => {
   const e = H.root.matrixWorld.elements, sc = Math.hypot(e[0], e[1], e[2]), up = e[5] / Math.hypot(e[4], e[5], e[6]), hb = H.bone.matrixWorld.elements;
   return { built: true, shown: H.on && H.root.visible, mode: N.S.mode, px: n, noise, buf: [w, h], scene: N.NS.scene, shot: N.S.shot, room: !!N.S.room, noDepthPx: cnt(nd1, nd0), noBodyPx: cnt(nb1, nb0), yaw: +(cr.rotation.y * 180 / Math.PI).toFixed(0), clown: { px: cn, box: cn ? [cx0, h - 1 - cy1, cx1 - cx0 + 1, cy1 - cy0 + 1] : null, at: [+N.S.x.toFixed(2), +N.S.y.toFixed(2)], inScene: !!cr.parent, pieLayers: H.root.children[0].layers.mask, bodyLayers: N.chars.clown.body.layers.mask, y: +H.root.matrixWorld.elements[13].toFixed(2) },
     box: n ? [Math.round(r.left + x0 * k), Math.round(r.top + (h - 1 - y1) * k), Math.round((x1 - x0 + 1) * k), Math.round((y1 - y0 + 1) * k)] : null, pic: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
+    w: +H.w.toFixed(2), rig: H.rig, handY: +hb[13].toFixed(2), shoulderY: H.ua ? +H.ua.matrixWorld.elements[13].toFixed(2) : null,
     up: +up.toFixed(4), scale: +sc.toFixed(3), fromHand: +Math.hypot(e[12] - hb[12], e[13] - hb[13], e[14] - hb[14]).toFixed(3) };
 });
 async function picture(pg, name, m, vp) {
@@ -66,6 +67,7 @@ const judge = (tag, m, size, hard) => {
   if (hard) report(m.px >= 30, `${tag} size ${size}: the pie is drawn (at least 30 pixels of the picture change with it)`, { px: m.px, box: m.box, noise: m.noise });
   if (hard) report(!!m.box && m.box[0] >= m.pic[0] && m.box[1] >= m.pic[1] && m.box[0] + m.box[2] <= m.pic[0] + m.pic[2] && m.box[1] + m.box[3] <= m.pic[1] + m.pic[3], `${tag} size ${size}: it is inside the picture`, { box: m.box, pic: m.pic });
   report(m.up >= 0.999 && Math.abs(m.scale - size) <= 0.02 * size && m.fromHand <= 0.2, `${tag} size ${size}: level, the set size, on his hand (within 0.2 m of the hand bone)`, { up: m.up, scale: m.scale, fromHand: m.fromHand });
+  if (hard) report(m.rig && m.w >= 0.99 && m.handY >= m.shoulderY - 0.05, `${tag}: carried raised, his hand at shoulder height or above (owner 1 Dec 08:09)`, { rig: m.rig, w: m.w, handY: m.handY, shoulderY: m.shoulderY });
 };
 const SIZES = [1, 1.5];
 const setSize = (pg, k) => pg.evaluate((k) => { const H = window.__night.pieHand; H.root.scale.setScalar(H.s * k); }, k);
@@ -105,6 +107,7 @@ const bestSpot = (pg) => pg.evaluate(() => {
       await pg.waitForFunction(() => window.__night.NS.verbs.take && !window.__night.NS.anim, null, { timeout: 90000 }).catch(() => {});
       const took = await pg.evaluate(() => ({ take: window.__night.NS.verbs.take, pies: window.__night.NS.pies }));
       report(took.take && took.pies > 0, `${tag}: he took the pies with the button`, took);
+      await pg.waitForFunction(() => window.__night.pieHand.w >= 0.99, null, { timeout: 60000 }).catch(() => {});
       let m = await measure(pg);
       console.log(`MEASURE ${tag} beside the props girl, size 1: pie ${m.px} px; with nothing in front ${m.noDepthPx} px; with his own body not drawn ${m.noBodyPx} px (she stands in front of his hand there)`);
       const spot = await bestSpot(pg);
@@ -119,6 +122,23 @@ const bestSpot = (pg) => pg.evaluate(() => {
       await pg.waitForFunction(() => { const A = window.__night.NS.A; if (!(A && A.F && A.phase === 'fall')) return false; A.x = A.F.px; A.z = A.F.pz; return A.F.stage === 'roll' || A.F.stage === 'wait'; }, null, { timeout: 180000, polling: 250 }).catch(() => {});
       for (const k of SIZES) { await setSize(pg, k); m = await measure(pg); judge(`${tag} ring`, m, k, false); await picture(pg, `pie_${tag}_ring_size${k}`, m, vp); }
       await setSize(pg, 1);
+      report(m.rig && m.w >= 0.99 && m.handY >= m.shoulderY - 0.05, `${tag} ring: carried raised, his hand at shoulder height or above`, { w: m.w, handY: m.handY, shoulderY: m.shoulderY });
+      if (!mobile) {
+        // a fall in the ring: his arm is released while the fall plays (his clips own it again), and raised again once he is up
+        const rel = await pg.evaluate(() => new Promise((res) => {
+          const N = window.__night, H = N.pieHand, A = N.NS.A; let k = 0, pressed = false, minW = 1, down = false;
+          const f = () => {
+            const F = A.F;
+            if (!pressed && F.stage === 'roll') { pressed = true; N.fallPress(performance.now()); }
+            if (pressed) { minW = Math.min(minW, H.w); if (N.chars.clown.gp.kind) down = true; }
+            if (pressed && down && !N.chars.clown.gp.kind && H.w >= 0.99) return res({ pressed, down, minW: +minW.toFixed(2), w: +H.w.toFixed(2), shown: H.root.visible });
+            if (++k > 6000) return res({ pressed, down, minW: +minW.toFixed(2), w: +H.w.toFixed(2), shown: H.root.visible, kind: N.chars.clown.gp.kind, timeout: true });
+            requestAnimationFrame(f);
+          };
+          f();
+        }));
+        report(rel.pressed && rel.down && rel.minW <= 0.01 && rel.w >= 0.99 && rel.shown && !rel.timeout, 'a fall in the ring: the arm is released while it plays and raised again when he is up; the pie stays shown', rel);
+      }
       if (!mobile) {
         // the Mirror World begins (test jump): the pie is gone from his hand and stays gone
         const mw = await pg.evaluate(() => new Promise((res) => { const N = window.__night; let err = ''; try { N.enterMW(); } catch (e) { err = String(e).slice(0, 120); } let k = 0; const f = () => { if (N.S.mode === 'mw' && N.pieHand.gone) return res({ mode: N.S.mode, visible: N.pieHand.root.visible, gone: N.pieHand.gone, err }); if (++k > 2000) return res({ mode: N.S.mode, visible: N.pieHand.root.visible, gone: N.pieHand.gone, err, timeout: true }); requestAnimationFrame(f); }; f(); }));
