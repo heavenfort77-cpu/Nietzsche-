@@ -572,14 +572,15 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       if (await pg.$('#walkBack')) await pg.click('#walkBack');
       await sleep(800);
       await pg.evaluate(() => { window.__shots = {}; window.__shotT = setInterval(() => { const s = window.__night.S; if (!s.room) window.__shots[s.shot] = 1; }, 40); });
-      // session 64 (panel s64 W8, owner's rule 30 Nov 10:04): the walk back is 4.8 m at the slump, about 8.2 s; walked here from its real start
+      // session 64 (panel s64 W8, owner's rule 30 Nov 10:04): the walk back starts at the entrance shot's end, 5.8 m at the slump, about 9.9 s
+      // (W8's 4.8 m would start in the side-view wings shot: runs 265-266); walked here from its real start
       // (was a teleport to y 8.7), timed in game time (dt clamped as the game does, only while the loop runs)
       await pg.evaluate(() => { const N = window.__night, W = window.__backT = { t: 0, last: 0, y0: N.S.y }; const f = (ts) => { if (W.last && N.S.running && !N.NS.paused) W.t += Math.min(0.05, (ts - W.last) / 1000); W.last = ts; if (!N.S.room && !N.S.ended) requestAnimationFrame(f); }; requestAnimationFrame(f); N.input.ty = -1; });
       await pg.waitForFunction(() => window.__night.S.room, null, { timeout: GUARD }).catch(() => {});
       await pg.evaluate(() => { window.__night.input.ty = 0; });
       const r = await pg.evaluate(() => { clearInterval(window.__shotT); const N = window.__night, C = window.__walkTest.CONFIG, W = window.__backT; return { room: N.S.room, shots: Object.keys(window.__shots).join(','), secs: (C.backStart[1] - C.backEndY) / (N.S.speed * C.moodBack.tempo), tempo: (N.NS.slump || C.moodBack).tempo, walked: +W.t.toFixed(2), from: W.y0, start: C.backStart[1], at: [+N.S.x.toFixed(2), +N.S.y.toFixed(2)] }; });
       console.log('    walk back shots', r.shots, '| computed walk', r.secs.toFixed(1), 's at tempo', r.tempo, '| walked', r.walked, 's of game time from y', r.from);
-      if (!r.room || /corridor/.test(r.shots) || Math.abs(r.tempo - 0.78) > 1e-9 || r.secs < 7.5 || r.secs > 9.0 || Math.abs(r.from - r.start) > 0.3 || r.walked < 7.0 || r.walked > 10.5) throw new Error('walk back ' + JSON.stringify(r));
+      if (!r.room || /corridor/.test(r.shots) || Math.abs(r.tempo - 0.78) > 1e-9 || r.secs < 9.0 || r.secs > 10.5 || Math.abs(r.from - r.start) > 0.3 || r.walked < 8.5 || r.walked > 12.5) throw new Error('walk back ' + JSON.stringify(r));
       await sleep(800);
     });
     // owner 24 Nov 17:28 (dispose): after the walk back the walk and act sets are freed once; the GPU counts are kept to compare at the end
