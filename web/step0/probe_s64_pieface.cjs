@@ -64,7 +64,7 @@ async function toBow(pg, tag, landed) {
       if (a.phase === 'pie' && a.pieStage === 'push') {
         W.pushT = Math.max(W.pushT, a.t);
         W.capPush = document.getElementById('fallCap').textContent;
-        if (H.face > 0) { v.copy(H.at); H.bone.localToWorld(v); W.minPalm = Math.min(W.minPalm, v.distanceTo(H.wt)); H.root.getWorldPosition(p); n.copy(H.noseL).applyMatrix4(H.head.matrixWorld); W.pieNose = Math.min(W.pieNose, p.distanceTo(n)); }
+        if (H.face > 0) { v.copy(H.at); H.bone.localToWorld(v); W.minPalm = Math.min(W.minPalm, v.distanceTo(H.wt)); if (H.face >= 0.99) W.reach = { shoulderToTarget: +H.ws.distanceTo(H.wt).toFixed(3), l1: +H.l1.toFixed(3), l2: +(H.pf.length() / H.s).toFixed(3), elbowToPalm: +H.fa.getWorldPosition(p).distanceTo(v).toFixed(3), shoulderToElbow: +H.ua.getWorldPosition(n).distanceTo(p).toFixed(3), palmToTarget: +v.distanceTo(H.wt).toFixed(3), w: +H.w.toFixed(2) }; H.root.getWorldPosition(p); n.copy(H.noseL).applyMatrix4(H.head.matrixWorld); W.pieNose = Math.min(W.pieNose, p.distanceTo(n)); }
         if (W.freezeAt && H.face >= W.freezeAt && !W.frozen) { W.frozen = true; W.rate = N.NS.actRate; N.NS.actRate = 0; }
       }
       if (a.phase === 'pie' && a.pieStage === 'after' && !W.pieAtSmash) W.pieAtSmash = { shown: H.root.visible, smashed: H.smashed, cream: !!(H.creamM && H.creamM.visible) };
@@ -148,6 +148,7 @@ const mwHud = (pg) => pg.evaluate(() => new Promise((res) => { const N = window.
         const W = await pg.evaluate(() => window.__pf), want = await pg.evaluate(() => ({ cap: window.__night.N1.pieFaceText.caps[2], push: window.__night.N1.pieFacePush }));
         report(W.capPush === want.cap, `${tag}: the line after a press`, { cap: W.capPush, want: want.cap });
         console.log(`MEASURE ${tag}: palm nearest the target ${W.minPalm.toFixed(3)} m, pie (its middle) nearest his nose ${W.pieNose.toFixed(3)} m, push ${W.pushT.toFixed(2)} s of game time`);
+        console.log(`MEASURE ${tag} reach at the push's end: ${JSON.stringify(W.reach || null)}`);
         report(W.minPalm <= 0.05 && W.pieNose <= 0.15, `${tag}: the push brings the pie to his face (palm within 0.05 m of the target before his nose, the pie's middle within 0.15 m of his nose)`, { palm: +W.minPalm.toFixed(3), pieNose: +W.pieNose.toFixed(3) });
         report(W.pushT >= want.push - 0.1, `${tag}: the push takes ${want.push} s of game time`, { pushT: +W.pushT.toFixed(3) });
         report(!!W.pieAtSmash && !W.pieAtSmash.shown && W.pieAtSmash.smashed && W.pieAtSmash.cream === CREAM, `${tag}: at the end of the push the pie is gone from his palm${CREAM ? ', the cream on his face' : ', no cream (sample off)'}`, W.pieAtSmash);
