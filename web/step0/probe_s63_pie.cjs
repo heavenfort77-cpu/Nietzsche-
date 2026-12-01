@@ -129,10 +129,11 @@ const bestSpot = (pg) => pg.evaluate(() => {
           const N = window.__night, H = N.pieHand, A = N.NS.A; let k = 0, pressed = false, minW = 1, down = false;
           const f = () => {
             const F = A.F;
-            if (!pressed && F.stage === 'roll') { pressed = true; N.fallPress(performance.now()); }
+            if (!pressed) { A.x = F.px; A.z = F.pz; }
+            if (!pressed && F.stage === 'roll' && !F.on) { pressed = true; N.fallPress(performance.now()); }
             if (pressed) { minW = Math.min(minW, H.w); if (N.chars.clown.gp.kind) down = true; }
             if (pressed && down && !N.chars.clown.gp.kind && H.w >= 0.99) return res({ pressed, down, minW: +minW.toFixed(2), w: +H.w.toFixed(2), shown: H.root.visible });
-            if (++k > 6000) return res({ pressed, down, minW: +minW.toFixed(2), w: +H.w.toFixed(2), shown: H.root.visible, kind: N.chars.clown.gp.kind, timeout: true });
+            if (++k > 1500) return res({ pressed, down, minW: +minW.toFixed(2), w: +H.w.toFixed(2), shown: H.root.visible, kind: N.chars.clown.gp.kind, timeout: true });
             requestAnimationFrame(f);
           };
           f();
