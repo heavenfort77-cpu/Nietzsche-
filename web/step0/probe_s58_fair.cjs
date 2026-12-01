@@ -73,6 +73,9 @@ const NIGHTS = WANT.map((n) => ({ n, act: ACTS[n - 1], hash: n === 1 ? '' : `#n=
 // over the nights run, the bot that throws the act gets out (with Laughs, or with empty hands) less often than the one that lands it.
 // A run that ends at the door with empty hands ends 'bare' (out, no paint off); the TABLE line gives the figure whose touch ended a lost night.
 const EMPTY = process.env.EMPTY === '1';
+// session 64 (owner 1 Dec 09:05, panel s63 A4 + P8): PIEFACE=1 = every bot that landed a fall pressed the pie into its face at the bow and brings
+// N1.hurtPie more Laughs (the bots throw no pies in the Mirror, so the pie it spent changes nothing else); without it, no bot presses
+const PIEFACE = process.env.PIEFACE === '1';
 const BOTS = EMPTY ? {
   mid: { shake: 1.0, stick: 0.8, avoid: 1.2, late: 0.4, wander: 25, slap: 0.9, dodge: 1.8, grades: ['perfect', 'good', 'good'] },
   empty: { shake: 1.0, stick: 0.8, avoid: 1.2, late: 0.4, wander: 25, slap: 0.9, dodge: 1.8, grades: ['miss', 'miss', 'miss'], bring: 0 },
@@ -94,14 +97,14 @@ async function open(b, hash) {
 }
 // one bot run in the page: enter the Mirror on the game's own route with the act's Laughs, step game time, steer, log each door
 async function botRun(arg) {
-  const { act, bot, seed, measure } = arg;
+  const { act, bot, seed, measure, pieFace } = arg;
   const N = window.__night, NS = N.NS, N1 = N.N1, S = N.S, R = window.__walkTest.renderer;
   if (!R.__noDraw) { R.__noDraw = true; R.render = () => {}; }
   let rs = seed; const rnd = () => { rs = (rs * 1103515245 + 12345) & 0x7fffffff; return rs / 0x7fffffff; };
   Math.random = rnd;
   NS.act = act;
   const g = { perfect: 0, good: 0, miss: 0 }; for (const k of bot.grades) g[k]++;
-  const actLaughs = N.fallPay('perfect') * g.perfect + N.fallPay('good') * g.good, brought = bot.bring !== undefined ? bot.bring : actLaughs + N1.hurtTrip;
+  const actLaughs = N.fallPay('perfect') * g.perfect + N.fallPay('good') * g.good, brought = bot.bring !== undefined ? bot.bring : actLaughs + N1.hurtTrip + (pieFace && g.perfect + g.good > 0 ? N1.hurtPie : 0);
   NS.actInfo = { scene: 'results', perfects: g.perfect, goods: g.good, misses: g.miss, actLaughs, mask: 1 };
   NS.hurt = { falls: 0, total: 0, rows: [], best: '', bestN: 0 }; NS.routeOrder = null; NS.laughs = brought; NS.mwPaged = 2;
   N.enterMW();
@@ -246,7 +249,7 @@ async function botRun(arg) {
         const { ctx, pg, errs } = await open(b, nt.hash);
         try {
           const night = await pg.evaluate(() => window.__night.NS.night);
-          const r = await pg.evaluate(botRun, { act: nt.act, bot, seed: nt.n * 31 + name.length + sd * 977, measure: MEASURE, trace: process.env.TRACE || '' });
+          const r = await pg.evaluate(botRun, { act: nt.act, bot, seed: nt.n * 31 + name.length + sd * 977, measure: MEASURE, trace: process.env.TRACE || '', pieFace: PIEFACE });
           r.night = night; r.bot = name; r.seed = sd; rows.push(r);
           report(night === nt.n && r.end !== 'timeout', `night ${nt.n} ${name} seed ${sd}: on night ${nt.n}, the route ends inside 300 s of game time (${r.end} at ${r.t} s)`, { night, end: r.end });
         } catch (e) { report(false, `night ${nt.n} ${name} seed ${sd}: probe crashed`, String(e).slice(0, 300)); }
