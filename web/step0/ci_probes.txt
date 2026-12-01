@@ -65,3 +65,6 @@ pass	RUN=tap step0/probe_s64_pieface.cjs
 pass	RUN=skip step0/probe_s64_pieface.cjs
 pass	RUN=none step0/probe_s64_pieface.cjs
 fail	MUT=nogate RUN=none step0/probe_s64_pieface.cjs
+# session 65: the last night as shipped (escape on): through the arena door, the Performer, the walk up, the ending and both buttons
+pass	step0/probe_s43_theme.cjs
+pass	step0/probe_s44_escape.cjs
