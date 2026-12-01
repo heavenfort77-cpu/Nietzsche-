@@ -494,33 +494,37 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
         if (tap.skipped || tap.card || !btn || !r.skipped || r.seg > 0 || r.btnAfter) throw new Error('skip ' + JSON.stringify({ tap, btn, r }));
       });
     }
-    // panel fix 2: with 1 fall, a pie in hand and the trip done, each hurt pays more than a clean Perfect (10, cue_model.html) and the card says so
+    // panel fix 2: with 1 fall and the trip done, each hurt pays more than a clean Perfect (10, cue_model.html) and the card says so
+    // session 64 (owner 1 Dec 09:05, panel s63 A4 + P8): the pie in his face pays hurtPie (8, under a clean beat on purpose) only when he pressed it at the bow
     await step('crowd pays most for what hurts him (fix 2)', async () => {
-      const r = await pg.evaluate(() => { const N = window.__night, n = N.N1; const act = N.NS.actInfo.actLaughs, lv = N.NS.actInfo.game === 'fall', got = lv ? [N.NS.verbs.trip ? n.hurtTrip : 0] : [n.hurtFall, n.hurtPie, n.hurtTrip]; return { act, lv, got, laughs: N.NS.laughs, pies: N.NS.pies, want: act + got.reduce((a, b) => a + b, 0), each: [n.hurtFall, n.hurtPie, n.hurtTrip], head: (document.querySelector('#card_crowd .knows') || {}).textContent || '' }; });
+      const r = await pg.evaluate(() => { const N = window.__night, n = N.N1, pf = !!N.NS.pieFace; const act = N.NS.actInfo.actLaughs, lv = N.NS.actInfo.game === 'fall', got = (lv ? [N.NS.verbs.trip ? n.hurtTrip : 0] : [n.hurtFall, n.hurtTrip]).concat(pf ? [n.hurtPie] : []); return { act, lv, pf, got, laughs: N.NS.laughs, pies: N.NS.pies, want: act + got.reduce((a, b) => a + b, 0), each: [n.hurtFall, n.hurtTrip], head: (document.querySelector('#card_crowd .knows') || {}).textContent || '' }; });
       if (r.each.some((x) => !(x > 10))) throw new Error('a hurt pays no more than a clean beat: ' + r.each);
       if (r.laughs !== r.want) throw new Error(`laughs ${r.laughs}, want ${r.want}`);
-      // session 52: in the live fall act every fall is the act itself, paid by its grade; none pays again and no pie is used (game, hurtLaughs, session 36)
-      if (r.pies !== (r.lv ? 3 : 2)) throw new Error((r.lv ? 'the live act uses no pie' : 'the pie in his face should cost one of 3 pies') + ', pies ' + r.pies);
+      // a pie is used only by the press at the bow (session 64); this smoke does not press it
+      if (r.pies !== (r.pf ? 2 : 3)) throw new Error('pies ' + r.pies + ' (pressed: ' + r.pf + ')');
       // "hardest" only when one hurt alone beats the whole act (stranger cold read, 22 Nov); stand-in: act 45, best single hurt 25
       const hard = Math.max(...r.got) > r.act; // session 52: the act's own pay (stand-in 45 on desk, the live act's Laughs on phone and land)
       if (!(hard ? /laughed hardest at/ : /got a bigger laugh than a clean beat/).test(r.head)) throw new Error('crowd card headline: "' + r.head + '"');
       console.log('   ', r.head, 'laughs', r.laughs);
     });
-    // harsh panel H1: a fall pays by how high he had climbed (falling at once pays nothing extra), the second fall pays fallRepeat, the pie scales with the first
+    // harsh panel H1: a fall pays by how high he had climbed (falling at once pays nothing extra), the second fall pays fallRepeat; the pie in his face
+    // (session 64) pays hurtPie flat, only when pressed
     await step('falls pay by the climb before them (H1)', async () => {
       const r = await pg.evaluate(() => {
-        const N = window.__night, n = N.N1, NS = N.NS, keep = { pies: NS.pies, trip: NS.verbs.trip, beats: NS.actBeats };
+        const N = window.__night, n = N.N1, NS = N.NS, keep = { pies: NS.pies, trip: NS.verbs.trip, beats: NS.actBeats, pf: NS.pieFace };
         NS.verbs.trip = false;
         const B = (list) => list.map((res, k) => ({ fit: 1000 + k * 600, result: res }));
-        const run = (list, info) => { NS.pies = 3; NS.actBeats = B(list); return N.hurtLaughs(info); };
+        const run = (list, info, pf) => { NS.pies = 3; NS.pieFace = !!pf; NS.actBeats = B(list); return N.hurtLaughs(info); };
         const early = run(['miss', 'miss'], { actLaughs: 15, misses: 2, perfects: 0, goods: 0 });
-        const late = run(['perfect', 'perfect', 'perfect', 'perfect', 'perfect', 'perfect', 'perfect', 'miss', 'miss'], { actLaughs: 70, misses: 2, perfects: 7, goods: 0 });
+        const lateList = ['perfect', 'perfect', 'perfect', 'perfect', 'perfect', 'perfect', 'perfect', 'miss', 'miss'], lateInfo = { actLaughs: 70, misses: 2, perfects: 7, goods: 0 };
+        const late = run(lateList, lateInfo), latePie = run(lateList, lateInfo, true), earlyPie = run(['miss', 'miss'], { actLaughs: 15, misses: 2, perfects: 0, goods: 0 }, true);
         const clean = run(Array(9).fill('perfect'), { actLaughs: 90, misses: 0, perfects: 9, goods: 0 });
-        Object.assign(NS, { pies: keep.pies, actBeats: keep.beats }); NS.verbs.trip = keep.trip;
-        return { early: early.total, late: late.total, lateFalls: late.falls, clean: clean.total, want: Math.round(n.hurtFall) + Math.round(n.hurtFall * n.fallRepeat) + n.hurtPie };
+        Object.assign(NS, { pies: keep.pies, actBeats: keep.beats, pieFace: keep.pf }); NS.verbs.trip = keep.trip;
+        return { early: early.total, late: late.total, lateFalls: late.falls, clean: clean.total, want: Math.round(n.hurtFall) + Math.round(n.hurtFall * n.fallRepeat), latePie: latePie.total, earlyPie: earlyPie.total, pie: n.hurtPie, pies: [late.pie, latePie.pie] };
       });
       if (r.early !== 0) throw new Error('falling at once still pays ' + r.early);
       if (r.late !== r.want || r.lateFalls !== 2) throw new Error(`clean then two falls pays ${r.late}, want ${r.want}`);
+      if (r.latePie !== r.want + r.pie || r.earlyPie !== r.pie || r.pies[0] || !r.pies[1]) throw new Error('the pressed pie pays ' + JSON.stringify(r));
       if (r.clean !== 0) throw new Error('a clean act pays hurt ' + r.clean);
       console.log('    hurt pay: fall at once', r.early, '| 7 Perfect then 2 falls', r.late, '| clean', r.clean);
     });

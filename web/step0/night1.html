@@ -177,7 +177,7 @@
   #fallBtn.beat { background: linear-gradient(90deg, #f6dc86 var(--fill, 0%), #8f7a44 var(--fill, 0%)); }
   #fallBtn.beat.dim { opacity: 0.5; }
   #fallBtn.beat.lit { background: #fff1b8; box-shadow: 0 0 22px 8px #ffe08a; }
-  #fallBtn { position: fixed; right: 16px; bottom: 96px; min-width: 120px; min-height: 64px; border-radius: 32px; border: 0; background: #cfaa4e; color: #1e1714; font: 600 17px system-ui, sans-serif; padding: 0 18px; z-index: 6; }
+  #fallBtn, #pieBtn { position: fixed; right: 16px; bottom: 96px; min-width: 120px; min-height: 64px; border-radius: 32px; border: 0; background: #cfaa4e; color: #1e1714; font: 600 17px system-ui, sans-serif; padding: 0 18px; z-index: 6; }
   #fsBtn { position: fixed; right: 8px; top: 8px; min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 22px; border: 0; background: #1e1714b3; color: #e9d9b0; font: 600 13px system-ui, sans-serif; z-index: 12; }
   #pauseCard { z-index: 30; }
   #pauseList { border-collapse: collapse; font: 15px system-ui, sans-serif; color: #e9d9b0; }
@@ -238,6 +238,7 @@
 <div id="mwTip"></div>
 <button id="actSkipBtn" class="hidden">Skip</button>
 <button id="fallBtn" class="hidden">Fall</button>
+<button id="pieBtn" class="hidden"></button>
 <div id="pauseCard" class="card hidden"><h2>Paused</h2><table id="pauseList"></table><button id="resumeBtn">Resume</button></div>
 <button id="fsBtn" class="hidden" aria-label="Full screen">Full screen</button>
 <div id="pads" class="hidden"><button id="padSlap">SLAP</button><button id="padPie">PIE</button><button id="padFall">DODGE</button><button id="padDash" class="hidden">DASH</button></div>
@@ -1224,6 +1225,24 @@ const N1 = Object.freeze({
   pieCarryOn: true,
   // the carry, as directions in his own frame (his right, up, forward): his upper arm, his forearm; seconds to raise or release the arm
   pieCarry: { upper: [0.7, -0.45, 0.55], fore: [0.05, 0.85, 0.5], blend: 0.2 },
+  // ----- the pie in his own face (owner 1 Dec 09:05 "choose Nietzsche and Camus" = panel s63 A4 + P8, design/PANEL-s63-pie-face-and-minigame-1dec.md) -----
+  // switch: at the bow, if he took the pies, has one and landed at least one fall, a button lets him push the held pie into his own face (false = no button, no pay)
+  pieFaceOn: true,
+  // how long the button stays up at the bow, s of game time; no press = no pay, he keeps his pies and bows holding the pie
+  pieFaceSecs: 2.0,
+  // the push from the carry to his face, s
+  pieFacePush: 1.0,
+  // after the pie meets his face he holds there this long before the bow goes on, s
+  pieFaceAfter: 0.6,
+  // where his palm is aimed: m in front of his nose tip; his arm is shorter than that reach (probe run 259: 0.42 m of arm, 0.52 m to the point), so it
+  // stretches toward it and the pie's cream meets his face; the elbow bends toward pole, a direction in his own frame (right, up, forward)
+  pieFace: { fwd: 0.14, pole: [0.8, -0.6, 0] },
+  // the words (lead's, the owner edits): the button, and the line after a press by the pies he has left (0, 1, 2, 3)
+  pieFaceText: { btn: 'Pie in the face', caps: ['They laughed. None left.', 'They laughed. One left.', 'They laughed. Two left.', 'They laughed. Three left.'] },
+  // SAMPLE, waiting on the owner (rule 4): the cream left on his face after the press, through the walk back (false = not drawn)
+  pieCreamOn: false,
+  // the cream: blobs about his nose tip in his own frame (x to his left, y up, z forward), each [x, y, z, radius x, y, z] in shares of his head's width; its ramp
+  pieCream: { blobs: [[0, 0.04, -0.12, 0.34, 0.3, 0.14], [-0.24, -0.02, -0.22, 0.16, 0.16, 0.1], [0.24, -0.02, -0.22, 0.16, 0.16, 0.1], [0.08, -0.26, -0.13, 0.06, 0.11, 0.05], [-0.1, 0.3, -0.17, 0.09, 0.07, 0.06]], ramp: 'PAINT' },
   // F76 (owner 1 Dec 00:43): a pie throw with none left (was a literal in gag(), "had one for you" while she gives N1.pies). The take caption
   // (verbCap.take) and this line name N1.pies and the throw's cost (pie.cost); probe_s62_b3.cjs fails if they stop agreeing
   noPiesTip: 'No pies. The props girl had three for you.',
@@ -1634,8 +1653,9 @@ const N1 = Object.freeze({
   hurtPays: true,
   // Laughs per real fall in the act (each timing miss is a fall); a clean Perfect pays 10 (cue_model.html laughsPerfect)
   hurtFall: 20,
-  // Laughs when his first fall puts the props girl's pie in his own face (he loses that pie for the Mirror)
-  hurtPie: 25,
+  // Laughs when he pushes the held pie into his own face at the bow (he loses that pie for the Mirror); owner 1 Dec 09:05 "choose Nietzsche and Camus"
+  // = panel s63 P8 (was 25, paid with no input on his first fall)
+  hurtPie: 8,
   // Laughs when the front rows saw him trip for the child at the ring entrance
   hurtTrip: 15,
   // ----- harsh panel H1 (owner 22 Nov: "solve"): the higher he climbs, the harder he falls -----
@@ -1969,7 +1989,7 @@ const el = {
   curtain: document.getElementById('curtain'), start: document.getElementById('start'), loadState: document.getElementById('loadState'), logo: document.getElementById('logo'),
   boardActs: document.getElementById('boardActs'), boardActBtns: [],
   padSlap: document.getElementById('padSlap'), padPie: document.getElementById('padPie'), padFall: document.getElementById('padFall'), padDash: document.getElementById('padDash'),
-  fallGoal: document.getElementById('fallGoal'), fallCap: document.getElementById('fallCap'), fallCall: document.getElementById('fallCall'), fallBtn: document.getElementById('fallBtn'),
+  fallGoal: document.getElementById('fallGoal'), fallCap: document.getElementById('fallCap'), fallCall: document.getElementById('fallCall'), fallBtn: document.getElementById('fallBtn'), pieBtn: document.getElementById('pieBtn'),
 };
 // session 55: stencil on, for the hall's reflections (H1): drawn only inside the glass
 const renderer = new THREE.WebGLRenderer({ canvas: el.canvas, antialias: true, powerPreference: 'high-performance', stencil: true });
@@ -3714,7 +3734,8 @@ function hurtLaughs(i) {
   let pay = 0;
   climbs.forEach((k, j) => { pay += Math.round(N1.hurtFall * k * (j ? N1.fallRepeat : 1)); });
   add(climbs.length > 1 ? 'the falls' : 'the fall', pay);
-  if (climbs.length && NS.pies > 0) { NS.pies--; h.pie = true; add('the pie in his face', Math.round(N1.hurtPie * climbs[0])); }
+  // owner 1 Dec 09:05 (panel s63 A4 + P8): paid only when he pressed the pie into his own face at the bow (piePress); no press, no pay
+  if (NS.pieFace) { h.pie = true; add('the pie in his face', N1.hurtPie); }
   if (NS.verbs.trip) add('the trip', N1.hurtTrip);
   return h;
 }
@@ -3927,7 +3948,11 @@ function actFxUpdate(A, dt) {
 const pieHand = { root: null, bone: null, on: false, gone: false, s: 1, at: new THREE.Vector3(), q: new THREE.Quaternion(), m: new THREE.Matrix4(),
   rig: false, w: 0, posed: false, ua: null, fa: null, uaRest: new THREE.Quaternion(), faRest: new THREE.Quaternion(), uaAxis: new THREE.Vector3(), faAxis: new THREE.Vector3(),
   d1: new THREE.Vector3(), d2: new THREE.Vector3(), keepU: new THREE.Quaternion(), keepF: new THREE.Quaternion(), qp: new THREE.Quaternion(), qi: new THREE.Quaternion(), qt: new THREE.Quaternion(),
-  v: new THREE.Vector3(), a: new THREE.Vector3() };
+  v: new THREE.Vector3(), a: new THREE.Vector3(),
+  // the pie in his own face (pieFaceStep): push 0..1, the pie gone, the arm's two lengths, the target in the head bone's space, the IK's working vectors
+  face: 0, smashed: false, faceRig: false, head: null, l1: 0, l2: 0, faceL: new THREE.Vector3(), rtR: new THREE.Vector3(), fwR: new THREE.Vector3(), poleR: new THREE.Vector3(),
+  ws: new THREE.Vector3(), wt: new THREE.Vector3(), wu: new THREE.Vector3(), wp: new THREE.Vector3(), we: new THREE.Vector3(), e1: new THREE.Vector3(), e2: new THREE.Vector3(),
+  y0: new THREE.Vector3(0, 1, 0), qf: new THREE.Quaternion(), qg: new THREE.Quaternion(), creamM: null, creamOn: false, noseL: new THREE.Vector3(), pf: new THREE.Vector3(), ax: new THREE.Vector3() };
 // at load: a crust and its cream (two meshes, two ramps), a child of his right hand bone, hidden until he takes the pies
 function pieHandMake(c) {
   const P = N1.pieHand, H = pieHand, g = new THREE.Group(), b = c.pb.hand_R, f = c.pb.fingers_R;
@@ -3953,7 +3978,59 @@ function pieCarryMake(c) {
   fw.crossVectors(up, r);
   H.d1.set(0, 0, 0).addScaledVector(r, K.upper[0]).addScaledVector(up, K.upper[1]).addScaledVector(fw, K.upper[2]).normalize();
   H.d2.set(0, 0, 0).addScaledVector(r, K.fore[0]).addScaledVector(up, K.fore[1]).addScaledVector(fw, K.fore[2]).normalize();
+  H.rtR.copy(r); H.fwR.copy(fw);
+  const P = N1.pieFace.pole;
+  H.poleR.set(0, 0, 0).addScaledVector(r, P[0]).addScaledVector(up, P[1]).addScaledVector(fw, P[2]).normalize();
   H.rig = true;
+}
+// at load (bind pose, after pieHandMake): his nose tip (the head mesh's point furthest forward), the push's target in the head bone's space, the arm's two
+// lengths (shoulder to elbow, elbow to the pie's spot on his palm), and the cream's sample mesh on his head bone, hidden
+function pieFaceMake(c, bind) {
+  const H = pieHand, head = c.pb.head, g = c.face && c.face.geometry.attributes.position;
+  if (!H.rig || !head || !g) return;
+  const fw = H.fwR.clone().applyQuaternion(c.root.quaternion), rt = H.rtR.clone().applyQuaternion(c.root.quaternion), up = new THREE.Vector3(0, 1, 0);
+  const v = new THREE.Vector3(), nose = new THREE.Vector3();
+  let best = -1e9, lo = 1e9, hi = -1e9;
+  for (let i = 0; i < g.count; i++) {
+    v.fromBufferAttribute(g, i).applyMatrix4(c.face.matrixWorld);
+    const d = v.dot(fw), x = v.dot(rt);
+    if (d > best) { best = d; nose.copy(v); }
+    lo = Math.min(lo, x); hi = Math.max(hi, x);
+  }
+  const hw = hi - lo, inv = bind(head).invert();
+  H.head = head;
+  H.noseL.copy(nose).applyMatrix4(inv);
+  H.faceL.copy(nose).addScaledVector(fw, N1.pieFace.fwd).applyMatrix4(inv);
+  const sh = H.ua.getWorldPosition(new THREE.Vector3()), el2 = H.fa.getWorldPosition(new THREE.Vector3()), palm = H.bone.localToWorld(H.at.clone());
+  H.l1 = sh.distanceTo(el2); H.l2 = el2.distanceTo(palm);
+  H.faceRig = H.l1 > 0 && H.l2 > 0;
+  const parts = N1.pieCream.blobs.map(([x, y, z, rx, ry, rz]) => [new THREE.SphereGeometry(1, 12, 8).scale(rx * hw, ry * hw, rz * hw), x * hw, y * hw, z * hw]);
+  const m = new THREE.Mesh(actMerged(parts), rampMat(N1.pieCream.ramp));
+  const w = new THREE.Matrix4().makeBasis(rt.clone().negate(), up, fw).setPosition(nose);
+  inv.multiply(w).decompose(m.position, m.quaternion, m.scale);
+  m.visible = false; head.add(m); H.creamM = m;
+}
+// the arm's two directions (his root's frame) for the push: two-bone IK from his shoulder to the target before his nose, the elbow toward the pole,
+// blended from the carry by the push (last frame's matrices, nothing made). The forearm is aimed by its elbow-to-palm line (the pie's spot as his
+// clip holds the hand, H.ax in the forearm's space), so the palm, not the wrist, reaches the target (probe run 257: the wrist aim left it 0.10 m off)
+function pieFaceDirs() {
+  const H = pieHand, q = chars.clown.root.quaternion, f = ease(H.face), hb = H.bone;
+  H.pf.copy(H.at).applyQuaternion(hb.quaternion).add(hb.position);
+  const l2 = H.pf.length() / H.s;
+  H.ax.copy(H.pf).normalize().multiplyScalar(f).addScaledVector(H.faAxis, 1 - f).normalize();
+  H.ua.getWorldPosition(H.ws);
+  H.wt.copy(H.faceL).applyMatrix4(H.head.matrixWorld);
+  H.wu.subVectors(H.wt, H.ws);
+  const d = Math.min(H.l1 + l2 - 1e-3, Math.max(Math.abs(H.l1 - l2) + 1e-3, H.wu.length()));
+  H.wu.normalize();
+  H.wp.copy(H.poleR).applyQuaternion(q);
+  H.wp.addScaledVector(H.wu, -H.wp.dot(H.wu)).normalize();
+  const a = (H.l1 * H.l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, H.l1 * H.l1 - a * a));
+  H.we.copy(H.ws).addScaledVector(H.wu, a).addScaledVector(H.wp, h);
+  H.qi.copy(q).invert();
+  H.e1.subVectors(H.we, H.ws).applyQuaternion(H.qi).normalize();
+  H.e2.copy(H.ws).addScaledVector(H.wu, d).sub(H.we).applyQuaternion(H.qi).normalize();
+  H.e1.lerpVectors(H.d1, H.e1, f).normalize(); H.e2.lerpVectors(H.d2, H.e2, f).normalize();
 }
 // before the frame's updates: his arm back as his clips left it, so every other pose layer sees the bones it wrote
 function pieHandRestore() {
@@ -3975,23 +4052,30 @@ function pieAim(bone, rest, axis, dir, k) {
 function pieHandU(dt) {
   const H = pieHand;
   if (!H.root) return;
-  if (!NS.verbs.take) H.gone = false; else if (S.mode === 'mw' || S.mode === 'end' || S.room) H.gone = true;
-  const on = NS.verbs.take && !H.gone;
+  if (!NS.verbs.take) { H.gone = false; H.smashed = false; H.face = 0; } else if (S.mode === 'mw' || S.mode === 'end' || S.room) H.gone = true;
+  const on = NS.verbs.take && !H.gone && !H.smashed;
   if (on !== H.on) { H.on = on; H.root.visible = on; }
-  const carry = on && H.rig && N1.pieCarryOn && !chars.clown.gp.kind && !(NS.anim && NS.anim.kind !== 'sniff');
+  const cream = !!N1.pieCreamOn && H.smashed && !H.gone && !!NS.verbs.take;
+  if (H.creamM && cream !== H.creamOn) { H.creamOn = cream; H.creamM.visible = cream; }
+  const push = H.face > 0 && H.faceRig;
+  const carry = on && H.rig && (N1.pieCarryOn || push) && !chars.clown.gp.kind && !(NS.anim && NS.anim.kind !== 'sniff');
   H.w = Math.max(0, Math.min(1, H.w + (carry ? dt : -dt) / N1.pieCarry.blend));
   if (H.w > 0 && H.rig) {
+    if (push) pieFaceDirs();
     H.keepU.copy(H.ua.quaternion); H.keepF.copy(H.fa.quaternion); H.posed = true;
     H.qp.setFromRotationMatrix(H.m.extractRotation(H.ua.parent.matrixWorld));
     const k = ease(H.w);
-    pieAim(H.ua, H.uaRest, H.uaAxis, H.d1, k); pieAim(H.fa, H.faRest, H.faAxis, H.d2, k);
+    pieAim(H.ua, H.uaRest, H.uaAxis, push ? H.e1 : H.d1, k); pieAim(H.fa, H.faRest, push ? H.ax : H.faAxis, push ? H.e2 : H.d2, k);
   }
   if (!on) return;
   H.q.setFromRotationMatrix(H.m.extractRotation(H.bone.matrixWorld)).invert();
-  H.root.quaternion.copy(H.q);
+  // level while carried; on the push it turns its cream toward his face (his backward)
+  H.qg.identity();
+  if (push) { H.wp.copy(H.fwR).applyQuaternion(chars.clown.root.quaternion).negate(); H.qf.setFromUnitVectors(H.y0, H.wp); H.qg.slerp(H.qf, ease(H.face)); }
+  H.root.quaternion.copy(H.q).multiply(H.qg);
   // never under the floor: when his hand is down (a fall), the pie rides higher above it
   const lift = Math.max(N1.pieHandAt[1], 0.06 - H.bone.matrixWorld.elements[13]);
-  H.root.position.set(0, lift, 0).applyQuaternion(H.q).multiplyScalar(H.s).add(H.at);
+  H.root.position.set(0, lift, 0).applyQuaternion(H.qg).applyQuaternion(H.q).multiplyScalar(H.s).add(H.at);
 }
 // at load (bind pose): where the bowler sits on the head bone and the broom in the right hand
 function actRigProps() {
@@ -4015,7 +4099,7 @@ function actRigProps() {
   loc.decompose(actObj.broomP, actObj.broomQ, actObj.broomS);
   actObj.slap = c.mixer.clipAction(c.slapClip);
   actObj.head.add(actObj.hat, actObj.dent); actObj.hand.add(actObj.broom);
-  if (N1.pieInHand) pieHandMake(c);
+  if (N1.pieInHand) { pieHandMake(c); pieFaceMake(c, bind); }
   for (const [o, P, Q, S2] of [[actObj.hat, actObj.hatP, actObj.hatQ, actObj.hatS], [actObj.dent, actObj.hatP, actObj.hatQ, actObj.hatS], [actObj.broom, actObj.broomP, actObj.broomQ, actObj.broomS]]) { o.position.copy(P); o.quaternion.copy(Q); o.scale.copy(S2); }
 }
 // where the hat is: 'real' (his own bowler on), 'lift' (tipped to the house), 'free' (knocked off, flying or rolling), 'pan' (in the dustpan), 'dent' (back on, dented)
@@ -4158,8 +4242,8 @@ function actCastOut() {
 function actEnter() {
   const c = chars.clown, ch = cast.child;
   S.mode = 'act'; setScene('act');
-  NS.cueAct = -1; NS.cueBetween = false; NS.actLine = false;
-  NS.A = { phase: 'walkon', t: 0, x: N1.walkOnFrom[0], z: N1.walkOnFrom[1], yaw: 0, rx: 0, y: 0, clip: 'idle', clipNow: 'idle', tempo: 1, face: 'smile',
+  NS.cueAct = -1; NS.cueBetween = false; NS.actLine = false; NS.pieFace = false;
+  NS.A = { pieAsked: false, pieStage: '', phase: 'walkon', t: 0, x: N1.walkOnFrom[0], z: N1.walkOnFrom[1], yaw: 0, rx: 0, y: 0, clip: 'idle', clipNow: 'idle', tempo: 1, face: 'smile',
     mood: { tempo: 1, chest: -6, neck: -3, head: -4 }, excite: N1.exciteHouse, spotR: N1.actSpotR, spotX: N1.actSpotAt[0], spotZ: N1.actSpotAt[1], spotA: 1, litNow: -1, lit: 1,
     segs: [], seg: 0, sx: 0, sz: 0, srx: 0, sy: 0, fired: {}, peaks: [], flash: 0, shake: 0, fxN: { roll: 0, crash: 0, flash: 0, burst: 0, shake: 0 }, hat: 'real', hatV: new THREE.Vector3(), hatSpin: 0, hatLift: 0, fitH: 0, hold: null, done: false };
   actU.uExcite.value = N1.exciteHouse;
@@ -4378,6 +4462,7 @@ function actHoldStep(A) {
 function actBowStep(A) {
   const k = Math.min(1, A.t / N1.bowSecs);
   if (k < 0.3) { if (once(A, 'up') && chars.clown.gp.kind) gpStart(chars.clown, 'up'); A.y = A.sy * (1 - ease(k / 0.3)); }
+  else if (!A.pieAsked && pieOfferOk()) pieOfferStart(A);
   else {
     A.rx = 0; A.y = 0; A.face = 'smile'; A.yaw = turnToward(A.yaw, 0, 8, A.dt);
     if (once(A, 'hat')) { hatTo('dent'); A.excite = 0.2; }
@@ -4396,6 +4481,57 @@ function actStep(A, dt) {
   else if (A.phase === 'seg') actSeg(A, dt);
   else if (A.phase === 'hold') actHoldStep(A);
   else if (A.phase === 'bow') actBowStep(A);
+  else if (A.phase === 'pie') pieFaceStep(A);
+}
+// ----- the pie in his own face at the bow (owner 1 Dec 09:05: panel s63 A4 + P8; N1.pieFaceOn) -----
+// offered only if he took the pies, has one left and landed at least one fall in tonight's act (a miss in a cue act is a fall)
+function pieOfferOk() {
+  const i = NS.actInfo, landed = !i ? 0 : i.game === 'fall' ? i.perfects + i.goods : i.misses;
+  return !!N1.pieFaceOn && !!NS.verbs.take && NS.pies > 0 && landed > 0;
+}
+function pieOffering() { const A = NS.A; return !!A && A.phase === 'pie' && A.pieStage === 'offer'; }
+// he is up, hat back on, facing the house with the pie raised: the button for N1.pieFaceSecs of game time
+function pieOfferStart(A) {
+  A.phase = 'pie'; A.pieAsked = true; A.pieStage = 'offer'; A.t = 0;
+  A.rx = 0; A.y = 0; A.face = 'smile'; A.mood.chest = 0; A.mood.head = 0;
+  if (once(A, 'hat')) { hatTo('dent'); A.excite = 0.2; }
+  setText(el.pieBtn, N1.pieFaceText.btn);
+  el.pieBtn.classList.remove('hidden');
+}
+// the press (key or button): one pie fewer, the pay recounted with the pie's line, then the push
+function piePress() {
+  const A = NS.A;
+  if (!pieOffering() || NS.paused) return;
+  el.pieBtn.classList.add('hidden');
+  NS.pies--; NS.pieFace = true; NS.hurtFor = null; actPay();
+  A.pieStage = 'push'; A.t = 0; A.face = 'startle';
+  const caps = N1.pieFaceText.caps;
+  if (A.F) A.F.cap = caps[Math.min(NS.pies, caps.length - 1)];
+}
+function pieFaceStep(A) {
+  A.rx = 0; A.y = 0; A.clip = 'idle'; A.yaw = turnToward(A.yaw, 0, 8, A.dt);
+  if (A.pieStage === 'offer') { if (A.t >= N1.pieFaceSecs) pieOfferEnd(A); return; }
+  if (A.pieStage === 'push') {
+    // the push waits until he is up (the get-up clip owns his arm)
+    if (chars.clown.gp.kind) { A.t = 0; return; }
+    pieHand.face = Math.min(1, A.t / N1.pieFacePush);
+    if (A.t >= N1.pieFacePush) pieSmash(A);
+    return;
+  }
+  if (A.t >= N1.pieFaceAfter) pieOfferEnd(A);
+}
+// the pie meets his face: gone from his palm (the cream stays when N1.pieCreamOn), the house laughs
+function pieSmash(A) {
+  pieHand.smashed = true; pieHand.face = 1;
+  A.pieStage = 'after'; A.t = 0; A.face = 'wince';
+  A.excite = N1.exciteGood; actLaugh('crowd');
+}
+// the button's time is up, or the push is done: the bow goes on from where it stopped (a skipped act goes to its caption)
+function pieOfferEnd(A) {
+  el.pieBtn.classList.add('hidden');
+  A.pieStage = '';
+  if (A.skipped) { actCaption(); return; }
+  A.phase = 'bow'; A.t = 0.3 * N1.bowSecs; A.face = 'smile';
 }
 function updateAct(dt) {
   const A = NS.A, c = chars.clown;
@@ -4599,7 +4735,7 @@ function fallSet(node, key, s) { if (fallShown[key] === s) return; fallShown[key
 function fallUi(A) {
   const F = A && A.F, live = !!F && A.phase === 'fall', T = fallTxt();
   fallSet(el.fallGoal, 'goal', live ? T.goal + '  ·  ' + F.count : '');
-  fallSet(el.fallCap, 'cap', F && (live || A.phase === 'hold') ? F.cap : '');
+  fallSet(el.fallCap, 'cap', F && (live || A.phase === 'hold' || A.phase === 'pie') ? F.cap : '');
   const call = live && F.fakeShown && F.stage === 'roll' && fallRollNow(F) - F.fakeAt < N1.fallFakeShow;
   const drill = live && actObj.tr && actObj.tr.on && actObj.tr.mode === 'drill' && !F.on && F.stage !== 'result' && F.stage !== 'done';
   const bark = !drill || call ? '' : F.stage === 'roll' ? (F.fakeShown ? '' : N1.drillBarks.roll) : N1.drillBarks.settle;
@@ -4634,7 +4770,7 @@ function actCaption() {
   if (A.done) return;
   A.done = true; A.phase = 'caption';
   NS.actLine = false;
-  el.actSkip.classList.add('hidden');
+  el.actSkip.classList.add('hidden'); el.pieBtn.classList.add('hidden');
   NS.actSeen = true;
   try { localStorage.setItem('n1ActSeen', '1'); } catch (e) { /* storage off */ }
   const line = NS.hurtHead || NS.crowd;
@@ -4651,6 +4787,7 @@ function actSkip() {
   if (NS.act === 'sweep') { A.spotR = 0; A.lit = N1.darkLit; }
   hatTo('dent');
   A.skipped = true;
+  if (!A.pieAsked && pieOfferOk()) { pieOfferStart(A); return true; }
   actCaption();
   return true;
 }
@@ -4663,7 +4800,7 @@ function slumpFor(laughs) {
 function actLeave() {
   const c = chars.clown, ch = cast.child, A = NS.A;
   actHush();
-  fallUi(null);
+  fallUi(null); el.pieBtn.classList.add('hidden');
   S.mode = '';
   scene.add(c.root, c.blob); scene.add(ch);
   ch.position.copy(actObj.childAt); ch.rotation.y = actObj.childYaw;
@@ -5429,6 +5566,7 @@ function n1Key(e) {
   if (NS.scene === 'boardwall') { let i = -1; for (let k = 0; k < NS.acts.length && k < 5; k++) if (bound('act' + (k + 1), e.code)) i = k; if (NS.acts[i]) pickAct(NS.acts[i].id); return true; }
   if (NS.scene === 'note') { if (bound('confirm', e.code)) performAct(NS.noteAct); else if (bound('back', e.code)) noteBack(); return true; }
   // the live fall act: walk keys move him (false: the key is held), the drop key falls
+  if (S.mode === 'act' && pieOffering()) { if (bound('interact', e.code) && !e.repeat) piePress(); return true; }
   if (S.mode === 'act') { if (!fallPlaying()) return true; if (bound('drop', e.code)) { fallPress(e.timeStamp); return true; } return false; }
   if (S.mirror === 'entry') {
     if (NS.card && NS.card.id === 'card_nietzscheIn') { if (bound('confirm', e.code)) NS.card.querySelector('#goIn').click(); return true; }
@@ -5475,6 +5613,7 @@ el.padPie.addEventListener('pointerdown', (e) => { e.preventDefault(); gag('pie'
 el.padFall.addEventListener('pointerdown', (e) => { e.preventDefault(); pratfall(); });
 el.padDash.addEventListener('pointerdown', (e) => { e.preventDefault(); dash(); });
 el.fallBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); audio(); fallPress(e.timeStamp); });
+el.pieBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); audio(); piePress(); });
 
 // ----- Mirror World: the ring relit cold, fixed-spot turning camera, the insecurities -----
 const foes = [];
@@ -8189,7 +8328,7 @@ function nightTonight() {
 function lastNightFightFor(n) { return N1.performerFight && Math.min(n, N1.nights) === N1.nights; }
 
 // test hook for night-1 checks (read-mostly; session 25: killFoe for smoke_nights.cjs, which puts each space's figures down directly; stepFrame for gpu_night1.mjs)
-window.__night = { pieHand, voidU, fallPay, chaseV, mwParSecs, addFoe, perfEnter, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, mwTmp, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, mwDrain, mwHurt, mwBare, pratfall, dash, mwHud, TIPS, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
+window.__night = { pieHand, piePress, pieOfferOk, fallEnd, actSkip, voidU, fallPay, chaseV, mwParSecs, addFoe, perfEnter, cast, fogIn, smallWinCard, pressCam, pressReach, NS, S, N1, crew, foes, hurtLaughs, fallClimbs, shopCard, chars, room, input, mwCam, refl, mirrorSetup, get M() { return NS.mw; }, gpStart, gpEval, gpStop, gpProbe, crowdCard, enterMW, mwUnworld, mwU, mwBuildRoute, pickAct, actAfter, actRoutine, fallPress, actPxAt, slumpFor, actObj, actU, endMW, setRoomView, turnRoom, lightStartR, endCard, boardActs, quoteFor, RUN, runNext, runRetry, runRestart, HOSTED, mwEnterLeg, mwLeaveLeg, hitFoe, startAct, fallRollNow, ACT_TEXT, actCam, mwTmp, boxRoom, roomDoor, mwMidX, theatreU, gag, paradeU, endObj, perfList, endChoose, killFoe, stepFrame, mwDrain, mwHurt, mwBare, pratfall, dash, mwHud, TIPS, scenes: { walk: scene, plate: plateScene, room: roomScene, vig: vigScene, mw: mwScene, act: actScene, press: pressScene, end: endScene } };
 // session 56 batch 2: nightBegin and the scenes, for probe_s56_b2.cjs
 Object.assign(window.__night, { nightBegin, mwScene, actScene, endScene, pressScene, roomScene, plates });
 // test hook for smoke_walk.cjs (read-only use outside the checks)
