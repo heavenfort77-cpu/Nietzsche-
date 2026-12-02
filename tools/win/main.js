@@ -1,6 +1,6 @@
 // Mirror for Windows: the shipped single-file game (game/index.html, built by tools/bundle_single.py) in its own window, offline.
 // Served on a fixed custom origin (app://mirror) so saves in localStorage persist between launches (a random local port would lose them).
-const { app, BrowserWindow, protocol, shell } = require('electron');
+const { app, BrowserWindow, protocol, shell, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -8,6 +8,8 @@ const fs = require('fs');
 const WIN_W = 1280;
 // window height at launch
 const WIN_H = 720;
+// room kept for the title bar and borders when the screen is smaller than the window
+const FRAME_ROOM = 48;
 // the one origin the game runs on
 const ORIGIN = 'app://mirror';
 
@@ -29,9 +31,17 @@ function serve() {
   });
 }
 
+// 1280x720 where the screen has room; on a smaller screen (a 1366x768 laptop, say) the largest 16:9 window that fits its work area
+function launchSize() {
+  const a = screen.getPrimaryDisplay().workAreaSize;
+  const h = Math.min(WIN_H, a.height - FRAME_ROOM, Math.floor((a.width - 16) * 9 / 16));
+  return { width: Math.round(h * 16 / 9), height: h };
+}
+
 function open() {
+  const sz = launchSize();
   const w = new BrowserWindow({
-    width: WIN_W, height: WIN_H, useContentSize: true, minWidth: 640, minHeight: 360, backgroundColor: '#000000', title: 'Mirror', autoHideMenuBar: true, show: false,
+    width: sz.width, height: sz.height, useContentSize: true, minWidth: 640, minHeight: 360, backgroundColor: '#000000', title: 'Mirror', autoHideMenuBar: true, show: false,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: true },
   });
   w.removeMenu();

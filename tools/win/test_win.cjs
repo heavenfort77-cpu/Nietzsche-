@@ -56,8 +56,10 @@ const gameFrame = async (pg, ms) => {
       const c = document.createElement('canvas').getContext('webgl2'), d = c && c.getExtension('WEBGL_debug_renderer_info');
       return { url: location.href, w: innerWidth, h: innerHeight, title: document.title, webgl2: !!c, gpu: d ? c.getParameter(d.UNMASKED_RENDERER_WEBGL) : '' };
     });
-    const win = await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; return { title: w.getTitle(), menu: w.isMenuBarVisible(), n: BrowserWindow.getAllWindows().length }; });
-    report(top === 'app://mirror/index.html' && info.w === 1280 && info.h === 720 && info.webgl2, 'Mirror.exe opens one 1280x720 window on app://mirror with WebGL2, title screen ready', { top, info, win });
+    const win = await app.evaluate(({ BrowserWindow, screen }) => { const w = BrowserWindow.getAllWindows()[0], b = w.getBounds(), a = screen.getPrimaryDisplay().workArea; return { title: w.getTitle(), menu: w.isMenuBarVisible(), n: BrowserWindow.getAllWindows().length, content: w.getContentSize(), outer: [b.width, b.height], work: [a.width, a.height] }; });
+    // 1280x720 when the screen has room, else the largest 16:9 that fits (main.js launchSize)
+    const want = Math.min(720, win.work[1] - 48, Math.floor((win.work[0] - 16) * 9 / 16));
+    report(top === 'app://mirror/index.html' && win.content[1] === want && Math.abs(win.content[0] - Math.round(want * 16 / 9)) <= 1 && win.outer[0] <= win.work[0] && win.outer[1] <= win.work[1] && info.webgl2, 'Mirror.exe opens one 16:9 window on app://mirror (1280x720, or the largest that fits the screen) with WebGL2, title screen ready', { top, info, win, want });
     report(win.n === 1 && win.title === 'Mirror' && !win.menu, 'window titled Mirror, no menu bar', win);
     await sleep(3400);
     await pg.screenshot({ path: path.join(OUT, 'win-1-title.png') });
