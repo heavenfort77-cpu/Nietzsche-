@@ -19,8 +19,9 @@ const ENTER = (laughs) => {
   return { t0: M.t };
 };
 
+// the runner's desktop has no one at it: Windows window-occlusion tracking can mark the window hidden and stop its frames, so the test turns that off (the shipped app is unchanged)
 const launch = async () => {
-  const app = await _electron.launch({ executablePath: EXE, timeout: 300000 });
+  const app = await _electron.launch({ executablePath: EXE, timeout: 300000, args: ['--disable-features=CalculateNativeWinOcclusion'] });
   const pg = await app.firstWindow({ timeout: 300000 });
   return { app, pg };
 };
@@ -31,8 +32,14 @@ const launch = async () => {
   try {
     let { app, pg } = await launch();
     pg.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+    pg.on('console', (c) => { if (c.type() === 'error' || c.type() === 'warning') console.log('INFO console ' + c.type() + ': ' + c.text().slice(0, 200)); });
     pg.on('request', (q) => { const u = q.url(); if (!/^(app:\/\/mirror\/|blob:|data:)/.test(u)) outside.push(u.slice(0, 120)); });
-    await pg.waitForFunction(() => window.__night && window.__night.S.ready && !document.getElementById('start').disabled, null, { timeout: 300000 });
+    const up = await pg.waitForFunction(() => window.__night && window.__night.S.ready && !document.getElementById('start').disabled, null, { timeout: 300000 }).then(() => true, () => false);
+    if (!up) {
+      const st = await pg.evaluate(() => { const s = document.getElementById('start'); return { night: !!window.__night, ready: !!(window.__night && window.__night.S && window.__night.S.ready), start: s ? (s.disabled ? 'disabled' : 'enabled') : 'none', vis: document.visibilityState, text: document.body ? document.body.innerText.slice(0, 200) : '', frames: window.__night && window.__night.S ? window.__night.S.frame : null }; }).catch((x) => String(x));
+      await pg.screenshot({ path: path.join(OUT, 'win-0-stuck.png') }).catch(() => {});
+      throw new Error('title not ready in 300 s: ' + JSON.stringify(st));
+    }
     const info = await pg.evaluate(() => {
       const c = document.createElement('canvas').getContext('webgl2'), d = c && c.getExtension('WEBGL_debug_renderer_info');
       return { url: location.href, w: innerWidth, h: innerHeight, title: document.title, webgl2: !!c, gpu: d ? c.getParameter(d.UNMASKED_RENDERER_WEBGL) : '' };
