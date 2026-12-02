@@ -1,0 +1,8 @@
+{
+  "name": "mirror",
+  "productName": "Mirror",
+  "version": "1.0.0",
+  "description": "Mirror: a sad clown, seven nights.",
+  "main": "main.js",
+  "private": true
+}

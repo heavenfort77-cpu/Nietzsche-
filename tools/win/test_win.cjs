@@ -1,0 +1,72 @@
+// Tests the shipped Windows build: launches Mirror.exe from the unzipped download, plays the opening, enters the Mirror World, and checks saves survive a relaunch.
+// usage: node test_win.cjs <path to Mirror.exe> <folder for pictures>
+const fs = require('fs');
+const path = require('path');
+const { _electron } = require('playwright-core');
+
+const EXE = process.argv[2], OUT = process.argv[3];
+let pass = 0, total = 0;
+const report = (ok, name, info) => { total++; if (ok) pass++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${info === undefined ? '' : ' | ' + JSON.stringify(info).slice(0, 300)}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// in the game: into the Mirror World with `laughs`, at the last route leg (the ring), as release_s62.cjs does
+const ENTER = (laughs) => {
+  const N = window.__night, NS = N.NS;
+  NS.act = 'fall'; NS.actInfo = { scene: 'results', perfects: 2, goods: 1, misses: 0, actLaughs: laughs, mask: 1 };
+  NS.hurt = { falls: 0, total: 0, rows: [], best: '', bestN: 0 }; NS.routeOrder = null; NS.laughs = laughs; NS.mwPaged = 2;
+  N.enterMW();
+  const M = NS.mw;
+  if (M.bag) M.bag.length = 0; M.brk = null; N.mwLeaveLeg(); M.leg = M.route.length - 1; N.mwEnterLeg(M);
+  return { t0: M.t };
+};
+
+const launch = async () => {
+  const app = await _electron.launch({ executablePath: EXE, timeout: 300000 });
+  const pg = await app.firstWindow({ timeout: 300000 });
+  return { app, pg };
+};
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const errs = [], outside = [];
+  try {
+    let { app, pg } = await launch();
+    pg.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+    pg.on('request', (q) => { const u = q.url(); if (!/^(app:\/\/mirror\/|blob:|data:)/.test(u)) outside.push(u.slice(0, 120)); });
+    await pg.waitForFunction(() => window.__night && window.__night.S.ready && !document.getElementById('start').disabled, null, { timeout: 300000 });
+    const info = await pg.evaluate(() => {
+      const c = document.createElement('canvas').getContext('webgl2'), d = c && c.getExtension('WEBGL_debug_renderer_info');
+      return { url: location.href, w: innerWidth, h: innerHeight, title: document.title, webgl2: !!c, gpu: d ? c.getParameter(d.UNMASKED_RENDERER_WEBGL) : '' };
+    });
+    const win = await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; return { title: w.getTitle(), menu: w.isMenuBarVisible(), n: BrowserWindow.getAllWindows().length }; });
+    report(info.url === 'app://mirror/index.html' && info.w === 1280 && info.h === 720 && info.webgl2, 'Mirror.exe opens one 1280x720 window on app://mirror with WebGL2, title screen ready', { info, win });
+    report(win.n === 1 && win.title === 'Mirror' && !win.menu, 'window titled Mirror, no menu bar', win);
+    await sleep(3400);
+    await pg.screenshot({ path: path.join(OUT, 'win-1-title.png') });
+    await pg.click('#start'); await sleep(1500);
+    await pg.mouse.click(640, 240);
+    await pg.waitForSelector('#card_dazai', { timeout: 180000 }); await sleep(600);
+    await pg.screenshot({ path: path.join(OUT, 'win-2-dressing-room.png') });
+    report(true, 'Start leads into the dressing room with the Dazai card');
+    await pg.click('#goOut');
+    await pg.waitForFunction(() => window.__night.S.roomView === 'board' && !document.getElementById('boardActs').classList.contains('hidden'), null, { timeout: 180000 });
+    report(true, 'out of the room to the act board');
+    const e = await pg.evaluate(ENTER, 40);
+    await pg.waitForFunction((t) => window.__night.NS.mw && window.__night.NS.mw.t >= t, e.t0 + 1.2, { timeout: 300000 });
+    const m = await pg.evaluate(() => { const M = window.__night.NS.mw; return { at: M.space, over: M.over, figures: window.__night.foes.length }; });
+    await pg.screenshot({ path: path.join(OUT, 'win-3-mirror-ring.png') });
+    report(m.at === 'ring' && m.over === '' && m.figures >= 2, 'the Mirror World ring runs (figures up, night going on)', m);
+    const seen = await pg.evaluate(() => { try { localStorage.setItem('winProbe', 'kept'); return localStorage.getItem('n1ActSeen'); } catch (x) { return 'error ' + x; } });
+    await app.close();
+    ({ app, pg } = await launch());
+    pg.on('pageerror', (x) => errs.push(String(x).slice(0, 200)));
+    await pg.waitForFunction(() => window.__night && window.__night.S.ready, null, { timeout: 300000 });
+    const kept = await pg.evaluate(() => { try { return localStorage.getItem('winProbe'); } catch (x) { return 'error ' + x; } });
+    report(kept === 'kept', 'saved data survives closing and reopening Mirror.exe (fixed origin)', { kept, actSeenBefore: seen });
+    await pg.evaluate(() => { try { localStorage.removeItem('winProbe'); } catch (x) { /* storage off */ } });
+    await app.close();
+  } catch (x) { report(false, 'windows test crashed', String(x && x.stack || x).slice(0, 400)); }
+  report(errs.length === 0, 'no page error', errs.slice(0, 3));
+  report(outside.length === 0, 'no request leaves the app (offline)', outside.slice(0, 3));
+  console.log(`RESULT windows build ${pass} of ${total} pass`);
+  process.exit(pass === total ? 0 : 1);
+})();

@@ -1,0 +1,66 @@
+name: windows
+# session 65 (owner 2 Dec 14:37: "give me 1 working, downloadable Windows-compatible and a itch version"):
+# builds the shipped single file, wraps it as Mirror.exe (Electron, offline, no install), tests the unzipped download on a Windows runner,
+# and returns the zip in parts of at most 45 MB (git refuses files over 100 MB) with the log and pictures on ci-out/win-<run>.
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: 'commit to build (default: the dispatched branch head)', required: false, default: '' }
+permissions:
+  contents: write
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.ref }}', fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Single file (the same one the itch zip holds)
+        run: |
+          git fetch -q --depth=1 origin ci-out/run-32
+          bash web/step0/cube25d/setup.sh > /dev/null
+          mkdir -p out && python3 tools/bundle_single.py out/index.html
+          sha256sum out/index.html
+      - uses: actions/upload-artifact@v4
+        with: { name: game, path: out/index.html, retention-days: 1 }
+  win:
+    needs: bundle
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.ref }}', fetch-depth: 1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        with: { name: game, path: tools/win/game }
+      - name: Package Mirror.exe
+        run: |
+          echo "sha $(git rev-parse --short HEAD)" > win.txt
+          npm i --prefix w --no-save electron@33 @electron/packager@18 playwright-core >> win.txt 2>&1
+          EV=$(node -p "require('./w/node_modules/electron/package.json').version")
+          echo "electron $EV, packager $(node -p "require('./w/node_modules/@electron/packager/package.json').version"), playwright-core $(node -p "require('./w/node_modules/playwright-core/package.json').version")" >> win.txt
+          w/node_modules/.bin/electron-packager tools/win Mirror --platform=win32 --arch=x64 --electron-version="$EV" --out dist --overwrite --asar --app-version=1.0.0 --ignore='test_win\.cjs' --win32metadata.ProductName=Mirror --win32metadata.FileDescription=Mirror >> win.txt 2>&1
+          D=dist/Mirror-win32-x64
+          find "$D/locales" -name '*.pak' ! -name 'en-US.pak' -delete
+          printf 'Mirror\n\nUnzip the whole folder, then double-click Mirror.exe. No install, runs offline.\nF11: full screen. Esc: pause.\nWindows 10 or 11, 64-bit.\n' > "$D/README.txt"
+          mv "$D" dist/Mirror
+          (cd dist && 7z a -tzip -mx=9 ../Mirror-Windows.zip Mirror > /dev/null)
+          ls -l Mirror-Windows.zip >> win.txt; sha256sum Mirror-Windows.zip >> win.txt
+      - name: Test the unzipped download
+        run: |
+          rm -rf t && mkdir -p t && (cd t && 7z x ../Mirror-Windows.zip > /dev/null)
+          rc=0; NODE_PATH="$(cygpath -w "$PWD/w/node_modules")" node tools/win/test_win.cjs "$(cygpath -w "$PWD/t/Mirror/Mirror.exe")" out >> win.txt 2>&1 || rc=$?
+          echo "exit $rc" >> win.txt
+          grep -E '^(PASS|FAIL|RESULT|electron|exit)' win.txt
+      - name: Commit the zip parts, log and pictures to ci-out/win-<run>
+        if: always()
+        run: |
+          mkdir -p out && cp win.txt out/
+          if [ -f Mirror-Windows.zip ]; then split -b 45m -d Mirror-Windows.zip out/Mirror-Windows.zip.part; fi
+          cd out && git init -q -b results && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "windows ${GITHUB_RUN_NUMBER}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "results:ci-out/win-${GITHUB_RUN_NUMBER}"
