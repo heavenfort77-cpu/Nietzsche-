@@ -26,6 +26,16 @@ const launch = async () => {
   return { app, pg };
 };
 
+// the shipped index.html is a host page: the game runs in its iframe #nightFrame (srcdoc), which is rebuilt each night
+const gameFrame = async (pg, ms) => {
+  const end = Date.now() + ms;
+  for (;;) {
+    for (const f of pg.frames()) if (f !== pg.mainFrame() && await f.evaluate(() => !!(window.__night && window.__night.S)).catch(() => false)) return f;
+    if (Date.now() > end) return null;
+    await sleep(500);
+  }
+};
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const errs = [], outside = [];
@@ -34,39 +44,42 @@ const launch = async () => {
     pg.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
     pg.on('console', (c) => { if (c.type() === 'error' || c.type() === 'warning') console.log('INFO console ' + c.type() + ': ' + c.text().slice(0, 200)); });
     pg.on('request', (q) => { const u = q.url(); if (!/^(app:\/\/mirror\/|blob:|data:)/.test(u)) outside.push(u.slice(0, 120)); });
-    const up = await pg.waitForFunction(() => window.__night && window.__night.S.ready && !document.getElementById('start').disabled, null, { timeout: 300000 }).then(() => true, () => false);
+    let fr = await gameFrame(pg, 300000);
+    const up = fr && await fr.waitForFunction(() => window.__night && window.__night.S.ready && !document.getElementById('start').disabled, null, { timeout: 300000 }).then(() => true, () => false);
     if (!up) {
-      const st = await pg.evaluate(() => { const s = document.getElementById('start'); return { night: !!window.__night, ready: !!(window.__night && window.__night.S && window.__night.S.ready), start: s ? (s.disabled ? 'disabled' : 'enabled') : 'none', vis: document.visibilityState, text: document.body ? document.body.innerText.slice(0, 200) : '', frames: window.__night && window.__night.S ? window.__night.S.frame : null }; }).catch((x) => String(x));
+      const st = await (fr || pg).evaluate(() => { const s = document.getElementById('start'); return { night: !!window.__night, ready: !!(window.__night && window.__night.S && window.__night.S.ready), start: s ? (s.disabled ? 'disabled' : 'enabled') : 'none', vis: document.visibilityState, text: document.body ? document.body.innerText.slice(0, 200) : '', frames: window.__night && window.__night.S ? window.__night.S.frame : null }; }).catch((x) => String(x));
       await pg.screenshot({ path: path.join(OUT, 'win-0-stuck.png') }).catch(() => {});
       throw new Error('title not ready in 300 s: ' + JSON.stringify(st));
     }
-    const info = await pg.evaluate(() => {
+    const top = await pg.evaluate(() => location.href);
+    const info = await fr.evaluate(() => {
       const c = document.createElement('canvas').getContext('webgl2'), d = c && c.getExtension('WEBGL_debug_renderer_info');
       return { url: location.href, w: innerWidth, h: innerHeight, title: document.title, webgl2: !!c, gpu: d ? c.getParameter(d.UNMASKED_RENDERER_WEBGL) : '' };
     });
     const win = await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; return { title: w.getTitle(), menu: w.isMenuBarVisible(), n: BrowserWindow.getAllWindows().length }; });
-    report(info.url === 'app://mirror/index.html' && info.w === 1280 && info.h === 720 && info.webgl2, 'Mirror.exe opens one 1280x720 window on app://mirror with WebGL2, title screen ready', { info, win });
+    report(top === 'app://mirror/index.html' && info.w === 1280 && info.h === 720 && info.webgl2, 'Mirror.exe opens one 1280x720 window on app://mirror with WebGL2, title screen ready', { top, info, win });
     report(win.n === 1 && win.title === 'Mirror' && !win.menu, 'window titled Mirror, no menu bar', win);
     await sleep(3400);
     await pg.screenshot({ path: path.join(OUT, 'win-1-title.png') });
-    await pg.click('#start'); await sleep(1500);
+    await fr.click('#start'); await sleep(1500);
     await pg.mouse.click(640, 240);
-    await pg.waitForSelector('#card_dazai', { timeout: 180000 }); await sleep(600);
+    await fr.waitForSelector('#card_dazai', { timeout: 180000 }); await sleep(600);
     await pg.screenshot({ path: path.join(OUT, 'win-2-dressing-room.png') });
     report(true, 'Start leads into the dressing room with the Dazai card');
-    await pg.click('#goOut');
-    await pg.waitForFunction(() => window.__night.S.roomView === 'board' && !document.getElementById('boardActs').classList.contains('hidden'), null, { timeout: 180000 });
+    await fr.click('#goOut');
+    await fr.waitForFunction(() => window.__night.S.roomView === 'board' && !document.getElementById('boardActs').classList.contains('hidden'), null, { timeout: 180000 });
     report(true, 'out of the room to the act board');
-    const e = await pg.evaluate(ENTER, 40);
-    await pg.waitForFunction((t) => window.__night.NS.mw && window.__night.NS.mw.t >= t, e.t0 + 1.2, { timeout: 300000 });
-    const m = await pg.evaluate(() => { const M = window.__night.NS.mw; return { at: M.space, over: M.over, figures: window.__night.foes.length }; });
+    const e = await fr.evaluate(ENTER, 40);
+    await fr.waitForFunction((t) => window.__night.NS.mw && window.__night.NS.mw.t >= t, e.t0 + 1.2, { timeout: 300000 });
+    const m = await fr.evaluate(() => { const M = window.__night.NS.mw; return { at: M.space, over: M.over, figures: window.__night.foes.length }; });
     await pg.screenshot({ path: path.join(OUT, 'win-3-mirror-ring.png') });
     report(m.at === 'ring' && m.over === '' && m.figures >= 2, 'the Mirror World ring runs (figures up, night going on)', m);
     const seen = await pg.evaluate(() => { try { localStorage.setItem('winProbe', 'kept'); return localStorage.getItem('n1ActSeen'); } catch (x) { return 'error ' + x; } });
     await app.close();
     ({ app, pg } = await launch());
     pg.on('pageerror', (x) => errs.push(String(x).slice(0, 200)));
-    await pg.waitForFunction(() => window.__night && window.__night.S.ready, null, { timeout: 300000 });
+    fr = await gameFrame(pg, 300000);
+    await fr.waitForFunction(() => window.__night && window.__night.S.ready, null, { timeout: 300000 });
     const kept = await pg.evaluate(() => { try { return localStorage.getItem('winProbe'); } catch (x) { return 'error ' + x; } });
     report(kept === 'kept', 'saved data survives closing and reopening Mirror.exe (fixed origin)', { kept, actSeenBefore: seen });
     await pg.evaluate(() => { try { localStorage.removeItem('winProbe'); } catch (x) { /* storage off */ } });
