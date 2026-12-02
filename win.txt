@@ -1,0 +1,24 @@
+sha 182b5b4
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated lodash.get@4.4.2: This package is deprecated. Use the optional chaining (?.) operator instead.
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
+added 174 packages in 17s
+
+34 packages are looking for funding
+  run `npm fund` for details
+electron 33.4.11, packager 18.4.4, playwright-core 1.65.2
+Packaging app for platform win32 x64 using electron v33.4.11
+Wrote new app to: dist\Mirror-win32-x64
+-rw-r--r-- 1 runneradmin 197121 122372071 Dec  2 06:54 Mirror-Windows.zip
+dff429b9ecc14c57540ccf548879738ffabf042200965e12c859c2bc0f73a861 *Mirror-Windows.zip
+INFO console warning: Allow attribute will take precedence over 'allowfullscreen'.
+INFO console warning: [GroupMarkerNotSet(crbug.com/242999)!:A0C02E00DC190000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees 
+INFO console warning: [.WebGL-0000541C000FAA00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+INFO console warning: [.WebGL-0000541C000FAA00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+FAIL windows test crashed | "Error: title not ready in 300 s: {\"night\":false,\"ready\":false,\"start\":\"none\",\"vis\":\"visible\",\"text\":\"\",\"frames\":null}\n    at D:\\a\\Nietzsche-\\Nietzsche-\\tools\\win\\test_win.cjs:41:13"
+PASS no page error | []
+PASS no request leaves the app (offline) | []
+RESULT windows build 2 of 3 pass
+exit 1
