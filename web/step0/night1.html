@@ -739,6 +739,8 @@ const CONFIG = Object.freeze({
   performerR: 0.47,
   // how fast characters turn to face their way, radians per second
   turnRate: 10,
+  // session 66 (players: the PC controls are stiff): on keys his body eases round to the new way, share closed per second (22 = W to S in about 0.12 s; was turnRate, 0.3 s of sliding backward)
+  turnKeys: 22,
   // walk speed used if the walk clip cannot be measured, metres per second
   speedFallback: 1.3,
   // limits for the measured walk speed, metres per second
@@ -749,6 +751,8 @@ const CONFIG = Object.freeze({
   deadzone: 0.2,
   // input must stay under the dead zone this long before he stops (a wobbling thumb does not restart the walk), s
   stopDelay: 0.12,
+  // the same on keys (a key does not wobble), s
+  stopDelayKeys: 0.03,
   // input held across a camera cut keeps the old camera's directions until it turns more than this, degrees
   holdAngle: 50,
   // the clown must be this far inside a new zone before the camera cuts to it, metres (unless he would leave the held shot's frame)
@@ -1356,6 +1360,8 @@ const N1 = Object.freeze({
   dash: { dist: 3.2, secs: 0.22, cd: 1.6, cost: 1 },
   // still = no input for this long, s
   stillAfter: 0.25,
+  // session 66: a slap, pie, drop or dash pressed this long or less before he can do it is done as soon as he can (it was thrown away), s; 0 = off
+  pressKeep: 0.2,
   // the insecurities (constructs): height m, hit points, shards dropped, start (x, z)
   light: { h: 2.9, at: [0, -7.6], spotR: 1.25, follow: 1.45, drain: 6, gags: 3, stun: 0.6, shards: 3 },
   // session 32: the v2 Light's lens this far ahead of its head bone (the lamp's tilt pivot), m; the beam and the dark lamp's glint start there
@@ -2447,6 +2453,9 @@ function leaveRoom() {
 // ===== INPUT =====
 window.addEventListener('keydown', (e) => {
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+  // session 66: the walk keys are followed in every scene, so one held through a bubble, a page, the pause or into an act still walks him after it (only the last
+  // key pressed repeats, so a held key the page let go of stayed dead until pressed again). Not under Cmd: macOS never says those keys came up
+  if (walkKey(e.code) && !e.metaKey) { keys.add(e.code); readKeys(); }
   if (n1 && NS.paused) { n1Key(e); return; }
   if (n1 && n1Key(e)) return;
   // in the room the side keys turn between walls (key repeat and modifiers ignored)
@@ -2454,17 +2463,16 @@ window.addEventListener('keydown', (e) => {
     if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
     if (bound('turnL', e.code)) turnRoom(1);
     else if (bound('turnR', e.code)) turnRoom(-1);
-    return;
   }
-  keys.add(e.code); readKeys();
 });
-window.addEventListener('keyup', (e) => { keys.delete(e.code); readKeys(); });
+window.addEventListener('keyup', (e) => { if (e.code.startsWith('Meta')) keys.clear(); keys.delete(e.code); readKeys(); });
+function walkKey(code) { return bound('up', code) || bound('down', code) || bound('left', code) || bound('right', code); }
 // F69: every way of leaving the page lets go of the keys and the touch stick (blur, a hidden tab; pause already did)
 window.addEventListener('blur', releaseHeld);
 function readKeys() {
   const k = (action) => { const ks = CONFIG.binds[action].keys; for (let i = 0; i < ks.length; i++) if (keys.has(ks[i])) return 1; return 0; };
-  input.kx = k('right') - k('left');
-  input.ky = k('up') - k('down');
+  input.kx = NS.paused ? 0 : k('right') - k('left');
+  input.ky = NS.paused ? 0 : k('up') - k('down');
 }
 // touch stick: appears where the finger lands; one pointer owns it
 window.addEventListener('pointerdown', (e) => {
@@ -2582,6 +2590,11 @@ function turnToward(cur, want, rate, dt) {
   const d = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
   return cur + Math.sign(d) * Math.min(Math.abs(d), rate * dt);
 }
+// the player's own turn: a touch stick as before (a thumb sweeps round), keys ease round fast (a key jumps straight to the new way)
+function clownTurn(cur, want, dt) {
+  if (NS.touch) return turnToward(cur, want, CONFIG.turnRate, dt);
+  return cur + Math.atan2(Math.sin(want - cur), Math.cos(want - cur)) * (1 - Math.exp(-CONFIG.turnKeys * dt));
+}
 // the held shot is framed for its own zone only: past its edge it is kept (no flicker at the line) while he stays in its frame
 function inShotFrame(x, y) {
   for (const h of [0, CONFIG.frameH]) {
@@ -2602,9 +2615,9 @@ function updateClown(dt) {
   const mag = NS.wfHold ? 0 : moveInput(dt);
   if (mag > 0) { S.still = 0; S.lastMag = mag; } else S.still += dt;
   // he keeps walking (on the last direction) until the input has been gone for stopDelay
-  const moving = !S.ended && (mag > 0 || (S.moving && S.still < CONFIG.stopDelay));
+  const moving = !S.ended && (mag > 0 || (S.moving && S.still < (NS.touch ? CONFIG.stopDelay : CONFIG.stopDelayKeys)));
   const m = mag || S.lastMag;
-  if (moving) { stepMove(m, dt); S.yaw = turnToward(S.yaw, S.wantYaw, CONFIG.turnRate, dt); }
+  if (moving) { stepMove(m, dt); S.yaw = clownTurn(S.yaw, S.wantYaw, dt); }
   if (moving !== S.moving) {
     S.moving = moving;
     if (moving) {
@@ -4594,7 +4607,7 @@ function fallStart(A) {
     on: false, t: 0, x0: 0, dir: 1, press: -1, inPool: false, landed: false, up: 0, cap: '', count: '', spin: 0, step: 1, yawB: 0 };
 
   A.phase = 'fall'; A.t = 0; A.clip = 'idle'; A.excite = 0.1;
-  releaseHeld();
+  letGoTouch();
   fallPool(A, true);
   const T = fallTxt();
   setText(el.hint, NS.touch ? T.hintTouch : T.hintKeys.replace('{m}', moveLabel()).replace('{k}', keyLabel('drop')));
@@ -4689,7 +4702,7 @@ function fallStep(A, dt) {
     if (raw >= CONFIG.deadzone) {
       const n = Math.hypot(ix, iy), d = N1.fallWalk * raw * dt, nx = A.x + ix / n * d, nz = A.z - iy / n * d;
       if (fallInArea(nx, nz, 0.3)) { A.x = nx; A.z = nz; } else if (fallInArea(nx, A.z, 0.3)) A.x = nx; else if (fallInArea(A.x, nz, 0.3)) A.z = nz;
-      A.yaw = turnToward(A.yaw, Math.atan2(ix, -iy), 10, dt); A.clip = 'walk'; A.tempo = N1.fallWalk * raw / S.speed;
+      A.yaw = clownTurn(A.yaw, Math.atan2(ix, -iy), dt); A.clip = 'walk'; A.tempo = N1.fallWalk * raw / S.speed;
     } else { A.clip = 'idle'; A.yaw = turnToward(A.yaw, 0, 4, dt); }
   } else A.clip = 'idle';
   // the light: settle (place tell), wait for him, roll (drifts on later nights), crash
@@ -4905,7 +4918,7 @@ const WF_TURNS = [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.2, -2.2];
 function wfStop(p) {
   const c = p.c;
   NS.wfStopped = 1; NS.wfHold = 1; S.still = 1e3;
-  releaseHeld(); crewQuiet();
+  letGoTouch(); crewQuiet();
   setScene('wf');
   if (NS.wfH === undefined) NS.wfH = new THREE.Box3().setFromObject(c.root).max.y;
   const tx = Math.min(N1.wfBlockX[1], Math.max(N1.wfBlockX[0], S.x)), ty = Math.min(S.data.shots.wings.zone[3] - 0.6, S.y + N1.wfBlock);
@@ -5023,7 +5036,7 @@ function wfEnd() {
 }
 // owner 28 Nov item 8: night 1, the pages on what Laughs and Mask do and who chases him, as he lands in the Mirror World (the play waits behind them)
 function mwPagesShow(i) {
-  if (i === 0) { NS.mwPaged = 1; releaseHeld(); S.running = false; setScene('mwpage'); }
+  if (i === 0) { NS.mwPaged = 1; letGoTouch(); S.running = false; setScene('mwpage'); }
   if (i >= N1.mwPageList.length) { hideCard(); setScene('mw'); S.running = true; startLoop(); return; }
   const [h, lines] = N1.mwPageList[i], last = i === N1.mwPageList.length - 1;
   const d = show('mwpage', `<div class="pageTxt"><h2>${h}</h2>${lines.map((l) => `<p>${l}</p>`).join('')}</div><div class="pageDots">${i + 1} / ${N1.mwPageList.length}</div><button id="pageNext">${last ? N1.mwPageGo : N1.mwPageNext}</button>`);
@@ -5526,16 +5539,20 @@ function bindScene() {
   if (S.room) return 'room';
   return 'walk';
 }
-// held keys and the touch stick are let go (pause, and the cue page hiding or showing between acts)
+// held keys and the touch stick are let go (blur, a hidden tab, and the cue page hiding or showing between acts: the key's release would not be heard here)
 function releaseHeld() {
   keys.clear(); readKeys();
+  letGoTouch();
+}
+// session 66: a scene hands over in this page (the whiteface's stop, a page, the act's start, the pause): the stick is let go, keys still down stay down
+function letGoTouch() {
   if (input.touchId !== -1) { input.touchId = -1; input.tx = 0; input.ty = 0; el.stick.classList.add('hidden'); }
 }
 // ----- pause (Esc): the loop stops, held input is let go, sound waits; the card lists this scene's controls from CONFIG.binds -----
 function pauseGame() {
   if (NS.paused || NS.scene === 'logo' || NS.scene === 'title') return;
   NS.paused = true;
-  releaseHeld();
+  readKeys(); letGoTouch();
   if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
   if (NS.audio && NS.audio.state === 'running') NS.audio.suspend().catch(() => {});
   musicHold(true);
@@ -5549,6 +5566,7 @@ function pauseGame() {
 function resumeGame() {
   if (!NS.paused) return;
   NS.paused = false;
+  readKeys();
   el.pause.classList.add('hidden');
   if (NS.audio && NS.audio.state === 'suspended') NS.audio.resume().catch(() => {});
   musicHold(false);
@@ -6744,7 +6762,7 @@ function enterMW() {
     splashT: -1, hurtT: 0, shards: 0, over: '', roll: 0, swayR: 0, swayY: 0, jit: 0, tremOn: 0, tremT: 2, trems: 0, winT: 0,
  tip: '', tipT: 0, tips: [], fovNow: 40, lookX: 0, lookZ: 4, hudL: -1, hudP: -1, hudS: -1,
     space: 'ring', cuts: 0, cutting: false, queue: [], enterT: 0, face: null, fixed: '', tipDom: '', route: null, leg: 0, group: null, met: [], beaten: [],
-    by: '', bareAt: -9, bareFrom: 0, hudBare: false };
+    by: '', bareAt: -9, bareFrom: 0, hudBare: false, wantK: '', wantMouse: null, wantT: 0 };
   setText(el.mwTip, '');
   for (const s of pool.shards) { s.on = false; mwScene.remove(s.m); }
   // panel G and the route mixer: the route's first space (the mirror corridor when mwRoute is on); a cut at each exit to the next, the arena last
@@ -7157,7 +7175,8 @@ function mwHurt(n, raw, f) {
 }
 function pratfall() {
   const M = NS.mw;
-  if (!M || M.fall || M.over || mwBare(M) || M.laughs < N1.fall.cost) return;
+  if (!M || M.over || mwBare(M) || M.laughs < N1.fall.cost) return;
+  if (M.fall) { pressLater(M, 'fall', null); return; }
   mwDrain(N1.fall.cost); mwSpent(M, N1.fall.cost);
   const ix = input.tx || input.kx, iy = input.ty || input.ky, l = Math.hypot(ix, iy);
   const dx = l > 0.2 ? ix / l : Math.sin(M.yaw), dz = l > 0.2 ? -iy / l : Math.cos(M.yaw);
@@ -7173,12 +7192,22 @@ function pratfall() {
 function dashOwned() { return NS.bought.indexOf('dash') >= 0; }
 function dash() {
   const M = NS.mw;
-  if (!M || !dashOwned() || M.fall || M.dash || M.over || M.cutting || M.dashCd > 0 || mwBare(M) || M.laughs < N1.dash.cost) return;
+  if (!M || !dashOwned() || M.over || M.cutting || mwBare(M) || M.laughs < N1.dash.cost) return;
+  if (M.fall || M.dash || M.dashCd > 0) { pressLater(M, 'dash', null); return; }
   mwDrain(N1.dash.cost); mwSpent(M, N1.dash.cost);
   const ix = input.tx || input.kx, iy = input.ty || input.ky, l = Math.hypot(ix, iy);
   M.dash = { t: 0, dx: l > 0.2 ? ix / l : Math.sin(M.yaw), dz: l > 0.2 ? -iy / l : Math.cos(M.yaw) };
   M.yaw = Math.atan2(M.dash.dx, M.dash.dz); M.dashCd = N1.dash.cd; M.still = 0;
   tone(500, 1400, N1.dash.secs, 'triangle', 0.07);
+}
+// session 66: a press that comes too early is kept N1.pressKeep s (the last one only) and done once, as soon as he can
+function pressLater(M, kind, mouse) { M.wantK = kind; M.wantMouse = mouse; M.wantT = N1.pressKeep; }
+function pressKept(M, dt) {
+  M.wantT -= dt;
+  const k = M.wantK;
+  if (M.fall || (k === 'dash' ? M.dash || M.dashCd > 0 : k !== 'fall' && M.cd > 0)) return;
+  M.wantT = 0;
+  if (k === 'fall') pratfall(); else if (k === 'dash') dash(); else gag(k, M.wantMouse);
 }
 function nearestFoe(x, z) {
   let best = null, bd = 1e9;
@@ -7187,7 +7216,8 @@ function nearestFoe(x, z) {
 }
 function gag(kind, mouse) {
   const M = NS.mw;
-  if (!M || M.over || M.fall || M.cd > 0 || mwBare(M)) return;
+  if (!M || M.over || mwBare(M)) return;
+  if (M.fall || M.cd > 0) { pressLater(M, kind, mouse); return; }
   const g = N1[kind];
   if (kind === 'pie' && NS.pies <= 0) { tip(N1.noPiesTip); return; }
   if (M.laughs < g.cost) return;
@@ -7487,6 +7517,7 @@ function mwApart(M) {
 }
 function mwClown(M, dt) {
   const c = chars.clown;
+  if (M.wantT > 0) pressKept(M, dt);
   const ix = input.tx || input.kx, iy = input.ty || input.ky, raw = Math.min(1, Math.hypot(ix, iy)), mag = raw > CONFIG.deadzone ? stickCurve(raw) : raw;
   let moving = false;
   let shame = false;
@@ -7502,7 +7533,7 @@ function mwClown(M, dt) {
     moving = true;
     const n = Math.hypot(ix, iy), sp = S.speed * N1.mwTempo * mag * (shame ? N1.shame.slow : 1);
     M.x += ix / n * sp * dt; M.z -= iy / n * sp * dt;
-    M.yaw = turnToward(M.yaw, Math.atan2(ix / n, -iy / n), CONFIG.turnRate, dt);
+    M.yaw = clownTurn(M.yaw, Math.atan2(ix / n, -iy / n), dt);
   }
   if (N1.mwApartOn) mwApart(M);
   if (M.space === 'corridor') {
@@ -8263,7 +8294,7 @@ async function nightBegin(h) {
   const P = nightPlain();
   for (const k in P) plainRestore(NIGHT_SNAP.plain[k], NIGHT_KEEP[k]);
   if (NIGHT_SNAP.perf) plainRestore(NIGHT_SNAP.perf);
-  keys.clear();
+  keys.clear(); readKeys();
   nightMixRestore();
   nightObjRestore();
   if (perfNew) {
@@ -8288,7 +8319,7 @@ function nightStop() {
     for (const k in M.el) { M.el[k].pause(); if (M.g[k]) { M.g[k].gain.cancelScheduledValues(0); M.g[k].gain.value = 0; } else M.el[k].volume = 0; }
     M.key = ''; M.duck = 1; M.held = false; M.trail.length = 0;
   }
-  keys.clear();
+  keys.clear(); readKeys();
 }
 // the Performer: only the last night meets him; loaded once, the first time it is needed, under the loading curtain, and warmed with the scenes
 // (as boot does for a page opened on the last night); his own state joins the snapshot once the rest is back (nightBegin)
