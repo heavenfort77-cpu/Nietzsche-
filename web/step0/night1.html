@@ -1383,6 +1383,17 @@ const N1 = Object.freeze({
   // owner's panel 30 Nov (session 60, design/PANEL-s60-cost-dash-ending-figures-losscard-30nov.md, 10 of 13): each dash costs cost Laughs, as a drop does
   // (running away is not the one free act); the shop's price and note stay
   dash: { dist: 3.2, secs: 0.22, cd: 1.6, cost: 1 },
+  // session 66 batch 3 (owner 10 Dec 07:45 "prop and go"; panel s66 F, design/PANEL-s66-gameplay-10dec.md, with seats 01 and 13's change: no new button):
+  // tonight's act prop comes into the Mirror with him; his first Drop of the night leaves it where he lands, for as long as he stays in that space.
+  // on = switch. r = how near its middle a body trips, m; out = how much farther he must step off before it can trip him again, m;
+  // hisSecs = how long he is down, s (hits land on him; a figure is down escHold s, each figure once a night). He dives over it safely in a Drop.
+  // Not the Light (a lamp overhead), not a figure clinging to him, not the Performer (it cannot be beaten). Box and shape until the owner says the loop works (rule 1)
+  prop: { on: true, r: 0.55, out: 0.3, hisSecs: 1.0 },
+  // the ring on the floor round it: colour, opacity (warm: the stage's thing in the cold Mirror; the figures' tells are red and white)
+  propRing: ['#F0D27A', 0.55],
+  // what it is called per act (the lead's words; the owner edits), the HUD's words while he still carries it, and the line when he first leaves it
+  propName: { fall: 'rope', sweep: 'broom', scale: 'scale', drill: 'pace stick', trade: 'bowler' },
+  propHud: 'Drop leaves the {p}', propTip: 'The {p} stays where you fell. It trips whoever crosses it. You too.',
   // still = no input for this long, s
   stillAfter: 0.25,
   // session 66: a slap, pie, drop or dash pressed this long or less before he can do it is done as soon as he can (it was thrown away), s; 0 = off
@@ -3368,6 +3379,7 @@ async function n1Load() {
   gpRig(chars.clown); gpRig(refl);
   buildMW();
   buildAct();
+  buildProp();
   actRigProps();
   // H8: the laughs are rendered here, under the loading card (first use is never a render)
   NS.laughBuf = await window.makeLaughs();
@@ -3400,9 +3412,9 @@ function n1Warm() {
   if (pr) mwScene.add(pr);
   endScene.add(c.root, cast.light, pool.glint); endObj.crowd.count = 0; warmDraw(endScene, mwCam); mwScene.add(c.root, cast.light); endScene.remove(pool.glint);
   // session 23: the photograph room's lens and cone and the void's outlines, line and door fill are drawn here too
-  mwScene.add(pool.lens, pool.wedge);
+  mwScene.add(pool.lens, pool.wedge, pool.prop);
   warmDraw(mwScene, mwCam);
-  NS.voidLine.count = 0; mwScene.remove(pool.lens, pool.wedge, pool.stripe, pool.weighRing, pool.swing, pool.copyRing);
+  NS.voidLine.count = 0; mwScene.remove(pool.lens, pool.wedge, pool.stripe, pool.weighRing, pool.swing, pool.copyRing, pool.prop);
   for (const k of MW_KINDS) mwScene.remove(cast[k]);
   if (pr) { if (prAt) prAt.add(pr); else mwScene.remove(pr); }
   // the act's ring, props, hat, broom and popcorn are drawn here
@@ -5686,7 +5698,7 @@ el.pieBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); audio(); 
 
 // ----- Mirror World: the ring relit cold, fixed-spot turning camera, the insecurities -----
 const foes = [];
-const pool = { shards: [], pie: null, ring: null, splash: null, beam: null, spot: null, stripe: null, weighRing: null, swing: null, copyRing: null };
+const pool = { shards: [], pie: null, ring: null, splash: null, beam: null, spot: null, stripe: null, weighRing: null, swing: null, copyRing: null, prop: null, propOf: null };
 // every Mirror World figure (warm-up adds each once)
 const MW_KINDS = ['light', 'whisper', 'stare', 'shame', 'sergeant', 'weigher', 'neighbour', 'double'];
 function buildMW() {
@@ -6808,7 +6820,9 @@ function enterMW() {
     splashT: -1, hurtT: 0, shards: 0, over: '', roll: 0, swayR: 0, swayY: 0, jit: 0, tremOn: 0, tremT: 2, trems: 0, winT: 0,
  tip: '', tipT: 0, tips: [], fovNow: 40, lookX: 0, lookZ: 4, hudL: -1, hudP: -1, hudS: -1,
     space: 'ring', cuts: 0, cutting: false, queue: [], enterT: 0, face: null, fixed: '', tipDom: '', route: null, leg: 0, group: null, met: [], beaten: [],
-    by: '', bareAt: -9, bareFrom: 0, hudBare: false, wantK: '', wantMouse: null, wantT: 0 };
+    by: '', bareAt: -9, bareFrom: 0, hudBare: false, wantK: '', wantMouse: null, wantT: 0,
+    propLaid: !N1.prop.on, propLay: false, propOn: false, propX: 0, propZ: 0, propIn: true, downT: 0, hudProp: false };
+  propOut(NS.mw);
   setText(el.mwTip, '');
   for (const s of pool.shards) { s.on = false; mwScene.remove(s.m); }
   // panel G and the route mixer: the route's first space (the mirror corridor when mwRoute is on); a cut at each exit to the next, the arena last
@@ -6879,6 +6893,7 @@ function mwBuildRoute() {
 // into the route's current space: its fixed camera spot, his start, and its group (the corridor's come out of the glass as he walks)
 function mwEnterLeg(M) {
   const leg = M.route[M.leg], next = M.route[M.leg + 1];
+  propOut(M);
   M.space = leg.style; M.group = leg.group; M.fall = null; M.dash = null; M.smile = null; M.reveal = 0; M.revealKind = '';
   if (M.shot) { M.shot = false; setFace(chars.clown, 'sad'); }
   hallReflShow(M, false);
@@ -7222,7 +7237,7 @@ function mwHurt(n, raw, f) {
 function pratfall() {
   const M = NS.mw;
   if (!M || M.over || mwBare(M) || M.laughs < N1.fall.cost) return;
-  if (M.fall) { pressLater(M, 'fall', null); return; }
+  if (M.fall || M.downT > 0) { pressLater(M, 'fall', null); return; }
   mwDrain(N1.fall.cost); mwSpent(M, N1.fall.cost);
   const ix = input.tx || input.kx, iy = input.ty || input.ky, l = Math.hypot(ix, iy);
   const dx = l > 0.2 ? ix / l : Math.sin(M.yaw), dz = l > 0.2 ? -iy / l : Math.cos(M.yaw);
@@ -7239,7 +7254,7 @@ function dashOwned() { return NS.bought.indexOf('dash') >= 0; }
 function dash() {
   const M = NS.mw;
   if (!M || !dashOwned() || M.over || M.cutting || mwBare(M) || M.laughs < N1.dash.cost) return;
-  if (M.fall || M.dash || M.dashCd > 0) { pressLater(M, 'dash', null); return; }
+  if (M.fall || M.downT > 0 || M.dash || M.dashCd > 0) { pressLater(M, 'dash', null); return; }
   mwDrain(N1.dash.cost); mwSpent(M, N1.dash.cost);
   const ix = input.tx || input.kx, iy = input.ty || input.ky, l = Math.hypot(ix, iy);
   M.dash = { t: 0, dx: l > 0.2 ? ix / l : Math.sin(M.yaw), dz: l > 0.2 ? -iy / l : Math.cos(M.yaw) };
@@ -7251,9 +7266,58 @@ function pressLater(M, kind, mouse) { M.wantK = kind; M.wantMouse = mouse; M.wan
 function pressKept(M, dt) {
   M.wantT -= dt;
   const k = M.wantK;
-  if (M.fall || (k === 'dash' ? M.dash || M.dashCd > 0 : k !== 'fall' && M.cd > 0)) return;
+  if (M.fall || M.downT > 0 || (k === 'dash' ? M.dash || M.dashCd > 0 : k !== 'fall' && M.cd > 0)) return;
   M.wantT = 0;
   if (k === 'fall') pratfall(); else if (k === 'dash') dash(); else gag(k, M.wantMouse);
+}
+// ----- session 66 batch 3: the prop goes in with him (N1.prop) -----
+function propKind() { return N1.propName[NS.act] ? NS.act : 'fall'; }
+function propWord(t) { return t.replace('{p}', N1.propName[propKind()]); }
+// built once at load, one box-and-shape model per act and its floor ring; out of the scene until he leaves it somewhere
+function buildProp() {
+  const g = new THREE.Group(), B = (w, h, d) => new THREE.BoxGeometry(w, h, d), coil = (r) => { const t = new THREE.TorusGeometry(r, 0.06, 8, 24); t.rotateX(Math.PI / 2); return t; };
+  const lying = (o, y) => { o.rotation.z = Math.PI / 2; o.position.set(-0.3, y, 0); return o; };
+  const made = {
+    fall: new THREE.Mesh(actMerged([[coil(0.3), 0, 0.06, 0], [coil(0.26), 0.02, 0.14, 0.02], [coil(0.29), -0.02, 0.22, 0]]), rampMat('OCHRE')),
+    sweep: lying(new THREE.Mesh(actObj.broom.geometry, rampMat('WOOL')), 0.08),
+    scale: new THREE.Mesh(actMerged([[B(0.7, 0.12, 0.6), 0, 0.06, 0], [B(0.08, 0.5, 0.08), 0, 0.37, -0.24], [new THREE.CylinderGeometry(0.18, 0.18, 0.06, 20), 0, 0.68, -0.22, Math.PI / 2]]), rampMat('SILVER')),
+    drill: new THREE.Mesh(actMerged([[B(1.1, 0.06, 0.06), 0, 0.04, 0], [B(0.1, 0.1, 0.1), 0.5, 0.05, 0]]), rampMat('GOLD')),
+    trade: new THREE.Mesh(actObj.dent.geometry, rampMat('HAT')),
+  };
+  made.trade.scale.setScalar(1.15); made.trade.position.y = 0.04;
+  for (const k in made) { made[k].name = 'prop_' + k; g.add(made[k]); }
+  const r = N1.prop.r, ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.07, r, 32), new THREE.MeshBasicMaterial({ color: N1.propRing[0], transparent: true, opacity: N1.propRing[1], depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.025; g.add(ring);
+  pool.prop = g; pool.propOf = made;
+}
+// gone from the floor (a new space, a new night): it is not carried on
+function propOut(M) { M.propOn = M.propLay = false; M.downT = 0; mwScene.remove(pool.prop); }
+function propPut(M) {
+  M.propLay = false;
+  if (M.cutting || M.over) return;
+  M.propLaid = M.propOn = M.propIn = true; M.propX = M.x; M.propZ = M.z;
+  for (const k in pool.propOf) pool.propOf[k].visible = k === propKind();
+  pool.prop.position.set(M.x, 0, M.z); pool.prop.rotation.y = M.yaw; mwScene.add(pool.prop);
+  // said at once, before any tip still waiting
+  M.tips.unshift(propWord(N1.propTip)); M.tipT = 0; tone(420, 180, 0.16, 'triangle', 0.07);
+}
+// once a frame: laid where he landed; then whoever comes within r of it goes down
+function propStep(M) {
+  if (M.propLay) propPut(M);
+  if (!M.propOn || M.over) return;
+  const P = N1.prop, d = Math.hypot(M.x - M.propX, M.z - M.propZ);
+  if (M.propIn) { if (d > P.r + P.out) M.propIn = false; } else if (d < P.r && !M.fall && !M.cutting) propTrip(M);
+  if (!N1.mwEscape) return;
+  for (let i = 0; i < foes.length; i++) {
+    const f = foes[i];
+    if (f.kind === 'light' || f.kind === 'performer' || !f.alive || f.gone || f.cling || f.tripped || f.escT > 0) continue;
+    if (Math.hypot(f.x - M.propX, f.z - M.propZ) < P.r) { f.tripped = true; escKnock(f, M.x, M.z); }
+  }
+}
+// his own prop trips him: down hisSecs on his backside, no steering, no gag; not safe as in a Drop
+function propTrip(M) {
+  M.propIn = true; M.downT = N1.prop.hisSecs; M.dash = null; M.wantT = 0; M.hurtT = 0.4;
+  gpStart(chars.clown, 'prat'); setFace(chars.clown, 'startle'); tone(1100, 260, 0.3, 'triangle', 0.08); tone(160, 70, 0.14, 'sawtooth', 0.06);
 }
 function nearestFoe(x, z) {
   let best = null, bd = 1e9;
@@ -7263,7 +7327,7 @@ function nearestFoe(x, z) {
 function gag(kind, mouse) {
   const M = NS.mw;
   if (!M || M.over || mwBare(M)) return;
-  if (M.fall || M.cd > 0) { pressLater(M, kind, mouse); return; }
+  if (M.fall || M.downT > 0 || M.cd > 0) { pressLater(M, kind, mouse); return; }
   const g = N1[kind];
   if (kind === 'pie' && NS.pies <= 0) { tip(N1.noPiesTip); return; }
   if (M.laughs < g.cost) return;
@@ -7524,6 +7588,7 @@ function updateMW(dt) {
   M.t += dt; if (M.cd > 0) M.cd -= dt;
   mwU.uTime.value += dt;
   mwClown(M, dt);
+  if (N1.prop.on) propStep(M);
   mwPie(M, dt);
   let alive = 0;
   // those still to enter count as left: no win and no shard sweep before the last one is down
@@ -7544,6 +7609,7 @@ function mwFall(M, c, dt) {
   if (k < 1) return;
   M.fall = null;
   gpStart(c, 'pop');
+  if (!M.propLaid) M.propLay = true;
   // the Whisper copies the pratfall: a 0.4 s tell where he landed, then it strikes there
   for (let i = 0; i < foes.length; i++) {
     const w = foes[i];
@@ -7569,7 +7635,9 @@ function mwClown(M, dt) {
   let shame = false;
   for (let i = 0; i < foes.length; i++) if (foes[i].kind === 'shame' && foes[i].alive && foes[i].cling) shame = true;
   if (M.dashCd > 0) M.dashCd -= dt;
+  if (M.downT > 0 && (M.downT -= dt) <= 0) gpStart(c, 'pop');
   if (M.fall) mwFall(M, c, dt);
+  else if (M.downT > 0) moving = false;
   else if (M.dash) {
     moving = true;
     const step = N1.dash.dist / N1.dash.secs * Math.min(dt, N1.dash.secs - M.dash.t);
@@ -7600,7 +7668,7 @@ function mwClown(M, dt) {
       if (M.smile && N1.voidSmileShow.secs > 0 && !M.smile.shown) { M.smile.shown = true; M.revealKind = 'void'; M.reveal = N1.voidSmileShow.secs; } else mwCut();
     }
   } else { const rr = Math.hypot(M.x, M.z); if (rr > N1.mwRadius) { M.x *= N1.mwRadius / rr; M.z *= N1.mwRadius / rr; } }
-  M.still = moving || M.fall || M.slapT > 0 ? 0 : M.still + dt;
+  M.still = moving || M.fall || M.downT > 0 || M.slapT > 0 ? 0 : M.still + dt;
   M.isStill = M.still > N1.stillAfter; M.isMoving = moving;
   if (moving !== M.moving && M.slapT <= 0) {
     M.moving = moving;
@@ -7899,10 +7967,10 @@ function mwPads(bare) {
 function mwHud(M, dt) {
   if (M.spentT > 0) M.spentT -= dt;
   const hl = Math.ceil(M.laughs), sp = M.spentT > 0 ? M.spent : 0, bare = mwBare(M);
-  if (hl !== M.hudL || NS.pies !== M.hudP || M.shards !== M.hudS || sp !== M.hudSp || bare !== M.hudBare) {
+  if (hl !== M.hudL || NS.pies !== M.hudP || M.shards !== M.hudS || sp !== M.hudSp || bare !== M.hudBare || M.propLaid !== M.hudProp) {
     if (bare !== M.hudBare) { M.hudBare = bare; mwPads(bare); if (bare && !M.over) tip(N1.bareTip); }
-    M.hudL = hl; M.hudP = NS.pies; M.hudS = M.shards; M.hudSp = sp;
-    setText(el.mwHud, `Laughs ${hl}${sp ? ' (-' + sp + ')' : ''}${bare ? ' · ' + N1.bareHud : ''} · Pies ${NS.pies} · Glass ${N1.shardSym}\u00d7${M.shards}`);
+    M.hudL = hl; M.hudP = NS.pies; M.hudS = M.shards; M.hudSp = sp; M.hudProp = M.propLaid;
+    setText(el.mwHud, `Laughs ${hl}${sp ? ' (-' + sp + ')' : ''}${bare ? ' · ' + N1.bareHud : ''} · Pies ${NS.pies} · Glass ${N1.shardSym}\u00d7${M.shards}${M.propLaid || bare ? '' : ' · ' + propWord(N1.propHud)}`);
     el.mwHud.classList.toggle('low', hl <= N1.lowLaughs);
     el.padPie.disabled = bare || NS.pies <= 0;
   }
