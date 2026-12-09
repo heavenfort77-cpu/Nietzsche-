@@ -113,9 +113,17 @@
   /* session 48 (owner 28 Nov 22:20: "Face the mirror" to flash so the player knows to press it): gold, and it swells and glows until pressed */
   /* a glow ring round it swells and fades; the button itself stays still, so a tap always lands on it */
   #roomBar #sit { position: relative; background: #cfaa4e; color: #1e1714; }
+  /* session 66: the way to the mirror after the act: a gold arrow in the walk-back picture, the right turn button in the same gold glow */
+  #wayArrow { position: absolute; left: calc(var(--wx, 50) * 1%); top: calc(var(--wy, 50) * 1%); width: clamp(40px, 5.5vw, 84px); aspect-ratio: 1.15; transform: translate(-50%, -50%) rotate(calc(var(--wr, 0) * 1deg)); pointer-events: none; filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 8px #000a); }
+  #wayArrow i { display: block; width: 100%; height: 100%; background: #f0d27a; clip-path: polygon(0 32%, 48% 32%, 48% 0, 100% 50%, 48% 100%, 48% 68%, 0 68%); animation: wayNudge 1.1s ease-in-out infinite; }
+  @keyframes wayNudge { 0%, 100% { transform: translateX(-8%); } 50% { transform: translateX(12%); } }
+  @media (prefers-reduced-motion: reduce) { #wayArrow i { animation: none; } }
+  #roomBar button.lead { position: relative; background: #cfaa4e; color: #1e1714; }
+  #roomBar button.lead::after { content: ''; position: absolute; inset: -3px; border-radius: 9px; border: 3px solid #ffe08a; pointer-events: none; animation: sitPulse 1.1s ease-in-out infinite; }
+  @media (min-width: 900px) and (pointer: fine) { #goal { font-size: 20px; } }
   #roomBar #sit::after { content: ''; position: absolute; inset: -3px; border-radius: 9px; border: 3px solid #ffe08a; pointer-events: none; animation: sitPulse 1.1s ease-in-out infinite; }
   @keyframes sitPulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 60% { transform: scale(1.18, 1.35); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { #roomBar #sit::after { animation: sitPulse 2.4s step-end infinite; } }
+  @media (prefers-reduced-motion: reduce) { #roomBar #sit::after, #roomBar button.lead::after { animation: sitPulse 2.4s step-end infinite; } }
   /* session 48 (owner 28 Nov 22:20: his thought "should be in speech bubble not an entire page"): the whiteface's lines and then his thought,
      in a bubble over the one speaking, the picture still running behind it */
   /* session 53 (owner 29 Nov 12:40: "make white face dialogue box same as them"): the whiteface's lines use the crew's label box (.label, .label.wrap):
@@ -217,6 +225,7 @@
   <div id="gains" class="hidden">Laughs <span id="laughsN">0</span> &middot; Mask <span id="maskN">0</span><div id="carry"></div></div>
   <div id="thought" class="hidden"></div>
   <div id="goal" class="hidden"></div>
+  <div id="wayArrow" class="hidden"><i></i></div>
   <div id="verbCap" class="hidden"></div>
   <div id="fallGoal" class="hidden"></div>
   <div id="fallCap" class="hidden"></div>
@@ -1009,8 +1018,24 @@ const N1 = Object.freeze({
     // F75: the goal while he has not yet fallen for the girl (lead's words)
     entranceTrip: 'Fall in front of the girl by the door.',
     // session 38: the walk back by shot (the first-timer walked to the wings' lit vanity, taking it for the dressing room)
-    backentrance: 'Walk back down the screen, into the wings.', backwings: 'The hall back is at the bottom left.', backcorridor: 'Walk down the hall to the dressing room.', room: 'Turn to the mirror wall. Then press Face the mirror.',
+    // session 66 (owner 10 Dec 06:50 "a clearer hint on where to go after each act"; was "Walk back down the screen, into the wings.", "The hall back is at
+    // the bottom left.", one room line for every wall): the room's line per wall, so it says which way
+    backentrance: 'The act is over. Go back to the dressing room.', backwings: 'The dressing room is through the dark gap on the left.', backcorridor: 'Walk down the hall to the dressing room.',
+    room_exit: 'The mirror is one wall to the left.', room_board: 'The mirror is two walls to the left.', room_dressing: 'Not this glass. The mirror is one wall to the right.', room_mirror: 'This is the one. Face the mirror.',
   },
+  // what to press for a goal line, added after it: keys (a name in braces is that action's first key), or touch on a phone
+  goalHow: {
+    backentrance: { keys: 'Hold {down}.', touch: 'Drag down.' }, backwings: { keys: 'Hold {left}.', touch: 'Drag left.' },
+    room_exit: { keys: 'Press {turnL}.', touch: 'Tap the gold arrow.' }, room_board: { keys: 'Press {turnL} twice.', touch: 'Tap the gold arrow twice.' },
+    room_dressing: { keys: 'Press {turnR}.', touch: 'Tap the gold arrow.' }, room_mirror: { keys: 'Press {sit}.', touch: 'Tap the gold button.' },
+  },
+  // the gold arrow in the picture on the walk back: its middle, percent of the picture across and down, and which way it points, degrees (0 = right, 90 = down)
+  wayArrow: { backentrance: [67, 80, 90], backwings: [34, 66, 180] },
+  // the room's turn button that glows, per wall (the short way to the mirror): L, R, or none
+  roomLead: { exit: 'L', board: 'L', dressing: 'R', mirror: '' },
+  // the walk back bends toward the way out (Blender floor x, y, m) when he is steered within backAimDeg degrees of it: left or down both get him there.
+  // Off (backAim null), holding left in the wings ran him into the corner behind the stagehand, and down into the clothes rail side
+  backAim: [-0.6, 8.0], backAimDeg: 70,
   // the paint prompt names what the paint is (cold players: "finish the paint" meant nothing)
   paintPrompt: { touch: 'His face is half painted. Tap to paint the smile on.', keys: 'His face is half painted. Press any key to paint the smile on.' },
   // cold players item 5: switch, a line saying what each gold button did, shown verbCapSecs (game time)
@@ -1990,7 +2015,7 @@ const el = {
   go: document.getElementById('go'), stick: document.getElementById('stick'), knob: document.getElementById('knob'),
   labels: [document.getElementById('label0'), document.getElementById('label1')], wfBub: document.getElementById('wfBub'),
   back: document.getElementById('back'), fade: document.getElementById('fade'), roomBar: document.getElementById('roomBar'), thought: document.getElementById('thought'),
-  roomL: document.getElementById('roomL'), roomR: document.getElementById('roomR'), again: document.getElementById('again'),
+  wayArrow: document.getElementById('wayArrow'), roomL: document.getElementById('roomL'), roomR: document.getElementById('roomR'), again: document.getElementById('again'),
   goal: document.getElementById('goal'), verbCap: document.getElementById('verbCap'),
   hint: document.getElementById('hint'), backFlop: document.getElementById('backFlop'), gains: document.getElementById('gains'),
   laughsN: document.getElementById('laughsN'), maskN: document.getElementById('maskN'), carry: document.getElementById('carry'),
@@ -2311,6 +2336,8 @@ function setRoomView(name) {
   shared.uRimDir.value.fromArray(CONFIG.rimDir).normalize().transformDirection(roomCam.matrixWorldInverse);
   setText(el.shotName, room.data.views[name].title);
   if (n1) el.sit.classList.toggle('hidden', name !== 'mirror' || !!S.mirror);
+  // turning in the room after the act: that wall's line (not the board or the mirror scenes, whose goal is another)
+  if (n1 && NS.goalKey.startsWith('room_')) setGoal('room_' + name);
   showPrep(CONFIG.prepOn && name === CONFIG.prepWall);
 }
 function fadeThen(ms, fn) {
@@ -2429,7 +2456,7 @@ function enterRoom() {
   for (const p of performers) p.shown = false;
   el.roomBar.classList.remove('hidden');
   setText(el.hint, NS.touch ? 'Look around: the arrow buttons.' : `Look around: ${keyLabel('turnL')} and ${keyLabel('turnR')}, or the buttons. ${keyLabel('pause')}: pause and controls.`);
-  if (n1) { if (!N1.goalLines) el.hint.textContent += ' Turn to the Mirror wall. Then press Face the mirror.'; crewQuiet(); setGoal('room'); }
+  if (n1) { if (!N1.goalLines) el.hint.textContent += ' Turn to the Mirror wall. Then press Face the mirror.'; crewQuiet(); setGoal('room_' + S.roomView); }
   // the act pays out: Laughs count up from 0 and the paint thickens by the Mask it added
   const r = S.actPay || CONFIG.actResults[S.result];
   S.laughs = r.laughs; S.mask = r.mask; S.bought = {}; S.carry = [];
@@ -2540,8 +2567,15 @@ function moveInput(dt) {
   const n = Math.hypot(ix, iy) || 1;
   // three.js floor direction: forward times up-input plus right times right-input (right = (-fz, fx))
   S.dirX = (-S.basisZ * ix + S.basisX * iy) / n; S.dirZ = (S.basisX * ix + S.basisZ * iy) / n;
+  if (n1 && S.back && N1.backAim) backBend();
   S.wantYaw = Math.atan2(S.dirX, S.dirZ);
   return mag;
+}
+// session 66: the walk back's steered direction turned onto the way out when it is near enough to it (three.js floor: z = -Blender y)
+function backBend() {
+  const dx = N1.backAim[0] - S.x, dz = S.y - N1.backAim[1], l = Math.hypot(dx, dz) || 1;
+  if ((S.dirX * dx + S.dirZ * dz) / l < Math.cos(THREE.MathUtils.degToRad(N1.backAimDeg))) return;
+  S.dirX = dx / l; S.dirZ = dz / l;
 }
 // one step along the last input direction at stick strength m; slides along walls
 function stepMove(m, dt) {
@@ -3470,9 +3504,21 @@ function setPrompt(t) { setText(el.prompt, t); }
 function setGoal(key) {
   if (NS.goalKey === key) return;
   NS.goalKey = key;
-  const t = N1.goalLines && key ? N1.goalText[key] || '' : '';
+  const t = N1.goalLines && key ? goalLine(key) : '';
   setText(el.goal, t); el.goal.classList.toggle('hidden', !t);
   goalClear();
+  // session 66: the arrow and the glowing turn button go with the line (written only here, on a change)
+  const w = t ? N1.wayArrow[key] : null;
+  if (w) { el.wayArrow.style.setProperty('--wx', w[0]); el.wayArrow.style.setProperty('--wy', w[1]); el.wayArrow.style.setProperty('--wr', w[2]); }
+  el.wayArrow.classList.toggle('hidden', !w);
+  const lead = t && key.startsWith('room_') ? N1.roomLead[key.slice(5)] : '';
+  el.roomL.classList.toggle('lead', lead === 'L'); el.roomR.classList.toggle('lead', lead === 'R');
+}
+// a goal line and what to press for it on this device
+function goalLine(key) {
+  const t = N1.goalText[key] || '', h = N1.goalHow[key];
+  if (!t || !h) return t;
+  return t + ' ' + (NS.touch ? h.touch : h.keys.replace(/\{(\w+)\}/g, (_, a) => keyName(CONFIG.binds[a].keys[0])));
 }
 // F49 (owner 25 Nov 13:59, nights 2-3 board on a phone): the goal line never lies over the board's notes. When the board is up and the line meets a
 // note, it goes above the picture if there is room there (phone portrait), else just under the lowest note it met. Called on show and resize, not per frame
@@ -5558,7 +5604,7 @@ function pauseGame() {
   musicHold(true);
   const sc = bindScene(), rows = CONFIG.bindScenes[sc].filter((a) => a !== 'pause' && !(a === 'dash' && !dashOwned()) && !(/^act\d$/.test(a) && Number(a.slice(3)) > NS.acts.length)).map((a) => `<tr><td>${CONFIG.binds[a].label}</td><td>${keyLabel(a, true)}</td></tr>`).join('');
   // session 38 (cold players): a phone sees no key names, and the card repeats the goal line
-  const goal = N1.goalLines && NS.goalKey ? `<tr><td colspan="2"><b>${N1.goalText[NS.goalKey]}</b></td></tr>` : '';
+  const goal = N1.goalLines && NS.goalKey ? `<tr><td colspan="2"><b>${goalLine(NS.goalKey)}</b></td></tr>` : '';
   el.pauseList.innerHTML = goal + (NS.touch ? `<tr><td colspan="2">${N1.pauseTouch}</td></tr>` : rows + `<tr><td>${CONFIG.binds.pause.label}</td><td>${keyLabel('pause')}</td></tr>`);
   el.pause.classList.remove('hidden');
   NS.pauseShown = sc;
