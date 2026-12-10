@@ -195,6 +195,10 @@
   #pads { position: fixed; right: 12px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 6; }
   #pads button { width: 72px; height: 64px; border-radius: 32px; border: 0; font: 600 14px system-ui, sans-serif; background: #44666e; color: #e2e3e3; }
   #pads button:disabled { opacity: .4; }
+  /* session 68 (owner 10 Dec 10:03): the Mirror's tricks are pictures, on the pads and in the key line */
+  #pads button:has(.trick) { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; line-height: 1; }
+  .trick { width: 48px; height: 48px; margin: -2px 0 -3px; pointer-events: none; }
+  #hint .trick { width: 34px; height: 34px; margin: -8px 0; vertical-align: middle; }
   #cueFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 10; background: #000; }
   /* F33: below the Full screen button (top 8px, 44 px high), which sat on top of it */
   #tryBack { position: fixed; top: 60px; right: 10px; z-index: 11; min-width: 44px; min-height: 44px; padding: 6px 14px; border-radius: 10px; border: 2px solid #B68C45; background: #3D332D; color: #F2EBDD; font-size: 16px; }
@@ -251,7 +255,7 @@
 <button id="pieBtn" class="hidden"></button>
 <div id="pauseCard" class="card hidden"><h2>Paused</h2><table id="pauseList"></table><button id="resumeBtn">Resume</button></div>
 <button id="fsBtn" class="hidden" aria-label="Full screen">Full screen</button>
-<div id="pads" class="hidden"><button id="padSlap">SLAP</button><button id="padPie">PIE</button><button id="padFall">DODGE</button><button id="padDash" class="hidden">DASH</button></div>
+<div id="pads" class="hidden"><button id="padSlap"><b></b></button><button id="padPie"><b></b></button><button id="padFall"><b></b></button><button id="padDash" class="hidden">DASH</button></div>
 <div id="gnaw"></div>
 <div id="flash"></div>
 <div id="fog">The Mirror</div>
@@ -1646,6 +1650,8 @@ const N1 = Object.freeze({
   mwSpaceName: { ring: 'the ring', photo: 'the photographs', void: 'the white', parade: 'the parade ground', tilt: 'the scale room', house: 'the house', theatre: 'the toy theatre' },
   // owner 23 Nov 06:22 item 4 ("all insecurities have hints"): switch, the insecurity he faces shows its hint as one fixed line from its entry until it is down; false = the first sighting tip for tipSecs, as before
   mwHints: true,
+  // the pictures of the three tricks (art/3_blender_3d/mirror_icons.py)
+  trickPics: 'icons/',
   // the hint of each insecurity (the owner edits the wording; "dodge" is the Mirror pratfall, see CONFIG.binds.fall.label)
   mwHint: { light: 'Three gags on its lamp.', stare: 'Hit it from the side.', shame: 'Drop to shake it off.', whisper: 'Step past it. Stay on your feet.', sergeant: 'Hit it between the drum beats.', weigher: 'Spend Laughs and it gets lighter.', performer: 'Drop when it shows its move, then hit it.', neighbour: 'Every gag on it breaks your house.', double: 'It copies your gags a beat late. Gag, then step.' },
   // owner 23 Nov 06:22 item 3 ("should let player know he is fighting insecurities"; a count of figures: no): the line shown on entering the Mirror World ('' = none)
@@ -5828,6 +5834,17 @@ function aimMouse(e) {
   const r = el.canvas.getBoundingClientRect();
   NS.mouse.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
 }
+// session 68: the slap's, the pie's and the fall's pictures, loaded once; on the pads for good, copied into the key line
+const trickPic = { slap: null, pie: null, fall: null };
+function trickPics() {
+  const pads = { slap: el.padSlap, pie: el.padPie, fall: el.padFall };
+  for (const k in pads) {
+    const i = trickPic[k] = new Image();
+    i.className = 'trick'; i.alt = ''; i.src = N1.trickPics + k + '.webp';
+    pads[k].prepend(i); pads[k].setAttribute('aria-label', CONFIG.binds[k].label);
+  }
+}
+trickPics();
 el.padSlap.addEventListener('pointerdown', (e) => { e.preventDefault(); gag('slap', null); });
 el.padPie.addEventListener('pointerdown', (e) => { e.preventDefault(); gag('pie', null); });
 el.padFall.addEventListener('pointerdown', (e) => { e.preventDefault(); pratfall(); });
@@ -6973,7 +6990,7 @@ function enterMW() {
   if (NS.mw.tollRate) tip(N1.mwTollTip);
   el.mwHud.classList.remove('hidden'); el.pads.classList.toggle('hidden', !NS.touch); el.hint.classList.toggle('padded', NS.touch);
   setText(el.shotName, '');
-  setText(el.hint, NS.touch ? 'Drag: move. Each trick costs Laughs. Stand still and they bite.' : `${moveLabel()}: move. ${keyLabel('slap', true)}: slap -${N1.slap.cost}. ${keyLabel('pie', true)}: pie -${N1.pie.cost}. ${keyLabel('fall')}: ${CONFIG.binds.fall.label.toLowerCase()} -${N1.fall.cost}.${dashOwned() ? ` ${keyLabel('dash')}: dash.` : ''} Laughs are all you have. Stand still and they bite.`);
+  if (NS.touch) setText(el.hint, 'Drag: move. Each trick costs Laughs. Stand still and they bite.'); else mwKeyLine();
   mwPads(false);
   el.padDash.classList.toggle('hidden', !dashOwned());
   setPrompt('');
@@ -8097,11 +8114,17 @@ function mwTellOn() {
   }
   return false;
 }
-// the pads' words: each trick's cost, or the lock word with empty hands (session 62, D2)
+// the Mirror's key line on a keyboard: each key, its trick's picture, its cost
+function mwKeyLine() {
+  const h = el.hint, add = (k, mouse) => { const i = trickPic[k].cloneNode(); i.alt = CONFIG.binds[k].label; h.append(`${keyLabel(k, mouse)} `, i, ` -${N1[k].cost}. `); };
+  h.textContent = `${moveLabel()}: move. `;
+  add('slap', true); add('pie', true); add('fall', false);
+  h.append(`${dashOwned() ? `${keyLabel('dash')}: dash. ` : ''}Laughs are all you have. Stand still and they bite.`);
+}
+// the pads: each trick's cost under its picture, or the lock word with empty hands (session 62, D2)
 function mwPads(bare) {
-  const w = bare ? ' ' + N1.bareLock : '';
-  setText(el.padSlap, bare ? 'SLAP' + w : `SLAP -${N1.slap.cost}`); setText(el.padPie, bare ? 'PIE' + w : `PIE -${N1.pie.cost}`);
-  setText(el.padFall, CONFIG.binds.fall.label.toUpperCase() + (bare ? w : ` -${N1.fall.cost}`)); setText(el.padDash, CONFIG.binds.dash.label.toUpperCase() + (bare ? w : ` -${N1.dash.cost}`));
+  for (const [b, k] of [[el.padSlap, 'slap'], [el.padPie, 'pie'], [el.padFall, 'fall']]) setText(b.lastElementChild, bare ? N1.bareLock : `-${N1[k].cost}`);
+  setText(el.padDash, CONFIG.binds.dash.label.toUpperCase() + (bare ? ' ' + N1.bareLock : ` -${N1.dash.cost}`));
   el.padSlap.disabled = el.padFall.disabled = el.padDash.disabled = bare; el.padPie.disabled = bare || NS.pies <= 0;
 }
 // HUD and tips: DOM written on change only

@@ -11,7 +11,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web', 'st
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'night1_single.html'
 MIME = {'.glb': 'model/gltf-binary', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.js': 'text/javascript', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm'}
 # packed folders (night1.html and cue_model.html load from these at run time)
-DIRS = ['assets', 'cube25d', 'walk/plates', 'music']
+DIRS = ['assets', 'cube25d', 'walk/plates', 'music', 'icons']
 SKIP = ('.py', '.sh', '.cjs', '.blend')
 
 
