@@ -1,0 +1,9 @@
+entry 55 (fail): MUT=nogate RUN=none step0/probe_s64_pieface.cjs sha e3d79bc
+FAIL the offer's rule: only with the pies taken, a pie left and a fall landed (Perfect or Good; a cue act's miss is a fall) | {"all":true,"noTake":true,"noPies":true,"noFall":true,"good":true,"cueMiss":true}
+PASS none desktop: he took the pies with the button | {"take":true,"pies":3}
+FAIL none desktop: no fall landed: no button, the bow goes on to the caption | {"done":true,"btnFrames":42,"phases":["hold","bow","pie","bow","caption"]}
+PASS none desktop: no pie used, no pie pay | {"pies":3,"rows":["the act 0","the trip 15"]}
+PASS no page errors | []
+RESULT s64 pieface none 3 of 5 pass
+exit 1
+PASS mutation caught: MUT=nogate RUN=none step0/probe_s64_pieface.cjs
