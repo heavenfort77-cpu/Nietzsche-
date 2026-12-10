@@ -27,6 +27,9 @@ const PRESETS = {
   hsB: [['stare: [0.6, -1.0], shame: [3.8, 0.6], sergeant: [-2.0, -0.6]', 'stare: [3.4, -1.0], shame: [3.8, 0.6], sergeant: [-2.0, -0.6]']],
   // session 68: the act's prop left out of the Mirror (a control for session 66 batch 3)
   noprop: [['prop: { on: true, r: 0.55', 'prop: { on: false, r: 0.55']],
+  // session 69: each half of session 66's keyboard controls (F77) left out: the kept early press, and the fast turn on keys (nokeep+oldturn+noprop = main 6413c22)
+  nokeep: [['pressKeep: 0.2,', 'pressKeep: 0,']],
+  oldturn: [['  if (NS.touch) return turnToward(cur, want, CONFIG.turnRate, dt);', '  return turnToward(cur, want, CONFIG.turnRate, dt);']],
   // session 60: the toy theatre's Neighbour starts 1.8 m from the door (was 0.9 m), a control for the night 5 blockage
   thn: [['neighbour: [3.0, -1.0] }, doorX: 2.9, doorW: 0.5 },', 'neighbour: [1.2, 0.6] }, doorX: 2.9, doorW: 0.5 },']],
   // the three 0.4 s tells at 0.6 s (the Performer's floor, N1.perfAttacks)
@@ -34,6 +37,8 @@ const PRESETS = {
   // tell6 and the toll at one share on every night
   m1: [["speed: 1.2, keep: 2.5, tell: 0.4, strikeR", "speed: 1.2, keep: 2.5, tell: 0.6, strikeR"], ["turn: 35, cone: 22, tell: 0.4, judge", "turn: 35, cone: 22, tell: 0.6, judge"], ["speed: 1.3, grab: 0.87, tell: 0.4, slow", "speed: 1.3, grab: 0.87, tell: 0.6, slow"], ["mwTollShare: [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8]", "mwTollShare: [0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45]"]],
 };
+// the three together (tools/probe_ci.sh's entries may not hold a +)
+PRESETS.asmain = [...PRESETS.nokeep, ...PRESETS.oldturn, ...PRESETS.noprop];
 // MEASURE=1: the bot never runs dry (Laughs topped up, counted), so each run crosses the whole route and the tables give its full cost
 const MEASURE = process.env.MEASURE === '1';
 // TOLL=<7 numbers> and HIT=<7 numbers> (e.g. TOLL=0.5/0.5/0.5/0.4/0.3/0.3/0.3) serve the page with mwTollShare / mwHitNights replaced (to measure a set before it goes into the game)
@@ -112,6 +117,8 @@ async function botRun(arg) {
   N.enterMW();
   S.running = false; if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
   const M = NS.mw, route = M.route.map((r) => r.style), doors = [];
+  // session 69: night 1's skilled bot does not wander, so its seeds were one run repeated: each seed starts up to 0.25 m to one side (no other line changes)
+  if (arg.jitter) M.x += (rnd() * 2 - 1) * 0.25;
   const target = () => {
     if (M.space === 'corridor') return [0, N1.mwCorDoor - 0.3];
     const P = N.boxRoom(M.space);
@@ -135,7 +142,7 @@ async function botRun(arg) {
   let stuckN = 0;
   const noUse = {};
   const dropFor = {};
-  const spent = { toll: 0, gags: 0, drops: 0, rest: 0 }, cause = {}, hits = [], lastTell = {};
+  const spent = { toll: 0, gags: 0, drops: 0, rest: 0 }, cause = {}, hits = [], lastTell = {}, kept = {};
   const key = (type) => window.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true }));
   const dt = 0.05;
   while (t < 300) {
@@ -213,14 +220,21 @@ async function botRun(arg) {
     if (dodgeNow) { const l0 = M.laughs; key('keydown'); key('keyup'); if (M.laughs < l0) { drops++; spent.drops += l0 - M.laughs; const q = room(); q.dropN++; q.drops += l0 - M.laughs; } }
     const l1 = M.laughs, toll = !M.cutting && !M.perfMet ? (M.tollRate || 0) * dt : 0;
     const q = room();
+    // session 69: a press the game kept (N1.pressKeep) is paid for inside the step: his own spending, not a figure's hit
+    const wantK = M.wantT > 0 ? M.wantK : '', down0 = M.downT > 0;
     N.stepFrame(dt); t += dt; q.t += dt;
+    let keptPay = 0;
+    if (wantK && M.wantT === 0 && !(M.downT > 0 && !down0)) {
+      const c = N1[wantK].cost;
+      if (l1 - M.laughs >= c - 1e-6) { keptPay = c; kept[wantK] = (kept[wantK] || 0) + 1; if (wantK === 'fall') { drops++; spent.drops += c; q.dropN++; q.drops += c; } else { slaps++; spent.gags += c; q.slaps++; q.gags += c; } }
+    }
     // session 60, TRACE=<room>: once a second in that room, where he is, the way to the door and how far each figure stands from the door and from him
     if (arg.trace && M.space === arg.trace && Math.floor(t) !== Math.floor(t - dt)) {
       const [tx, tz] = target();
       (q.trace = q.trace || []).push({ t: +t.toFixed(0), me: [+M.x.toFixed(1), +M.z.toFixed(1)], toDoor: +Math.hypot(tx - M.x, tz - M.z).toFixed(1), laughs: +M.laughs.toFixed(0),
         foes: N.foes.filter((f) => f.alive).map((f) => `${f.kind} door ${Math.hypot(f.x - tx, f.z - tz).toFixed(1)} me ${Math.hypot(f.x - M.x, f.z - M.z).toFixed(1)}`) });
     }
-    const lost = l1 - M.laughs;
+    const lost = l1 - M.laughs - keptPay;
     if (lost > 0) {
       const a = Math.min(lost, toll), rest = lost - a; spent.toll += a; spent.rest += rest; q.toll += a; q.rest += rest;
       if (rest > 1e-6) {
@@ -238,7 +252,7 @@ async function botRun(arg) {
   for (const k in spent) spent[k] = +spent[k].toFixed(1);
   for (const k in cause) cause[k] = +cause[k].toFixed(1);
   for (const q of per) if (q) for (const k of ['t', 'toll', 'gags', 'drops', 'rest']) q[k] = +q[k].toFixed(1);
-  return { by: (NS.mw && NS.mw.by) || '', per: per.filter(Boolean), topped, cost: +(brought + topped - ((NS.mw && NS.mw.laughs) || 0)).toFixed(1), cause, hits, brought, route, doors, end, left: +((NS.mw && NS.mw.laughs) || 0).toFixed(1), t: +t.toFixed(1), slaps, drops, spent, start: hits0 };
+  return { by: (NS.mw && NS.mw.by) || '', per: per.filter(Boolean), topped, cost: +(brought + topped - ((NS.mw && NS.mw.laughs) || 0)).toFixed(1), cause, hits, brought, route, doors, end, kept, left: +((NS.mw && NS.mw.laughs) || 0).toFixed(1), t: +t.toFixed(1), slaps, drops, spent, start: hits0 };
 }
 (async () => {
   await new Promise((r) => srv.listen(0, r));
@@ -251,7 +265,7 @@ async function botRun(arg) {
         const { ctx, pg, errs } = await open(b, nt.hash);
         try {
           const night = await pg.evaluate(() => window.__night.NS.night);
-          const r = await pg.evaluate(botRun, { act: nt.act, bot, seed: nt.n * 31 + name.length + sd * 977, measure: MEASURE, trace: process.env.TRACE || '', pieFace: PIEFACE });
+          const r = await pg.evaluate(botRun, { act: nt.act, bot, seed: nt.n * 31 + name.length + sd * 977, measure: MEASURE, trace: process.env.TRACE || '', pieFace: PIEFACE, jitter: nt.n === 1 && bot.wander === 0 });
           r.night = night; r.bot = name; r.seed = sd; rows.push(r);
           report(night === nt.n && r.end !== 'timeout', `night ${nt.n} ${name} seed ${sd}: on night ${nt.n}, the route ends inside 300 s of game time (${r.end} at ${r.t} s)`, { night, end: r.end });
         } catch (e) { report(false, `night ${nt.n} ${name} seed ${sd}: probe crashed`, String(e).slice(0, 300)); }
@@ -285,7 +299,7 @@ async function botRun(arg) {
   }
   console.log(`RESULT s58 fair${EMPTY ? ' empty' : ''} ${pass} of ${all} pass${TUNE ? ' (TUNE=' + TUNE + ')' : ''}${TOLL ? ' TOLL=' + TOLL : ''}${HIT ? ' HIT=' + HIT : ''}`);
   console.log('SUMMARY good kept % ' + NIGHTS.map((nt) => { const g = fair.find((f) => f.night === nt.n && f.bot === 'good'); return g ? `${g.med}(${g.out}/${g.of})` : '-'; }).join(' ') + ' | mid out ' + NIGHTS.map((nt) => { const g = fair.find((f) => f.night === nt.n && f.bot === 'mid'); return g ? `${g.out}/${g.of}` : '-'; }).join(' ') + ' | poor out ' + NIGHTS.map((nt) => { const g = fair.find((f) => f.night === nt.n && f.bot === 'poor'); return g ? `${g.out}/${g.of}` : '-'; }).join(' '));
-  for (const r of rows) console.log(`TABLE night ${r.night} ${r.bot} seed ${r.seed}: brought ${r.brought}, end ${r.end}${r.by ? ' by ' + r.by : ''} with ${r.left} at ${r.t}s (${pct(r)}% left), whole cost ${r.cost} (${r.brought ? Math.round(100 * r.cost / r.brought) : 0}% of brought, topped ${r.topped}), rooms passed ${r.doors.length} of ${r.route.length}, slaps ${r.slaps}, drops ${r.drops}, toll ${r.spent.toll}, own ${+(r.spent.gags + r.spent.drops).toFixed(1)}, by cause ${JSON.stringify(r.cause)}, hits ${r.hits.map((h) => `${h.kind}:${h.n}@${h.warn}s`).join(' ') || '-'}, route ${r.route.join('.')}`);
+  for (const r of rows) console.log(`TABLE night ${r.night} ${r.bot} seed ${r.seed}: brought ${r.brought}, end ${r.end}${r.by ? ' by ' + r.by : ''} with ${r.left} at ${r.t}s (${pct(r)}% left), whole cost ${r.cost} (${r.brought ? Math.round(100 * r.cost / r.brought) : 0}% of brought, topped ${r.topped}), rooms passed ${r.doors.length} of ${r.route.length}, slaps ${r.slaps}, drops ${r.drops} (kept presses ${JSON.stringify(r.kept)}), toll ${r.spent.toll}, own ${+(r.spent.gags + r.spent.drops).toFixed(1)}, by cause ${JSON.stringify(r.cause)}, hits ${r.hits.map((h) => `${h.kind}:${h.n}@${h.warn}s`).join(' ') || '-'}, route ${r.route.join('.')}`);
   for (const r of rows) console.log(`ROOM night ${r.night} ${r.bot} seed ${r.seed} (${r.end}, ${r.left} left): ` + r.per.map((q, i) => `${i + 1} ${q.room} in ${q.in} ${q.t}s toll ${q.toll} slaps ${q.slaps}=${q.gags}${q.slaps ? ' at ' + Object.entries(q.slapped).map(([k, n]) => k + ' ' + n).join(' ') : ''} drops ${q.dropN}=${q.drops} taken ${q.rest} (hits ${q.hits}) sidesteps ${q.side}`).join(' | '));
   for (const r of rows) for (const q of r.per) if (q.trace) console.log(`TRACE night ${r.night} ${r.bot} seed ${r.seed} (${r.end}) ${q.room}: ` + q.trace.map((x) => `${x.t}s me ${x.me} to door ${x.toDoor} L${x.laughs} [${x.foes.join('; ')}]`).join(' | '));
   for (const f of fair) console.log(`FAIR night ${f.night} ${f.bot}: out ${f.out} of ${f.of}, out with empty hands ${f.bare}, left % ${f.left.join(' ')} (median ${f.med}), hits ${f.hits}, under 0.4 s warning ${f.fast}`);

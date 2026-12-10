@@ -65,4 +65,9 @@ jobs:
           mkdir out && cp probe.txt out/ && cd out
           git init -q -b results && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "probe ${GITHUB_RUN_NUMBER} entry ${IDX}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "results:ci-out/probe-${GITHUB_RUN_NUMBER}-${IDX}"
+          # session 69: run 288 lost a log to one refused push ("fatal error in commit_refs_rules"), so it is tried again
+          for try in 1 2 3 4; do
+            git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "results:ci-out/probe-${GITHUB_RUN_NUMBER}-${IDX}" && exit 0
+            sleep $((try * 10))
+          done
+          exit 1
