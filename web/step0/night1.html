@@ -198,7 +198,7 @@
   /* session 68 (owner 10 Dec 10:03): the Mirror's tricks are pictures, on the pads and in the key line */
   #pads button:has(.trick) { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; line-height: 1; }
   .trick { width: 48px; height: 48px; margin: -2px 0 -3px; pointer-events: none; }
-  #hint .trick { width: 34px; height: 34px; margin: -8px 0; vertical-align: middle; }
+  #hint .trick, #mwTip .trick { width: 34px; height: 34px; margin: -8px 0; vertical-align: middle; }
   #cueFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 10; background: #000; }
   /* F33: below the Full screen button (top 8px, 44 px high), which sat on top of it */
   #tryBack { position: fixed; top: 60px; right: 10px; z-index: 11; min-width: 44px; min-height: 44px; padding: 6px 14px; border-radius: 10px; border: 2px solid #B68C45; background: #3D332D; color: #F2EBDD; font-size: 16px; }
@@ -255,7 +255,7 @@
 <button id="pieBtn" class="hidden"></button>
 <div id="pauseCard" class="card hidden"><h2>Paused</h2><table id="pauseList"></table><button id="resumeBtn">Resume</button></div>
 <button id="fsBtn" class="hidden" aria-label="Full screen">Full screen</button>
-<div id="pads" class="hidden"><button id="padSlap"><b></b></button><button id="padPie"><b></b></button><button id="padFall"><b></b></button><button id="padDash" class="hidden">DASH</button></div>
+<div id="pads" class="hidden"><button id="padSlap"><b></b></button><button id="padPie"><b></b></button><button id="padFall"><b></b></button><button id="padDash" class="hidden"><b></b></button></div>
 <div id="gnaw"></div>
 <div id="flash"></div>
 <div id="fog">The Mirror</div>
@@ -1650,10 +1650,10 @@ const N1 = Object.freeze({
   mwSpaceName: { ring: 'the ring', photo: 'the photographs', void: 'the white', parade: 'the parade ground', tilt: 'the scale room', house: 'the house', theatre: 'the toy theatre' },
   // owner 23 Nov 06:22 item 4 ("all insecurities have hints"): switch, the insecurity he faces shows its hint as one fixed line from its entry until it is down; false = the first sighting tip for tipSecs, as before
   mwHints: true,
-  // the pictures of the three tricks (art/3_blender_3d/mirror_icons.py)
-  trickPics: 'icons/',
+  // the pictures of the tricks and the dash (art/3_blender_3d/mirror_icons.py). In a hint, {fall} is this word, the key on a keyboard, and the fall's picture
+  trickPics: 'icons/', trickPress: 'Press',
   // the hint of each insecurity (the owner edits the wording; "dodge" is the Mirror pratfall, see CONFIG.binds.fall.label)
-  mwHint: { light: 'Three gags on its lamp.', stare: 'Hit it from the side.', shame: 'Drop to shake it off.', whisper: 'Step past it. Stay on your feet.', sergeant: 'Hit it between the drum beats.', weigher: 'Spend Laughs and it gets lighter.', performer: 'Drop when it shows its move, then hit it.', neighbour: 'Every gag on it breaks your house.', double: 'It copies your gags a beat late. Gag, then step.' },
+  mwHint: { light: 'Three gags on its lamp.', stare: 'Hit it from the side.', shame: '{fall} to shake it off.', whisper: 'Step past it. Stay on your feet.', sergeant: 'Hit it between the drum beats.', weigher: 'Spend Laughs and it gets lighter.', performer: 'Drop when it shows its move, then hit it.', neighbour: 'Every gag on it breaks your house.', double: 'It copies your gags a beat late. Gag, then step.' },
   // owner 23 Nov 06:22 item 3 ("should let player know he is fighting insecurities"; a count of figures: no): the line shown on entering the Mirror World ('' = none)
   mwNameText: 'These are his insecurities. Face each one.',
   // how long that line stays, s (the action is not paused)
@@ -1682,7 +1682,7 @@ const N1 = Object.freeze({
   // session 50 batch 1: figures never set as the guard (the Double's place is always his own, mirrored)
   escNoGuard: ['double'],
   // each figure's hint as it is slipped past (lead's wording; the owner edits it)
-  escHint: { light: 'Three gags on its lamp darken it.', stare: 'Pass it by its side.', shame: 'Drop to shake it off.', whisper: 'Step past it. Stay on your feet.', sergeant: 'Pass between the drum beats.', weigher: 'Spend Laughs and it slows.', performer: 'There is no door out of him.', neighbour: 'Pass it. A gag on it breaks your house.', double: 'It copies your gags a beat late. Gag, then step.' },
+  escHint: { light: 'Three gags on its lamp darken it.', stare: 'Pass it by its side.', shame: '{fall} to shake it off.', whisper: 'Step past it. Stay on your feet.', sergeant: 'Pass between the drum beats.', weigher: 'Spend Laughs and it slows.', performer: 'There is no door out of him.', neighbour: 'Pass it. A gag on it breaks your house.', double: 'It copies your gags a beat late. Gag, then step.' },
 
   // E2 (13 of 13), X1a (12 of 13), X2 (13 of 13). Switch: on the last night the arena's door leads back into the ring, the Performer in it. Each return
   // he starts at the ring's front, the Performer escNear[return] m nearer to him, the door just behind it (escBehind m), the Mirror warping escWarp more.
@@ -5835,14 +5835,17 @@ function aimMouse(e) {
   NS.mouse.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
 }
 // session 68: the slap's, the pie's and the fall's pictures, loaded once; on the pads for good, copied into the key line
-const trickPic = { slap: null, pie: null, fall: null };
+const trickPic = { slap: null, pie: null, fall: null, dash: null };
+// a hint with the fall's picture in it (N1.trickPress): words, picture, words; built once
+const tipPic = [document.createTextNode(''), null, document.createTextNode('')];
 function trickPics() {
-  const pads = { slap: el.padSlap, pie: el.padPie, fall: el.padFall };
+  const pads = { slap: el.padSlap, pie: el.padPie, fall: el.padFall, dash: el.padDash };
   for (const k in pads) {
     const i = trickPic[k] = new Image();
     i.className = 'trick'; i.alt = ''; i.src = N1.trickPics + k + '.webp';
     pads[k].prepend(i); pads[k].setAttribute('aria-label', CONFIG.binds[k].label);
   }
+  tipPic[1] = trickPic.fall.cloneNode(); tipPic[1].alt = CONFIG.binds.fall.label;
 }
 trickPics();
 el.padSlap.addEventListener('pointerdown', (e) => { e.preventDefault(); gag('slap', null); });
@@ -8118,13 +8121,12 @@ function mwTellOn() {
 function mwKeyLine() {
   const h = el.hint, add = (k, mouse) => { const i = trickPic[k].cloneNode(); i.alt = CONFIG.binds[k].label; h.append(`${keyLabel(k, mouse)} `, i, ` -${N1[k].cost}. `); };
   h.textContent = `${moveLabel()}: move. `;
-  add('slap', true); add('pie', true); add('fall', false);
-  h.append(`${dashOwned() ? `${keyLabel('dash')}: dash. ` : ''}Laughs are all you have. Stand still and they bite.`);
+  add('slap', true); add('pie', true); add('fall', false); if (dashOwned()) add('dash', false);
+  h.append(`Laughs are all you have. Stand still and they bite.`);
 }
 // the pads: each trick's cost under its picture, or the lock word with empty hands (session 62, D2)
 function mwPads(bare) {
-  for (const [b, k] of [[el.padSlap, 'slap'], [el.padPie, 'pie'], [el.padFall, 'fall']]) setText(b.lastElementChild, bare ? N1.bareLock : `-${N1[k].cost}`);
-  setText(el.padDash, CONFIG.binds.dash.label.toUpperCase() + (bare ? ' ' + N1.bareLock : ` -${N1.dash.cost}`));
+  for (const [b, k] of [[el.padSlap, 'slap'], [el.padPie, 'pie'], [el.padFall, 'fall'], [el.padDash, 'dash']]) setText(b.lastElementChild, bare ? N1.bareLock : `-${N1[k].cost}`);
   el.padSlap.disabled = el.padFall.disabled = el.padDash.disabled = bare; el.padPie.disabled = bare || NS.pies <= 0;
 }
 // HUD and tips: DOM written on change only
@@ -8148,7 +8150,13 @@ function mwTipShow(M) {
   const fixed = name && M.t < N1.mwNameSecs ? name : N1.mwHints && M.face ? hints[M.face.kind] : '';
   if (fixed === M.fixed && M.tip === M.tipDom) return;
   M.fixed = fixed; M.tipDom = M.tip;
-  setText(el.mwTip, M.tip || fixed);
+  tipPut(M.tip || fixed);
+}
+function tipPut(t) {
+  const at = t.indexOf('{fall}');
+  if (at < 0) { setText(el.mwTip, t); return; }
+  tipPic[0].data = t.slice(0, at) + N1.trickPress + (NS.touch ? ' ' : ` ${keyLabel('fall')} `); tipPic[2].data = t.slice(at + 6);
+  el.mwTip.replaceChildren(...tipPic);
 }
 function endMW(result) {
   const M = NS.mw;

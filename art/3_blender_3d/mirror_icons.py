@@ -1,7 +1,8 @@
 """Pictures for the Mirror World's three tricks (session 68; owner 10 Dec 10:03: "the slap , fall and pie use picture instead of word in mirror world").
 Original art in the approved style: build.py's toon ramps (palette.py) and light, plus a dark outline so each reads on a small button.
 slap: an open hand swung flat, with impact marks. pie: a cream pie in a crimped tin. fall: the clown going over backward, shoes in the air.
-Outputs to OUT: slap.webp, pie.webp, fall.webp (CONFIG px square, transparent), sheet.png (each at button size and 4x on the button's colours).
+Session 69: dash, a sprint with the wind behind him (a sample: not in the game until the owner says yes).
+Outputs to OUT: slap.webp, pie.webp, fall.webp, dash.webp (CONFIG px square, transparent), sheet.png (each at button size and 4x on the button's colours).
 Run: python3 -I mirror_icons.py OUT"""
 import math, os, sys
 import bpy
@@ -76,6 +77,29 @@ def fall():
     marks([((-4.0, -15.2), (-9.0, -16.8)), ((3.0, -15.4), (3.0, -18.8)), ((10.0, -14.6), (15.0, -16.4))], 1.1)
     build.ROOT.scale = (0.86,) * 3; build.ROOT.location = (0.6, 0, 1.0)
 
+def dash():
+    W, O = toon('WARM_WHITE'), toon('OCHRE')
+    # flat out to the right, upright but leaning hard into it, on one foot: nothing of the fall's tumble (no bump marks, hat on, face set)
+    ell(W, (1.4, 0, 0.2), (5.6, 4.8, 7.0), rot=(0, 34, 0)); ell(O, (-2.4, 0, -4.8), (4.9, 4.4, 4.2))
+    # front leg reaching, back leg kicked out behind
+    capsule(O, (-1.4, -2.2, -5.6), (6.4, -2.4, -8.4), 2.8); capsule(O, (6.4, -2.4, -8.4), (8.2, -2.4, -13.6), 2.5); ell(toon('SHOE'), (10.6, -2.4, -15.4), (5.0, 2.5, 2.4), rot=(0, -10, 0))
+    capsule(O, (-3.6, 2.2, -5.8), (-8.0, 2.2, -10.6), 2.8); capsule(O, (-8.0, 2.2, -10.6), (-13.6, 2.2, -9.0), 2.5); ell(toon('SHOE'), (-16.0, 2.2, -8.0), (2.5, 2.4, 4.8), rot=(0, -14, 0))
+    # elbows bent, as a sprinter's
+    capsule(W, (3.4, -4.4, 2.4), (-2.6, -5.6, -1.2), 2.1); capsule(W, (-2.6, -5.6, -1.2), (-6.6, -5.6, 3.0), 1.9); ell(toon('SKIN'), (-7.6, -5.6, 4.4), (2.1, 2.0, 2.1))
+    capsule(W, (4.6, 4.4, 2.6), (10.6, 4.6, -1.6), 2.1); capsule(W, (10.6, 4.6, -1.6), (14.2, 4.6, 3.0), 1.9); ell(toon('SKIN'), (14.8, 4.6, 4.4), (2.1, 2.0, 2.1))
+    # ruff, head, nose, hair, the face set
+    for k in range(6): ell(toon('PAINT'), (2.8 + 1.1 * k, -3.8, 6.9 - 0.75 * k), (1.8, 1.9, 1.8))
+    ell(toon('SKIN'), (8.0, -1.0, 11.0), (5.4, 5.0, 5.4)); ell(toon('RUST_HAIR'), (3.2, 0.2, 11.0), (2.8, 4.0, 3.6))
+    ell(toon('NOSE'), (12.8, -4.0, 10.4), (1.8, 1.7, 1.8))
+    for x, z in ((8.2, 12.2), (11.6, 12.4)): ell(toon('PAINT'), (x, -5.4, z), (1.3, 0.6, 1.5)); ell(flat('#1E1714'), (x + 0.5, -6.1, z), (0.6, 0.4, 0.75))
+    capsule(flat('#45201C'), (8.8, -5.6, 8.0), (11.4, -5.4, 8.4), 0.5)
+    # his bowler, pushed back by the wind
+    h = (6.2, 0, 15.6)
+    cyl(toon('HAT'), h, 5.2, 0.9, rot=(0, -20, 0)); ell(toon('HAT'), (h[0] - 0.7, 0, h[2] + 1.6), (3.6, 3.4, 2.8), rot=(0, -20, 0))
+    # the wind of it, straight back
+    marks([((-5.4, 13.6), (-16.4, 13.6)), ((-10.6, 7.6), (-19.4, 7.6)), ((-9.6, 0.4), (-19.4, 0.4))], 1.15)
+    build.ROOT.scale = (0.9,) * 3; build.ROOT.location = (0.8, 0, 0)
+
 def icon(fn, name, out):
     from PIL import Image, ImageFilter
     import numpy as np
@@ -92,8 +116,8 @@ def icon(fn, name, out):
 def main(out):
     from PIL import Image
     os.makedirs(out, exist_ok=True); C = CONFIG
-    ims = [icon(f, n, out) for f, n in ((slap, 'slap'), (pie, 'pie'), (fall, 'fall'))]
-    sheet = Image.new('RGB', (3 * 300, 400), C['pad'])
+    ims = [icon(f, n, out) for f, n in ((slap, 'slap'), (pie, 'pie'), (fall, 'fall'), (dash, 'dash'))]
+    sheet = Image.new('RGB', (len(ims) * 300, 400), C['pad'])
     for i, im in enumerate(ims):
         big = im.resize((288, 288), Image.LANCZOS); sheet.paste(big, (6 + 300 * i, 4), big)
         s = im.resize((C['pad_px'],) * 2, Image.LANCZOS); sheet.paste(s, (126 + 300 * i, 320), s)

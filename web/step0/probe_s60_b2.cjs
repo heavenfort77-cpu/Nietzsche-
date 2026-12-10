@@ -98,7 +98,8 @@ const trueRun = async () => {
       report(d.a.cost === 1 && d.a.dashed && Math.abs(d.a.before - d.a.after - 1) < 1e-6, 'D: a dash costs 1 Laugh and carries him', d.a);
       report(/\(-1\)/.test(d.a.hud), 'D: the Laugh spent shows beside the Laughs', { hud: d.a.hud });
       report(!d.b.dashed && d.b.after === d.b.before, 'D: with less than its cost he does not dash and pays nothing', d.b);
-      report(d.pad === 'DASH -1', 'D: the touch pad names the cost', { pad: d.pad });
+      // session 69: the pad is a picture over its cost
+      report(d.pad === '-1', 'D: the touch pad names the cost', { pad: d.pad });
     } catch (e) { report(false, 'D: run', String(e).slice(0, 300)); }
     errsAll.push(...errs); await ctx.close();
   }
