@@ -25,6 +25,8 @@ const PRESETS = {
   // wall, hsB beyond the door
   hsA: [['stare: [0.6, -1.0], shame: [3.8, 0.6], sergeant: [-2.0, -0.6]', 'stare: [-0.35, -1.0], shame: [3.8, 0.6], sergeant: [-2.0, -0.6]']],
   hsB: [['stare: [0.6, -1.0], shame: [3.8, 0.6], sergeant: [-2.0, -0.6]', 'stare: [3.4, -1.0], shame: [3.8, 0.6], sergeant: [-2.0, -0.6]']],
+  // session 68: the act's prop left out of the Mirror (a control for session 66 batch 3)
+  noprop: [['prop: { on: true, r: 0.55', 'prop: { on: false, r: 0.55']],
   // session 60: the toy theatre's Neighbour starts 1.8 m from the door (was 0.9 m), a control for the night 5 blockage
   thn: [['neighbour: [3.0, -1.0] }, doorX: 2.9, doorW: 0.5 },', 'neighbour: [1.2, 0.6] }, doorX: 2.9, doorW: 0.5 },']],
   // the three 0.4 s tells at 0.6 s (the Performer's floor, N1.perfAttacks)
