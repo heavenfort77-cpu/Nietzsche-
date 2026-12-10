@@ -1393,6 +1393,8 @@ const N1 = Object.freeze({
   prop: { on: true, r: 0.55, out: 0.3, hisSecs: 1.0 },
   // the ring on the floor round it: colour, opacity (warm: the stage's thing in the cold Mirror; the figures' tells are red and white)
   propRing: ['#F0D27A', 0.55],
+  // the scale in the Mirror: its size against the approved sample (2.04 m tall)
+  propScale: 0.6,
   // what it is called per act (the lead's words; the owner edits), the HUD's words while he still carries it, and the line when he first leaves it
   propName: { fall: 'rope', sweep: 'broom', scale: 'scale', drill: 'pace stick', trade: 'bowler' },
   propHud: 'Drop leaves the {p}', propTip: 'The {p} stays where you fell. It trips whoever crosses it. You too.',
@@ -7406,11 +7408,13 @@ function buildProp() {
     // the approved rope
     fall: NS.ropeArt,
     sweep: lying(new THREE.Mesh(actObj.broom.geometry, rampMat('WOOL')), 0.08),
-    scale: new THREE.Mesh(actMerged([[B(0.7, 0.12, 0.6), 0, 0.06, 0], [B(0.08, 0.5, 0.08), 0, 0.37, -0.24], [new THREE.CylinderGeometry(0.18, 0.18, 0.06, 20), 0, 0.68, -0.22, Math.PI / 2]]), rampMat('SILVER')),
+    // the approved scale, its needle where the verdict leaves it
+    scale: NS.scaleArt.clone(),
     drill: new THREE.Mesh(actMerged([[B(1.1, 0.06, 0.06), 0, 0.04, 0], [B(0.1, 0.1, 0.1), 0.5, 0.05, 0]]), rampMat('GOLD')),
     trade: new THREE.Mesh(actObj.dent.geometry, rampMat('HAT')),
   };
   made.trade.scale.setScalar(1.15); made.trade.position.y = 0.04;
+  made.scale.scale.setScalar(N1.propScale); made.scale.getObjectByName('needle').rotation.z = N1.scaleNeedle[2];
   for (const k in made) { made[k].name = 'prop_' + k; g.add(made[k]); }
   const r = N1.prop.r, ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.07, r, 32), new THREE.MeshBasicMaterial({ color: N1.propRing[0], transparent: true, opacity: N1.propRing[1], depthWrite: false }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.025; g.add(ring);
@@ -7423,7 +7427,8 @@ function propPut(M) {
   if (M.cutting || M.over) return;
   M.propLaid = M.propOn = M.propIn = true; M.propX = M.x; M.propZ = M.z;
   for (const k in pool.propOf) pool.propOf[k].visible = k === propKind();
-  pool.prop.position.set(M.x, 0, M.z); pool.prop.rotation.y = M.yaw; mwScene.add(pool.prop);
+  // the scale turns its dial to the camera; the rest lie the way he fell
+  pool.prop.position.set(M.x, 0, M.z); pool.prop.rotation.y = propKind() === 'scale' ? Math.atan2(mwCam.position.x - M.x, mwCam.position.z - M.z) : M.yaw; mwScene.add(pool.prop);
   // said at once, before any tip still waiting
   M.tips.unshift(propWord(N1.propTip)); M.tipT = 0; tone(420, 180, 0.16, 'triangle', 0.07);
 }
