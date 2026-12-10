@@ -430,9 +430,10 @@ void main() {
   vec2 uv = vUv + uCell;
   vec3 albedo = texture2D(uMap, uv).rgb;
   // act: his bowler is off (uHatCut.w 1): drop the low-saturation hat texels above the brim line (curls, ears and skin are saturated)
+  // F79: the map is read in linear light, where the hat's browns are 0.43-0.46 and his skin and hair 0.6 and up (0.38 was the file's own scale)
   if (uHatCut.w > 0.5 && vBind.y > uHatCut.x) {
     float mx = max(albedo.r, max(albedo.g, albedo.b));
-    if ((mx - min(albedo.r, min(albedo.g, albedo.b))) / max(mx, 0.001) < 0.38) discard;
+    if ((mx - min(albedo.r, min(albedo.g, albedo.b))) / max(mx, 0.001) < 0.55) discard;
   }
   if (uHasPaint > 0.5) {
     vec4 p = texture2D(uPaint, uv);
@@ -1907,6 +1908,24 @@ const N1 = Object.freeze({
       hintKeys: 'Walk: {m}. Hit back: {k}.', hintTouch: 'Walk: drag anywhere. Hit back: the gold button.', perfect: 'Perfect. The swipe back sits him down on the crash.',
       early: 'Too early. He was already down when the crash came.', lateFell: 'Too late. He went down in silence.', lateStood: 'Too late. The crash hit a clown still waiting.' } },
   },
+  // session 67 batch 2 (owner 10 Dec 08:50, on the sweep, the scale, the drill and tit-for-tat: "not obvious"; he stood with his hands folded in every act
+  // until the press). Switch: while he waits in the light he does the act's own business, and its object is in the ring; the timing game is unchanged
+  actBizOn: true,
+  // the pose loop per act (GPCLIP), standing and walking; the fall has none, and he only weighs himself standing in the light
+  actBiz: { sweep: 'bizSweep', scale: 'bizScale', drill: 'bizMarch', trade: 'bizFists' },
+  actBizWalk: { sweep: 'bizSweep', drill: 'bizMarchOn', trade: 'bizFists' },
+  // how far he turns: side to side with each sweep, and toward the whiteface in tit-for-tat, radians
+  bizTurn: { sweep: 0.9, trade: 1.05 },
+  // the sweep: seconds after the press the broom leaves his hands; its throw (along his slide, up) m/s; its spin, radians per s
+  broomAt: 0.3, broomThrow: [2.4, 4.2], broomSpin: 11,
+  // tit-for-tat: the hat's throw when the swipe lands (away from the whiteface, up, toward the house), m/s
+  hatThrow: [2.2, 3.6, 0.6],
+  // the scale: its column stands this far upstage of the middle of the light, m; how fast it slides to the next light, per s; he cannot walk nearer its column than this, m
+  scaleBack: 0.62, scaleSlide: 4, scaleKeep: 0.5,
+  // its needle, radians from straight up (plus = left): at rest, at the end of the drum roll, after the press
+  scaleNeedle: [2.1, -0.4, -2.2],
+  // what it says (lead's wording, edit freely): waiting, during the roll, the verdict on each weigh-in
+  scaleWords: { settle: 'Step up!', roll: 'Let me see...', verdict: ['Too heavy!', 'Still too heavy!', 'Worth nothing!'] },
   // per night (index 0 = night 1; later nights use the last): pool radius m, drumroll s, perfect and good windows (plus or minus s), pool drift during the roll m/s, the whiteface's early "Now!"
   fallNights: [
     { pool: 1.2, roll: 1.6, perfect: 0.12, good: 0.25, drift: 0, fake: false },
@@ -3062,6 +3081,21 @@ const GPCLIP = {
     [1.20, { hy: SIT, hr: -15, tL: -78, tR: -78, hd: 20, aLx: 35, aLz: 25, aRx: 35, aRz: -25 }]] },
   // the Mirror pratfall: the trip's dive and flop only, fast (a dodge)
   dive: { secs: 0.45, keys: [[0.15, { hy: 0.08, hr: 60, tL: 20, tR: 20, aLx: -150, aRx: -150 }], [0.45, { hy: FLOP, hr: 88, tL: 25, tR: 25, sL: 80, sR: 80, hd: -30, aLx: -170, aLz: 15, aRx: -170, aRz: -15 }]] },
+  // ----- session 67 batch 2: what he does in the light until the press (N1.actBiz); loops, the last key runs on into the first -----
+  // the sweep: bent over the broom, long strokes (bizYaw swings him side to side)
+  bizSweep: { secs: 0.9, loop: true, keys: [[0.22, { sp: 24, hd: -12, aLx: -62, aLz: -8, aRx: -48, aRz: 8, fL: -10, fR: -10 }], [0.67, { sp: 16, hd: -8, aLx: -40, aLz: -8, aRx: -66, aRz: 8, fL: -10, fR: -10 }],
+    [0.9, { sp: 20, hd: -10, aLx: -50, aLz: -8, aRx: -56, aRz: 8, fL: -10, fR: -10 }]] },
+  // the scale: his knees give under the verdict on its way, arms out
+  bizScale: { secs: 0.5, loop: true, keys: [[0.25, { hy: -0.18, sp: 8, tL: -42, tR: -42, sL: 76, sR: 76, aLx: -10, aLz: 70, aRx: -10, aRz: -70 }],
+    [0.5, { hy: -0.07, sp: 4, tL: -24, tR: -24, sL: 44, sR: 44, aLx: -10, aLz: 50, aRx: -10, aRz: -50 }]] },
+  // the drill: knees-up marking time, chest out, arms swinging
+  bizMarch: { secs: 0.64, loop: true, keys: [[0.16, { sp: -8, hd: -4, tL: -78, sL: 82, aLx: 40, aRx: -75 }], [0.32, { sp: -8, hd: -4 }], [0.48, { sp: -8, hd: -4, tR: -78, sR: 82, aRx: 40, aLx: -75 }], [0.64, { sp: -8, hd: -4 }]] },
+  // and marching into the light: the arms only, over his walk
+  bizMarchOn: { secs: 0.7, loop: true, keys: [[0.17, { sp: -8, hd: -4, aLx: 50, aRx: -85 }], [0.52, { sp: -8, hd: -4, aRx: 50, aLx: -85 }], [0.7, { sp: -8, hd: -4 }]] },
+  // tit-for-tat: fists up, jabbing (his legs are the clip's)
+  bizFists: { secs: 0.44, loop: true, keys: [[0.22, { sp: 10, aLx: -95, aLz: 10, aRx: -60, aRz: -10, fL: -55, fR: -95 }], [0.44, { sp: 6, aLx: -60, aLz: 10, aRx: -95, aRz: -10, fL: -95, fR: -55 }]] },
+  // out of any of them, back to standing
+  bizOut: { secs: 0.16, keys: [[0.16, {}]] },
   // up from wherever he is (sitting, lying, kneeling): knees under, rise, stand
   up: { secs: 0.6, keys: [[0.30, { hy: -0.38, hr: 40, tL: -100, tR: -100, sL: 110, sR: 110, aLx: -30, aRx: -30 }], [0.60, {}]] },
   // a fast pop-up after the Mirror dive
@@ -3119,6 +3153,8 @@ function gpEval(c, dt) {
   if (!g.kind) return false;
   g.t += dt;
   const tab = GPCLIP[g.kind].tab;
+  // a loop (session 67 batch 2) runs its last key on into its first
+  if (GPCLIP[g.kind].loop && g.t >= GPCLIP[g.kind].secs) { g.t -= GPCLIP[g.kind].secs; g.from.set(tab[tab.length - 1][1]); }
   let t0 = 0, a = g.from, b = tab[0][1], t1 = tab[0][0];
   for (let i = 0; i < tab.length && g.t > tab[i][0]; i++) { t0 = tab[i][0]; a = tab[i][1]; b = i + 1 < tab.length ? tab[i + 1][1] : tab[i][1]; t1 = i + 1 < tab.length ? tab[i + 1][0] : t0 + 1; }
   const k = ease(THREE.MathUtils.clamp((g.t - t0) / Math.max(1e-4, t1 - t0), 0, 1));
@@ -3873,14 +3909,18 @@ function buildAct() {
   buildActCrowd();
   buildActProps();
   for (const o of [...set, actObj.crowd, actObj.bar, actObj.rug, actObj.pan, actObj.leader, actObj.white, actObj.whiteHead]) { o.updateMatrix(); o.matrixAutoUpdate = false; }
-  actObj.broom = new THREE.Mesh(actMerged([[new THREE.CylinderGeometry(0.022, 0.022, 1.25, 8), 0, -0.25, 0], [new THREE.BoxGeometry(0.34, 0.13, 0.07), 0, -0.9, 0]]), rampMat('WOOL'));
+  actObj.broom = new THREE.Mesh(actMerged([[new THREE.CylinderGeometry(0.035, 0.035, 1.25, 8), 0, -0.25, 0], [new THREE.BoxGeometry(0.5, 0.2, 0.12), 0, -0.9, 0]]), rampMat('CRIMSON'));
+  buildBiz();
   // the bowler: brim and crown from clown.py (style units), clean and dented
   const u = NS.unit;
   const crown = (sy, tilt) => { const g = new THREE.SphereGeometry(1, 16, 10); g.scale(6.1 * u, 3.3 * u * sy, 5.6 * u); if (tilt) g.rotateZ(tilt); g.translate(0, 2.4 * u * sy, 0); return g; };
   const brim = () => new THREE.CylinderGeometry(9.4 * u, 9.4 * u, 1.0 * u, 24);
   actObj.hat = new THREE.Mesh(mergeGeometries([brim(), crown(1, 0)], false), rampMat('HAT'));
   actObj.dent = new THREE.Mesh(mergeGeometries([brim(), crown(0.55, 0.32)], false), rampMat('HAT'));
-  actObj.hat.visible = actObj.dent.visible = actObj.broom.visible = false;
+  // under the bowler (the model has nothing there): a dome of his own hair, shown while the hat is in the air or the pan
+  const hair = new THREE.SphereGeometry(1, 20, 8, 0, 2 * Math.PI, 0, Math.PI / 2); hair.scale(8.7 * u, 4.4 * u, 8.4 * u); hair.translate(0, -1.3 * u, 0);
+  actObj.hair = new THREE.Mesh(hair, rampMat('RUST_HAIR'));
+  actObj.hat.visible = actObj.dent.visible = actObj.broom.visible = actObj.hair.visible = false;
   buildActFx();
 }
 // the ring, its banks and wall, and the spotlight's disc and cone; returns the static meshes (frozen by buildAct)
@@ -4174,15 +4214,16 @@ function actRigProps() {
   loc.multiplyMatrices(hb.invert(), w);
   loc.decompose(actObj.broomP, actObj.broomQ, actObj.broomS);
   actObj.slap = c.mixer.clipAction(c.slapClip);
-  actObj.head.add(actObj.hat, actObj.dent); actObj.hand.add(actObj.broom);
+  actObj.head.add(actObj.hat, actObj.dent, actObj.hair); actObj.hand.add(actObj.broom, actObj.baton);
   if (N1.pieInHand) { pieHandMake(c); pieFaceMake(c, bind); }
-  for (const [o, P, Q, S2] of [[actObj.hat, actObj.hatP, actObj.hatQ, actObj.hatS], [actObj.dent, actObj.hatP, actObj.hatQ, actObj.hatS], [actObj.broom, actObj.broomP, actObj.broomQ, actObj.broomS]]) { o.position.copy(P); o.quaternion.copy(Q); o.scale.copy(S2); }
+  for (const [o, P, Q, S2] of [[actObj.hat, actObj.hatP, actObj.hatQ, actObj.hatS], [actObj.dent, actObj.hatP, actObj.hatQ, actObj.hatS], [actObj.hair, actObj.hatP, actObj.hatQ, actObj.hatS], [actObj.broom, actObj.broomP, actObj.broomQ, actObj.broomS], [actObj.baton, actObj.broomP, actObj.broomQ, actObj.broomS]]) { o.position.copy(P); o.quaternion.copy(Q); o.scale.copy(S2); }
 }
 // where the hat is: 'real' (his own bowler on), 'lift' (tipped to the house), 'free' (knocked off, flying or rolling), 'pan' (in the dustpan), 'dent' (back on, dented)
 function hatTo(where) {
   const A = NS.A, c = chars.clown, h = actObj.hat, d = actObj.dent;
   A.hat = where;
   c.body.material.uniforms.uHatCut.value.w = where === 'real' ? 0 : 1;
+  actObj.hair.visible = where === 'free' || where === 'pan';
   if (where === 'free' || where === 'pan') { actScene.attach(h); h.visible = true; d.visible = false; }
   else {
     if (h.parent !== actObj.head) { actObj.head.add(h); h.position.copy(actObj.hatP); h.quaternion.copy(actObj.hatQ); h.scale.copy(actObj.hatS); }
@@ -4288,15 +4329,17 @@ function tradeStep(A, dt) {
       const cx = p.x - A.x, cz = p.z - A.z, cd = Math.hypot(cx, cz), zb = N1.actSpotAt[1] - N1.fallArea[1] - 0.5;
       // too near: straight back from him (he can always get out: the clown's area plus drillMin fits inside tradeMaxX and zb)
       if (cd < N1.drillMin) { back = true; tx = Math.max(-m, Math.min(m, A.x + (cd > 1e-3 ? cx / cd : 0) * N1.drillMin)); tz = Math.max(zb, A.z + (cd > 1e-3 ? cz / cd : -1) * N1.drillMin); }
-      else if (cd < N1.drillMin + 0.3 && T.cur !== wf.walk) { tx = p.x; tz = p.z; }
+      else if (cd < N1.drillMin + 0.3 && (T.cur !== wf.walk || T.mark)) { tx = p.x; tz = p.z; }
       else { tx = Math.max(-m, Math.min(m, F.px)); tz = Math.max(-N1.fallArea[1] - 0.4, F.pz - F.N.pool - N1.drillGap); }
     }
     const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
-    if (d > (T.cur === wf.walk || back ? 0.03 : 0.12)) {
+    if (d > (T.cur === wf.walk && !T.mark || back ? 0.03 : 0.12)) {
+      T.mark = false;
       const s = Math.min(d, N1.tradeWalk * dt);
       p.x += dx / d * s; p.z += dz / d * s; yaw = Math.atan2(dx, dz);
       wf.walk.timeScale = N1.tradeWalk / S.speed; trSet(T, wf.walk, 0.15);
-    } else trSet(T, wf.idle, 0.2);
+    } else if (N1.actBizOn && T.mode === 'drill' && F.stage === 'roll') { T.mark = true; wf.walk.timeScale = 1.6; trSet(T, wf.walk, 0.1); }
+    else { T.mark = false; trSet(T, wf.idle, 0.2); }
   }
   wf.root.rotation.y = turnToward(wf.root.rotation.y, yaw, 10, dt);
 }
@@ -4331,6 +4374,7 @@ function actEnter() {
   hatTo('real');
   const sweep = NS.act === 'sweep', live = fallOn();
   actObj.bar.visible = !sweep && !live; actObj.rug.visible = actObj.pan.visible = actObj.broom.visible = sweep;
+  bizSet(true);
   actObj.leader.visible = actObj.stick.visible = live;
   actObj.white.visible = actObj.whiteHead.visible = live && fallNight().fake;
   if (N1.actCast) actCastIn(live);
@@ -4633,7 +4677,7 @@ function updateAct(dt) {
   c.root.position.set(A.x, A.y, A.z); c.root.rotation.set(A.rx, A.yaw, 0);
   c.blob.position.set(A.x, 0.02, A.z);
   moodRestore(c); c.mixer.update(dt); moodApply(c, gpMood(c, A.mood));
-  if (gpEval(c, dt)) { gpApply(c); noteFall(c, actCam); if ((c.gp.kind === 'up' || c.gp.kind === 'pop') && gpDone(c)) gpStop(c); }
+  if (gpEval(c, dt)) { gpApply(c); noteFall(c, actCam); if ((c.gp.kind === 'up' || c.gp.kind === 'pop' || c.gp.kind === 'bizOut') && gpDone(c)) gpStop(c); }
   actFxUpdate(A, dt);
   if (A.fitH !== S.h) actFit();
   fallUi(A);
@@ -4647,6 +4691,84 @@ function actCueOpen() {
 }
 function actCueClose() { if (NS.cue) { NS.cue.src = 'about:blank'; NS.cue.remove(); NS.cue = null; } musicDuck(false); }
 
+// ----- session 67 batch 2: each act's business in the light (N1.actBizOn): box-and-shape props, built once at load -----
+function bizFor(id) { return N1.actBizOn && fallOn() && NS.act === id; }
+function buildBiz() {
+  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), disc = (r, d) => { const g = new THREE.CylinderGeometry(r, r, d, 32); g.rotateX(Math.PI / 2); return g; };
+  // the broom once it has left his hands
+  actObj.broomOut = new THREE.Mesh(actObj.broom.geometry, actObj.broom.material); actObj.broomV = new THREE.Vector3();
+  // the pace stick in his right hand (the drill)
+  actObj.baton = new THREE.Mesh(actMerged([[new THREE.CylinderGeometry(0.035, 0.035, 1.1, 8), 0, 0, 0], [B(0.11, 0.11, 0.11), 0, 0.55, 0]]), rampMat('GOLD'));
+  // the talking scale: plate on the floor in the light, column behind him, the dial over his head
+  const s = actObj.scale = new THREE.Group(), y = 2.3;
+  s.add(new THREE.Mesh(actMerged([[B(0.22, 1.9, 0.16), 0, 0.95, 0], [B(0.6, 0.1, 0.4), 0, 0.05, 0]]), rampMat('CRIMSON')),
+    new THREE.Mesh(actMerged([[disc(0.56, 0.12), 0, y, 0]]), rampMat('GOLD')), new THREE.Mesh(actMerged([[disc(0.48, 0.14), 0, y, 0.02]]), rampMat('WARM_WHITE')),
+    new THREE.Mesh(actMerged([[new THREE.CylinderGeometry(0.55, 0.55, 0.03, 32), 0, 0.02, N1.scaleBack]]), rampMat('SILVER')));
+  const n = actObj.needle = new THREE.Mesh(actMerged([[B(0.09, 0.44, 0.03), 0, 0.17, 0], [disc(0.08, 0.04), 0, 0, 0]]), rampMat('CRIMSON'));
+  n.position.set(0, y, 0.11); s.add(n);
+  actScene.add(actObj.broomOut, s);
+  actObj.broomOut.visible = actObj.baton.visible = s.visible = false;
+}
+// into the act (and out of it: on = false): what is in the ring tonight
+function bizSet(on) {
+  actObj.scale.visible = on && bizFor('scale'); actObj.baton.visible = on && bizFor('drill'); actObj.broomOut.visible = false;
+  actObj.scale.position.set(N1.fallFirst[0], 0, N1.fallFirst[1] - N1.scaleBack); actObj.needle.rotation.z = N1.scaleNeedle[0];
+}
+// which way he faces while he waits: the sweep swings, tit-for-tat squares up to the whiteface, else the house
+function bizYaw(A) {
+  const g = chars.clown.gp;
+  if (!g.kind || g.kind !== N1.actBiz[NS.act]) return 0;
+  if (NS.act === 'sweep') return N1.bizTurn.sweep * Math.sin(g.t / GPCLIP.bizSweep.secs * 2 * Math.PI);
+  return NS.act === 'trade' && actObj.wfIn ? (chars.whiteface.root.position.x >= A.x ? N1.bizTurn.trade : -N1.bizTurn.trade) : 0;
+}
+// he cannot walk into the scale's column (walking away from it is always allowed)
+function fallFree(A, x, z) {
+  if (!fallInArea(x, z, 0.3)) return false;
+  if (!bizFor('scale')) return true;
+  const p = actObj.scale.position, d = Math.hypot(x - p.x, z - p.z);
+  return d >= N1.scaleKeep || d > Math.hypot(A.x - p.x, A.z - p.z);
+}
+function scaleWord(F) {
+  const W = N1.scaleWords, v = W.verdict;
+  if (F.stage === 'result' ? F.falls > F.n && F.st < 1.2 : F.on && F.t > 0.25) return v[Math.min(F.n, v.length - 1)];
+  return F.stage === 'roll' ? W.roll : F.stage === 'result' || F.stage === 'done' ? '' : W.settle;
+}
+// once a step while the live act plays: his pose loop, then the act's own object
+function bizStep(A, F, dt) {
+  const c = chars.clown, g = c.gp, id = NS.act;
+  if (!N1.actBizOn || !N1.actBiz[id]) return;
+  const free = !F.on && F.up <= 0 && F.stage !== 'result' && F.stage !== 'done', was = !!g.kind && !!GPCLIP[g.kind].loop;
+  const kind = !free ? '' : A.clip === 'walk' ? N1.actBizWalk[id] : id !== 'scale' || fallInPool(A) ? N1.actBiz[id] : '';
+  if (kind && g.kind !== kind && (was || !g.kind || g.kind === 'bizOut')) gpStart(c, kind);
+  else if (!kind && was) gpStart(c, 'bizOut');
+  if (id === 'sweep') broomStep(F, dt);
+  else if (id === 'scale') scaleStep(A, F, dt);
+  else if (id === 'trade') {
+    if (F.on && !A.hatGone && F.t >= N1.fallStagger) { A.hatGone = true; hatTo('free'); A.hatV.set(-F.dir * N1.hatThrow[0], N1.hatThrow[1], N1.hatThrow[2]); A.hatSpin = 9; }
+    else if (A.hatGone && !F.on && F.up <= 0) { A.hatGone = false; hatTo('dent'); }
+  }
+}
+function broomStep(F, dt) {
+  const o = actObj.broomOut, v = actObj.broomV;
+  if (!o.visible) {
+    if (!F.on || F.t < N1.broomAt) return;
+    actObj.hand.getWorldPosition(o.position); o.rotation.set(0, 0, 0); v.set(F.dir * N1.broomThrow[0], N1.broomThrow[1], 0.4);
+    o.visible = true; actObj.broom.visible = false;
+  } else if (!F.on && F.up <= 0) { o.visible = false; actObj.broom.visible = true; }
+  else if (o.position.y > 0.1 || v.y > 0) {
+    o.position.addScaledVector(v, dt); v.y -= 9.8 * dt; o.rotation.z -= F.dir * N1.broomSpin * dt;
+    if (o.position.y <= 0.1 && v.y < 0) { o.position.y = 0.1; v.y = 0; o.rotation.z = Math.PI / 2; tone(240, 120, 0.1, 'triangle', 0.08); }
+  }
+}
+function scaleStep(A, F, dt) {
+  const p = actObj.scale.position, k = 1 - Math.exp(-N1.scaleSlide * dt), W = N1.scaleNeedle, n = actObj.needle.rotation;
+  if (F.stage !== 'result') { p.x += (F.px - p.x) * k; p.z += (F.pz - N1.scaleBack - p.z) * k; }
+  // it slides past behind him, never through him
+  const dx = p.x - A.x, r = N1.scaleKeep;
+  if (Math.abs(dx) < r) p.z = Math.min(p.z, A.z - Math.sqrt(r * r - dx * dx));
+  const to = F.on || F.stage === 'result' && F.falls > F.n ? W[2] : F.stage === 'roll' ? lerp(W[0], W[1], Math.min(1, fallRollNow(F) / F.N.roll)) + 0.18 * Math.sin(A.t * 31) : W[0];
+  n.z += (to - n.z) * (1 - Math.exp(-14 * dt));
+}
 // ----- the live fall act (owner 24 Nov 2026, session 36: the fall prototype works; fall_act.html's loop in the ring, GDD Stage "The deliberate fall as the act") -----
 // He walks into the light; standing in it starts a drumroll; the band leader's stick rises before the crash; he must press so the trip lands on the crash.
 // Graded on place (in the light) and time (landing error); three falls, then the hold and the bow; two misses end it. Judged on the audio clock when sound runs.
@@ -4759,10 +4881,11 @@ function fallStep(A, dt) {
     const ix = input.tx || input.kx, iy = input.ty || input.ky, raw = Math.min(1, Math.hypot(ix, iy));
     if (raw >= CONFIG.deadzone) {
       const n = Math.hypot(ix, iy), d = N1.fallWalk * raw * dt, nx = A.x + ix / n * d, nz = A.z - iy / n * d;
-      if (fallInArea(nx, nz, 0.3)) { A.x = nx; A.z = nz; } else if (fallInArea(nx, A.z, 0.3)) A.x = nx; else if (fallInArea(A.x, nz, 0.3)) A.z = nz;
+      if (fallFree(A, nx, nz)) { A.x = nx; A.z = nz; } else if (fallFree(A, nx, A.z)) A.x = nx; else if (fallFree(A, A.x, nz)) A.z = nz;
       A.yaw = clownTurn(A.yaw, Math.atan2(ix, -iy), dt); A.clip = 'walk'; A.tempo = N1.fallWalk * raw / S.speed;
-    } else { A.clip = 'idle'; A.yaw = turnToward(A.yaw, 0, 4, dt); }
+    } else { A.clip = 'idle'; A.yaw = turnToward(A.yaw, bizYaw(A), 4, dt); }
   } else A.clip = 'idle';
+  bizStep(A, F, dt);
   // the light: settle (place tell), wait for him, roll (drifts on later nights), crash
   if (F.stage === 'settle') { F.poolA = Math.min(1, F.st / N1.fallSettle); if (F.st >= N1.fallSettle) { F.stage = 'wait'; F.st = 0; } }
   else if (F.stage === 'wait') { if (!F.on && F.up <= 0 && fallInPool(A)) fallRoll(F); }
@@ -4814,11 +4937,12 @@ function fallUi(A) {
   fallSet(el.fallCap, 'cap', F && (live || A.phase === 'hold' || A.phase === 'pie') ? F.cap : '');
   const call = live && F.fakeShown && F.stage === 'roll' && fallRollNow(F) - F.fakeAt < N1.fallFakeShow;
   const drill = live && actObj.tr && actObj.tr.on && actObj.tr.mode === 'drill' && !F.on && F.stage !== 'result' && F.stage !== 'done';
-  const bark = !drill || call ? '' : F.stage === 'roll' ? (F.fakeShown ? '' : N1.drillBarks.roll) : N1.drillBarks.settle;
+  const sayScale = live && bizFor('scale') && !call;
+  const bark = sayScale ? scaleWord(F) : !drill || call ? '' : F.stage === 'roll' ? (F.fakeShown ? '' : N1.drillBarks.roll) : N1.drillBarks.settle;
   fallSet(el.fallCall, 'call', call ? T.call : bark);
   if (call || bark) {
-    const wp = actObj.wfIn ? chars.whiteface.root.position : null;
-    const v = (wp ? actObj.v.set(wp.x, 2.3, wp.z) : actObj.v.set(N1.fallWhite[0], 2.3, N1.fallWhite[1])).project(actCam), x = Math.round((v.x + 1) / 2 * S.w), y = Math.round((1 - v.y) / 2 * S.h);
+    const wp = sayScale ? actObj.scale.position : actObj.wfIn ? chars.whiteface.root.position : null;
+    const v = (wp ? actObj.v.set(wp.x, sayScale ? 2.95 : 2.3, wp.z) : actObj.v.set(N1.fallWhite[0], 2.3, N1.fallWhite[1])).project(actCam), x = Math.round((v.x + 1) / 2 * S.w), y = Math.round((1 - v.y) / 2 * S.h);
     if (x !== fallShown.x || y !== fallShown.y) { fallShown.x = x; fallShown.y = y; el.fallCall.style.setProperty('--x', x); el.fallCall.style.setProperty('--y', y); }
   }
   if (fallShown.btn !== live) { fallShown.btn = live; el.fallBtn.classList.toggle('hidden', !live); }
@@ -4882,7 +5006,7 @@ function actLeave() {
   ch.position.copy(actObj.childAt); ch.rotation.y = actObj.childYaw;
   c.root.rotation.set(0, 0, 0); c.root.position.y = 0; gpStop(c);
   actObj.slap.stop(); actObj.slap.setLoop(THREE.LoopOnce, 1); c.walk.timeScale = 1;
-  actObj.broom.visible = false;
+  actObj.broom.visible = false; bizSet(false);
   if (N1.actCast) actCastOut();
   if (A && A.hat !== 'dent') hatTo('dent');
   NS.hatDent = true;

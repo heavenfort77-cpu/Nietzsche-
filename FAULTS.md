@@ -740,3 +740,12 @@ Checked with no fault found are listed at the end of each sweep, so the next ses
 - Sweep: every goal line after the act: entrance, wings (this fault), the room's four walls (no direction; now one line per wall). The lines before the act (corridor, wings, entrance) were not swept.
 - Fix: new lines with the key or drag to use (`N1.goalText`, `goalHow`), a gold arrow at the way out (`wayArrow`), the right turn button lit gold (`roomLead`), and on the walk back a push within `backAimDeg` 70 of the way out is turned onto it (`backAim`); speed unchanged.
 - Proof: the same probe: `RESULT s66 hint 8 of 8 pass`, e.g. `PASS H1 ... {"out":true,"secs":9.8}`, `PASS H7 up and right still walk him away from the way out`; `RESULT s66 controls 16 of 16 pass`; static `RESULT PASS fails=0`. The bundled page opened once in Chrome: crowd card, S, A, the room, A, Enter to the mirror, 0 page errors (the act itself skipped). Not run: smokes, fuzz, GPU job (runners refused 3 Dec, billing).
+
+## F79: his bowler never came off in the ring
+- Found: session 67, building tit-for-tat's knocked-off hat (owner 10 Dec 08:50 "not obvious"): the hat flew and he still wore one.
+- Probe: `web/step0/probe_s67_hat.py` (the clown's GLB texture above the brim line, tested as the shader tests it), on abeedfa: `FAIL the bowler above the brim line is taken off | 0% of 880 hat faces | limit 0.38`.
+- Cause: the toon shader drops hat texels under saturation 0.38, the browns' value as the file stores them; the map is read in linear light, where the same browns are 0.43 to 0.46, so none was dropped.
+- Class: a colour limit written for the file's colours and tested on linear ones.
+- Sweep: every colour test in night1.html's shaders: the hat (this fault); the blouse mask (`isBlouse`, its limits are linear values, debug mode 2 only); no other test on the map. Under the hat the model has no head, only the black inside of its outline: a dome of his hair (`actObj.hair`) shows while the hat is off.
+- Fix: the limit is 0.55 (his skin and hair are 0.6 and up).
+- Proof: the same probe: `PASS the bowler above the brim line is taken off | 100% of 880 hat faces`, `PASS his hair and skin stay | 0% of 206 faces taken off`, `RESULT s67 hat 2 of 2 pass`. Effect seen elsewhere: on the walk back only the dented hat shows (his own was drawn through it).
