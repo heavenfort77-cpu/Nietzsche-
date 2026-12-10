@@ -274,7 +274,7 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
       const r = await pg.evaluate(() => {
         const N = window.__night, W = window.__walkTest, R = W.renderer, gl = R.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
         const read = () => { W.renderFrame(); const b = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); return b; };
-        const was = N.S.shot, out = {};
+        const was = N.S.shot, out = {}, where = {};
         window.__keepFreed = true;
         for (const name of ['corridor', 'wings', 'entrance']) {
           N.S.shot = ''; W.cutTo(name);
@@ -285,14 +285,18 @@ const musicState = () => { const N = window.__night, M = N.NS.music; if (!M) ret
             m.root.visible = false; const b = read(); m.root.visible = true;
             let n = 0; for (let i = 0; i < b.length; i += 4) if (b[i] !== all[i] || b[i + 1] !== all[i + 1] || b[i + 2] !== all[i + 2]) n++;
             px[m.cd.id] = n;
+            // session 69: a few pixels of one who should be hidden: where, and the colour with and without (to name the cause of the 1 px line)
+            if (n > 0 && n < 20) { where[name + ' ' + m.cd.id] = []; for (let i = 0; i < b.length; i += 4) if (b[i] !== all[i] || b[i + 1] !== all[i + 1] || b[i + 2] !== all[i + 2]) where[name + ' ' + m.cd.id].push([i / 4 % w, h - 1 - Math.floor(i / 4 / w), [...all.slice(i, i + 3)].join('.'), [...b.slice(i, i + 3)].join('.')]); }
           }
           // session 42 (F48): N1.crewCut members are drawn only cut by the frame edge and are hidden on purpose (probe_s42_stranger.cjs proves the cut)
           out[name] = { hidden, px, cut: (N.N1.crewCut || {})[name] || [] };
         }
         N.S.shot = ''; W.cutTo(was);
+        out.where = where;
         return out;
       });
-      const bad = [];
+      const bad = [], where = r.where; delete r.where;
+      if (Object.keys(where).length) console.log('    few pixels [x, y, with, without]', JSON.stringify(where));
       for (const [name, v] of Object.entries(r)) {
         console.log('    ' + name + ' crew pixels', JSON.stringify(v.px), '| hidden', v.hidden.join(',') || '-');
         for (const [id, n] of Object.entries(v.px)) {
