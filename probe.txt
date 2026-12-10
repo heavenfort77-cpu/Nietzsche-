@@ -1,0 +1,14 @@
+entry 0: step0/probe_s66_prop.cjs sha dd55bb1
+PASS P1 the first Drop leaves the prop where he lands; the second does not move it | {"on":true,"at":[0,2.45],"after":[0,2.45]}
+PASS P2 standing up on it where he landed does not trip him | {"downT":0}
+PASS P3 crossing it himself: down 1 s, no steering, no gag, the gnaw does not count it, then he walks | {"secs":1,"slid":0,"spent":0,"still":0,"walkedAfter":0.94}
+PASS P4 walking on over it trips him once, not again and again | {"z":0.29,"prop":2.45,"downT":-1.394717674685353e-15}
+PASS P5 a Drop dives over it safely | {"tripped":false,"past":1.37}
+PASS P6 each kind that walks goes down on it once a night | {"bad":[]}
+PASS P7 not the Light, the Performer, a Shame on his back or one that is gone | {"knocks":0}
+PASS P8 a new space: it stays behind, he is on his feet, and it is not laid twice | {"propOn":false,"downT":0}
+PASS P9 a Drop that ends in a doorway keeps it for the next space | {"laidInDoor":false,"then":true}
+PASS P10 every act has its prop and its words | {"first":"The rope stays where you fell. It trips whoever crosses it. You too."}
+PASS P11 a figure is down 2 s, he is down 1 s | {"his":1,"figure":2}
+RESULT s66 prop 11 of 11 pass
+exit 0, 0 s
