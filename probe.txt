@@ -1,0 +1,20 @@
+entry 0: step0/probe_s69_wings.cjs sha efcf46d
+PLACE land 0/0: most 0 px, at 0 of 40 moments, first at null of 693x389 (loop 2 s)
+PLACE land -0.03/0: most 0 px, at 0 of 40 moments, first at null of 693x389 (loop 2 s)
+PLACE land -0.06/0: most 0 px, at 0 of 40 moments, first at null of 693x389 (loop 2 s)
+PLACE land 0.03/0: most 0 px, at 0 of 40 moments, first at null of 693x389 (loop 2 s)
+PLACE land 0.06/0: most 0 px, at 0 of 40 moments, first at null of 693x389 (loop 2 s)
+PLACE land 0/0.04: most 0 px, at 0 of 40 moments, first at null of 693x389 (loop 2 s)
+PLACE land 0/0.08: most 0 px, at 0 of 40 moments, first at null of 693x389 (loop 2 s)
+PLACE land 0/-0.04: most 0 px, at 0 of 40 moments, first at null of 693x389 (loop 2 s)
+PLACE land 0/-0.08: most 0 px, at 0 of 40 moments, first at null of 693x389 (loop 2 s)
+PASS land: the child is on no pixel of the wings shot at any moment of her idle | {"place":[0,0],"most":0,"moments":0,"where":null}
+PASS land: she is seen in the entrance shot | {"place":[0,0],"most":1393,"moments":2,"where":[295,270]}
+PLACE phone 0/0: most 0 px, at 0 of 40 moments, first at null of 390x219 (loop 2 s)
+PASS phone: the child is on no pixel of the wings shot at any moment of her idle | {"place":[0,0],"most":0,"moments":0,"where":null}
+PASS phone: she is seen in the entrance shot | {"place":[0,0],"most":456,"moments":2,"where":[167,152]}
+PLACE desk 0/0: most 0 px, at 0 of 40 moments, first at null of 1280x720 (loop 2 s)
+PASS desk: the child is on no pixel of the wings shot at any moment of her idle | {"place":[0,0],"most":0,"moments":0,"where":null}
+PASS desk: she is seen in the entrance shot | {"place":[0,0],"most":4644,"moments":2,"where":[543,500]}
+RESULT s69 wings 6 of 6 pass
+exit 0, 98 s
