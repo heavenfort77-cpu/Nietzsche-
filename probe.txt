@@ -1,0 +1,13 @@
+entry 9: PROFILE=land STEPS=600 step0/fuzz_devices.cjs sha 6613e97
+fuzz land 844x390 touch true seed 1 steps 600
+PASS land: the run reached its end (600 steps, 123 checks) | "ok"
+PASS land I1: no page error | "held"
+PASS land I2: the loop is asked for whenever the game runs | "held"
+PASS land I3: cameras, input and sizes finite | "held"
+PASS land I4: nothing held after blur, a hidden tab or release | "held"
+PASS land I5: canvas = box x pixel ratio, box follows the window, pixel ratio <= 1.25 | "held"
+PASS land I6: no text written again unchanged | "held"
+PASS land I7: runs again after context lost and restored | "held"
+PASS land I8: no undefined, NaN or null on screen | "held"
+RESULT fuzz land seed 1 9 of 9 pass
+exit 0, 45 s
