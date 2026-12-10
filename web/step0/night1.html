@@ -1919,6 +1919,8 @@ const N1 = Object.freeze({
   actBizWalk: { sweep: 'bizSweep', drill: 'bizMarchOn', trade: 'bizFists' },
   // how far he turns: side to side with each sweep, and toward the whiteface in tit-for-tat, radians
   bizTurn: { sweep: 0.9, trade: 1.05 },
+  // the broom and the pace stick in his hand: length m, how far the near end stands above his hand m, the middle of the stick above the floor in the model m
+  broomHeld: [1.375, 0.375, 0.07], batonHeld: [1.1, 0.6, 0.05],
   // the sweep: seconds after the press the broom leaves his hands; its throw (along his slide, up) m/s; its spin, radians per s
   broomAt: 0.3, broomThrow: [2.4, 4.2], broomSpin: 11,
   // tit-for-tat: the hat's throw when the swipe lands (away from the whiteface, up, toward the house), m/s
@@ -3401,7 +3403,8 @@ async function n1Load() {
   if (N1.mwGlbOn) [cast.sergeant, cast.weigher, cast.neighbour, cast.double] = await Promise.all(N1.mwGlb.map(loadMirrorFig));
   else { cast.sergeant = buildSergeant(); cast.weigher = buildWeigher(); cast.neighbour = buildNeighbour(); cast.double = buildDouble(); }
   // session 67 (owner 10 Dec 09:10): his approved rope and talking scale (art/3_blender_3d/props_game.py)
-  [NS.ropeArt, NS.scaleArt] = await Promise.all(['rope', 'scale'].map(loadMirrorFig));
+  // session 68 (owner 10 Dec 09:32): his approved broom, pace stick (open on the floor, shut in his hand) and bowler
+  [NS.ropeArt, NS.scaleArt, NS.broomArt, NS.paceArt, NS.paceShutArt, NS.bowlerArt] = await Promise.all(['rope', 'scale', 'broom', 'pace', 'paceshut', 'bowler'].map(loadMirrorFig));
   for (const cd of N1.crew) {
     const root = cast[cd.id];
     const m = { cd, root, x: cd.at[0], y: cd.at[1], restYaw: deg(cd.yaw), lab: makeLabel(), text: '', lx: -1, ly: -1, done: false, saidT: 0, labelH: root.userData.h + 0.3 };
@@ -3914,7 +3917,7 @@ function buildAct() {
   buildActCrowd();
   buildActProps();
   for (const o of [...set, actObj.crowd, actObj.bar, actObj.rug, actObj.pan, actObj.leader, actObj.white, actObj.whiteHead]) { o.updateMatrix(); o.matrixAutoUpdate = false; }
-  actObj.broom = new THREE.Mesh(actMerged([[new THREE.CylinderGeometry(0.035, 0.035, 1.25, 8), 0, -0.25, 0], [new THREE.BoxGeometry(0.5, 0.2, 0.12), 0, -0.9, 0]]), rampMat('CRIMSON'));
+  actObj.broom = heldProp(NS.broomArt, N1.broomHeld);
   buildBiz();
   // the bowler: brim and crown from clown.py (style units), clean and dented
   const u = NS.unit;
@@ -4698,12 +4701,21 @@ function actCueClose() { if (NS.cue) { NS.cue.src = 'about:blank'; NS.cue.remove
 
 // ----- session 67 batch 2: each act's business in the light (N1.actBizOn): box-and-shape props, built once at load -----
 function bizFor(id) { return N1.actBizOn && fallOn() && NS.act === id; }
+// an approved prop that lies along x on the floor, stood up for his hand: its near end up at held[1], held[0] m long
+function heldProp(art, held) {
+  const g = new THREE.Group(), o = art.clone(), box = new THREE.Box3().setFromObject(art), k = held[0] / (box.max.x - box.min.x);
+  o.matrixAutoUpdate = true;
+  o.scale.setScalar(k);
+  o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0)));
+  o.position.set(0, held[1] + box.min.x * k, held[2] * k);
+  g.add(o);
+  return g;
+}
 function buildBiz() {
-  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
   // the broom once it has left his hands
-  actObj.broomOut = new THREE.Mesh(actObj.broom.geometry, actObj.broom.material); actObj.broomV = new THREE.Vector3();
+  actObj.broomOut = actObj.broom.clone(); actObj.broomV = new THREE.Vector3();
   // the pace stick in his right hand (the drill)
-  actObj.baton = new THREE.Mesh(actMerged([[new THREE.CylinderGeometry(0.035, 0.035, 1.1, 8), 0, 0, 0], [B(0.11, 0.11, 0.11), 0, 0.55, 0]]), rampMat('GOLD'));
+  actObj.baton = heldProp(NS.paceShutArt, N1.batonHeld);
   // the talking scale (approved art): it stands behind him, its plate a disc in the light, its needle the model's own node
   const s = actObj.scale = new THREE.Group();
   NS.scaleArt.scale.setScalar(N1.scaleSize);
@@ -7400,20 +7412,18 @@ function pressKept(M, dt) {
 // ----- session 66 batch 3: the prop goes in with him (N1.prop) -----
 function propKind() { return N1.propName[NS.act] ? NS.act : 'fall'; }
 function propWord(t) { return t.replace('{p}', N1.propName[propKind()]); }
-// built once at load, one box-and-shape model per act and its floor ring; out of the scene until he leaves it somewhere
+// built once at load, one model per act and its floor ring; out of the scene until he leaves it somewhere
 function buildProp() {
-  const g = new THREE.Group(), B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-  const lying = (o, y) => { o.rotation.z = Math.PI / 2; o.position.set(-0.3, y, 0); return o; };
+  const g = new THREE.Group();
   const made = {
-    // the approved rope
+    // his approved art, every one
     fall: NS.ropeArt,
-    sweep: lying(new THREE.Mesh(actObj.broom.geometry, rampMat('WOOL')), 0.08),
+    sweep: NS.broomArt,
     // the approved scale, its needle where the verdict leaves it
     scale: NS.scaleArt.clone(),
-    drill: new THREE.Mesh(actMerged([[B(1.1, 0.06, 0.06), 0, 0.04, 0], [B(0.1, 0.1, 0.1), 0.5, 0.05, 0]]), rampMat('GOLD')),
-    trade: new THREE.Mesh(actObj.dent.geometry, rampMat('HAT')),
+    drill: NS.paceArt,
+    trade: NS.bowlerArt,
   };
-  made.trade.scale.setScalar(1.15); made.trade.position.y = 0.04;
   made.scale.scale.setScalar(N1.propScale); made.scale.getObjectByName('needle').rotation.z = N1.scaleNeedle[2];
   for (const k in made) { made[k].name = 'prop_' + k; g.add(made[k]); }
   const r = N1.prop.r, ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.07, r, 32), new THREE.MeshBasicMaterial({ color: N1.propRing[0], transparent: true, opacity: N1.propRing[1], depthWrite: false }));

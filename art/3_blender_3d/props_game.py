@@ -1,13 +1,13 @@
-"""Props for the game (session 67; owner 10 Dec 09:10: "The rope: yes", "The detailed scale art from 29 Nov: use it in the ring."). The approved
-samples unchanged: rope_prop.py and scale_prop.py (untouched) build the same parts; this only joins each into one mesh (one draw per material), drops the
+"""Props for the game (session 67; owner 10 Dec 09:10: "The rope: yes", "The detailed scale art from 29 Nov: use it in the ring.";
+session 68, owner 09:32 "yes" to the broom, pace stick and bowler). The approved samples unchanged: rope_prop.py, scale_prop.py and mirror_props.py build the same parts; this only joins each into one mesh (one draw per material), drops the
 texture coordinates (no material uses them) and puts the scale's needle on its own node "needle" at the hub, pointing straight up, so the page turns it.
-Outputs to OUT: mw_rope.glb, mw_scale.glb (compress: gltf-transform 4.1.1 prune, then meshopt --quantization-volume scene, into art/cast2/v2/web/).
+Outputs to OUT: mw_rope.glb, mw_scale.glb, mw_broom.glb, mw_pace.glb, mw_paceshut.glb (the stick folded, in his hand), mw_bowler.glb (compress: gltf-transform 4.1.1 prune, then meshopt --quantization-volume scene, into art/cast2/v2/web/).
 Prints GAME lines. Run: python3 -I props_game.py OUT"""
 import math, os, sys
 import bpy
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import build, rope_prop, scale_prop
+import build, rope_prop, scale_prop, mirror_props
 
 def tris(objs):
     n = 0
@@ -57,3 +57,4 @@ def make(name, fn, out):
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     make('rope', rope_prop.rope, out); make('scale', scale_prop.talking_scale, out)
+    make('broom', mirror_props.broom, out); make('pace', mirror_props.pace_stick, out); make('paceshut', lambda: mirror_props.pace_stick(True), out); make('bowler', mirror_props.bowler, out)

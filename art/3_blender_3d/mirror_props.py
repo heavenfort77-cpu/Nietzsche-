@@ -1,5 +1,5 @@
 """The other Mirror props (session 68; owner 10 Dec 08:24 "yes and interesting" to the prop, 09:10 "The rope: yes"): the broom (sweep), the pace stick
-(drill) and the bowler (trade) on the Mirror World's floor. One sample each at play size for approval, NOT in the game (rule 4).
+(drill) and the bowler (trade) on the Mirror World's floor. Samples APPROVED (owner 10 Dec 09:32: "yes"); in the game through props_game.py.
 Original props in the approved Clown and the Mirror style: build.py's toon emission ramps (palette.py), light and bands, unchanged.
 All three lie inside the 0.55 m floor ring: what trips him is what he sees.
 Broom: crimson handle with gold bands (the colour of the one he sweeps with), straw head worn down on one side, crimson stitching.
@@ -75,10 +75,11 @@ def broom():
             t = 2 * math.pi * i / 48; row.append(Vector((x - 0.9 * (math.cos(t) ** 2) * (d / 6), half * math.cos(t), 2.1 + (top - 2.1 + 0.95) * math.sin(t) * (1 if math.sin(t) > 0 else 0.5))))
         tube(toon('CRIMSON'), row, 0.45, 6)
 
-def pace_stick():
+def pace_stick(shut=False):
+    """shut: the same stick with its legs folded together, as he carries it in the drill act (no stay, the legs side by side)."""
     C = CONFIG; hx, L = C['ps_x'], C['ps_len']; r0, r1 = C['ps_r']; z = 1.7
     for s in (-1, 1):
-        a = math.radians(C['ps_open'] * s); d = Vector((math.cos(a), math.sin(a), 0)); h = Vector((hx, 0, z)) + Vector((0, 1.0 * s, 0))
+        a = 0.0 if shut else math.radians(C['ps_open'] * s); d = Vector((math.cos(a), math.sin(a), 0)); h = Vector((hx, 0, z)) + Vector((0, (1.35 if shut else 1.0) * s, 0))
         p = lambda t: h + d * (L * t) - Vector((0, 0, 0.45 * t))
         cone(toon('SHOE'), p(0.0), p(0.93), r0, r1)
         # brass: the cheek at the hinge, two bands, the shod tip
@@ -89,6 +90,7 @@ def pace_stick():
     cyl(toon('GOLD'), (hx, 0, 1.75), 2.5, 3.3)
     ell(toon('GOLD'), (hx, 0, 3.4), (2.1, 2.1, 0.7)); ell(toon('SHOE'), (hx, 0, 3.95), (0.95, 0.95, 0.5))
     cone(toon('GOLD'), (hx, 0, 1.7), (hx - 1.6, 0, 1.7), 1.2, 0.9); ell(toon('GOLD'), (hx - 1.3, 0, 1.75), (1.2, 1.55, 1.55))
+    if shut: return
     # the brass stay that holds the legs apart
     t = 0.5; w = 1.0 + L * t * math.sin(math.radians(C['ps_open'])); x = hx + L * t * math.cos(math.radians(C['ps_open']))
     cone(toon('GOLD'), (x, -w, z - 0.2), (x, w, z - 0.2), 0.55, 0.55)
