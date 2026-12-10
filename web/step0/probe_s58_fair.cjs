@@ -83,6 +83,7 @@ const EMPTY = process.env.EMPTY === '1';
 // session 64 (owner 1 Dec 09:05, panel s63 A4 + P8): PIEFACE=1 = every bot that landed a fall pressed the pie into its face at the bow and brings
 // N1.hurtPie more Laughs (the bots throw no pies in the Mirror, so the pie it spent changes nothing else); without it, no bot presses
 const PIEFACE = process.env.PIEFACE === '1';
+// session 69: on night 1 (one route only) the skilled bots get a wander of 6 degrees in botRun's call, or every seed is the same run (a start offset of 0.25 m did not part them: probe run 291)
 const BOTS = EMPTY ? {
   mid: { shake: 1.0, stick: 0.8, avoid: 1.2, late: 0.4, wander: 25, slap: 0.9, dodge: 1.8, grades: ['perfect', 'good', 'good'] },
   empty: { shake: 1.0, stick: 0.8, avoid: 1.2, late: 0.4, wander: 25, slap: 0.9, dodge: 1.8, grades: ['miss', 'miss', 'miss'], bring: 0 },
@@ -117,8 +118,6 @@ async function botRun(arg) {
   N.enterMW();
   S.running = false; if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
   const M = NS.mw, route = M.route.map((r) => r.style), doors = [];
-  // session 69: night 1's skilled bot does not wander, so its seeds were one run repeated: each seed starts up to 0.25 m to one side (no other line changes)
-  if (arg.jitter) M.x += (rnd() * 2 - 1) * 0.25;
   const target = () => {
     if (M.space === 'corridor') return [0, N1.mwCorDoor - 0.3];
     const P = N.boxRoom(M.space);
@@ -265,7 +264,7 @@ async function botRun(arg) {
         const { ctx, pg, errs } = await open(b, nt.hash);
         try {
           const night = await pg.evaluate(() => window.__night.NS.night);
-          const r = await pg.evaluate(botRun, { act: nt.act, bot, seed: nt.n * 31 + name.length + sd * 977, measure: MEASURE, trace: process.env.TRACE || '', pieFace: PIEFACE, jitter: nt.n === 1 && bot.wander === 0 });
+          const r = await pg.evaluate(botRun, { act: nt.act, bot: nt.n === 1 && bot.wander === 0 ? { ...bot, wander: 6 } : bot, seed: nt.n * 31 + name.length + sd * 977, measure: MEASURE, trace: process.env.TRACE || '', pieFace: PIEFACE });
           r.night = night; r.bot = name; r.seed = sd; rows.push(r);
           report(night === nt.n && r.end !== 'timeout', `night ${nt.n} ${name} seed ${sd}: on night ${nt.n}, the route ends inside 300 s of game time (${r.end} at ${r.t} s)`, { night, end: r.end });
         } catch (e) { report(false, `night ${nt.n} ${name} seed ${sd}: probe crashed`, String(e).slice(0, 300)); }
